@@ -14,6 +14,8 @@ public class FragmentData : ScriptableObject {
     public FragmentEffect[] effects;
     public Rarity rarity;            // effect 세기 (stacksByRarity 인덱스)
 
+    public static event System.Action<FragmentData> Activated; // 능력 발동 알림 (격자판 반짝임 등)
+
     // 이벤트가 trigger와 같고 condition을 모두 만족하면 effect 발동
     public bool TryActivate(BallEventType evt, BallContext ctx)
     {
@@ -23,6 +25,7 @@ public class FragmentData : ScriptableObject {
         if (effects != null)
             foreach (var effect in effects)
                 if (effect != null) effect.Apply(ctx, rarity);
+        Activated?.Invoke(this);
         return true;
     }
 }

@@ -29,9 +29,24 @@ public class T_Player : MonoBehaviour
 
     private readonly List<(GameObject view, FragmentData data)> _fieldFragments = new();
 
+    private BoxCollider2D _collider; // 벽 충돌 판정용 (Ball의 wallMask를 같이 씀)
+
+    [Header("차징 (마우스 왼쪽 누르고 있다가 떼기)")]
+    [SerializeField] private float chargeTime = 0.8f;                       // 가득 차는 데 걸리는 시간
+    [SerializeField] private Vector2 chargeBarOffset = new(0f, 0.8f);       // 머리 위 위치
+    [SerializeField] private Vector2 chargeBarSize = new(1f, 0.12f);
+
+    // ponytail: 차징량은 아직 표시만. 튕김 횟수/세기에 쓰려면 Shoot에서 _charge 값을 넘기면 됨
+    private bool _charging;
+    private float _charge;            // 0 ~ 1
+    private GameObject _chargeBar;
+    private SpriteRenderer _chargeFill;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        _collider = GetComponent<BoxCollider2D>();
+
         if (inventory == null && !TryGetComponent(out inventory))
             inventory = gameObject.AddComponent<T_Inventory>();
 
@@ -42,6 +57,8 @@ public class T_Player : MonoBehaviour
             aimLine.material = new Material(Shader.Find("Sprites/Default"));
             aimLine.sortingOrder = 100;
         }
+
+        CreateChargeBar();
     }
 
     // Update is called once per frame
@@ -49,13 +66,22 @@ public class T_Player : MonoBehaviour
     {
         // 인벤토리가 열려 있으면 이동/발사 막음 (클릭은 조각 설치에 씀)
         aimLine.enabled = !inventory.IsOpen;
-        if (inventory.IsOpen) return;
+        if (inventory.IsOpen)
+        {
+            _charging = false; // 열려 있는 동안 버튼을 떼면 놓치니까 차징 취소
+            _chargeBar.SetActive(false);
+            return;
+        }
 
         float moveX = Input.GetAxis("Horizontal");
         float moveY = Input.GetAxis("Vertical");
-        Vector2 moveDir = new Vector2(moveX, moveY).normalized;
+        // normalized는 작은 입력도 길이 1로 키워서 키를 떼도 최고 속도로 미끄러짐 → 대각선만 1로 제한
+        Vector2 moveDir = Vector2.ClampMagnitude(new Vector2(moveX, moveY), 1f);
         
-        transform.Translate(moveDir.x * speed * Time.deltaTime,  moveDir.y * speed * Time.deltaTime,0);
+        // 축별로 따로 움직여서 벽에 막혀도 벽을 따라 미끄러짐
+        Vector2 delta = moveDir * (speed * Time.deltaTime);
+        MoveBlocked(new Vector2(delta.x, 0f));
+        MoveBlocked(new Vector2(0f, delta.y));
 
         DrawAimLine();
         PickupFragments();
@@ -65,11 +91,66 @@ public class T_Player : MonoBehaviour
             SpawnFragment();
         }
 
+        UpdateCharge();
+    }
+
+    void UpdateCharge()
+    {
         if (Input.GetMouseButtonDown(0))
         {
-            Shoot();
+            _charging = true;
+            _charge = 0f;
         }
-        
+
+        if (_charging && Input.GetMouseButton(0))
+            _charge = Mathf.Min(_charge + Time.deltaTime / chargeTime, 1f);
+
+        if (_charging && Input.GetMouseButtonUp(0))
+        {
+            Shoot(); // 차징량과 상관없이 떼면 발사
+            _charging = false;
+        }
+
+        // 머리 위 게이지: 왼쪽부터 차오르고, 가득 차면 초록색
+        _chargeBar.SetActive(_charging);
+        if (!_charging) return;
+        _chargeFill.transform.localScale = new Vector3(chargeBarSize.x * _charge, chargeBarSize.y, 1f);
+        _chargeFill.transform.localPosition = new Vector3(-chargeBarSize.x * (1f - _charge) * 0.5f, 0f, 0f);
+        _chargeFill.color = _charge >= 1f ? Color.green : Color.yellow;
+    }
+
+    // 칸 프리팹(사각형 스프라이트)을 늘려서 배경/채움 막대로 씀
+    void CreateChargeBar()
+    {
+        _chargeBar = new GameObject("ChargeBar");
+        _chargeBar.transform.SetParent(transform, false);
+        _chargeBar.transform.localPosition = chargeBarOffset;
+
+        var background = Instantiate(inventory.CellPrefab, _chargeBar.transform);
+        background.transform.localScale = new Vector3(chargeBarSize.x, chargeBarSize.y, 1f);
+        background.color = new Color(0f, 0f, 0f, 0.6f);
+        background.sortingOrder = 100;
+
+        _chargeFill = Instantiate(inventory.CellPrefab, _chargeBar.transform);
+        _chargeFill.sortingOrder = 101;
+
+        _chargeBar.SetActive(false);
+    }
+
+    // Ball.Move처럼 이동 방향으로 플레이어 박스를 미리 쏴서 벽 직전까지만 이동
+    void MoveBlocked(Vector2 delta)
+    {
+        float dist = delta.magnitude;
+        if (dist <= 0f) return;
+        Vector2 dir = delta / dist;
+
+        // bounds는 같은 프레임 이동이 반영 안 될 수 있어서 transform에서 직접 계산
+        Vector2 center = (Vector2)transform.position + _collider.offset * (Vector2)transform.lossyScale;
+        Vector2 size = _collider.size * (Vector2)transform.lossyScale;
+        RaycastHit2D hit = Physics2D.BoxCast(center, size, 0f, dir, dist + Ball.SkinWidth, ballPrefab.WallMask);
+        if (hit) dist = Mathf.Max(hit.distance - Ball.SkinWidth, 0f);
+
+        transform.position += (Vector3)(dir * dist);
     }
 
     Vector2 AimDir()

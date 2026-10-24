@@ -1,17 +1,21 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// I키로 여닫는 인벤토리. 먹은 조각 목록과 CircleGrid 격자판을 보여주고,
+/// I키로 여닫는 인벤토리. 먹은 조각 목록을 보여주고 (격자판은 항상 보임),
 /// 조각을 클릭 → 격자판 위에서 클릭하면 설치한다. 우클릭은 선택 취소.
+/// 선택 중이 아닐 때 격자판의 조각을 우클릭하면 제거되어 목록으로 돌아온다.
 /// </summary>
 public class T_Inventory : MonoBehaviour
 {
     [SerializeField] private CircleGrid grid; // 비우면 씬에서 찾음
     [SerializeField] private int itemsPerRow = 6;
+    [SerializeField] private float flashDuration = 0.3f; // 능력 발동 시 반짝이는 시간
+    [SerializeField] private float flashScale = 1.3f;    // 반짝일 때 칸 크기 배율
 
-    // ponytail: 회전/설치 취소 없음. 필요해지면 Place 반대로 placed에서 빼면 됨
+    // ponytail: 회전 없음
     private readonly List<FragmentData> items = new();                    // 먹은 조각
     private readonly Dictionary<Vector2Int, FragmentData> placed = new(); // 설치된 칸
     private readonly List<GameObject> trayViews = new();                  // items와 같은 순서
@@ -29,9 +33,54 @@ public class T_Inventory : MonoBehaviour
         if (grid == null) grid = FindAnyObjectByType<CircleGrid>();
     }
 
-    void Start()
+    // static 이벤트라 Domain Reload를 꺼도 구독이 남지 않게 꼭 해제
+    void OnEnable() => FragmentData.Activated += Flash;
+    void OnDisable() => FragmentData.Activated -= Flash;
+
+    // 능력이 발동한 조각의 격자판 칸을 잠깐 하얗게 + 크게
+    void Flash(FragmentData data)
     {
-        grid.gameObject.SetActive(false); // 인벤토리를 열 때만 보임
+        var cells = CellsOf(data);
+        if (cells.Count > 0) StartCoroutine(FlashRoutine(cells, data));
+    }
+
+    IEnumerator FlashRoutine(List<Vector2Int> cells, FragmentData data)
+    {
+        for (float t = 0f; t < flashDuration; t += Time.deltaTime)
+        {
+            float k = 1f - t / flashDuration; // 1 → 0 으로 줄어듦
+            SetFlash(cells, data, Color.Lerp(data.color, Color.white, k), Mathf.Lerp(1f, flashScale, k));
+            yield return null;
+        }
+        SetFlash(cells, data, data.color, 1f); // 원래대로
+    }
+
+    void SetFlash(List<Vector2Int> cells, FragmentData data, Color color, float scale)
+    {
+        foreach (var c in cells)
+        {
+            // 반짝이는 도중 제거됐으면 건드리지 않음 (빈 칸 색이 덮어써지지 않게)
+            if (!placed.TryGetValue(c, out var d) || d != data || !grid.TryGetCellView(c, out var view)) continue;
+            view.color = color;
+            view.transform.localScale = Vector3.one * (grid.cellSize * scale);
+        }
+    }
+
+    List<Vector2Int> CellsOf(FragmentData data) =>
+        placed.Where(kv => kv.Value == data).Select(kv => kv.Key).ToList();
+
+    // 격자판에서 조각을 빼서 인벤토리 목록으로 되돌림
+    void Remove(FragmentData data)
+    {
+        foreach (var c in CellsOf(data))
+        {
+            placed.Remove(c);
+            if (!grid.TryGetCellView(c, out var view)) continue;
+            view.color = grid.cellPrefab.color; // 빈 칸 색
+            view.transform.localScale = Vector3.one * grid.cellSize;
+        }
+        items.Add(data);
+        RefreshTray();
     }
 
     public void Add(FragmentData data)
@@ -48,12 +97,12 @@ public class T_Inventory : MonoBehaviour
         Vector2 mouse = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         if (selected >= 0) DragSelected(mouse);
         else if (Input.GetMouseButtonDown(0)) Select(PickTrayItem(mouse));
+        else if (Input.GetMouseButtonDown(1) && placed.TryGetValue(grid.WorldToCell(mouse), out var data)) Remove(data);
     }
 
     void SetOpen(bool open)
     {
-        IsOpen = open;
-        grid.gameObject.SetActive(open);
+        IsOpen = open; // 격자판은 항상 보이고, 조각 목록과 설치만 열렸을 때 동작
         Select(-1);
     }
 
