@@ -16,11 +16,22 @@ public class Ball : MonoBehaviour
    private BallContext _ballContext;
 
    private Vector2 dir;
+   private FragmentData[] _fragments = Array.Empty<FragmentData>(); // 발사 시점에 격자판에 설치된 조각
 
-   public void Init(BallContext ctx,Vector2 dir)
+   public void Init(BallContext ctx,Vector2 dir, FragmentData[] fragments = null)
    {
       _ballContext = ctx;
       this.dir = dir.normalized;
+      if (fragments != null) _fragments = fragments;
+      Fire(BallEventType.Launch);
+   }
+
+   // 조각마다 trigger/condition 확인 후 능력 발동
+   private void Fire(BallEventType evt)
+   {
+      foreach (var f in _fragments)
+         if (f.TryActivate(evt, _ballContext))
+            Debug.Log($"[Fragment] {f.displayName} 발동 ({evt}) → damage {_ballContext.damage}");
    }
 
    private void Update()
@@ -47,8 +58,13 @@ public class Ball : MonoBehaviour
          pos += dir * travel;
          distance -= travel;
          
-         if(hit.transform.TryGetComponent(out T_Enemy e))
-            e.GetDamage(1);
+         _ballContext.target = hit.transform.GetComponent<T_Enemy>(); // 적이 아니면 null
+         if (_ballContext.target != null)
+         {
+            _ballContext.enemyBounceCnt += 1;
+            Fire(BallEventType.HitEnemy);
+            _ballContext.target.GetDamage(_ballContext.damage);
+         }
 
          // 남은 튕김 횟수가 없으면 벽에 닿은 위치에서 소멸
          if (_ballContext.leftBounceCnt <= 0)
@@ -70,10 +86,12 @@ public class Ball : MonoBehaviour
       dir = Vector2.Reflect(dir, wallNormal).normalized;
       _ballContext.curBounceCnt += 1;
       _ballContext.leftBounceCnt -= 1;
+      Fire(BallEventType.Bounce);
    }
 
    private void Die()
    {
+      Fire(BallEventType.BallDestroyed);
       Destroy(gameObject);
    }
 

@@ -21,7 +21,8 @@ MonoBehaviour:
   - {x: 0, y: 0}
   - {x: 0, y: 0}
   - {x: 0, y: 0}
-  trigger: 3
+  trigger: 4
   conditions: []
   effects:
-  - {fileID: 11400000, guid: 6ae8203ce79f3714cbec5342c1207bc8, type: 2}
+  - {fileID: 11400000, guid: 6648ea168a67d1448b0eba9c6fa664ad, type: 2}
+  rarity: 0

@@ -11,6 +11,7 @@ public class BallContext
     public int gimicBounceCnt = 0;  //특수 오브젝트 튕김 횟수
     public float ballSpeed = 1.0f;  //공 속도
     public float distance = 0;      //지나온 거리
+    public int damage = 1;
 
     public T_Enemy target; //이번에 맞은 적 없으면 NULL , 후에 튕길 수 있는 오브젝트 클래스로 받을 예정
 

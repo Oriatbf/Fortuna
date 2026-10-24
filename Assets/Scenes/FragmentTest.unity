@@ -694,6 +694,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::T_Player
   speed: 10
   ballPrefab: {fileID: 8952157446825805273, guid: 794d8f2b53957dd4eb3f3cccd5f1e07f, type: 3}
+  aimLine: {fileID: 0}
+  aimSegments: 3
+  lastSegmentScale: 0.1
+  aimMaxDistance: 50
+  fragmentTemplate: {fileID: 11400000, guid: 43071d530ea648e47a8359e5da710790, type: 2}
+  fragmentCellCount: 4
+  fragmentSpawnPos: {x: 0, y: 0}
+  fragmentSpawnSpread: 3
+  fragmentScale: 0.3
+  cellAppearDelay: 0.08
+  pickupRadius: 0.5
+  inventory: {fileID: 0}
 --- !u!1 &1378298222
 GameObject:
   m_ObjectHideFlags: 0

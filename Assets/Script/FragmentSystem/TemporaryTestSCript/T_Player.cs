@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -14,9 +16,25 @@ public class T_Player : MonoBehaviour
 
     private readonly Vector3[] _aimPoints = new Vector3[16];
 
+    [Header("조각 생성 테스트 (Space)")]
+    [SerializeField] private FragmentData fragmentTemplate;      // Ability/Test 같은 SO. trigger/condition/effect를 가져옴
+    [SerializeField] private int fragmentCellCount = 4;          // GetCell에 넘길 칸 수 (1~9)
+    [SerializeField] private Vector2 fragmentSpawnPos = Vector2.zero;
+    [SerializeField] private float fragmentSpawnSpread = 3f;     // 생성 위치 랜덤 반경
+    [SerializeField] private float fragmentScale = 0.3f;         // 필드 조각 크기 (격자판 칸 크기와 같게)
+    [SerializeField] private float cellAppearDelay = 0.08f;      // 칸이 하나씩 나오는 간격
+    [SerializeField] private float pickupRadius = 0.5f;          // 이 거리 안에 들어가면 먹음
+
+    [SerializeField] private T_Inventory inventory;              // 비우면 자동 추가
+
+    private readonly List<(GameObject view, FragmentData data)> _fieldFragments = new();
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        if (inventory == null && !TryGetComponent(out inventory))
+            inventory = gameObject.AddComponent<T_Inventory>();
+
         if (aimLine == null)
         {
             aimLine = gameObject.AddComponent<LineRenderer>();
@@ -29,6 +47,10 @@ public class T_Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // 인벤토리가 열려 있으면 이동/발사 막음 (클릭은 조각 설치에 씀)
+        aimLine.enabled = !inventory.IsOpen;
+        if (inventory.IsOpen) return;
+
         float moveX = Input.GetAxis("Horizontal");
         float moveY = Input.GetAxis("Vertical");
         Vector2 moveDir = new Vector2(moveX, moveY).normalized;
@@ -36,6 +58,12 @@ public class T_Player : MonoBehaviour
         transform.Translate(moveDir.x * speed * Time.deltaTime,  moveDir.y * speed * Time.deltaTime,0);
 
         DrawAimLine();
+        PickupFragments();
+
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            SpawnFragment();
+        }
 
         if (Input.GetMouseButtonDown(0))
         {
@@ -76,10 +104,51 @@ public class T_Player : MonoBehaviour
         for (int i = 0; i < count; i++) aimLine.SetPosition(i, _aimPoints[i]);
     }
 
+    void SpawnFragment()
+    {
+        // SO 원본을 바꾸면 에셋이 수정되므로 복제해서 모양/색만 덮어씀
+        var data = fragmentTemplate != null ? Instantiate(fragmentTemplate) : ScriptableObject.CreateInstance<FragmentData>();
+        data.cells = Cell.GetCell(fragmentCellCount);
+        if (data.color.a <= 0f) data.color = Random.ColorHSV(0f, 1f, 0.6f, 0.9f, 0.8f, 1f); // SO에 색이 없으면 랜덤
+        if (string.IsNullOrEmpty(data.displayName)) data.displayName = $"Fragment_{data.cells.Length}";
+
+        var view = new GameObject(data.displayName);
+        view.transform.position = fragmentSpawnPos + Random.insideUnitCircle * fragmentSpawnSpread;
+        view.transform.localScale = Vector3.one * fragmentScale;
+        _fieldFragments.Add((view, data));
+        StartCoroutine(BuildFragment(view, data));
+    }
+
+    IEnumerator BuildFragment(GameObject view, FragmentData data)
+    {
+        const float step = 1.05f; // 칸 사이 간격
+        foreach (var c in data.cells) // GetCell이 지나간 순서대로 나옴
+        {
+            if (view == null) yield break; // 다 나오기 전에 먹힘
+            var cell = Instantiate(inventory.CellPrefab, view.transform);
+            // 3x3의 가운데 칸이 조각 중심, y는 CircleGrid처럼 아래로 증가
+            cell.transform.localPosition = new Vector3(c.x - 1, -(c.y - 1), 0f) * step;
+            cell.color = data.color;
+            yield return new WaitForSeconds(cellAppearDelay);
+        }
+    }
+
+    void PickupFragments()
+    {
+        for (int i = _fieldFragments.Count - 1; i >= 0; i--)
+        {
+            var (view, data) = _fieldFragments[i];
+            if (Vector2.Distance(transform.position, view.transform.position) > pickupRadius) continue;
+            inventory.Add(data);
+            Destroy(view);
+            _fieldFragments.RemoveAt(i);
+        }
+    }
+
     void Shoot()
     {
         var ball = Instantiate(ballPrefab, transform.position, Quaternion.identity);
-        ball.Init(new BallContext(5), AimDir());
+        ball.Init(new BallContext(5), AimDir(), inventory.PlacedFragments);
 
     }
 }

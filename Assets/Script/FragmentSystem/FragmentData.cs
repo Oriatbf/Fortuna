@@ -12,37 +12,47 @@ public class FragmentData : ScriptableObject {
     public BallEventType trigger;
     public Condition[] conditions;   // 모두 만족해야 발동, 비어 있으면 항상 발동
     public FragmentEffect[] effects;
+    public Rarity rarity;            // effect 세기 (stacksByRarity 인덱스)
+
+    // 이벤트가 trigger와 같고 condition을 모두 만족하면 effect 발동
+    public bool TryActivate(BallEventType evt, BallContext ctx)
+    {
+        if (evt != trigger) return false;
+        // 빈 슬롯(None)은 무시
+        if (conditions != null && !conditions.All(c => c == null || c.Check(ctx))) return false;
+        if (effects != null)
+            foreach (var effect in effects)
+                if (effect != null) effect.Apply(ctx, rarity);
+        return true;
+    }
 }
 
 public static class Cell
 {
     public static Vector2Int[] GetCell(int cnt)
     {
-        int maxWidth = 3;
-        HashSet<Vector2Int> cells = new HashSet<Vector2Int>();
-        int x = Random.Range(0, maxWidth);
-        int y = Random.Range(0, maxWidth);
-        cells.Add(new Vector2Int(x, y));
-        List<Vector2Int> points = new List<Vector2Int>();
-        points.Add(new Vector2Int(x,y));
-        while(cells.Count != cnt)
+        const int maxWidth = 3;
+        cnt = Mathf.Clamp(cnt, 1, maxWidth * maxWidth); // 범위 밖이면 무한 루프라 제한
+
+        var start = new Vector2Int(Random.Range(0, maxWidth), Random.Range(0, maxWidth));
+        var cells = new HashSet<Vector2Int> { start };
+        var path = new Stack<Vector2Int>(); // 지나온 길 (막히면 되돌아가기용)
+        path.Push(start);
+
+        while (cells.Count < cnt)
         {
-            Vector2Int[] dirs = RandomDir();
-            bool flag = false;
-            for (int i = 0; i < dirs.Length; i++)
+            Vector2Int cur = path.Peek();
+            bool moved = false;
+            foreach (var d in RandomDir())
             {
-                if(x+dirs[i].x < 0 || x+dirs[i].x >= maxWidth)continue;
-                if(y+dirs[i].y < 0 || y+dirs[i].y >= maxWidth)continue;
-                Vector2Int target = dirs[i] + new Vector2Int(x,y);
-                points.Add(target);
-                cells.Add(target);
-                flag = true;
+                Vector2Int next = cur + d;
+                if (next.x < 0 || next.x >= maxWidth || next.y < 0 || next.y >= maxWidth) continue;
+                if (!cells.Add(next)) continue; // 이미 방문한 칸은 건너뜀
+                path.Push(next);
+                moved = true;
                 break;
             }
-            if(!flag) points.RemoveAt(points.Count - 1);
-            x = points[^1].x;
-            y = points[^1].y;
-            
+            if (!moved) path.Pop(); // 사방이 막히면 이전 칸으로 되돌아감
         }
 
         return cells.ToArray();
