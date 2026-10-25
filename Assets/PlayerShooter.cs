@@ -7,7 +7,7 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField] private float spawnOffset = 0.6f;     // 플레이어 중심에서 얼마나 떨어진 곳에서 발사할지
 
     [Header("차징 설정")]
-    [SerializeField] private float maxChargeTime = 5f;     // 최대 차징 시간(초)
+    [SerializeField] private float maxChargeTime = 2f;     // 최대 차징 시간(초)
     [SerializeField] private float minSpeed = 10f;          // 클릭만 했을 때(차징 0초) 속도
     [SerializeField] private float maxSpeed = 80f;         // 3초 이상 눌렀을 때 속도
 
