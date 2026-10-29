@@ -1,0 +1,20 @@
+using UnityEngine;
+
+// 상태이상 설정값 (화상/독/얼음마다 에셋 하나).
+// 남은 시간/스택 같은 실행 중 값은 여기 두지 말고 StatusInstance에 둔다 (SO는 모든 적이 공유).
+public abstract class StatusEffect : ScriptableObject
+{
+    public string displayName;          // 로그/디버프 UI 표시용
+    public Sprite icon;                 // 적 아래 디버프 UI 아이콘 (비우면 이름 첫 글자로 표시)
+    public Color color = Color.white;   // 틱 데미지 숫자 색 (아이콘 없을 때 글자 색)
+    public float duration = 3f;
+    public float tickInterval = 1f;   // 0이면 틱 없음 (얼음처럼)
+    public int maxStacks = 5;
+
+    // 걸려 있는 동안 적 이동속도 배율 (StatusHolder.SpeedMultiplier에서 곱해짐)
+    public virtual float SpeedMultiplier => 1f;
+
+    public virtual void OnApply(T_Enemy target, StatusInstance s) { }
+    public virtual void OnTick(T_Enemy target, StatusInstance s) { }
+    public virtual void OnExpire(T_Enemy target, StatusInstance s) { }
+}
