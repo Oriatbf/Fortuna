@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using System.Linq;
 
 public enum RoomType { None, Start, Combat, Shop, Event, End }
@@ -8,10 +9,10 @@ public class Room
 {
     public Vector2Int position;
     public RoomType type;
-    public float width;
-    public float height;
+    public int width;
+    public int height;
 
-    public Room(Vector2Int pos, RoomType type, float w, float h)
+    public Room(Vector2Int pos, RoomType type, int w, int h)
     {
         this.position = pos;
         this.type = type;
@@ -22,7 +23,6 @@ public class Room
 
 public class MapGenerator : MonoBehaviour
 {
-  
     [Header("Stage Settings")]
     public int currentStage = 1;
     public int maxStage = 3;
@@ -31,23 +31,26 @@ public class MapGenerator : MonoBehaviour
     public int minRooms = 7;
     public int maxRooms = 10;
     
-    [Header("Room Size")]
-    public float baseWidth = 34f;     
-    public float baseHeight = 16f;    
-    public float widthVariation = 10f; 
-    public float heightVariation = 5f; 
+    [Header("Room Size (Tile Count)")]
+    public int baseWidth = 34;     
+    public int baseHeight = 16;    
+    public int widthVariation = 10; 
+    public int heightVariation = 5; 
     
     [Header("Grid & Corridor")]
-    public float gridOffset = 48f;    
-    public float corridorThickness = 8f; 
+    public int gridOffset = 60;    
+    public int corridorThickness = 10; 
 
-    [Header("Prefabs")]
-    public GameObject roomPrefab;     
-    public GameObject corridorPrefab; 
+    [Header("Tilemap Settings")]
+    public Tilemap floorTilemap; 
+    public TileBase floorTile; 
     
     private Dictionary<Vector2Int, Room> rooms = new Dictionary<Vector2Int, Room>();
     private Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
-    private List<GameObject> spawnedObjects = new List<GameObject>(); 
+
+    private List<Vector3Int> tilePositions = new List<Vector3Int>();
+    private List<TileBase> tileBases = new List<TileBase>();
+        private List<Color> tileColors = new List<Color>(); 
 
     void Start()
     {
@@ -61,21 +64,23 @@ public class MapGenerator : MonoBehaviour
             if (currentStage < maxStage)
             {
                 currentStage++;
-                Debug.Log($"[{currentStage} 스테이지] 맵을 새로 생성합니다!");
                 GenerateStage();
             }
             else
             {
-                Debug.Log("🎉 1챕터(3스테이지) 올 클리어! 테스트 종료.");
+                Debug.Log("🎉 1챕터 올 클리어!");
             }
         }
     }
 
     public void GenerateStage()
     {
-        foreach (GameObject obj in spawnedObjects) Destroy(obj);
-        spawnedObjects.Clear(); 
+        if (floorTilemap != null) floorTilemap.ClearAllTiles(); 
         rooms.Clear();
+        
+        tilePositions.Clear();
+        tileBases.Clear();
+        tileColors.Clear();
 
         int targetRoomCount = Random.Range(minRooms, maxRooms + 1);
 
@@ -91,7 +96,7 @@ public class MapGenerator : MonoBehaviour
 
             if (!rooms.ContainsKey(newRoomPos))
             {
-                Vector2 size = GetRandomRoomSize();
+                Vector2Int size = GetRandomRoomSize();
                 rooms.Add(newRoomPos, new Room(newRoomPos, RoomType.Combat, size.x, size.y));
                 currentRooms.Add(newRoomPos);
             }
@@ -108,14 +113,25 @@ public class MapGenerator : MonoBehaviour
             }
         }
 
-        InstantiateRoomsAndCorridors();
+        DrawMapOnTilemap();
+
+        if (tilePositions.Count > 0)
+        {
+            floorTilemap.SetTiles(tilePositions.ToArray(), tileBases.ToArray());
+
+            for (int i = 0; i < tilePositions.Count; i++)
+            {
+                floorTilemap.SetTileFlags(tilePositions[i], TileFlags.None);
+                floorTilemap.SetColor(tilePositions[i], tileColors[i]);
+            }
+        }
     }
 
-    private Vector2 GetRandomRoomSize()
+    private Vector2Int GetRandomRoomSize()
     {
-        float w = baseWidth + Random.Range(-widthVariation, widthVariation + 1);
-        float h = baseHeight + Random.Range(-heightVariation, heightVariation + 1);
-        return new Vector2(w, h);
+        int w = baseWidth + Random.Range(-widthVariation, widthVariation + 1);
+        int h = baseHeight + Random.Range(-heightVariation, heightVariation + 1);
+        return new Vector2Int(w, h);
     }
 
     private void AssignSpecialRooms(Vector2Int startPos)
@@ -183,74 +199,90 @@ public class MapGenerator : MonoBehaviour
         }
     }
 
-    private void InstantiateRoomsAndCorridors()
+    private void DrawMapOnTilemap()
     {
+        if (floorTilemap == null || floorTile == null) return;
+
         foreach (var kvp in rooms)
         {
             Room room = kvp.Value;
             Vector2Int pos = room.position;
             
-            Vector3 roomCenterPos = new Vector3(pos.x * gridOffset, pos.y * gridOffset, 0);
-            
-            GameObject spawnedRoom = Instantiate(roomPrefab, roomCenterPos, Quaternion.identity, this.transform);
-            spawnedRoom.transform.localScale = new Vector3(room.width, room.height, 1);
-            
-            SpriteRenderer sr = spawnedRoom.GetComponent<SpriteRenderer>();
-            if (sr != null)
+            int startX = Mathf.RoundToInt((pos.x * gridOffset) - (room.width / 2f));
+            int startY = Mathf.RoundToInt((pos.y * gridOffset) - (room.height / 2f));
+
+            Color roomColor = Color.white; 
+            switch (room.type)
             {
-                switch (room.type)
+                case RoomType.Start: roomColor = new Color(0.6f, 1f, 0.6f); break; // 연한 초록
+                case RoomType.Combat: roomColor = Color.white; break;              // 원본 색상 (흰색)
+                case RoomType.Shop: roomColor = new Color(1f, 0.9f, 0.5f); break;  // 연한 노랑
+                case RoomType.Event: roomColor = new Color(0.9f, 0.6f, 1f); break; // 연한 보라
+                case RoomType.End: roomColor = new Color(1f, 0.6f, 0.6f); break;   // 연한 빨강
+            }
+
+            for (int x = 0; x < room.width; x++)
+            {
+                for (int y = 0; y < room.height; y++)
                 {
-                    case RoomType.Start: sr.color = Color.green; break;
-                    case RoomType.Combat: sr.color = Color.white; break;
-                    case RoomType.Shop: sr.color = Color.yellow; break;
-                    case RoomType.Event: sr.color = Color.magenta; break;
-                    case RoomType.End: sr.color = Color.red; break;
+                    Vector3Int tilePos = new Vector3Int(startX + x, startY + y, 0);
+                    tilePositions.Add(tilePos);
+                    tileBases.Add(floorTile);
+                    
+                    tileColors.Add(roomColor); 
                 }
             }
-            spawnedObjects.Add(spawnedRoom);
 
             if (rooms.ContainsKey(pos + Vector2Int.right))
-            {
-                CreateCorridor(room, rooms[pos + Vector2Int.right], Vector2Int.right);
-            }
+                DrawCorridorOnTilemap(room, rooms[pos + Vector2Int.right], Vector2Int.right);
             if (rooms.ContainsKey(pos + Vector2Int.up))
-            {
-                CreateCorridor(room, rooms[pos + Vector2Int.up], Vector2Int.up);
-            }
+                DrawCorridorOnTilemap(room, rooms[pos + Vector2Int.up], Vector2Int.up);
         }
     }
 
-    private void CreateCorridor(Room roomA, Room roomB, Vector2Int dir)
+    private void DrawCorridorOnTilemap(Room roomA, Room roomB, Vector2Int dir)
     {
-        Vector3 posA = new Vector3(roomA.position.x * gridOffset, roomA.position.y * gridOffset, 0);
-        Vector3 posB = new Vector3(roomB.position.x * gridOffset, roomB.position.y * gridOffset, 0);
+        int roomA_StartX = Mathf.RoundToInt((roomA.position.x * gridOffset) - (roomA.width / 2f));
+        int roomA_StartY = Mathf.RoundToInt((roomA.position.y * gridOffset) - (roomA.height / 2f));
+        int roomB_StartX = Mathf.RoundToInt((roomB.position.x * gridOffset) - (roomB.width / 2f));
+        int roomB_StartY = Mathf.RoundToInt((roomB.position.y * gridOffset) - (roomB.height / 2f));
 
-        Vector3 corridorPos = Vector3.zero;
-        Vector3 corridorScale = Vector3.one;
-
-        if (dir == Vector2Int.right)
+        if (dir == Vector2Int.right) 
         {
-            float edgeA = posA.x + (roomA.width / 2f);
-            float edgeB = posB.x - (roomB.width / 2f);
-            float length = edgeB - edgeA;
+            int startX = roomA_StartX + roomA.width; 
+            int endX = roomB_StartX;                 
+            int startY = Mathf.RoundToInt((roomA.position.y * gridOffset) - (corridorThickness / 2f));
 
-            corridorPos = new Vector3(edgeA + (length / 2f), posA.y, 0);
-            corridorScale = new Vector3(length, corridorThickness, 1); 
+            for (int x = startX; x < endX; x++)
+            {
+                for (int y = 0; y < corridorThickness; y++)
+                {
+                    Vector3Int tilePos = new Vector3Int(x, startY + y, 0);
+                    tilePositions.Add(tilePos);
+                    tileBases.Add(floorTile);
+                    
+                    tileColors.Add(Color.gray); 
+                }
+            }
         }
-        else if (dir == Vector2Int.up)
+        else if (dir == Vector2Int.up) 
         {
-            float edgeA = posA.y + (roomA.height / 2f);
-            float edgeB = posB.y - (roomB.height / 2f);
-            float length = edgeB - edgeA;
+            int startY = roomA_StartY + roomA.height; 
+            int endY = roomB_StartY;                  
+            int startX = Mathf.RoundToInt((roomA.position.x * gridOffset) - (corridorThickness / 2f));
 
-            corridorPos = new Vector3(posA.x, edgeA + (length / 2f), 0);
-            corridorScale = new Vector3(corridorThickness, length, 1); 
+            for (int y = startY; y < endY; y++)
+            {
+                for (int x = 0; x < corridorThickness; x++)
+                {
+                    Vector3Int tilePos = new Vector3Int(startX + x, y, 0);
+                    tilePositions.Add(tilePos);
+                    tileBases.Add(floorTile);
+                    
+                    tileColors.Add(Color.gray); 
+                }
+            }
         }
-
-        GameObject corridor = Instantiate(corridorPrefab, corridorPos, Quaternion.identity, this.transform);
-        corridor.transform.localScale = corridorScale;
-        corridor.GetComponent<SpriteRenderer>().color = Color.gray; 
-        spawnedObjects.Add(corridor);
     }
 
     private int CountNeighbors(Vector2Int pos)
