@@ -285,14 +285,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2523b03fed9ac6142b6dc7bc2b0ca635, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapGenerator
+  currentStage: 1
+  maxStage: 3
   minRooms: 7
   maxRooms: 10
-  roomOffset: 18
-  startRoomPrefab: {fileID: 9100265495836503986, guid: 6953a84d3035a8c4381247bb39acf388, type: 3}
-  combatRoomPrefab: {fileID: 580080487585343861, guid: 3fa6ac799870c344c9a860e313a78988, type: 3}
-  shopRoomPrefab: {fileID: 7652512906097483865, guid: 455e01c9f8d470c419d8ee2e359631a1, type: 3}
-  eventRoomPrefab: {fileID: 4146491840862080280, guid: 5d718a255f513ef439ec13e1caccf519, type: 3}
-  endRoomPrefab: {fileID: 3390560783271518130, guid: cbb7df009a7e59c44889a72af1dac8c1, type: 3}
+  baseWidth: 34
+  baseHeight: 16
+  widthVariation: 10
+  heightVariation: 5
+  gridOffset: 48
+  corridorThickness: 8
+  roomPrefab: {fileID: 7825837801050571010, guid: 5715353ba1b332a45b17c5aaa45060c2, type: 3}
+  corridorPrefab: {fileID: 7825837801050571010, guid: 5715353ba1b332a45b17c5aaa45060c2, type: 3}
 --- !u!4 &2058983557
 Transform:
   m_ObjectHideFlags: 0
