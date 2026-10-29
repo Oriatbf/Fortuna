@@ -13,6 +13,8 @@ public class T_Player : MonoBehaviour
     [SerializeField] private int aimSegments = 3;           // 표시할 직선 개수
     [SerializeField] private float lastSegmentScale = 0.1f; // 마지막 직선 길이 배율
     [SerializeField] private float aimMaxDistance = 50f;    // 벽이 없을 때 최대 길이
+    [Tooltip("켜면 풀 차징일 때만, 끄면 차징 중일 때 항상 경로 표시")]
+    [SerializeField] private bool aimOnlyAtFullCharge = false;
 
     private readonly Vector3[] _aimPoints = new Vector3[16];
 
@@ -65,11 +67,11 @@ public class T_Player : MonoBehaviour
     void Update()
     {
         // 인벤토리가 열려 있으면 이동/발사 막음 (클릭은 조각 설치에 씀)
-        aimLine.enabled = !inventory.IsOpen;
         if (inventory.IsOpen)
         {
             _charging = false; // 열려 있는 동안 버튼을 떼면 놓치니까 차징 취소
             _chargeBar.SetActive(false);
+            aimLine.enabled = false;
             return;
         }
 
@@ -83,7 +85,6 @@ public class T_Player : MonoBehaviour
         MoveBlocked(new Vector2(delta.x, 0f));
         MoveBlocked(new Vector2(0f, delta.y));
 
-        DrawAimLine();
         PickupFragments();
 
         if (Input.GetKeyDown(KeyCode.Space))
@@ -92,6 +93,10 @@ public class T_Player : MonoBehaviour
         }
 
         UpdateCharge();
+
+        // 조준 경로는 차징 중에만 (옵션: 풀 차징일 때만)
+        aimLine.enabled = _charging && (!aimOnlyAtFullCharge || _charge >= 1f);
+        if (aimLine.enabled) DrawAimLine();
     }
 
     void UpdateCharge()

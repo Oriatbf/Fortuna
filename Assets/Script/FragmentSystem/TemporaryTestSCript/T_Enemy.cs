@@ -8,32 +8,53 @@ public class T_Enemy : MonoBehaviour
     [SerializeField] private float damageTextRise = 1f;     // 떠오르는 거리
     [SerializeField] private Color damageTextColor = Color.red;
 
-    public void GetDamage(int damage)
+    private StatusHolder _status;
+
+    // 걸린 상태이상 목록 (없으면 자동으로 붙임)
+    public StatusHolder Status
     {
-        ShowDamageText(damage);
+        get
+        {
+            if (_status == null && !TryGetComponent(out _status))
+                _status = gameObject.AddComponent<StatusHolder>();
+            return _status;
+        }
     }
 
-    // ponytail: 기본 TextMesh 사용. TMP Essentials 임포트 후 폰트 퀄리티 필요하면 TextMeshPro로 교체
-    void ShowDamageText(int damage)
+    // color를 주면 그 색으로 숫자 표시 (화상/독 틱 데미지 구분용)
+    public void GetDamage(int damage, Color? color = null)
     {
-        var go = new GameObject("DamageText");
-        go.transform.position = transform.position + Vector3.up * damageTextHeight;
+        ShowDamageText(damage, color ?? damageTextColor);
+    }
+
+    void ShowDamageText(int damage, Color color)
+    {
+        var text = CreateText("DamageText", transform.position + Vector3.up * damageTextHeight, color);
+        text.text = damage.ToString();
+
+        Destroy(text.gameObject, damageTextDuration); // 적이 먼저 사라져도 텍스트는 정리됨
+        StartCoroutine(FloatUp(text.transform, text));
+    }
+
+    // 월드에 뜨는 글자 (데미지 숫자, 디버프 UI 공용)
+    // ponytail: 기본 TextMesh 사용. TMP Essentials 임포트 후 폰트 퀄리티 필요하면 TextMeshPro로 교체
+    public static TextMesh CreateText(string name, Vector3 position, Color color)
+    {
+        var go = new GameObject(name);
+        go.transform.position = position;
 
         var text = go.AddComponent<TextMesh>();
-        text.text = damage.ToString();
         text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.fontSize = 64;
         text.characterSize = 0.05f;
         text.anchor = TextAnchor.MiddleCenter;
         text.alignment = TextAlignment.Center;
-        text.color = damageTextColor;
+        text.color = color;
 
         var mr = go.GetComponent<MeshRenderer>();
         mr.material = text.font.material;
         mr.sortingOrder = 100; // 스프라이트 위에 그리기
-
-        Destroy(go, damageTextDuration); // 적이 먼저 사라져도 텍스트는 정리됨
-        StartCoroutine(FloatUp(go.transform, text));
+        return text;
     }
 
     IEnumerator FloatUp(Transform t, TextMesh text)
