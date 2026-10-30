@@ -66,8 +66,8 @@ public class T_Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        // 인벤토리가 열려 있으면 이동/발사 막음 (클릭은 조각 설치에 씀)
-        if (inventory.IsOpen)
+        // 인벤토리/디버그 콘솔이 열려 있으면 이동/발사 막음 (클릭은 조각 설치, 키보드는 명령어 입력에 씀)
+        if (inventory.IsOpen || T_DebugConsole.IsOpen)
         {
             _charging = false; // 열려 있는 동안 버튼을 떼면 놓치니까 차징 취소
             _chargeBar.SetActive(false);
@@ -192,11 +192,7 @@ public class T_Player : MonoBehaviour
 
     void SpawnFragment()
     {
-        // SO 원본을 바꾸면 에셋이 수정되므로 복제해서 모양/색만 덮어씀
-        var data = fragmentTemplate != null ? Instantiate(fragmentTemplate) : ScriptableObject.CreateInstance<FragmentData>();
-        data.cells = Cell.GetCell(fragmentCellCount);
-        if (data.color.a <= 0f) data.color = Random.ColorHSV(0f, 1f, 0.6f, 0.9f, 0.8f, 1f); // SO에 색이 없으면 랜덤
-        if (string.IsNullOrEmpty(data.displayName)) data.displayName = $"Fragment_{data.cells.Length}";
+        var data = FragmentData.CreateFrom(fragmentTemplate, fragmentCellCount);
 
         var view = new GameObject(data.displayName);
         view.transform.position = fragmentSpawnPos + Random.insideUnitCircle * fragmentSpawnSpread;

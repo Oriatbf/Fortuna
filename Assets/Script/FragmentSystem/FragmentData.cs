@@ -16,6 +16,16 @@ public class FragmentData : ScriptableObject {
 
     public static event System.Action<FragmentData> Activated; // 능력 발동 알림 (격자판 반짝임 등)
 
+    // template(SO 원본)을 복제해서 모양/색만 새로 정한 조각. 원본 에셋은 안 바뀜
+    public static FragmentData CreateFrom(FragmentData template, int cellCount)
+    {
+        var data = template != null ? Instantiate(template) : CreateInstance<FragmentData>();
+        data.cells = Cell.GetCell(cellCount);
+        if (data.color.a <= 0f) data.color = Random.ColorHSV(0f, 1f, 0.6f, 0.9f, 0.8f, 1f); // SO에 색이 없으면 랜덤
+        if (string.IsNullOrEmpty(data.displayName)) data.displayName = $"Fragment_{data.cells.Length}";
+        return data;
+    }
+
     // 이벤트가 trigger와 같고 condition을 모두 만족하면 effect 발동
     public bool TryActivate(BallEventType evt, BallContext ctx)
     {

@@ -91,6 +91,7 @@ public class T_Inventory : MonoBehaviour
 
     void Update()
     {
+        if (T_DebugConsole.IsOpen) return; // 명령어에 i를 쳐도 인벤토리가 안 열리게
         if (Input.GetKeyDown(KeyCode.I)) SetOpen(!IsOpen);
         if (!IsOpen) return;
 
