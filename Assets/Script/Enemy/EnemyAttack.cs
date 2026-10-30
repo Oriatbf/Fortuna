@@ -29,7 +29,7 @@ public class EnemyAttack : MonoBehaviour
         }
     }
 
-    // Scene 창에서 공격 범위를 빨간 원으로 보여줌 (Enemy를 선택했을 때만 보임)
+    // Scene 창에서 공격 범위를 빨간 원으로 보여줌
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;
