@@ -41,16 +41,24 @@ public class MapGenerator : MonoBehaviour
     public int gridOffset = 60;    
     public int corridorThickness = 10; 
 
-    [Header("Tilemap Settings")]
+    [Header("Tilemap Settings (Floor)")] 
     public Tilemap floorTilemap; 
     public TileBase floorTile; 
+
+    [Header("Tilemap Settings (Wall)")]
+    public Tilemap wallTilemap; 
+    public TileBase wallTile; 
     
     private Dictionary<Vector2Int, Room> rooms = new Dictionary<Vector2Int, Room>();
     private Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
 
-    private List<Vector3Int> tilePositions = new List<Vector3Int>();
-    private List<TileBase> tileBases = new List<TileBase>();
-        private List<Color> tileColors = new List<Color>(); 
+    private List<Vector3Int> floorPositions = new List<Vector3Int>();
+    private List<TileBase> floorBases = new List<TileBase>();
+    private List<Color> floorColors = new List<Color>();
+
+    private HashSet<Vector3Int> floorPositionsSet = new HashSet<Vector3Int>(); 
+    private List<Vector3Int> wallPositions = new List<Vector3Int>();
+    private List<TileBase> wallBases = new List<TileBase>();
 
     void Start()
     {
@@ -66,21 +74,22 @@ public class MapGenerator : MonoBehaviour
                 currentStage++;
                 GenerateStage();
             }
-            else
-            {
-                Debug.Log("🎉 1챕터 올 클리어!");
-            }
         }
     }
 
     public void GenerateStage()
     {
         if (floorTilemap != null) floorTilemap.ClearAllTiles(); 
-        rooms.Clear();
+        if (wallTilemap != null) wallTilemap.ClearAllTiles();
         
-        tilePositions.Clear();
-        tileBases.Clear();
-        tileColors.Clear();
+        rooms.Clear();
+        floorPositions.Clear();
+        floorBases.Clear();
+        floorColors.Clear();
+        floorPositionsSet.Clear(); 
+
+        wallPositions.Clear();     
+        wallBases.Clear();
 
         int targetRoomCount = Random.Range(minRooms, maxRooms + 1);
 
@@ -115,15 +124,22 @@ public class MapGenerator : MonoBehaviour
 
         DrawMapOnTilemap();
 
-        if (tilePositions.Count > 0)
-        {
-            floorTilemap.SetTiles(tilePositions.ToArray(), tileBases.ToArray());
+        GenerateWalls();
 
-            for (int i = 0; i < tilePositions.Count; i++)
+        if (floorPositions.Count > 0)
+        {
+            floorTilemap.SetTiles(floorPositions.ToArray(), floorBases.ToArray());
+
+            for (int i = 0; i < floorPositions.Count; i++)
             {
-                floorTilemap.SetTileFlags(tilePositions[i], TileFlags.None);
-                floorTilemap.SetColor(tilePositions[i], tileColors[i]);
+                floorTilemap.SetTileFlags(floorPositions[i], TileFlags.None);
+                floorTilemap.SetColor(floorPositions[i], floorColors[i]);
             }
+        }
+
+        if (wallPositions.Count > 0 && wallTilemap != null)
+        {
+            wallTilemap.SetTiles(wallPositions.ToArray(), wallBases.ToArray());
         }
     }
 
@@ -214,11 +230,11 @@ public class MapGenerator : MonoBehaviour
             Color roomColor = Color.white; 
             switch (room.type)
             {
-                case RoomType.Start: roomColor = new Color(0.6f, 1f, 0.6f); break; // 연한 초록
-                case RoomType.Combat: roomColor = Color.white; break;              // 원본 색상 (흰색)
-                case RoomType.Shop: roomColor = new Color(1f, 0.9f, 0.5f); break;  // 연한 노랑
-                case RoomType.Event: roomColor = new Color(0.9f, 0.6f, 1f); break; // 연한 보라
-                case RoomType.End: roomColor = new Color(1f, 0.6f, 0.6f); break;   // 연한 빨강
+                case RoomType.Start: roomColor = new Color(0.6f, 1f, 0.6f); break; 
+                case RoomType.Combat: roomColor = Color.white; break;              
+                case RoomType.Shop: roomColor = new Color(1f, 0.9f, 0.5f); break;  
+                case RoomType.Event: roomColor = new Color(0.9f, 0.6f, 1f); break; 
+                case RoomType.End: roomColor = new Color(1f, 0.6f, 0.6f); break;   
             }
 
             for (int x = 0; x < room.width; x++)
@@ -226,10 +242,11 @@ public class MapGenerator : MonoBehaviour
                 for (int y = 0; y < room.height; y++)
                 {
                     Vector3Int tilePos = new Vector3Int(startX + x, startY + y, 0);
-                    tilePositions.Add(tilePos);
-                    tileBases.Add(floorTile);
+                    floorPositions.Add(tilePos);
+                    floorBases.Add(floorTile);
+                    floorColors.Add(roomColor); 
                     
-                    tileColors.Add(roomColor); 
+                    floorPositionsSet.Add(tilePos);
                 }
             }
 
@@ -258,10 +275,11 @@ public class MapGenerator : MonoBehaviour
                 for (int y = 0; y < corridorThickness; y++)
                 {
                     Vector3Int tilePos = new Vector3Int(x, startY + y, 0);
-                    tilePositions.Add(tilePos);
-                    tileBases.Add(floorTile);
+                    floorPositions.Add(tilePos);
+                    floorBases.Add(floorTile);
+                    floorColors.Add(Color.gray); 
                     
-                    tileColors.Add(Color.gray); 
+                    floorPositionsSet.Add(tilePos); 
                 }
             }
         }
@@ -276,10 +294,40 @@ public class MapGenerator : MonoBehaviour
                 for (int x = 0; x < corridorThickness; x++)
                 {
                     Vector3Int tilePos = new Vector3Int(startX + x, y, 0);
-                    tilePositions.Add(tilePos);
-                    tileBases.Add(floorTile);
+                    floorPositions.Add(tilePos);
+                    floorBases.Add(floorTile);
+                    floorColors.Add(Color.gray); 
                     
-                    tileColors.Add(Color.gray); 
+                    floorPositionsSet.Add(tilePos); 
+                }
+            }
+        }
+    }
+
+    private void GenerateWalls()
+    {
+        if (wallTile == null) return;
+
+        Vector3Int[] wallCheckDirections = new Vector3Int[]
+        {
+            Vector3Int.up, Vector3Int.down, Vector3Int.left, Vector3Int.right,
+            new Vector3Int(-1, 1, 0), new Vector3Int(1, 1, 0),
+            new Vector3Int(-1, -1, 0), new Vector3Int(1, -1, 0)
+        };
+
+        HashSet<Vector3Int> wallPositionsSet = new HashSet<Vector3Int>();
+
+        foreach (Vector3Int floorPos in floorPositionsSet)
+        {
+            foreach (Vector3Int dir in wallCheckDirections)
+            {
+                Vector3Int neighborPos = floorPos + dir;
+
+                if (!floorPositionsSet.Contains(neighborPos) && !wallPositionsSet.Contains(neighborPos))
+                {
+                    wallPositionsSet.Add(neighborPos);
+                    wallPositions.Add(neighborPos);
+                    wallBases.Add(wallTile);
                 }
             }
         }
