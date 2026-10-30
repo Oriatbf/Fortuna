@@ -1,0 +1,35 @@
+using System;
+using UnityEngine;
+
+public class PlayerHealth : MonoBehaviour
+{
+    [SerializeField] private int maxHealth = 8;   // 최대 체력
+
+    public int MaxHealth => maxHealth;
+    public int CurrentHealth { get; private set; }
+
+    // 체력이 바뀐 것을 알려주는 신호
+    public event Action OnHealthChanged;
+
+    private void Awake()
+    {
+        CurrentHealth = maxHealth;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (CurrentHealth <= 0) return;   // 이미 죽었으면 무시
+
+        CurrentHealth = CurrentHealth - damage;
+        Debug.Log($"플레이어 체력: {CurrentHealth} / {maxHealth}");
+        OnHealthChanged?.Invoke();
+
+        if (CurrentHealth == 0) Die();
+    }
+
+    private void Die()
+    {
+        Debug.Log("플레이어 사망");
+        Destroy(gameObject);
+    }
+}

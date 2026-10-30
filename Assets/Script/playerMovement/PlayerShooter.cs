@@ -11,6 +11,10 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField] private float minSpeed = 10f;          // 클릭만 했을 때(차징 0초) 속도
     [SerializeField] private float maxSpeed = 80f;         // 3초 이상 눌렀을 때 속도
 
+    [Header("데미지 설정")]
+    [SerializeField] private int minDamage = 1;
+    [SerializeField] private int maxDamage = 5;
+
     private Camera cam;
     private bool isCharging;
     private float chargeStartTime;
@@ -36,16 +40,17 @@ public class PlayerShooter : MonoBehaviour
             chargeStartTime = Time.time;
         }
 
-        // 버튼을 떼면 누른 시간에 비례한 속도로 발사
+        // 버튼을 떼면 누른 시간에 비례한 속도와 데미지로 발사
         if (mouse.leftButton.wasReleasedThisFrame && isCharging)
         {
             float speed = Mathf.Lerp(minSpeed, maxSpeed, ChargeRatio);
-            Shoot(mouse.position.ReadValue(), speed);
+            int damage = Mathf.RoundToInt(Mathf.Lerp(minDamage, maxDamage, ChargeRatio));
+            Shoot(mouse.position.ReadValue(), speed, damage);
             isCharging = false;
         }
     }
 
-    private void Shoot(Vector2 screenPos, float speed)
+    private void Shoot(Vector2 screenPos, float speed, int damage)
     {
         // 마우스 화면 좌표 -> 월드 좌표
         Vector3 mouseWorld = cam.ScreenToWorldPoint(screenPos);
@@ -57,6 +62,6 @@ public class PlayerShooter : MonoBehaviour
 
         Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
         Projectile p = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
-        p.Launch(dir, speed);
+        p.Launch(dir, speed, damage);
     }
 }
