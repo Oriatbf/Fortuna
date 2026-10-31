@@ -10,6 +10,7 @@ public class Projectile : MonoBehaviour
     private float speed;            // 발사 시 PlayerShooter가 정해준 속도
     private Vector2 lastVelocity;   // 충돌 직전 속도 (반사 계산용)
     private int bounceCount;
+    private int damage;             // 데미지
 
     private void Awake()
     {
@@ -22,9 +23,10 @@ public class Projectile : MonoBehaviour
         rb.sharedMaterial = new PhysicsMaterial2D { friction = 0f, bounciness = 0f };
     }
 
-    public void Launch(Vector2 direction, float launchSpeed)
+    public void Launch(Vector2 direction, float launchSpeed, int launchDamage)
     {
         speed = launchSpeed;
+        damage = launchDamage;
         rb.linearVelocity = direction.normalized * speed;
         lastVelocity = rb.linearVelocity;
         Destroy(gameObject, lifetime);
@@ -38,6 +40,15 @@ public class Projectile : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        // 적에게 맞았다면 데미지를 준 다음 튕기지 않고 사라짐
+        EnemyHealth enemy = collision.collider.GetComponent<EnemyHealth>();
+        if (enemy != null)
+        {
+            enemy.TakeDamage(damage);
+            Destroy(gameObject);
+            return;
+        }
+
         // 이미 최대 횟수만큼 튕겼다면 사라짐
         if (bounceCount >= maxBounces)
         {
