@@ -1,5 +1,10 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Serialization;
+
+
+[RequireComponent(typeof(StatusHolder))]    //StatusHolder가 없을 시 항상 붙이기
 
 public class T_Enemy : MonoBehaviour
 {
@@ -8,17 +13,11 @@ public class T_Enemy : MonoBehaviour
     [SerializeField] private float damageTextRise = 1f;     // 떠오르는 거리
     [SerializeField] private Color damageTextColor = Color.red;
 
-    private StatusHolder _status;
+    public StatusHolder status;
 
-    // 걸린 상태이상 목록 (없으면 자동으로 붙임)
-    public StatusHolder Status
+    private void Awake()
     {
-        get
-        {
-            if (_status == null && !TryGetComponent(out _status))
-                _status = gameObject.AddComponent<StatusHolder>();
-            return _status;
-        }
+        status = GetComponent<StatusHolder>();
     }
 
     // color를 주면 그 색으로 숫자 표시 (화상/독 틱 데미지 구분용)

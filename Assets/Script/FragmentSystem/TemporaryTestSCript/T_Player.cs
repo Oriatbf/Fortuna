@@ -18,18 +18,7 @@ public class T_Player : MonoBehaviour
 
     private readonly Vector3[] _aimPoints = new Vector3[16];
 
-    [Header("조각 생성 테스트 (Space)")]
-    [SerializeField] private FragmentData fragmentTemplate;      // Ability/Test 같은 SO. trigger/condition/effect를 가져옴
-    [SerializeField] private int fragmentCellCount = 4;          // GetCell에 넘길 칸 수 (1~9)
-    [SerializeField] private Vector2 fragmentSpawnPos = Vector2.zero;
-    [SerializeField] private float fragmentSpawnSpread = 3f;     // 생성 위치 랜덤 반경
-    [SerializeField] private float fragmentScale = 0.3f;         // 필드 조각 크기 (격자판 칸 크기와 같게)
-    [SerializeField] private float cellAppearDelay = 0.08f;      // 칸이 하나씩 나오는 간격
-    [SerializeField] private float pickupRadius = 0.5f;          // 이 거리 안에 들어가면 먹음
-
-    [SerializeField] private T_Inventory inventory;              // 비우면 자동 추가
-
-    private readonly List<(GameObject view, FragmentData data)> _fieldFragments = new();
+    // 조각 생성(Space)/먹기는 FragmentSpawnManager, 인벤토리는 InventoryManager가 담당
 
     private BoxCollider2D _collider; // 벽 충돌 판정용 (Ball의 wallMask를 같이 씀)
 
@@ -49,9 +38,6 @@ public class T_Player : MonoBehaviour
     {
         _collider = GetComponent<BoxCollider2D>();
 
-        if (inventory == null && !TryGetComponent(out inventory))
-            inventory = gameObject.AddComponent<T_Inventory>();
-
         if (aimLine == null)
         {
             aimLine = gameObject.AddComponent<LineRenderer>();
@@ -67,7 +53,7 @@ public class T_Player : MonoBehaviour
     void Update()
     {
         // 인벤토리/디버그 콘솔이 열려 있으면 이동/발사 막음 (클릭은 조각 설치, 키보드는 명령어 입력에 씀)
-        if (inventory.IsOpen || T_DebugConsole.IsOpen)
+        if (InventoryManager.Inst.IsOpen || T_DebugConsole.IsOpen)
         {
             _charging = false; // 열려 있는 동안 버튼을 떼면 놓치니까 차징 취소
             _chargeBar.SetActive(false);
@@ -84,13 +70,6 @@ public class T_Player : MonoBehaviour
         Vector2 delta = moveDir * (speed * Time.deltaTime);
         MoveBlocked(new Vector2(delta.x, 0f));
         MoveBlocked(new Vector2(0f, delta.y));
-
-        PickupFragments();
-
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            SpawnFragment();
-        }
 
         UpdateCharge();
 
@@ -131,12 +110,12 @@ public class T_Player : MonoBehaviour
         _chargeBar.transform.SetParent(transform, false);
         _chargeBar.transform.localPosition = chargeBarOffset;
 
-        var background = Instantiate(inventory.CellPrefab, _chargeBar.transform);
+        var background = Instantiate(InventoryManager.Inst.CellPrefab, _chargeBar.transform);
         background.transform.localScale = new Vector3(chargeBarSize.x, chargeBarSize.y, 1f);
         background.color = new Color(0f, 0f, 0f, 0.6f);
         background.sortingOrder = 100;
 
-        _chargeFill = Instantiate(inventory.CellPrefab, _chargeBar.transform);
+        _chargeFill = Instantiate(InventoryManager.Inst.CellPrefab, _chargeBar.transform);
         _chargeFill.sortingOrder = 101;
 
         _chargeBar.SetActive(false);
@@ -190,47 +169,10 @@ public class T_Player : MonoBehaviour
         for (int i = 0; i < count; i++) aimLine.SetPosition(i, _aimPoints[i]);
     }
 
-    void SpawnFragment()
-    {
-        var data = FragmentData.CreateFrom(fragmentTemplate, fragmentCellCount);
-
-        var view = new GameObject(data.displayName);
-        view.transform.position = fragmentSpawnPos + Random.insideUnitCircle * fragmentSpawnSpread;
-        view.transform.localScale = Vector3.one * fragmentScale;
-        _fieldFragments.Add((view, data));
-        StartCoroutine(BuildFragment(view, data));
-    }
-
-    IEnumerator BuildFragment(GameObject view, FragmentData data)
-    {
-        const float step = 1.05f; // 칸 사이 간격
-        foreach (var c in data.cells) // GetCell이 지나간 순서대로 나옴
-        {
-            if (view == null) yield break; // 다 나오기 전에 먹힘
-            var cell = Instantiate(inventory.CellPrefab, view.transform);
-            // 3x3의 가운데 칸이 조각 중심, y는 CircleGrid처럼 아래로 증가
-            cell.transform.localPosition = new Vector3(c.x - 1, -(c.y - 1), 0f) * step;
-            cell.color = data.color;
-            yield return new WaitForSeconds(cellAppearDelay);
-        }
-    }
-
-    void PickupFragments()
-    {
-        for (int i = _fieldFragments.Count - 1; i >= 0; i--)
-        {
-            var (view, data) = _fieldFragments[i];
-            if (Vector2.Distance(transform.position, view.transform.position) > pickupRadius) continue;
-            inventory.Add(data);
-            Destroy(view);
-            _fieldFragments.RemoveAt(i);
-        }
-    }
-
     void Shoot()
     {
         var ball = Instantiate(ballPrefab, transform.position, Quaternion.identity);
-        ball.Init(new BallContext(5), AimDir(), inventory.PlacedFragments);
+        ball.Init(new BallContext(5), AimDir(), InventoryManager.Inst.PlacedFragments);
 
     }
 }

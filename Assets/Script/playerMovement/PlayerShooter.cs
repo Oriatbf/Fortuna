@@ -3,7 +3,8 @@ using UnityEngine.InputSystem;
 
 public class PlayerShooter : MonoBehaviour
 {
-    [SerializeField] private Projectile projectilePrefab;
+    [SerializeField] private Ball ballPrefab;              // Ball 스크립트가 붙은 프리팹 (TemporaryTestSCript/Ball.prefab)
+    [SerializeField] private int bounceCount = 5;          // 사라지기 전까지 튕기는 횟수
     [SerializeField] private float spawnOffset = 0.6f;     // 플레이어 중심에서 얼마나 떨어진 곳에서 발사할지
 
     [Header("차징 설정")]
@@ -18,6 +19,7 @@ public class PlayerShooter : MonoBehaviour
     private Camera cam;
     private bool isCharging;
     private float chargeStartTime;
+    private InventoryManager inventory; // 씬에 있으면 격자판에 설치된 조각 능력을 공에 넘김
 
     // 현재 차징 정도 (0 ~ 1). 나중에 게이지 UI를 만들 때 쓸 수 있음
     public float ChargeRatio =>
@@ -26,6 +28,12 @@ public class PlayerShooter : MonoBehaviour
     private void Awake()
     {
         cam = Camera.main;
+    }
+
+    private void Start()
+    {
+        // Inst는 없으면 에러 로그를 남겨서 직접 찾음 (조각 시스템이 없는 씬에서도 발사는 되게)
+        inventory = FindAnyObjectByType<InventoryManager>();
     }
 
     private void Update()
@@ -61,7 +69,8 @@ public class PlayerShooter : MonoBehaviour
         if (dir == Vector2.zero) return;
 
         Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
-        Projectile p = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
-        p.Launch(dir, speed, damage);
+        Ball ball = Instantiate(ballPrefab, spawnPos, Quaternion.identity);
+        var ctx = new BallContext(bounceCount) { damage = damage }; // 차징 데미지를 공의 기본 데미지로
+        ball.Init(ctx, dir, inventory != null ? inventory.PlacedFragments : null, speed);
     }
 }

@@ -4,11 +4,11 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// I키로 여닫는 인벤토리. 먹은 조각 목록을 보여주고 (격자판은 항상 보임),
+/// 인벤토리 매니저 (InventoryManager.Inst로 접근). I키로 여닫는 인벤토리. 먹은 조각 목록을 보여주고 (격자판은 항상 보임),
 /// 조각을 클릭 → 격자판 위에서 클릭하면 설치한다. 우클릭은 선택 취소.
 /// 선택 중이 아닐 때 격자판의 조각을 우클릭하면 제거되어 목록으로 돌아온다.
 /// </summary>
-public class T_Inventory : MonoBehaviour
+public class InventoryManager : Singleton<InventoryManager>
 {
     [SerializeField] private CircleGrid grid; // 비우면 씬에서 찾음
     [SerializeField] private int itemsPerRow = 6;

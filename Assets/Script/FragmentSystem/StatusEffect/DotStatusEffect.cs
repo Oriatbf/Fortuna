@@ -7,6 +7,6 @@ public class DotStatusEffect : StatusEffect
     public int damagePerStack = 1;
 
     // 데미지 숫자는 StatusEffect.color (화상 주황, 독 초록 등)
-    public override void OnTick(T_Enemy target, StatusInstance s) =>
-        target.GetDamage(damagePerStack * s.stacks, color);
+    public override void OnTick(EnemyHealth target, StatusInstance s) =>
+        target.TakeDamage(damagePerStack * s.stacks, color);
 }

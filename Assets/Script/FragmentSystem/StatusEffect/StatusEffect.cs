@@ -14,7 +14,7 @@ public abstract class StatusEffect : ScriptableObject
     // 걸려 있는 동안 적 이동속도 배율 (StatusHolder.SpeedMultiplier에서 곱해짐)
     public virtual float SpeedMultiplier => 1f;
 
-    public virtual void OnApply(T_Enemy target, StatusInstance s) { }
-    public virtual void OnTick(T_Enemy target, StatusInstance s) { }
-    public virtual void OnExpire(T_Enemy target, StatusInstance s) { }
+    public virtual void OnApply(EnemyHealth target, StatusInstance s) { }
+    public virtual void OnTick(EnemyHealth target, StatusInstance s) { }
+    public virtual void OnExpire(EnemyHealth target, StatusInstance s) { }
 }

@@ -81,8 +81,8 @@ public class T_DebugConsole : MonoBehaviour
         int count = args.Length > 1 && int.TryParse(args[1], out var c) ? Mathf.Clamp(c, 1, 50) : 1;
         int cells = args.Length > 2 && int.TryParse(args[2], out var n) ? Mathf.Clamp(n, 1, 9) : 4;
 
-        var inventory = FindAnyObjectByType<T_Inventory>();
-        if (inventory == null) { Print("인벤토리가 없음 (플레이어가 씬에 있어야 함)"); return; }
+        var inventory = FindAnyObjectByType<InventoryManager>(); // Inst는 없으면 에러 로그라 여기선 직접 찾음
+        if (inventory == null) { Print("InventoryManager가 없음 (씬에 FragmentManager 오브젝트가 있어야 함)"); return; }
 
         for (int i = 0; i < count; i++) inventory.Add(FragmentData.CreateFrom(template, cells));
         Print($"{template.name} x{count} ({cells}칸) → 인벤토리. I로 열어서 설치");

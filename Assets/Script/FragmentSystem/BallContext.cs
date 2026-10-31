@@ -13,7 +13,7 @@ public class BallContext
     public float distance = 0;      //지나온 거리
     public int damage = 1;
 
-    public T_Enemy target; //이번에 맞은 적 없으면 NULL , 후에 튕길 수 있는 오브젝트 클래스로 받을 예정
+    public EnemyHealth target; //이번에 맞은 적 없으면 NULL , 후에 튕길 수 있는 오브젝트 클래스로 받을 예정
 
     
     public BallContext(int bounceCnt)

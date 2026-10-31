@@ -9,7 +9,7 @@ public class StatusHolder : MonoBehaviour
 {
     // ponytail: 적마다 Update. 적이 수백 마리면 전역 매니저가 Tick(dt)를 부르게 바꾸면 됨
     private readonly List<StatusInstance> statuses = new();
-    private T_Enemy enemy;
+    private EnemyHealth enemy;
 
     [SerializeField] private float uiOffset = 0.8f;  // 디버프 UI를 적 아래로 띄우는 거리
     [SerializeField] private float iconSize = 0.35f; // 아이콘 한 변 크기 (월드 단위, 스프라이트 해상도와 무관)
@@ -25,7 +25,7 @@ public class StatusHolder : MonoBehaviour
 
     void Awake()
     {
-        enemy = GetComponent<T_Enemy>();
+        enemy = GetComponent<EnemyHealth>();
         // 적의 자식으로 두지 않음: 적이 회전/스케일돼도 아이콘은 똑바로
         uiRoot = new GameObject("StatusUI").transform;
     }
