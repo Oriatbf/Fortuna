@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed6245cb7ae59d44ab1deee6d572e75e, type: 3}
-  m_Name: Test
+  m_Name: Posion
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
-  displayName: test1
+  displayName: "\uB3C5"
   description: This is Test
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 21300000, guid: 01c41f83501cc1940b437b1a2f563474, type: 3}
@@ -24,5 +24,5 @@ MonoBehaviour:
   trigger: 0
   conditions: []
   effects:
-  - {fileID: 11400000, guid: 3ffb98f851a08d840b2382f331709642, type: 2}
+  - {fileID: 11400000, guid: ca422c862a6b10e4daac16dfd5eb3267, type: 2}
   rarity: 0
