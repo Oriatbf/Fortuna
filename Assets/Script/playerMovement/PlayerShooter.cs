@@ -3,6 +3,8 @@ using UnityEngine.InputSystem;
 
 public class PlayerShooter : MonoBehaviour
 {
+
+   // [SerializeField] private Projectile projectilePrefab;
     [SerializeField] private Ball ballPrefab;              // Ball 스크립트가 붙은 프리팹 (TemporaryTestSCript/Ball.prefab)
     [SerializeField] private int bounceCount = 5;          // 사라지기 전까지 튕기는 횟수
     [SerializeField] private float spawnOffset = 0.6f;     // 플레이어 중심에서 얼마나 떨어진 곳에서 발사할지
