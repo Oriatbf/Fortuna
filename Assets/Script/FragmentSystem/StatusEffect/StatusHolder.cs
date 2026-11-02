@@ -45,9 +45,11 @@ public class StatusHolder : MonoBehaviour
         }
 
         // 남은 시간 비율만큼 배경 높이 (다시 걸려서 지속시간이 갱신되면 다시 꽉 참)
+        // 독(stackIsDuration)은 시간 대신 남은 스택 / 최대 스택
         foreach (var (s, fill) in timerFills)
         {
-            float ratio = s.def.duration > 0f ? Mathf.Clamp01(s.remaining / s.def.duration) : 1f;
+            float ratio = s.def.stackIsDuration ? Mathf.Clamp01((float)s.stacks / Mathf.Max(1, s.def.maxStacks))
+                : s.def.duration > 0f ? Mathf.Clamp01(s.remaining / s.def.duration) : 1f;
             fill.localScale = new Vector3(iconSize, iconSize * ratio, 1f);
         }
     }
@@ -142,15 +144,20 @@ public class StatusHolder : MonoBehaviour
             {
                 s.tickTimer += dt;
                 // if가 아니라 while: 프레임이 끊겨도 틱이 빠지지 않음
-                while (s.tickTimer >= s.def.tickInterval)
+                while (s.tickTimer >= s.def.tickInterval && s.stacks > 0)
                 {
                     s.tickTimer -= s.def.tickInterval;
                     s.def.OnTick(enemy, s);
+                    if (!s.def.stackIsDuration) continue;
+                    s.stacks--; // 독: 데미지를 준 뒤 스택 1 감소
+                    uiDirty = true;
                 }
             }
 
+            // 화상: 시간이 다 되면 끝 / 독: 스택이 0이 되면 끝
             s.remaining -= dt;
-            if (s.remaining > 0f) continue;
+            bool expired = s.def.stackIsDuration ? s.stacks <= 0 : s.remaining <= 0f;
+            if (!expired) continue;
             statuses.RemoveAt(i);
             s.def.OnExpire(enemy, s);
             uiDirty = true;
