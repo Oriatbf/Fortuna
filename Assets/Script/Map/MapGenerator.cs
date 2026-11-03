@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 using System.Linq;
 
 public enum RoomType { None, Start, Combat, Shop, Event, End }
@@ -9,15 +8,11 @@ public class Room
 {
     public Vector2Int position;
     public RoomType type;
-    public int width;
-    public int height;
 
-    public Room(Vector2Int pos, RoomType type, int w, int h)
+    public Room(Vector2Int pos, RoomType type)
     {
         this.position = pos;
         this.type = type;
-        this.width = w;
-        this.height = h;
     }
 }
 
@@ -31,51 +26,30 @@ public class MapGenerator : MonoBehaviour
     public int minRooms = 7;
     public int maxRooms = 10;
     
-    [Header("Room Size (Tile Count)")]
-    public int baseWidth = 34;     
-    public int baseHeight = 16;    
-    public int widthVariation = 10; 
-    public int heightVariation = 5; 
-    
-    [Header("Grid & Corridor")]
-    public int gridOffsetX = 48;  
-    public int gridOffsetY = 30;  
-    public int corridorThickness = 6; 
+    [Header("Grid Offset (방 사이의 간격)")]
+    public float gridOffsetX = 40f;  
+    public float gridOffsetY = 30f;  
 
-    [Header("Tilemap Settings (Floor by Room Type)")]
-    public Tilemap floorTilemap; 
-    public TileBase[] startRoomTiles;
-    public TileBase[] combatRoomTiles;
-    public TileBase[] shopRoomTiles;
-    public TileBase[] eventRoomTiles;
-    public TileBase[] endRoomTiles;
-    public TileBase[] corridorTiles; 
+    // ★ 타일맵 대신 프리팹(GameObject) 배열을 받도록 변경
+    [Header("Room Prefabs")]
+    public GameObject[] startRoomPrefabs;
+    public GameObject[] combatRoomPrefabs; // 동그라미, 세모 등 다양한 전투방 프리팹들
+    public GameObject[] shopRoomPrefabs;
+    public GameObject[] eventRoomPrefabs;
+    public GameObject[] endRoomPrefabs;
 
-    // ★ 수정됨: 정확히 8개의 벽 타일 슬롯
-    [Header("Tilemap Settings (Wall 8-Slice)")]
-    public Tilemap wallTilemap;
-    public TileBase wallTopLeft;      // 1. 왼쪽 위 코너
-    public TileBase wallMiddleLeft;   // 2. 왼쪽 중간 직선
-    public TileBase wallBottomLeft;   // 3. 왼쪽 아래 코너
-    public TileBase wallTopRight;     // 4. 오른쪽 위 코너
-    public TileBase wallMiddleRight;  // 5. 오른쪽 중간 직선
-    public TileBase wallBottomRight;  // 6. 오른쪽 아래 코너
-    public TileBase wallTopCenter;    // 7. 위쪽 가운데 (가로 직선 상단)
-    public TileBase wallBottomCenter; // 8. 아래쪽 가운데 (가로 직선 하단)
-    
-    [Header("Color Settings")]
-    public Color globalTint = new Color(0.6f, 0.6f, 0.6f); 
+    [Header("Corridor Prefabs (통로)")]
+    public GameObject horizontalCorridorPrefab; // 가로 통로 프리팹
+    public GameObject verticalCorridorPrefab;   // 세로 통로 프리팹
+
+    [Header("Hierarchy")]
+    public Transform mapParent; // 생성된 맵을 깔끔하게 담아둘 빈 오브젝트
 
     private Dictionary<Vector2Int, Room> rooms = new Dictionary<Vector2Int, Room>();
     private Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
-
-    private List<Vector3Int> floorPositions = new List<Vector3Int>();
-    private List<TileBase> floorBases = new List<TileBase>();
-    private List<Color> floorColors = new List<Color>();
-
-    private HashSet<Vector3Int> floorPositionsSet = new HashSet<Vector3Int>();
-    private List<Vector3Int> wallPositions = new List<Vector3Int>();
-    private List<TileBase> wallBases = new List<TileBase>();
+    
+    // 맵을 새로 만들 때 이전 방들을 지우기 위한 리스트
+    private List<GameObject> spawnedRooms = new List<GameObject>(); 
 
     void Start()
     {
@@ -96,21 +70,18 @@ public class MapGenerator : MonoBehaviour
 
     public void GenerateStage()
     {
-        if (floorTilemap != null) floorTilemap.ClearAllTiles(); 
-        if (wallTilemap != null) wallTilemap.ClearAllTiles(); 
-        
+        // 1. 기존 맵 삭제
+        foreach (GameObject obj in spawnedRooms)
+        {
+            Destroy(obj);
+        }
+        spawnedRooms.Clear();
         rooms.Clear();
-        floorPositions.Clear();
-        floorBases.Clear();
-        floorColors.Clear();
-        floorPositionsSet.Clear(); 
-        wallPositions.Clear();     
-        wallBases.Clear();
 
+        // 2. 방 배치 논리 알고리즘 (기존과 동일하게 완벽한 로직 유지)
         int targetRoomCount = Random.Range(minRooms, maxRooms + 1);
-
         Vector2Int startPos = Vector2Int.zero;
-        rooms.Add(startPos, new Room(startPos, RoomType.Start, baseWidth, baseHeight));
+        rooms.Add(startPos, new Room(startPos, RoomType.Start));
         List<Vector2Int> currentRooms = new List<Vector2Int> { startPos };
 
         while (rooms.Count < targetRoomCount)
@@ -121,52 +92,15 @@ public class MapGenerator : MonoBehaviour
 
             if (!rooms.ContainsKey(newRoomPos))
             {
-                Vector2Int size = GetRandomRoomSize();
-                rooms.Add(newRoomPos, new Room(newRoomPos, RoomType.Combat, size.x, size.y));
+                rooms.Add(newRoomPos, new Room(newRoomPos, RoomType.Combat));
                 currentRooms.Add(newRoomPos);
             }
         }
 
         AssignSpecialRooms(startPos);
 
-        foreach (var kvp in rooms)
-        {
-            if (kvp.Value.type != RoomType.Combat)
-            {
-                kvp.Value.width = baseWidth;
-                kvp.Value.height = baseHeight;
-            }
-        }
-
-        DrawMapOnTilemap();
-        GenerateWalls();
-
-        if (floorPositions.Count > 0)
-        {
-            floorTilemap.SetTiles(floorPositions.ToArray(), floorBases.ToArray());
-            for (int i = 0; i < floorPositions.Count; i++)
-            {
-                floorTilemap.SetTileFlags(floorPositions[i], TileFlags.None);
-                floorTilemap.SetColor(floorPositions[i], globalTint);
-            }
-        }
-
-        if (wallPositions.Count > 0 && wallTilemap != null)
-        {
-            wallTilemap.SetTiles(wallPositions.ToArray(), wallBases.ToArray());
-            for (int i = 0; i < wallPositions.Count; i++)
-            {
-                wallTilemap.SetTileFlags(wallPositions[i], TileFlags.None);
-                wallTilemap.SetColor(wallPositions[i], globalTint);
-            }
-        }
-    }
-
-    private Vector2Int GetRandomRoomSize()
-    {
-        int w = baseWidth + Random.Range(-widthVariation, widthVariation + 1);
-        int h = baseHeight + Random.Range(-heightVariation, heightVariation + 1);
-        return new Vector2Int(w, h);
+        // 3. 결정된 위치에 프리팹 생성!
+        InstantiateRooms();
     }
 
     private void AssignSpecialRooms(Vector2Int startPos)
@@ -178,41 +112,28 @@ public class MapGenerator : MonoBehaviour
             if (pos == startPos) continue;
             float distanceToStart = Vector2Int.Distance(startPos, pos);
             if (distanceToStart <= 1.0f) continue; 
+            
+            // 이웃 방이 1개뿐인 막다른 길 찾기
             if (CountNeighbors(pos) == 1) deadEnds.Add(pos);
         }
 
+        // 보스방(End) 배치
         if (deadEnds.Count > 0)
         {
             Vector2Int endRoomPos = deadEnds.OrderByDescending(pos => Vector2Int.Distance(startPos, pos)).First();
             rooms[endRoomPos].type = RoomType.End;
             deadEnds.Remove(endRoomPos);
         }
-        else
-        {
-            var combatRooms = rooms.Where(r => r.Value.type == RoomType.Combat && Vector2Int.Distance(startPos, r.Key) > 1.0f).ToList();
-            if (combatRooms.Count > 0)
-            {
-                Vector2Int endRoomPos = combatRooms.OrderByDescending(r => Vector2Int.Distance(startPos, r.Key)).First().Key;
-                rooms[endRoomPos].type = RoomType.End;
-            }
-        }
 
+        // 상점방(Shop) 배치
         if (deadEnds.Count > 0)
         {
             Vector2Int shopPos = deadEnds[Random.Range(0, deadEnds.Count)];
             rooms[shopPos].type = RoomType.Shop;
             deadEnds.Remove(shopPos);
         }
-        else 
-        {
-            var combatRooms = rooms.Where(r => r.Value.type == RoomType.Combat && Vector2Int.Distance(startPos, r.Key) > 1.0f).Select(r => r.Key).ToList();
-            if (combatRooms.Count > 0)
-            {
-                Vector2Int shopPos = combatRooms[Random.Range(0, combatRooms.Count)];
-                rooms[shopPos].type = RoomType.Shop;
-            }
-        }
 
+        // 이벤트방(Event) 배치
         int eventRoomCount = Random.Range(1, 3);
         for (int i = 0; i < eventRoomCount; i++)
         {
@@ -222,185 +143,97 @@ public class MapGenerator : MonoBehaviour
                 rooms[eventPos].type = RoomType.Event;
                 deadEnds.Remove(eventPos);
             }
-            else
-            {
-                var combatRooms = rooms.Where(r => r.Value.type == RoomType.Combat && Vector2Int.Distance(startPos, r.Key) > 1.0f).Select(r => r.Key).ToList();
-                if (combatRooms.Count > 0)
-                {
-                    Vector2Int eventPos = combatRooms[Random.Range(0, combatRooms.Count)];
-                    rooms[eventPos].type = RoomType.Event;
-                }
-            }
         }
     }
 
-    private TileBase GetRandomTileFromArray(TileBase[] tileArray)
+    private void InstantiateRooms()
     {
-        if (tileArray == null || tileArray.Length == 0) return null;
-        return tileArray[Random.Range(0, tileArray.Length)];
-    }
-
-    private void DrawMapOnTilemap()
-    {
-        if (floorTilemap == null) return;
-
         foreach (var kvp in rooms)
         {
             Room room = kvp.Value;
-            Vector2Int pos = room.position;
             
-            int startX = Mathf.RoundToInt((pos.x * gridOffsetX) - (room.width / 2f));
-            int startY = Mathf.RoundToInt((pos.y * gridOffsetY) - (room.height / 2f));
+            // 방의 실제 월드 좌표 계산
+            Vector3 spawnPosition = new Vector3(room.position.x * gridOffsetX, room.position.y * gridOffsetY, 0);
 
-            for (int x = 0; x < room.width; x++)
+            // 방 타입에 맞는 랜덤 프리팹 가져오기
+            GameObject prefabToSpawn = GetRandomPrefab(room.type);
+
+            if (prefabToSpawn != null)
             {
-                for (int y = 0; y < room.height; y++)
-                {
-                    Vector3Int tilePos = new Vector3Int(startX + x, startY + y, 0);
-                    floorPositions.Add(tilePos);
-                    
-                    TileBase floorTileToPlace = null;
-                    switch (room.type)
-                    {
-                        case RoomType.Start: floorTileToPlace = GetRandomTileFromArray(startRoomTiles); break;
-                        case RoomType.Combat: floorTileToPlace = GetRandomTileFromArray(combatRoomTiles); break;
-                        case RoomType.Shop: floorTileToPlace = GetRandomTileFromArray(shopRoomTiles); break;
-                        case RoomType.Event: floorTileToPlace = GetRandomTileFromArray(eventRoomTiles); break;
-                        case RoomType.End: floorTileToPlace = GetRandomTileFromArray(endRoomTiles); break;
-                    }
-                    
-                    if (floorTileToPlace == null) floorTileToPlace = GetRandomTileFromArray(combatRoomTiles);
+                // 프리팹 생성
+                GameObject spawnedRoom = Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity, mapParent);
+                spawnedRooms.Add(spawnedRoom);
 
-                    floorBases.Add(floorTileToPlace);
-                    floorColors.Add(globalTint); 
-                    floorPositionsSet.Add(tilePos);
+                // =========================================================
+                // ★ 핵심 추가 로직: 이어진 방이 있다면 해당 방향의 가짜 벽을 비활성화(제거)합니다!
+                // =========================================================
+                if (rooms.ContainsKey(room.position + Vector2Int.up))
+                {
+                    Transform door = spawnedRoom.transform.Find("Door_Up");
+                    if (door != null) door.gameObject.SetActive(false); // 윗방이 있으니 윗문을 연다
+                }
+                
+                if (rooms.ContainsKey(room.position + Vector2Int.down))
+                {
+                    Transform door = spawnedRoom.transform.Find("Door_Down");
+                    if (door != null) door.gameObject.SetActive(false); // 아랫방이 있으니 아랫문을 연다
+                }
+
+                if (rooms.ContainsKey(room.position + Vector2Int.left))
+                {
+                    Transform door = spawnedRoom.transform.Find("Door_Left");
+                    if (door != null) door.gameObject.SetActive(false); // 왼쪽 방이 있으니 왼쪽 문을 연다
+                }
+
+                if (rooms.ContainsKey(room.position + Vector2Int.right))
+                {
+                    Transform door = spawnedRoom.transform.Find("Door_Right");
+                    if (door != null) door.gameObject.SetActive(false); // 오른쪽 방이 있으니 오른쪽 문을 연다
                 }
             }
 
-            if (rooms.ContainsKey(pos + Vector2Int.right))
-                DrawCorridorOnTilemap(room, rooms[pos + Vector2Int.right], Vector2Int.right);
-            if (rooms.ContainsKey(pos + Vector2Int.up))
-                DrawCorridorOnTilemap(room, rooms[pos + Vector2Int.up], Vector2Int.up);
-        }
-    }
-
-    private void DrawCorridorOnTilemap(Room roomA, Room roomB, Vector2Int dir)
-    {
-        int roomA_StartX = Mathf.RoundToInt((roomA.position.x * gridOffsetX) - (roomA.width / 2f));
-        int roomA_StartY = Mathf.RoundToInt((roomA.position.y * gridOffsetY) - (roomA.height / 2f));
-        int roomB_StartX = Mathf.RoundToInt((roomB.position.x * gridOffsetX) - (roomB.width / 2f));
-        int roomB_StartY = Mathf.RoundToInt((roomB.position.y * gridOffsetY) - (roomB.height / 2f));
-
-        if (dir == Vector2Int.right) 
-        {
-            int startX = roomA_StartX + roomA.width; 
-            int endX = roomB_StartX;                 
-            int startY = Mathf.RoundToInt((roomA.position.y * gridOffsetY) - (corridorThickness / 2f));
-
-            for (int x = startX; x < endX; x++)
+            // 통로 생성 (오른쪽과 위쪽에 방이 있다면 통로를 놓습니다)
+            if (rooms.ContainsKey(room.position + Vector2Int.right))
             {
-                for (int y = 0; y < corridorThickness; y++)
+                Vector3 corridorPos = spawnPosition + new Vector3(gridOffsetX / 2f, 0, 0);
+                if (horizontalCorridorPrefab != null)
                 {
-                    Vector3Int tilePos = new Vector3Int(x, startY + y, 0);
-                    floorPositions.Add(tilePos);
-                    
-                    TileBase corridorTileToPlace = GetRandomTileFromArray(corridorTiles);
-                    if (corridorTileToPlace == null) corridorTileToPlace = GetRandomTileFromArray(combatRoomTiles);
-
-                    floorBases.Add(corridorTileToPlace);
-                    floorColors.Add(globalTint); 
-                    floorPositionsSet.Add(tilePos); 
+                    GameObject spawnedCorridor = Instantiate(horizontalCorridorPrefab, corridorPos, Quaternion.identity, mapParent);
+                    spawnedRooms.Add(spawnedCorridor);
                 }
             }
-        }
-        else if (dir == Vector2Int.up) 
-        {
-            int startY = roomA_StartY + roomA.height; 
-            int endY = roomB_StartY;                  
-            int startX = Mathf.RoundToInt((roomA.position.x * gridOffsetX) - (corridorThickness / 2f));
-
-            for (int y = startY; y < endY; y++)
+            
+            if (rooms.ContainsKey(room.position + Vector2Int.up))
             {
-                for (int x = 0; x < corridorThickness; x++)
+                Vector3 corridorPos = spawnPosition + new Vector3(0, gridOffsetY / 2f, 0);
+                if (verticalCorridorPrefab != null)
                 {
-                    Vector3Int tilePos = new Vector3Int(startX + x, y, 0);
-                    floorPositions.Add(tilePos);
-                    
-                    TileBase corridorTileToPlace = GetRandomTileFromArray(corridorTiles);
-                    if (corridorTileToPlace == null) corridorTileToPlace = GetRandomTileFromArray(combatRoomTiles);
-
-                    floorBases.Add(corridorTileToPlace);
-                    floorColors.Add(globalTint); 
-                    floorPositionsSet.Add(tilePos); 
+                    GameObject spawnedCorridor = Instantiate(verticalCorridorPrefab, corridorPos, Quaternion.identity, mapParent);
+                    spawnedRooms.Add(spawnedCorridor);
                 }
             }
         }
     }
 
-    private void GenerateWalls()
+    private GameObject GetRandomPrefab(RoomType type)
     {
-        Vector3Int[] wallCheckDirections = new Vector3Int[]
+        GameObject[] targetArray = null;
+
+        switch (type)
         {
-            Vector3Int.up, Vector3Int.down, Vector3Int.left, Vector3Int.right,
-            new Vector3Int(-1, 1, 0), new Vector3Int(1, 1, 0),
-            new Vector3Int(-1, -1, 0), new Vector3Int(1, -1, 0)
-        };
-
-        HashSet<Vector3Int> wallPositionsSet = new HashSet<Vector3Int>();
-
-        foreach (Vector3Int floorPos in floorPositionsSet)
-        {
-            foreach (Vector3Int dir in wallCheckDirections)
-            {
-                Vector3Int neighborPos = floorPos + dir;
-
-                if (!floorPositionsSet.Contains(neighborPos) && !wallPositionsSet.Contains(neighborPos))
-                {
-                    wallPositionsSet.Add(neighborPos);
-                    wallPositions.Add(neighborPos);
-                }
-            }
+            case RoomType.Start: targetArray = startRoomPrefabs; break;
+            case RoomType.Combat: targetArray = combatRoomPrefabs; break;
+            case RoomType.Shop: targetArray = shopRoomPrefabs; break;
+            case RoomType.Event: targetArray = eventRoomPrefabs; break;
+            case RoomType.End: targetArray = endRoomPrefabs; break;
         }
 
-        foreach (Vector3Int pos in wallPositions)
+        if (targetArray != null && targetArray.Length > 0)
         {
-            TileBase selectedWallTile = GetWallTileForPosition(pos);
-            wallBases.Add(selectedWallTile);
+            return targetArray[Random.Range(0, targetArray.Length)];
         }
-    }
-
-    // 8개 타일 매핑 로직
-    private TileBase GetWallTileForPosition(Vector3Int pos)
-    {
-        bool n = floorPositionsSet.Contains(pos + Vector3Int.up);
-        bool s = floorPositionsSet.Contains(pos + Vector3Int.down);
-        bool e = floorPositionsSet.Contains(pos + Vector3Int.right);
-        bool w = floorPositionsSet.Contains(pos + Vector3Int.left);
-        bool ne = floorPositionsSet.Contains(pos + new Vector3Int(1, 1, 0));
-        bool nw = floorPositionsSet.Contains(pos + new Vector3Int(-1, 1, 0));
-        bool se = floorPositionsSet.Contains(pos + new Vector3Int(1, -1, 0));
-        bool sw = floorPositionsSet.Contains(pos + new Vector3Int(-1, -1, 0));
-
-        // 1. 코너 모서리 (바닥이 양방향에 있음)
-        if (s && e) return wallTopLeft;     
-        if (s && w) return wallTopRight;    
-        if (n && e) return wallBottomLeft;  
-        if (n && w) return wallBottomRight; 
-
-        // 2. 직선 벽 (바닥이 단방향에 있음)
-        if (s) return wallTopCenter;        // 바닥이 아래에 있음 -> 위쪽 직선 벽
-        if (n) return wallBottomCenter;     // 바닥이 위에 있음 -> 아래쪽 직선 벽
-        if (e) return wallMiddleLeft;       // 바닥이 오른쪽에 있음 -> 왼쪽 직선 벽
-        if (w) return wallMiddleRight;      // 바닥이 왼쪽에 있음 -> 오른쪽 직선 벽
-
-        // 3. 대각선 모서리 보정
-        if (se) return wallTopLeft;
-        if (sw) return wallTopRight;
-        if (ne) return wallBottomLeft;
-        if (nw) return wallBottomRight;
-
-        // 예외 상황 발생 시 기본 위쪽 직선 벽 반환
-        return wallTopCenter != null ? wallTopCenter : wallMiddleLeft;
+        
+        return null; // 배열이 비어있으면 null 반환
     }
 
     private int CountNeighbors(Vector2Int pos)
