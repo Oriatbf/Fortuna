@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: FreezeStatus
   m_EditorClassIdentifier: Assembly-CSharp::BurnStatus
   stacksByRarity: 01000000020000000300000004000000i
-  effect: {fileID: 11400000, guid: d856d84839df476d99eb325b6f3fd4a6, type: 2}
+  effect: {fileID: 11400000, guid: 1346a46bf5814512a4c24a85f4c591bf, type: 2}
