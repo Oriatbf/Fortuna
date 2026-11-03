@@ -48,7 +48,8 @@ public class StatusHolder : MonoBehaviour
         // 독(stackIsDuration)은 시간 대신 남은 스택 / 최대 스택
         foreach (var (s, fill) in timerFills)
         {
-            float ratio = s.def.stackIsDuration ? Mathf.Clamp01((float)s.stacks / Mathf.Max(1, s.def.maxStacks))
+            int fullStacks = s.def.unlimitedStacks ? s.peakStacks : s.def.maxStacks; // 무한이면 최대치가 없어서 최고 기록 기준
+            float ratio = s.def.stackIsDuration ? Mathf.Clamp01((float)s.stacks / Mathf.Max(1, fullStacks))
                 : s.def.duration > 0f ? Mathf.Clamp01(s.remaining / s.def.duration) : 1f;
             fill.localScale = new Vector3(iconSize, iconSize * ratio, 1f);
         }
@@ -112,7 +113,8 @@ public class StatusHolder : MonoBehaviour
             s = new StatusInstance(def);
             statuses.Add(s);
         }
-        s.stacks = Mathf.Min(s.stacks + stacks, def.maxStacks);
+        s.stacks = (int)System.Math.Min((long)s.stacks + stacks, def.StackCap); // long: 무한 스택에서 int 넘침 방지
+        s.peakStacks = Mathf.Max(s.peakStacks, s.stacks);
         s.remaining = def.duration;
         if (isNew) def.OnApply(enemy, s);
         uiDirty = true;
@@ -129,7 +131,7 @@ public class StatusHolder : MonoBehaviour
         get
         {
             float m = 1f;
-            foreach (var s in statuses) m *= s.def.SpeedMultiplier;
+            foreach (var s in statuses) m *= s.def.GetSpeedMultiplier(s); // 만료되면 목록에서 빠지니까 자동으로 1로 돌아옴
             return m;
         }
     }
