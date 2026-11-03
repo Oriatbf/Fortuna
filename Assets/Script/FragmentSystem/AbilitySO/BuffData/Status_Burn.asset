@@ -18,4 +18,6 @@ MonoBehaviour:
   duration: 3
   tickInterval: 1
   maxStacks: 5
+  unlimitedStacks: 1
+  stackIsDuration: 0
   damagePerStack: 1

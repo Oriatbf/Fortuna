@@ -8,6 +8,7 @@ public class EnemyChase : MonoBehaviour
 
     private Rigidbody2D rb;
     private Transform target;   // 쫓아갈 대상 (플레이어)
+    private StatusHolder status; // 얼음 등 이동속도 디버프 (없으면 속도 그대로)
 
     private void Awake()
     {
@@ -21,6 +22,7 @@ public class EnemyChase : MonoBehaviour
         // PlayerMovement 스크립트가 붙은 오브젝트를 찾아서 목표로 삼음
         PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
         if (player != null) target = player.transform;
+        status = GetComponent<StatusHolder>(); // EnemyHealth.Awake에서 없으면 붙여 주니까 Start에서 가져옴
     }
 
     private void FixedUpdate()
@@ -42,6 +44,7 @@ public class EnemyChase : MonoBehaviour
         }
 
         // 방향만 남기고 속도를 곱해서 이동
-        rb.linearVelocity = toTarget.normalized * moveSpeed;
+        float speedMultiplier = status != null ? status.SpeedMultiplier : 1f;
+        rb.linearVelocity = toTarget.normalized * (moveSpeed * speedMultiplier);
     }
 }
