@@ -1,13 +1,17 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
+[Serializable]
 [CreateAssetMenu(menuName = "Fragment/Fragment")]
 public class FragmentData : ScriptableObject {
     public string displayName;
     [TextArea] public string description;
     public Color color;
     public Sprite pattern;
+    public int cellCount = 1;
     public Vector2Int[] cells;               // 형태: (0,0) 기준 칸 좌표
     public BallEventType trigger;
     public Condition[] conditions;   // 모두 만족해야 발동, 비어 있으면 항상 발동
@@ -17,10 +21,11 @@ public class FragmentData : ScriptableObject {
     public static event System.Action<FragmentData> Activated; // 능력 발동 알림 (격자판 반짝임 등)
 
     // template(SO 원본)을 복제해서 모양/색만 새로 정한 조각. 원본 에셋은 안 바뀜
-    public static FragmentData CreateFrom(FragmentData template, int cellCount)
+    public static FragmentData CreateFrom(FragmentData fragData,bool customCell = false, int cellCount = 1)
     {
-        var data = template != null ? Instantiate(template) : CreateInstance<FragmentData>();
-        data.cells = Cell.GetCell(cellCount);
+        var data = fragData != null ? Instantiate(fragData) : CreateInstance<FragmentData>();
+        if(!customCell) data.cells = Cell.GetCell(fragData.cellCount);
+        else data.cells = Cell.GetCell(cellCount);
         if (data.color.a <= 0f) data.color = Random.ColorHSV(0f, 1f, 0.6f, 0.9f, 0.8f, 1f); // SO에 색이 없으면 랜덤
         if (string.IsNullOrEmpty(data.displayName)) data.displayName = $"Fragment_{data.cells.Length}";
         return data;

@@ -1,0 +1,98 @@
+using UnityEngine;
+
+/// <summary>
+/// 조각 설명 툴팁 (화면에 하나만). 마우스 옆에 이름/발동 조건/설명을 띄운다.
+/// 처음 Show할 때 자동으로 만들어지니 씬에 따로 둘 필요 없음.
+/// 사용: FragmentTooltip.Show(this, data) / FragmentTooltip.Hide(this)
+/// </summary>
+public class FragmentTooltip : MonoBehaviour
+{
+    private static FragmentTooltip inst;
+
+    private static readonly Vector3 MouseOffset = new(0.25f, -0.25f, 0f); // 마우스 오른쪽 아래
+    private const float Padding = 0.1f;
+    private static readonly Color BackColor = new(0f, 0f, 0f, 0.75f);
+
+    private TextMesh text;
+    private SpriteRenderer back;
+    private Object owner; // 지금 툴팁을 띄운 대상 (다른 조각이 Hide해도 안 꺼지게)
+
+    private static Sprite _square;
+    private static Sprite Square => _square != null ? _square
+        : _square = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+
+    public static void Show(Object owner, FragmentData data)
+    {
+        if (inst == null) inst = new GameObject("FragmentTooltip").AddComponent<FragmentTooltip>();
+        if (inst.owner == owner && inst.gameObject.activeSelf) return; // 이미 띄우는 중
+        inst.owner = owner;
+        inst.text.text = Describe(data);
+        inst.gameObject.SetActive(true);
+    }
+
+    public static void Hide(Object owner)
+    {
+        if (inst == null || inst.owner != owner) return;
+        inst.owner = null;
+        inst.gameObject.SetActive(false);
+    }
+
+    // <b>이름</b> / 회색 발동 조건 / 설명
+    private static string Describe(FragmentData data)
+    {
+        string s = $"<b>{data.displayName}</b>\n<color=#BBBBBB>발동: {TriggerName(data.trigger)}</color>";
+        if (!string.IsNullOrWhiteSpace(data.description)) s += "\n" + data.description;
+        return s;
+    }
+
+    private static string TriggerName(BallEventType t) => t switch
+    {
+        BallEventType.HitEnemy => "적을 맞혔을 때",
+        BallEventType.KillEnemy => "적을 처치했을 때",
+        BallEventType.PlayerDamaged => "플레이어가 피격당했을 때",
+        BallEventType.Bounce => "공이 튕길 때",
+        BallEventType.Launch => "공을 발사할 때",
+        BallEventType.BallDestroyed => "공이 사라질 때",
+        BallEventType.BallSplit => "공이 분할될 때",
+        BallEventType.HitSpecialObject => "특수 오브젝트에 튕길 때",
+        BallEventType.RoomEnter => "새로운 방에 들어갈 때",
+        BallEventType.TravelTick => "일정 거리를 이동할 때",
+        _ => t.ToString(),
+    };
+
+    private void Awake()
+    {
+        back = new GameObject("Back").AddComponent<SpriteRenderer>();
+        back.sprite = Square;
+        back.color = BackColor;
+        back.sortingOrder = 200; // 이름표(100)보다 위
+        back.transform.SetParent(transform, false);
+
+        text = EnemyHealth.CreateText("Text", transform.position, Color.white);
+        text.anchor = TextAnchor.UpperLeft;  // 마우스 기준 왼쪽 위에서 시작
+        text.alignment = TextAlignment.Left;
+        text.characterSize = 0.03f;
+        text.GetComponent<MeshRenderer>().sortingOrder = 201;
+        text.transform.SetParent(transform, false);
+        text.transform.localPosition = new Vector3(Padding, -Padding, 0f);
+
+        gameObject.SetActive(false);
+    }
+
+    // 마우스를 따라다니고, 배경을 글자 크기에 맞춤
+    private void LateUpdate()
+    {
+        if (owner == null) { gameObject.SetActive(false); return; } // 띄운 조각이 먹혀서 사라짐
+        var cam = Camera.main;
+        if (cam == null) return;
+        Vector3 mouse = cam.ScreenToWorldPoint(Input.mousePosition);
+        mouse.z = 0f;
+        transform.position = mouse + MouseOffset;
+
+        Bounds b = text.GetComponent<MeshRenderer>().bounds;
+        if (b.size.x <= 0f) { back.enabled = false; return; } // 글자 메시가 아직 안 잡힘
+        back.enabled = true;
+        back.transform.position = b.center;
+        back.transform.localScale = new Vector3(b.size.x + Padding * 2f, b.size.y + Padding * 2f, 1f);
+    }
+}

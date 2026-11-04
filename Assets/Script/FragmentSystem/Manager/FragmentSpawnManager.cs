@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -8,74 +9,69 @@ using UnityEngine;
 /// </summary>
 public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
 {
+
+    private readonly string FragmentDataPath = "Fragments";
+    [SerializeField]private List<FragmentData> fragmentDatas = new List<FragmentData>();
+    
     [Header("조각 생성 (Space)")]
-    [SerializeField] private FragmentData fragmentTemplate;      // Ability/Test 같은 SO. trigger/condition/effect를 가져옴
-    [SerializeField] private int fragmentCellCount = 4;          // GetCell에 넘길 칸 수 (1~9)
     [SerializeField] private Vector2 fragmentSpawnPos = Vector2.zero;
     [SerializeField] private float fragmentSpawnSpread = 3f;     // 생성 위치 랜덤 반경
     [SerializeField] private float fragmentScale = 0.3f;         // 필드 조각 크기 (격자판 칸 크기와 같게)
-    [SerializeField] private float cellAppearDelay = 0.08f;      // 칸이 하나씩 나오는 간격
 
     [Header("먹기")]
-    [SerializeField] private Transform player;                   // 비우면 씬에서 T_Player를 찾음
-    [SerializeField] private float pickupRadius = 0.5f;          // 이 거리 안에 들어가면 먹음
-
-    private readonly List<(GameObject view, FragmentData data)> _fieldFragments = new();
+    [SerializeField] private float pickupRadius = 0.5f;          // 트리거 반지름 (월드 단위). 플레이어가 이 안에 닿으면 먹음
 
     void Start()
     {
-        if (player == null)
-        {
-            var p = FindAnyObjectByType<PlayerHealth>();
-            if (p != null) player = p.transform;
-        }
+        GetAllFragments();
     }
 
     void Update()
     {
-        // 인벤토리/디버그 콘솔이 열려 있으면 생성/먹기 안 함 (플레이어도 멈춰 있음)
-        if (InventoryManager.Inst.IsOpen || T_DebugConsole.IsOpen) return;
+      if(Input.GetKeyDown(KeyCode.Space))SpawnRandomFragment();
+    }
 
-        PickupFragments();
-        if (Input.GetKeyDown(KeyCode.Space)) SpawnFragment();
+    private void GetAllFragments()//모든 조각 가져오기 
+    {
+        fragmentDatas = Resources.LoadAll<FragmentData>(FragmentDataPath).ToList();
+    }
+
+    private void SpawnRandomFragment()  
+    {
+        var random = UnityEngine.Random.Range(0, fragmentDatas.Count);
+        SpawnFragment(fragmentDatas[random]);
+        
     }
 
     /// <summary>필드에 조각 생성. template를 비우면 Inspector의 fragmentTemplate 사용</summary>
-    public void SpawnFragment(FragmentData template = null)
+    public void SpawnFragment(FragmentData fragData )
     {
-        var data = FragmentData.CreateFrom(template != null ? template : fragmentTemplate, fragmentCellCount);
+        var data = FragmentData.CreateFrom(fragData );
 
-        var view = new GameObject(data.displayName);
-        view.transform.position = fragmentSpawnPos + Random.insideUnitCircle * fragmentSpawnSpread;
-        view.transform.localScale = Vector3.one * fragmentScale;
-        _fieldFragments.Add((view, data));
-        StartCoroutine(BuildFragment(view, data));
+        var fragmentObj = new GameObject(data.displayName);
+        fragmentObj.transform.position = fragmentSpawnPos + Random.insideUnitCircle * fragmentSpawnSpread;
+        fragmentObj.transform.localScale = Vector3.one * fragmentScale;
+        BuildFragment(fragmentObj, data);
+
+        // 플레이어가 닿으면 FieldFragment가 알아서 인벤토리에 넣고 사라짐 (따로 목록 저장 X)
+        // Ignore Raycast 레이어: 공(Ball)의 Default 적 판정에 걸려서 튕기지 않게
+        fragmentObj.layer = LayerMask.NameToLayer("Ignore Raycast");
+        var trigger = fragmentObj.AddComponent<CircleCollider2D>();
+        trigger.isTrigger = true;
+        trigger.radius = pickupRadius / fragmentScale; // 오브젝트 스케일만큼 나눠서 월드 크기를 pickupRadius로
+        fragmentObj.AddComponent<FieldFragment>().data = data;
     }
 
-    IEnumerator BuildFragment(GameObject view, FragmentData data)
+    void BuildFragment(GameObject fragmentObj, FragmentData data)
     {
         const float step = 1.05f; // 칸 사이 간격
         foreach (var c in data.cells) // GetCell이 지나간 순서대로 나옴
         {
-            if (view == null) yield break; // 다 나오기 전에 먹힘
-            var cell = Instantiate(InventoryManager.Inst.CellPrefab, view.transform);
+            var cell = Instantiate(InventoryManager.Inst.CellPrefab, fragmentObj.transform);
             // 3x3의 가운데 칸이 조각 중심, y는 CircleGrid처럼 아래로 증가
             cell.transform.localPosition = new Vector3(c.x - 1, -(c.y - 1), 0f) * step;
             cell.color = data.color;
-            yield return new WaitForSeconds(cellAppearDelay);
-        }
-    }
-
-    void PickupFragments()
-    {
-        if (player == null) return;
-        for (int i = _fieldFragments.Count - 1; i >= 0; i--)
-        {
-            var (view, data) = _fieldFragments[i];
-            if (Vector2.Distance(player.position, view.transform.position) > pickupRadius) continue;
-            InventoryManager.Inst.Add(data);
-            Destroy(view);
-            _fieldFragments.RemoveAt(i);
+          
         }
     }
 }

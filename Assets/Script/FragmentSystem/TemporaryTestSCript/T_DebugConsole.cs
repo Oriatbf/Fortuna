@@ -84,7 +84,7 @@ public class T_DebugConsole : MonoBehaviour
         var inventory = FindAnyObjectByType<InventoryManager>(); // Inst는 없으면 에러 로그라 여기선 직접 찾음
         if (inventory == null) { Print("InventoryManager가 없음 (씬에 FragmentManager 오브젝트가 있어야 함)"); return; }
 
-        for (int i = 0; i < count; i++) inventory.Add(FragmentData.CreateFrom(template, cells));
+        for (int i = 0; i < count; i++) inventory.Add(FragmentData.CreateFrom(template, true,cells));
         Print($"{template.name} x{count} ({cells}칸) → 인벤토리. I로 열어서 설치");
     }
 

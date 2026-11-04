@@ -20,6 +20,8 @@ public class Ball : MonoBehaviour
    private Vector2 dir;
    private FragmentData[] _fragments = Array.Empty<FragmentData>(); // 발사 시점에 격자판에 설치된 조각
 
+   private readonly RaycastHit2D[] _hits = new RaycastHit2D[8]; // CircleCast 결과 (매 프레임 new 안 하려고 재사용)
+
    private void Awake()
    {
       // 공 자신의 레이어가 판정 마스크에 있으면 CircleCast가 자기 콜라이더에 맞아서 매 프레임 튕기다 바로 사라짐
@@ -56,9 +58,7 @@ public class Ball : MonoBehaviour
 
       for (int i = 0; i < maxBouncesPerFrame && distance > 0f; i++)
       {
-         RaycastHit2D hit = Physics2D.CircleCast(pos, radius, dir, distance + SkinWidth, wallMask | enemyMask);
-
-         if (!hit)
+         if (!TryCast(pos, distance + SkinWidth, out RaycastHit2D hit))
          {
             pos += dir * distance;
             break;
@@ -92,6 +92,32 @@ public class Ball : MonoBehaviour
       }
 
       transform.position = pos;
+   }
+
+   // 이동 방향으로 가장 가까운 "진짜" 충돌만 찾음.
+   // 그냥 CircleCast를 쓰면, 튕긴 뒤 적이 계속 다가와 공과 겹쳤을 때 거리 0으로 또 맞은 걸로 잡혀서
+   // 한 적을 여러 번 때림 (한 프레임에 최대 maxBouncesPerFrame번)
+   private bool TryCast(Vector2 origin, float maxDistance, out RaycastHit2D best)
+   {
+      var filter = new ContactFilter2D { useLayerMask = true, layerMask = wallMask | enemyMask, useTriggers = false }; // 조각 먹기 트리거 등은 무시
+      int count = Physics2D.CircleCast(origin, radius, dir, filter, _hits, maxDistance);
+
+      best = default;
+      float bestDistance = float.MaxValue;
+      for (int i = 0; i < count; i++)
+      {
+         RaycastHit2D h = _hits[i];
+         if (Vector2.Dot(dir, h.normal) >= 0f) continue; // 이미 그 면에서 멀어지는 중
+         // 이미 겹쳐 있는 적은 무시하고 빠져나가게 둠 (방금 맞힌 적이 공 쪽으로 파고든 경우)
+         // 벽은 겹쳐도 튕겨야 벽을 뚫고 나가지 않아서 적만
+         if (h.distance <= 0f && h.transform.GetComponent<EnemyHealth>() != null) continue;
+         if (h.distance < bestDistance)
+         {
+            best = h;
+            bestDistance = h.distance;
+         }
+      }
+      return best.collider != null;
    }
 
    private void Bounce(Vector2 wallNormal)
