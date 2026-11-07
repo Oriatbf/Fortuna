@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25cb9c6955af66e4e9aadbf233d1a775, type: 3}
   m_Name: EletricEffect
   m_EditorClassIdentifier: Assembly-CSharp::EletricEffect
-  distance: 2
+  distance: 3
   damageByRarity: 01000000020000000300000004000000i
+  boltColor: {r: 0.15754509, g: 0.082352936, b: 1, a: 1}

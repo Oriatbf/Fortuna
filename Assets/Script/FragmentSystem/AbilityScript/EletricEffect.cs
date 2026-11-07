@@ -10,7 +10,7 @@ public class EletricEffect : FragmentEffect
     public override void Apply(BallContext ctx, Rarity rarity)
     {
         var enemies = FindObjectsByType<EnemyHealth>();
-        Vector2 ballPos = ctx.ball.transform.position;
+        Vector2 ballPos = ctx.Position; // 공에서 발동이면 공 위치, 플레이어 시전(키 입력)이면 플레이어 위치
         for (int i = 0; i < enemies.Length; i++)
         {
             if (Vector2.Distance(ballPos, enemies[i].transform.position) > distance) continue;
