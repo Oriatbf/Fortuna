@@ -25,7 +25,7 @@ public class PlayerShooter : MonoBehaviour
 
     // 현재 차징 정도 (0 ~ 1). 나중에 게이지 UI를 만들 때 쓸 수 있음
     public float ChargeRatio =>
-        isCharging ? Mathf.Clamp01((Time.time - chargeStartTime) / maxChargeTime) : 0f;
+        isCharging ? Mathf.Clamp01((Time.unscaledTime - chargeStartTime) / maxChargeTime) : 0f; // 시간이 느려져도 차징은 원래 속도
 
     private void Awake()
     {
@@ -47,7 +47,7 @@ public class PlayerShooter : MonoBehaviour
         if (mouse.leftButton.wasPressedThisFrame)
         {
             isCharging = true;
-            chargeStartTime = Time.time;
+            chargeStartTime = Time.unscaledTime;
         }
 
         // 버튼을 떼면 누른 시간에 비례한 속도와 데미지로 발사
