@@ -16,6 +16,14 @@ public class PlayerHealth : MonoBehaviour
         CurrentHealth = maxHealth;
     }
 
+    public void IncreaseHealth(int value)
+    {
+        CurrentHealth += value;
+        if(CurrentHealth > maxHealth)
+            CurrentHealth = maxHealth;
+        OnHealthChanged?.Invoke();
+    }
+
     public void TakeDamage(int damage)
     {
         if (CurrentHealth <= 0) return;   // 이미 죽었으면 무시

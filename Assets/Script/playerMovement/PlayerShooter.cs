@@ -72,7 +72,7 @@ public class PlayerShooter : MonoBehaviour
 
         Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
         Ball ball = Instantiate(ballPrefab, spawnPos, Quaternion.identity);
-        var ctx = new BallContext(bounceCount) { damage = damage }; // 차징 데미지를 공의 기본 데미지로
+        var ctx = new BallContext(bounceCount,ball) { damage = damage }; // 차징 데미지를 공의 기본 데미지로
         ball.Init(ctx, dir, inventory != null ? inventory.PlacedFragments : null, speed);
     }
 }
