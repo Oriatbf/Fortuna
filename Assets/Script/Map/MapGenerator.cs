@@ -66,14 +66,7 @@ public class MapGenerator : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.N))
-        {
-            if (currentStage < maxStage)
-            {
-                currentStage++;
-                GenerateStage();
-            }
-        }
+        
     }
 
     public void GenerateStage()
@@ -111,42 +104,72 @@ public class MapGenerator : MonoBehaviour
         InstantiateRooms();
     }
 
+    public void GoToNextStage()
+    {
+        if (currentStage < maxStage)
+        {
+            currentStage++;
+            GenerateStage(); // 맵 재생성 + HandleSpawns에서 플레이어를 0,0 시작방으로 자동 이동시킴
+        }
+        else
+        {
+            Debug.Log("최종 스테이지 클리어!");
+        }
+    }
+
     private void AssignSpecialRooms(Vector2Int startPos)
     {
         List<Vector2Int> deadEnds = new List<Vector2Int>();
+        List<Vector2Int> availableRooms = new List<Vector2Int>(); // 막다른 길이 부족할 때 쓸 후보군
+
         foreach (var kvp in rooms)
         {
             Vector2Int pos = kvp.Key;
             if (pos == startPos) continue;
-            float distanceToStart = Vector2Int.Distance(startPos, pos);
-            if (distanceToStart <= 1.0f) continue; 
-            
+
+            availableRooms.Add(pos);
             if (CountNeighbors(pos) == 1) deadEnds.Add(pos);
         }
 
+        // 1. 보스방(End) 배치: 막다른 길 중 가장 먼 곳, 없으면 전체 중 가장 먼 곳
+        Vector2Int endRoomPos;
         if (deadEnds.Count > 0)
         {
-            Vector2Int endRoomPos = deadEnds.OrderByDescending(pos => Vector2Int.Distance(startPos, pos)).First();
-            rooms[endRoomPos].type = RoomType.End;
+            endRoomPos = deadEnds.OrderByDescending(pos => Vector2Int.Distance(startPos, pos)).First();
             deadEnds.Remove(endRoomPos);
         }
-
-        if (deadEnds.Count > 0)
+        else
         {
-            Vector2Int shopPos = deadEnds[Random.Range(0, deadEnds.Count)];
-            rooms[shopPos].type = RoomType.Shop;
-            deadEnds.Remove(shopPos);
+            endRoomPos = availableRooms.OrderByDescending(pos => Vector2Int.Distance(startPos, pos)).First();
+        }
+        rooms[endRoomPos].type = RoomType.End;
+        availableRooms.Remove(endRoomPos);
+
+        // 2. 특수방(상점/이벤트) 위치를 뽑는 내부 함수
+        Vector2Int GetRandomSpecialRoomPos()
+        {
+            Vector2Int selectedPos;
+            if (deadEnds.Count > 0)
+            {
+                selectedPos = deadEnds[Random.Range(0, deadEnds.Count)];
+                deadEnds.Remove(selectedPos);
+            }
+            else
+            {
+                selectedPos = availableRooms[Random.Range(0, availableRooms.Count)];
+            }
+            availableRooms.Remove(selectedPos);
+            return selectedPos;
         }
 
+        // 3. 상점방(Shop) 배치
+        if (availableRooms.Count > 0) rooms[GetRandomSpecialRoomPos()].type = RoomType.Shop;
+
+        // 4. 이벤트방(Event) 배치
         int eventRoomCount = Random.Range(1, 3);
         for (int i = 0; i < eventRoomCount; i++)
         {
-            if (deadEnds.Count > 0)
-            {
-                Vector2Int eventPos = deadEnds[Random.Range(0, deadEnds.Count)];
-                rooms[eventPos].type = RoomType.Event;
-                deadEnds.Remove(eventPos);
-            }
+            if (availableRooms.Count > 0) rooms[GetRandomSpecialRoomPos()].type = RoomType.Event;
         }
     }
 
