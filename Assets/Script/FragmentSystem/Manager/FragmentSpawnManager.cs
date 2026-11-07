@@ -1,7 +1,9 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 /// <summary>
 /// 조각 생성 매니저 (FragmentSpawnManager.Inst로 접근).
@@ -9,12 +11,28 @@ using UnityEngine;
 /// </summary>
 public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
 {
-
+    [Serializable]
+    public struct RarityRatio
+    {
+        public Rarity rarity;
+        public int ratio;
+    }
+    [Serializable]
+    public struct FragmentValueRatio
+    {
+        public Rarity valueRarity;
+        public int ratio;
+    }
+    
+    
+    
     private readonly string FragmentDataPath = "Fragments";
-    [SerializeField]private List<FragmentData> fragmentDatas = new List<FragmentData>();
+    private List<FragmentData> fragmentDatas = new List<FragmentData>();
+    
+    [SerializeField] private List<FragmentValueRatio> fragmentValueRatios = new List<FragmentValueRatio>();
+    [SerializeField] private List<RarityRatio> rarityRatios = new List<RarityRatio>();
     
     [Header("조각 생성 (Space)")]
-    [SerializeField] private Vector2 fragmentSpawnPos = Vector2.zero;
     [SerializeField] private float fragmentSpawnSpread = 3f;     // 생성 위치 랜덤 반경
     [SerializeField] private float fragmentScale = 0.3f;         // 필드 조각 크기 (격자판 칸 크기와 같게)
 
@@ -24,32 +42,78 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     void Start()
     {
         GetAllFragments();
+        RelocationRatio();
     }
 
-    void Update()
+    private void RelocationRatio()  //확률 재배치
     {
-      if(Input.GetKeyDown(KeyCode.Space))SpawnRandomFragment();
+        int sum = 0;
+        
+        for (int i = 0; i < fragmentValueRatios.Count; i++)
+        {
+            var r = fragmentValueRatios[i];
+            sum += r.ratio;
+            r.ratio = sum;
+            fragmentValueRatios[i] = r;
+        }
+        
+        if(sum != 100)Debug.LogError("확률이 이상함");
+
+        sum = 0;
+        for (int i = 0; i < rarityRatios.Count; i++)
+        {
+            var r = rarityRatios[i];
+            sum += r.ratio;
+            r.ratio = sum;
+            rarityRatios[i] = r;
+        }
+        if(sum != 100)Debug.LogError("확률이 이상함");
     }
+
+
 
     private void GetAllFragments()//모든 조각 가져오기 
     {
         fragmentDatas = Resources.LoadAll<FragmentData>(FragmentDataPath).ToList();
     }
 
-    private void SpawnRandomFragment()  
+    public void SpawnRandomFragment(Vector2 targetPos)
     {
-        var random = UnityEngine.Random.Range(0, fragmentDatas.Count);
-        SpawnFragment(fragmentDatas[random]);
+        Rarity fragmentValueRarity = Rarity.Common;
+        Rarity rarity = Rarity.Common;
+        int rand = Random.Range(1,100+1);
+        for (int i = 0; i < fragmentValueRatios.Count; i++)
+        {
+            if (rand <= fragmentValueRatios[i].ratio)
+            {
+                fragmentValueRarity = fragmentValueRatios[i].valueRarity;
+                break;
+            }
+        }
+        
+        for (int i = 0; i < rarityRatios.Count; i++)
+        {
+            if (rand <= rarityRatios[i].ratio)
+            {
+                rarity = rarityRatios[i].rarity;
+                break;
+            }
+        }
+        
+        var targetList = fragmentDatas.FindAll(x=>x.rarity == rarity && x.fragmentValueRarity == fragmentValueRarity);
+        var target = targetList.NonDupRandomT(1);
+        
+        SpawnFragment(target[0],targetPos);
         
     }
 
     /// <summary>필드에 조각 생성. template를 비우면 Inspector의 fragmentTemplate 사용</summary>
-    public void SpawnFragment(FragmentData fragData )
+    public void SpawnFragment(FragmentData fragData ,Vector2 targetPos)
     {
         var data = FragmentData.CreateFrom(fragData );
 
         var fragmentObj = new GameObject(data.displayName);
-        fragmentObj.transform.position = fragmentSpawnPos + Random.insideUnitCircle * fragmentSpawnSpread;
+        fragmentObj.transform.position = targetPos + Random.insideUnitCircle * fragmentSpawnSpread;
         fragmentObj.transform.localScale = Vector3.one * fragmentScale;
         BuildFragment(fragmentObj, data);
 
@@ -65,11 +129,12 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     void BuildFragment(GameObject fragmentObj, FragmentData data)
     {
         const float step = 1.05f; // 칸 사이 간격
+        Vector2 center = data.CellCenter; // 3x3 가운데가 아니라 실제 모양의 가운데
         foreach (var c in data.cells) // GetCell이 지나간 순서대로 나옴
         {
             var cell = Instantiate(InventoryManager.Inst.CellPrefab, fragmentObj.transform);
-            // 3x3의 가운데 칸이 조각 중심, y는 CircleGrid처럼 아래로 증가
-            cell.transform.localPosition = new Vector3(c.x - 1, -(c.y - 1), 0f) * step;
+            // 모양의 가운데가 조각 오브젝트 위치(=먹기 트리거 중심), y는 CircleGrid처럼 아래로 증가
+            cell.transform.localPosition = new Vector3(c.x - center.x, -(c.y - center.y), 0f) * step;
             cell.color = data.color;
           
         }

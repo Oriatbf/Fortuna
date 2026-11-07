@@ -17,8 +17,21 @@ public class FragmentData : ScriptableObject {
     public Condition[] conditions;   // 모두 만족해야 발동, 비어 있으면 항상 발동
     public FragmentEffect[] effects;
     public Rarity rarity;            // effect 세기 (stacksByRarity 인덱스)
+    public Rarity fragmentValueRarity;
 
     public static event System.Action<FragmentData> Activated; // 능력 발동 알림 (격자판 반짝임 등)
+
+    // 모양 자체의 가운데 (칸들을 감싸는 사각형의 중심).
+    // 3x3 안에서 한쪽에 몰려 있어도 (1,1)이 아니라 실제 모양의 가운데. 짝수 폭이면 0.5 단위
+    public Vector2 CellCenter
+    {
+        get
+        {
+            if (cells == null || cells.Length == 0) return Vector2.zero;
+            return new Vector2((cells.Min(c => c.x) + cells.Max(c => c.x)) * 0.5f,
+                               (cells.Min(c => c.y) + cells.Max(c => c.y)) * 0.5f);
+        }
+    }
 
     // template(SO 원본)을 복제해서 모양/색만 새로 정한 조각. 원본 에셋은 안 바뀜
     public static FragmentData CreateFrom(FragmentData fragData,bool customCell = false, int cellCount = 1)

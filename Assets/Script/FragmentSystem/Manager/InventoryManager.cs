@@ -22,7 +22,6 @@ public class InventoryManager : Singleton<InventoryManager>
     private int selected = -1;
     private GameObject ghost; // 마우스를 따라다니는 선택한 조각
 
-    private static readonly Vector2Int Pivot = new(1, 1); // GetCell 3x3의 가운데 칸을 마우스 위치에
 
     public bool IsOpen { get; private set; }
     public FragmentData[] PlacedFragments => placed.Values.Distinct().ToArray(); // 격자판에 설치된 조각 (능력 발동 대상)
@@ -99,12 +98,35 @@ public class InventoryManager : Singleton<InventoryManager>
         if (selected >= 0) DragSelected(mouse);
         else if (Input.GetMouseButtonDown(0)) Select(PickTrayItem(mouse));
         else if (Input.GetMouseButtonDown(1) && placed.TryGetValue(grid.WorldToCell(mouse), out var data)) Remove(data);
+
+        UpdateTooltip(mouse);
+    }
+
+    private Object tooltipOwner; // 지금 설명을 띄운 대상 (목록 칸 오브젝트 또는 설치된 조각)
+
+    // 목록이나 격자판의 조각에 마우스를 올리면 설명 표시. 설치하려고 들고 있을 땐 숨김
+    void UpdateTooltip(Vector2 mouse)
+    {
+        Object owner = null;
+        FragmentData data = null;
+        if (selected < 0)
+        {
+            int i = PickTrayItem(mouse);
+            if (i >= 0) { owner = trayViews[i]; data = items[i]; } // 목록 칸마다 owner가 달라야 옮겨 다닐 때 내용이 바뀜
+            else if (placed.TryGetValue(grid.WorldToCell(mouse), out var p)) { owner = p; data = p; }
+        }
+
+        if (tooltipOwner != null && tooltipOwner != owner) FragmentTooltip.Hide(tooltipOwner);
+        if (owner != null) FragmentTooltip.Show(owner, data);
+        tooltipOwner = owner;
     }
 
     void SetOpen(bool open)
     {
         IsOpen = open; // 격자판은 항상 보이고, 조각 목록과 설치만 열렸을 때 동작
         Select(-1);
+        if (!open && tooltipOwner != null) FragmentTooltip.Hide(tooltipOwner); // 닫으면 설명도 닫기
+        if (!open) tooltipOwner = null;
     }
 
     void Select(int index)
@@ -118,13 +140,13 @@ public class InventoryManager : Singleton<InventoryManager>
     void DragSelected(Vector2 mouse)
     {
         var data = items[selected];
-        Vector2Int hovered = grid.WorldToCell(mouse);
+        Vector2Int offset = PlacementOffset(data, mouse); // 칸 c는 c + offset 자리에 놓임
         var renderers = ghost.GetComponentsInChildren<SpriteRenderer>(); // cells와 같은 순서
 
         bool canPlace = true;
         for (int i = 0; i < data.cells.Length; i++)
         {
-            Vector2Int target = hovered + data.cells[i] - Pivot;
+            Vector2Int target = data.cells[i] + offset;
             canPlace &= grid.IsUsable(target) && !placed.ContainsKey(target);
             renderers[i].transform.position = grid.CellToWorld(target);
         }
@@ -134,14 +156,26 @@ public class InventoryManager : Singleton<InventoryManager>
         foreach (var r in renderers) r.color = color;
 
         if (Input.GetMouseButtonDown(1)) Select(-1);
-        else if (Input.GetMouseButtonDown(0) && canPlace) Place(data, hovered);
+        else if (Input.GetMouseButtonDown(0) && canPlace) Place(data, offset);
     }
 
-    void Place(FragmentData data, Vector2Int hovered)
+    // 마우스가 조각 모양의 가운데에 오도록, 조각 칸 좌표 → 격자판 칸 좌표로 옮기는 양
+    // 모양 폭이 짝수면 가운데가 칸 경계라서, 마우스를 반 칸 당겨서 계산해야 양쪽이 고르게 맞음
+    Vector2Int PlacementOffset(FragmentData data, Vector2 mouse)
+    {
+        Vector2 center = data.CellCenter;
+        Vector2Int pivot = Vector2Int.FloorToInt(center);
+        Vector2 frac = center - pivot; // 0 또는 0.5
+        float step = grid.cellSize + grid.spacing;
+        Vector2Int hovered = grid.WorldToCell(mouse - new Vector2(frac.x * step, -frac.y * step)); // 격자판 y는 아래로 증가
+        return hovered - pivot;
+    }
+
+    void Place(FragmentData data, Vector2Int offset)
     {
         foreach (var c in data.cells)
         {
-            Vector2Int target = hovered + c - Pivot;
+            Vector2Int target = c + offset;
             placed[target] = data;
             if (grid.TryGetCellView(target, out var view)) view.color = data.color;
         }
@@ -176,10 +210,14 @@ public class InventoryManager : Singleton<InventoryManager>
         var root = new GameObject(data.displayName);
         Color color = data.color;
         color.a = alpha;
+        // 한쪽에 몰린 모양도 3x3 칸의 가운데에 오게 (모양 가운데 → (1,1) 자리로)
+        float step = grid.cellSize + grid.spacing;
+        Vector2 shift = Vector2.one - data.CellCenter;
+        Vector3 centerShift = new(shift.x * step, -shift.y * step, 0f);
         foreach (var c in data.cells)
         {
             var cell = Instantiate(grid.cellPrefab, root.transform);
-            cell.transform.localPosition = grid.CellToLocal(c);
+            cell.transform.localPosition = grid.CellToLocal(c) + centerShift;
             cell.transform.localScale = Vector3.one * grid.cellSize;
             cell.color = color;
             cell.sortingOrder = 10; // 격자판 위에 그리기

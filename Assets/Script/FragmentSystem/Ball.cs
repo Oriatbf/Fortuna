@@ -27,6 +27,32 @@ public class Ball : MonoBehaviour
       // 공 자신의 레이어가 판정 마스크에 있으면 CircleCast가 자기 콜라이더에 맞아서 매 프레임 튕기다 바로 사라짐
       if (((wallMask | enemyMask) & (1 << gameObject.layer)) != 0)
          Debug.LogWarning($"[Ball] 공 레이어({LayerMask.LayerToName(gameObject.layer)})가 Wall/Enemy Mask에 들어 있음. 공을 Projectile 레이어로 옮기세요.", this);
+
+      CreateHalo();
+   }
+
+   // ───────────────────────── 연출 (회전, 빛) ─────────────────────────
+
+   [Header("연출")]
+   [Tooltip("초당 회전 각도. 이미지만 돌고 충돌 판정(원)은 그대로")]
+   [SerializeField] private float spinSpeed = 540f;
+   [Tooltip("공 뒤에 깔리는 후광 머티리얼 (Fortuna/SpriteGlow, Halo Only). 비우면 후광 없음")]
+   [SerializeField] private Material haloMaterial;
+   [SerializeField] private float haloScale = 1.6f; // 공 이미지보다 몇 배 크게
+
+   // 같은 스프라이트를 크게 뒤에 깔아서 빛이 퍼지는 것처럼 보이게
+   private void CreateHalo()
+   {
+      if (haloMaterial == null || transform.Find("GlowHalo") != null) return; // 분열 복제본은 이미 후광을 갖고 있음
+      if (!TryGetComponent(out SpriteRenderer body)) return;
+
+      var halo = new GameObject("GlowHalo").AddComponent<SpriteRenderer>();
+      halo.sprite = body.sprite;
+      halo.sharedMaterial = haloMaterial;
+      halo.sortingLayerID = body.sortingLayerID;
+      halo.sortingOrder = body.sortingOrder - 1; // 공 본체 뒤
+      halo.transform.SetParent(transform, false);
+      halo.transform.localScale = Vector3.one * haloScale;
    }
 
    // launchSpeed를 주면 프리팹의 speed 대신 사용 (PlayerShooter 차징 속도)
@@ -50,6 +76,7 @@ public class Ball : MonoBehaviour
    private void Update()
    {
       Move(speed * Time.deltaTime);
+      transform.Rotate(0f, 0f, spinSpeed * Time.deltaTime); // 이동은 position만 쓰니 회전해도 궤적엔 영향 없음
    }
 
    private void Move(float distance)
@@ -76,6 +103,8 @@ public class Ball : MonoBehaviour
             Die();
             return;
          }
+         // 튕기는 순간 발동하는 조각(감전 등)이 ctx.ball 위치를 읽으니, 이벤트 전에 실제 튕긴 자리로 옮겨 둠
+         transform.position = pos;
          Bounce(hit.normal);
          
          _ballContext.target = hit.transform.GetComponent<EnemyHealth>(); // 적이 아니면 null
@@ -86,9 +115,8 @@ public class Ball : MonoBehaviour
             _ballContext.target.TakeDamage(_ballContext.damage);
          }
 
-       
-
-      
+         // Bounce/HitEnemy 때 발동한 SplitEffect가 분열을 요청했으면 지금 튕긴 자리에서 분열
+         if (_ballContext.splitCount > 0) Split(pos, hit.normal);
       }
 
       transform.position = pos;
@@ -127,6 +155,63 @@ public class Ball : MonoBehaviour
       _ballContext.curBounceCnt += 1;
       _ballContext.leftBounceCnt -= 1;
       Fire(BallEventType.Bounce);
+   }
+
+   // ───────────────────────── 분열 ─────────────────────────
+
+   [Tooltip("분열된 공이 벽과 최소 이 각도(도)는 떨어져서 날아감. 벽 쪽으로 파고들지 않게")]
+   [SerializeField] private float splitMinWallAngle = 10f;
+
+   // 반사 방향(dir)을 가운데 두고 부채꼴로 분열. 원래 공은 가운데 방향, 나머지는 복제해서 발사
+   private void Split(Vector2 pos, Vector2 normal)
+   {
+      int count = _ballContext.splitCount;
+      _ballContext.splitCount = 0;
+      _ballContext.splitGeneration += 1; // 복제본도 같은 세대를 물려받음
+      Fire(BallEventType.BallSplit);
+
+      Vector2[] dirs = SplitDirections(dir, normal, count, _ballContext.splitSpread, splitMinWallAngle);
+      int keep = dirs.Length / 2; // 홀수면 정확히 가운데(= 원래 반사 방향)
+      for (int i = 0; i < dirs.Length; i++)
+      {
+         if (i == keep) continue;
+         Ball clone = Instantiate(this, pos, Quaternion.identity);
+         clone.InitSplit(_ballContext.CloneForSplit(clone), dirs[i], _fragments, speed);
+      }
+      dir = dirs[keep];
+   }
+
+   // 분열로 생긴 공: 발사(Launch) 이벤트 없이 상태만 넘겨받음
+   private void InitSplit(BallContext ctx, Vector2 newDir, FragmentData[] fragments, float launchSpeed)
+   {
+      _ballContext = ctx;
+      dir = newDir.normalized;
+      _fragments = fragments;
+      speed = launchSpeed;
+   }
+
+   // reflected를 가운데로 count개를 spread도 간격으로 부채꼴. 벽(normal)과 minWallAngle도 이상 떨어지게
+   public static Vector2[] SplitDirections(Vector2 reflected, Vector2 normal, int count, float spread, float minWallAngle)
+   {
+      var dirs = new Vector2[count];
+      float minDot = Mathf.Sin(minWallAngle * Mathf.Deg2Rad); // 법선과의 내적이 이보다 작으면 벽에 너무 붙음
+      for (int i = 0; i < count; i++)
+      {
+         Vector2 d = Rotate(reflected, (i - (count - 1) * 0.5f) * spread);
+         if (Vector2.Dot(d, normal) < minDot) // 벽 쪽으로 파고들면 벽 바로 위 각도로 눌러 줌
+         {
+            Vector2 tangent = (d - Vector2.Dot(d, normal) * normal).normalized; // 벽을 따라가는 방향
+            d = tangent * Mathf.Cos(minWallAngle * Mathf.Deg2Rad) + normal * minDot;
+         }
+         dirs[i] = d.normalized;
+      }
+      return dirs;
+   }
+
+   private static Vector2 Rotate(Vector2 v, float deg)
+   {
+      float r = deg * Mathf.Deg2Rad, c = Mathf.Cos(r), s = Mathf.Sin(r);
+      return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
    }
 
    private void Die()

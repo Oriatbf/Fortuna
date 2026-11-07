@@ -40,6 +40,7 @@ public class Chest : MonoBehaviour
     private void OpenChest()
     {
         isOpen = true;
+        FragmentSpawnManager.Inst.SpawnRandomFragment(transform.position);
         prompt.SetActive(false);
         animator.SetTrigger(open);
         Debug.Log("상자가 열렸습니다");
