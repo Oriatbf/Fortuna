@@ -21,6 +21,15 @@ public class BallContext
     public float splitSpread = 20f;   //분열된 공 사이 각도
     public int splitGeneration = 0;   //지금까지 분열한 횟수 (원래 공 0)
 
+    // 키 입력 발동 (KeyPressed 이벤트일 때만 채워짐)
+    public KeyCode pressedKey = KeyCode.None; //이번에 눌린 키
+    public CastOrigin castOrigin;             //어디서 발동 중인지
+    public Vector2 castPosition;              //플레이어 시전일 때 위치 (공이 없으니까)
+    public FragmentData fragment;             //지금 조건/효과를 확인 중인 조각 (조각별 쿨타임용)
+
+    // 효과가 쓸 위치: 공에서 발동이면 공 위치, 플레이어 시전이면 플레이어 위치
+    public Vector2 Position => ball != null ? (Vector2)ball.transform.position : castPosition;
+
     // 분열된 공용 복사본. 튕김 횟수/데미지 등은 그대로, 공마다 따로 줄어들게 새 객체로
     public BallContext CloneForSplit(Ball ball)
     {

@@ -48,8 +48,12 @@ public class FragmentData : ScriptableObject {
     public bool TryActivate(BallEventType evt, BallContext ctx)
     {
         if (evt != trigger) return false;
+        ctx.fragment = this; // 조건이 "어느 조각인지" 알 수 있게 (조각별 쿨타임 등)
         // 빈 슬롯(None)은 무시
         if (conditions != null && !conditions.All(c => c == null || c.Check(ctx))) return false;
+        if (conditions != null)
+            foreach (var c in conditions)
+                if (c != null) c.OnActivated(ctx); // 진짜 발동했을 때만 쿨타임 시작
         if (effects != null)
             foreach (var effect in effects)
                 if (effect != null) effect.Apply(ctx, rarity);

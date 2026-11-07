@@ -75,6 +75,7 @@ public class Ball : MonoBehaviour
 
    private void Update()
    {
+      CheckKeyCasts();
       Move(speed * Time.deltaTime);
       transform.Rotate(0f, 0f, spinSpeed * Time.deltaTime); // 이동은 position만 쓰니 회전해도 궤적엔 영향 없음
    }
@@ -155,6 +156,32 @@ public class Ball : MonoBehaviour
       _ballContext.curBounceCnt += 1;
       _ballContext.leftBounceCnt -= 1;
       Fire(BallEventType.Bounce);
+   }
+
+   // ───────────────────────── 키 입력 발동 ─────────────────────────
+
+   private readonly System.Collections.Generic.List<KeyCode> _firedKeys = new();
+
+   // 이 공이 가진 조각 중 "공에서 발동"(CastOrigin.Balls) 키 조건이 있으면, 그 키를 누른 프레임에 KeyPressed 이벤트
+   // 플레이어 시전(CastOrigin.Player)은 InventoryManager가 처리
+   private void CheckKeyCasts()
+   {
+      if (!Input.anyKeyDown || T_DebugConsole.IsOpen || _ballContext == null) return;
+      _firedKeys.Clear();
+      foreach (var f in _fragments)
+      {
+         if (f == null || f.conditions == null) continue;
+         foreach (var c in f.conditions)
+         {
+            if (c is not KeyBindingCondition k || k.origin != CastOrigin.Balls) continue;
+            if (!Input.GetKeyDown(k.key) || _firedKeys.Contains(k.key)) continue;
+            _firedKeys.Add(k.key); // 같은 키를 쓰는 조각이 여럿이어도 이벤트는 한 번 (Fire가 조각을 전부 확인함)
+            _ballContext.pressedKey = k.key;
+            _ballContext.castOrigin = CastOrigin.Balls;
+            Fire(BallEventType.KeyPressed);
+            _ballContext.pressedKey = KeyCode.None;
+         }
+      }
    }
 
    // ───────────────────────── 분열 ─────────────────────────

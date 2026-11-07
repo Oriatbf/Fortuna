@@ -92,7 +92,11 @@ public class InventoryManager : Singleton<InventoryManager>
     {
         if (T_DebugConsole.IsOpen) return; // 명령어에 i를 쳐도 인벤토리가 안 열리게
         if (Input.GetKeyDown(KeyCode.I)) SetOpen(!IsOpen);
-        if (!IsOpen) return;
+        if (!IsOpen)
+        {
+            CheckPlayerKeyCasts(); // 인벤토리가 열려 있을 땐 시전 안 함
+            return;
+        }
 
         Vector2 mouse = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         if (selected >= 0) DragSelected(mouse);
@@ -100,6 +104,34 @@ public class InventoryManager : Singleton<InventoryManager>
         else if (Input.GetMouseButtonDown(1) && placed.TryGetValue(grid.WorldToCell(mouse), out var data)) Remove(data);
 
         UpdateTooltip(mouse);
+    }
+
+    private Transform player; // 플레이어 시전 위치 (처음 쓸 때 찾음)
+
+    // 격자판에 설치된 조각 중 "플레이어 시전"(CastOrigin.Player) 키 조건이 있으면 플레이어 위치에서 바로 발동
+    // 공에서 발동(CastOrigin.Balls)은 각 Ball이 처리
+    void CheckPlayerKeyCasts()
+    {
+        if (!Input.anyKeyDown) return;
+        foreach (var data in placed.Values.Distinct())
+        {
+            if (data.conditions == null) continue;
+            foreach (var c in data.conditions)
+            {
+                if (c is not KeyBindingCondition k || k.origin != CastOrigin.Player || !Input.GetKeyDown(k.key)) continue;
+                if (player == null)
+                {
+                    var p = FindAnyObjectByType<PlayerMovement>();
+                    if (p == null) return;
+                    player = p.transform;
+                }
+                // 공이 없으니 빈 컨텍스트에 플레이어 위치만 담아서 발동 (효과는 ctx.Position을 씀)
+                var ctx = new BallContext(0, null) { pressedKey = k.key, castOrigin = CastOrigin.Player, castPosition = player.position };
+                if (data.TryActivate(BallEventType.KeyPressed, ctx))
+                    Debug.Log($"[Fragment] {data.displayName} 시전 ({k.key})");
+                break; // 한 조각은 한 번만
+            }
+        }
     }
 
     private Object tooltipOwner; // 지금 설명을 띄운 대상 (목록 칸 오브젝트 또는 설치된 조각)

@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed6245cb7ae59d44ab1deee6d572e75e, type: 3}
   m_Name: Eletric
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
-  displayName: 
-  description: 
+  displayName: "\uAC10\uC804"
+  description: "\uC8FC\uBCC0\uC5D0 \uC804\uAE30 \uCDA9\uACA9\uC744 \uC90D\uB2C8\uB2E4"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 0}
   cellCount: 1
   cells: []
-  trigger: 0
+  trigger: 3
   conditions: []
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 56a1398816c2fa14090c253808adc15a, type: 2}
   rarity: 0
   fragmentValueRarity: 0

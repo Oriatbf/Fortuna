@@ -40,9 +40,19 @@ public class FragmentTooltip : MonoBehaviour
     // <b>이름</b> / 회색 발동 조건 / 설명
     private static string Describe(FragmentData data)
     {
-        string s = $"<b>{data.displayName}</b>\n<color=#BBBBBB>발동: {TriggerName(data.trigger)}</color>";
+        string s = $"<b>{data.displayName}</b>\n<color=#BBBBBB>발동: {TriggerText(data)}</color>";
         if (!string.IsNullOrWhiteSpace(data.description)) s += "\n" + data.description;
         return s;
+    }
+
+    // 키 입력 조각은 어떤 키인지/쿨타임/어디서 발동하는지까지 보여줌 (예: E 키 · 쿨타임 5초 · 날아가는 공에서)
+    private static string TriggerText(FragmentData data)
+    {
+        if (data.trigger == BallEventType.KeyPressed && data.conditions != null)
+            foreach (var c in data.conditions)
+                if (c is KeyBindingCondition k)
+                    return $"{k.key} 키 · 쿨타임 {k.cooldown:0.#}초 · {(k.origin == CastOrigin.Balls ? "날아가는 공에서" : "플레이어에게서")}";
+        return TriggerName(data.trigger);
     }
 
     private static string TriggerName(BallEventType t) => t switch
@@ -57,6 +67,7 @@ public class FragmentTooltip : MonoBehaviour
         BallEventType.HitSpecialObject => "특수 오브젝트에 튕길 때",
         BallEventType.RoomEnter => "새로운 방에 들어갈 때",
         BallEventType.TravelTick => "일정 거리를 이동할 때",
+        BallEventType.KeyPressed => "키를 눌렀을 때",
         _ => t.ToString(),
     };
 

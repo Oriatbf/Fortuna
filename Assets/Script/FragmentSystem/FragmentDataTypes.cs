@@ -10,7 +10,15 @@ public enum BallEventType {
     HitSpecialObject,   //특별 오브젝트에 튕길 시
     RoomEnter,          //새로운 방에 들어갈 시
     TravelTick,         //특정 거리
-    
+    KeyPressed,         //키를 눌렀을 때 (KeyBindingCondition으로 어떤 키인지/쿨타임/발동 위치 지정)
+    // 새 항목은 꼭 맨 뒤에 추가 (에셋에 숫자로 저장돼서 중간에 끼우면 기존 조각 trigger가 밀림)
+}
+
+// 키를 눌렀을 때 능력이 어디서 발동하는지
+public enum CastOrigin
+{
+    Balls,  //지금 날아가는 공마다 그 공 위치에서 (공이 없으면 발동 안 함)
+    Player, //플레이어 위치에서 (공이 없어도 발동)
 }
 
 public enum Rarity

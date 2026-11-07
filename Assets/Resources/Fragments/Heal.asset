@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed6245cb7ae59d44ab1deee6d572e75e, type: 3}
   m_Name: Heal
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
-  displayName: 
-  description: 
+  displayName: "\uD68C\uBCF5"
+  description: "\uC801\uC5D0\uAC8C \uD295\uAE38 \uC2DC \uD68C\uBCF5"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 0}
   cellCount: 1
   cells: []
   trigger: 0
   conditions: []
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 87dc06dd4fbe31a469982b6f4e6aaa69, type: 2}
   rarity: 0
   fragmentValueRarity: 0
