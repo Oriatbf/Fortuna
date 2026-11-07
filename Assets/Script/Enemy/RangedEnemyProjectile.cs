@@ -4,6 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class RangedEnemyProjectile : MonoBehaviour
 {
+    [SerializeField] private bool passThroughWalls = false; // true면 벽을 통과함
     [SerializeField] private float lifetime = 5f;   // 이 시간이 지나면 자동 삭제
 
     private Rigidbody2D rb;
@@ -43,6 +44,9 @@ public class RangedEnemyProjectile : MonoBehaviour
         if (other.GetComponentInParent<EnemyHealth>() != null) return;
         if (other.GetComponentInParent<Projectile>() != null) return;
         if (other.GetComponentInParent<RangedEnemyProjectile>() != null) return;
+
+        // 벽 통과 옵션이 켜져 있으면 벽에 닿아도 사라지지 않고 계속 날라감
+        if (passThroughWalls) return;
 
         // 나머지(벽 등)에 닿으면 사라짐
         Destroy(gameObject);
