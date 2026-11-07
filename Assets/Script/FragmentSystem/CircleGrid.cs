@@ -33,6 +33,7 @@ public class CircleGrid : MonoBehaviour
     void Awake()
     {
         if (targetCamera == null) targetCamera = Camera.main;
+
     }
 
     void Start()
@@ -43,8 +44,9 @@ public class CircleGrid : MonoBehaviour
     void LateUpdate()
     {
         // 해상도/창 크기가 바뀌면 위치만 다시 맞춤
-        var screen = new Vector2(Screen.width, Screen.height);
-        if (screen != lastScreenSize) AnchorToTopLeft();
+         var screen = new Vector2(Screen.width, Screen.height);
+         if (screen != lastScreenSize) AnchorToTopLeft();
+
     }
 
     // ───────────────────────── 생성 ─────────────────────────
