@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca597dcc14e35b54e92720977c0b8829, type: 3}
-  m_Name: Effect_ApplyBurn
+  m_Name: PosionStatus
   m_EditorClassIdentifier: Assembly-CSharp::BurnStatus
-  effect: {fileID: 11400000, guid: 88beffb1799b44ce9917e7fd9422df32, type: 2}
-  stacksByRarity: 01000000020000000300000004000000
+  stacksByRarity: 01000000020000000300000004000000i
+  effect: {fileID: 11400000, guid: d856d84839df476d99eb325b6f3fd4a6, type: 2}

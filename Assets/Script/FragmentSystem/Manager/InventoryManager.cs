@@ -166,6 +166,7 @@ public class InventoryManager : Singleton<InventoryManager>
         {
             var view = CreateView(items[i], i == selected ? 0.3f : 1f);
             view.transform.position = origin + new Vector3(i % itemsPerRow * slot, -(i / itemsPerRow) * slot, 0f);
+            view.transform.SetParent(grid.transform, true); // 격자판 자식이라 카메라가 움직여도 같이 따라감
             trayViews.Add(view);
         }
     }

@@ -6,6 +6,8 @@ using UnityEngine;
 /// maxWidth = 가장 긴 가로줄의 칸 수 = 원의 지름(칸 단위).
 /// 셀 좌표: (x, y), 왼쪽 위가 (0, 0), y는 아래로 증가.
 /// </summary>
+// 카메라를 움직이는 스크립트(LateUpdate)보다 늦게 돌아야 한 프레임 늦게 따라오는 떨림이 없음
+[DefaultExecutionOrder(1000)]
 public class CircleGrid : MonoBehaviour
 {
     [Header("Shape")]
@@ -25,7 +27,6 @@ public class CircleGrid : MonoBehaviour
 
     bool[,] mask;                                   // 사용 가능한 칸
     readonly Dictionary<Vector2Int, SpriteRenderer> cellViews = new();
-    Vector2 lastScreenSize;
 
     public int Size => maxWidth;
     float Step => cellSize + spacing;
@@ -33,7 +34,6 @@ public class CircleGrid : MonoBehaviour
     void Awake()
     {
         if (targetCamera == null) targetCamera = Camera.main;
-
     }
 
     void Start()
@@ -41,13 +41,8 @@ public class CircleGrid : MonoBehaviour
         Build();
     }
 
-    void LateUpdate()
-    {
-        // 해상도/창 크기가 바뀌면 위치만 다시 맞춤
-         var screen = new Vector2(Screen.width, Screen.height);
-         if (screen != lastScreenSize) AnchorToTopLeft();
-
-    }
+    // 카메라가 움직이거나 창 크기가 바뀌어도 화면 왼쪽 위에 붙어 있게 매 프레임 맞춤
+    void LateUpdate() => AnchorToTopLeft();
 
     // ───────────────────────── 생성 ─────────────────────────
 
@@ -112,7 +107,6 @@ public class CircleGrid : MonoBehaviour
     /// <summary>판의 왼쪽 위 모서리를 카메라 화면 왼쪽 위 + margin에 맞춘다.</summary>
     public void AnchorToTopLeft()
     {
-        lastScreenSize = new Vector2(Screen.width, Screen.height);
         if (targetCamera == null) return;
 
         float z = transform.position.z - targetCamera.transform.position.z;

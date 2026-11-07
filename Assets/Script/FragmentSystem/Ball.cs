@@ -69,6 +69,15 @@ public class Ball : MonoBehaviour
          pos += dir * travel;
          distance -= travel;
          
+         // 남은 튕김 횟수가 없으면 벽에 닿은 위치에서 소멸
+         if (_ballContext.leftBounceCnt <= 0)
+         {
+            transform.position = pos;
+            Die();
+            return;
+         }
+         Bounce(hit.normal);
+         
          _ballContext.target = hit.transform.GetComponent<EnemyHealth>(); // 적이 아니면 null
          if (_ballContext.target != null)
          {
@@ -77,15 +86,9 @@ public class Ball : MonoBehaviour
             _ballContext.target.TakeDamage(_ballContext.damage);
          }
 
-         // 남은 튕김 횟수가 없으면 벽에 닿은 위치에서 소멸
-         if (_ballContext.leftBounceCnt <= 0)
-         {
-            transform.position = pos;
-            Die();
-            return;
-         }
+       
 
-         Bounce(hit.normal);
+      
       }
 
       transform.position = pos;

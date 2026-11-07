@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca597dcc14e35b54e92720977c0b8829, type: 3}
-  m_Name: Effect_ApplyFreeze
+  m_Name: FreezeStatus
   m_EditorClassIdentifier: Assembly-CSharp::BurnStatus
+  stacksByRarity: 01000000020000000300000004000000i
   effect: {fileID: 11400000, guid: 1346a46bf5814512a4c24a85f4c591bf, type: 2}
-  stacksByRarity: 01000000020000000300000004000000

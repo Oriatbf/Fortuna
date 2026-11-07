@@ -26,7 +26,7 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     {
         if (player == null)
         {
-            var p = FindAnyObjectByType<T_Player>();
+            var p = FindAnyObjectByType<PlayerHealth>();
             if (p != null) player = p.transform;
         }
     }
