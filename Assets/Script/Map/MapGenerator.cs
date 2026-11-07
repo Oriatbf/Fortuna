@@ -27,29 +27,37 @@ public class MapGenerator : MonoBehaviour
     public int maxRooms = 10;
     
     [Header("Grid Offset (방 사이의 간격)")]
-    public float gridOffsetX = 40f;  
+    public float gridOffsetX = 48f;  
     public float gridOffsetY = 30f;  
 
-    // ★ 타일맵 대신 프리팹(GameObject) 배열을 받도록 변경
     [Header("Room Prefabs")]
     public GameObject[] startRoomPrefabs;
-    public GameObject[] combatRoomPrefabs; // 동그라미, 세모 등 다양한 전투방 프리팹들
+    public GameObject[] combatRoomPrefabs;
     public GameObject[] shopRoomPrefabs;
     public GameObject[] eventRoomPrefabs;
     public GameObject[] endRoomPrefabs;
 
     [Header("Corridor Prefabs (통로)")]
-    public GameObject horizontalCorridorPrefab; // 가로 통로 프리팹
-    public GameObject verticalCorridorPrefab;   // 세로 통로 프리팹
+    public GameObject horizontalCorridorPrefab;
+    public GameObject verticalCorridorPrefab;
+
+    [Header("Spawn Settings")]
+    public GameObject playerPrefab;
+    public GameObject[] enemyPrefabs;
+    public int minEnemiesPerRoom = 2;
+    public int maxEnemiesPerRoom = 4;
+    
+    // ★ 수정: 원형 반경 대신 방의 가로/세로 스폰 가능 구역을 직접 설정 (예: 가로 20, 세로 10)
+    public Vector2 enemySpawnArea = new Vector2(20f, 10f);
 
     [Header("Hierarchy")]
-    public Transform mapParent; // 생성된 맵을 깔끔하게 담아둘 빈 오브젝트
+    public Transform mapParent;
 
     private Dictionary<Vector2Int, Room> rooms = new Dictionary<Vector2Int, Room>();
     private Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
     
-    // 맵을 새로 만들 때 이전 방들을 지우기 위한 리스트
     private List<GameObject> spawnedRooms = new List<GameObject>(); 
+    private GameObject currentPlayerInstance;
 
     void Start()
     {
@@ -70,15 +78,15 @@ public class MapGenerator : MonoBehaviour
 
     public void GenerateStage()
     {
-        // 1. 기존 맵 삭제
+        // 1. 기존 맵 및 스폰 오브젝트 삭제
         foreach (GameObject obj in spawnedRooms)
         {
-            Destroy(obj);
+            if (obj != null) Destroy(obj);
         }
         spawnedRooms.Clear();
         rooms.Clear();
 
-        // 2. 방 배치 논리 알고리즘 (기존과 동일하게 완벽한 로직 유지)
+        // 2. 방 배치 논리 알고리즘
         int targetRoomCount = Random.Range(minRooms, maxRooms + 1);
         Vector2Int startPos = Vector2Int.zero;
         rooms.Add(startPos, new Room(startPos, RoomType.Start));
@@ -99,7 +107,7 @@ public class MapGenerator : MonoBehaviour
 
         AssignSpecialRooms(startPos);
 
-        // 3. 결정된 위치에 프리팹 생성!
+        // 3. 결정된 위치에 프리팹 생성 및 스폰 처리
         InstantiateRooms();
     }
 
@@ -113,11 +121,9 @@ public class MapGenerator : MonoBehaviour
             float distanceToStart = Vector2Int.Distance(startPos, pos);
             if (distanceToStart <= 1.0f) continue; 
             
-            // 이웃 방이 1개뿐인 막다른 길 찾기
             if (CountNeighbors(pos) == 1) deadEnds.Add(pos);
         }
 
-        // 보스방(End) 배치
         if (deadEnds.Count > 0)
         {
             Vector2Int endRoomPos = deadEnds.OrderByDescending(pos => Vector2Int.Distance(startPos, pos)).First();
@@ -125,7 +131,6 @@ public class MapGenerator : MonoBehaviour
             deadEnds.Remove(endRoomPos);
         }
 
-        // 상점방(Shop) 배치
         if (deadEnds.Count > 0)
         {
             Vector2Int shopPos = deadEnds[Random.Range(0, deadEnds.Count)];
@@ -133,7 +138,6 @@ public class MapGenerator : MonoBehaviour
             deadEnds.Remove(shopPos);
         }
 
-        // 이벤트방(Event) 배치
         int eventRoomCount = Random.Range(1, 3);
         for (int i = 0; i < eventRoomCount; i++)
         {
@@ -151,48 +155,38 @@ public class MapGenerator : MonoBehaviour
         foreach (var kvp in rooms)
         {
             Room room = kvp.Value;
-            
-            // 방의 실제 월드 좌표 계산
             Vector3 spawnPosition = new Vector3(room.position.x * gridOffsetX, room.position.y * gridOffsetY, 0);
 
-            // 방 타입에 맞는 랜덤 프리팹 가져오기
             GameObject prefabToSpawn = GetRandomPrefab(room.type);
 
             if (prefabToSpawn != null)
             {
-                // 프리팹 생성
                 GameObject spawnedRoom = Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity, mapParent);
                 spawnedRooms.Add(spawnedRoom);
 
                 // =========================================================
-                // ★ 핵심 추가 로직: 이어진 방이 있다면 해당 방향의 가짜 벽을 비활성화(제거)합니다!
+                // ★ 수정됨: RoomController를 찾아서 문 설정을 맡깁니다.
                 // =========================================================
-                if (rooms.ContainsKey(room.position + Vector2Int.up))
+                bool hasUp = rooms.ContainsKey(room.position + Vector2Int.up);
+                bool hasDown = rooms.ContainsKey(room.position + Vector2Int.down);
+                bool hasLeft = rooms.ContainsKey(room.position + Vector2Int.left);
+                bool hasRight = rooms.ContainsKey(room.position + Vector2Int.right);
+
+                RoomController roomController = spawnedRoom.GetComponent<RoomController>();
+                if (roomController != null)
                 {
-                    Transform door = spawnedRoom.transform.Find("Door_Up");
-                    if (door != null) door.gameObject.SetActive(false); // 윗방이 있으니 윗문을 연다
+                    roomController.SetupDoors(hasUp, hasDown, hasLeft, hasRight);
                 }
-                
-                if (rooms.ContainsKey(room.position + Vector2Int.down))
+                else
                 {
-                    Transform door = spawnedRoom.transform.Find("Door_Down");
-                    if (door != null) door.gameObject.SetActive(false); // 아랫방이 있으니 아랫문을 연다
+                    Debug.LogWarning(spawnedRoom.name + " 프리팹에 RoomController가 없습니다!");
                 }
 
-                if (rooms.ContainsKey(room.position + Vector2Int.left))
-                {
-                    Transform door = spawnedRoom.transform.Find("Door_Left");
-                    if (door != null) door.gameObject.SetActive(false); // 왼쪽 방이 있으니 왼쪽 문을 연다
-                }
-
-                if (rooms.ContainsKey(room.position + Vector2Int.right))
-                {
-                    Transform door = spawnedRoom.transform.Find("Door_Right");
-                    if (door != null) door.gameObject.SetActive(false); // 오른쪽 방이 있으니 오른쪽 문을 연다
-                }
+                // 스폰 처리 (시작방 & 전투방)
+                HandleSpawns(room.type, spawnedRoom, spawnPosition);
             }
 
-            // 통로 생성 (오른쪽과 위쪽에 방이 있다면 통로를 놓습니다)
+            // 통로 생성 (기존과 동일)
             if (rooms.ContainsKey(room.position + Vector2Int.right))
             {
                 Vector3 corridorPos = spawnPosition + new Vector3(gridOffsetX / 2f, 0, 0);
@@ -210,6 +204,62 @@ public class MapGenerator : MonoBehaviour
                 {
                     GameObject spawnedCorridor = Instantiate(verticalCorridorPrefab, corridorPos, Quaternion.identity, mapParent);
                     spawnedRooms.Add(spawnedCorridor);
+                }
+            }
+        }
+    }
+
+    private void HandleSpawns(RoomType type, GameObject spawnedRoom, Vector3 roomCenterPos)
+    {
+        // 1. 플레이어 스폰 (시작방)
+        if (type == RoomType.Start && playerPrefab != null)
+        {
+            Vector3 spawnPos = roomCenterPos;
+            Transform customSpawnPoint = spawnedRoom.transform.Find("PlayerSpawnPoint");
+            if (customSpawnPoint != null) spawnPos = customSpawnPoint.position;
+
+            if (currentPlayerInstance == null)
+            {
+                currentPlayerInstance = Instantiate(playerPrefab, spawnPos, Quaternion.identity);
+                currentPlayerInstance.name = "Player";
+            }
+            else
+            {
+                currentPlayerInstance.transform.position = spawnPos;
+            }
+        }
+
+        // 2. 적 스폰 (전투방)
+        if (type == RoomType.Combat && enemyPrefabs != null && enemyPrefabs.Length > 0)
+        {
+            RoomController roomController = spawnedRoom.GetComponent<RoomController>();
+            Transform enemySpawnsParent = spawnedRoom.transform.Find("EnemySpawnPoints");
+            
+            // 프리팹 내부에 지정된 스폰 위치들이 있다면 그곳에 스폰 (고정 스폰)
+            if (enemySpawnsParent != null && enemySpawnsParent.childCount > 0)
+            {
+                foreach (Transform spawnPoint in enemySpawnsParent)
+                {
+                    GameObject randomEnemy = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
+                    GameObject enemyInstance = Instantiate(randomEnemy, spawnPoint.position, Quaternion.identity, mapParent);
+                    if (roomController != null) roomController.AddEnemy(enemyInstance);
+                }
+            }
+            // ★ 지정된 스폰 위치가 없다면? 네모난 방 영역 내에서 무작위 좌표로 스폰 (랜덤 스폰)
+            else
+            {
+                int count = Random.Range(minEnemiesPerRoom, maxEnemiesPerRoom + 1);
+                for (int i = 0; i < count; i++)
+                {
+                    // 방 중앙을 기준으로 가로(X), 세로(Y) 범위 내에서 랜덤 위치 뽑기
+                    float randomX = Random.Range(-enemySpawnArea.x / 2f, enemySpawnArea.x / 2f);
+                    float randomY = Random.Range(-enemySpawnArea.y / 2f, enemySpawnArea.y / 2f);
+                    Vector3 enemySpawnPos = roomCenterPos + new Vector3(randomX, randomY, 0);
+
+                    GameObject randomEnemy = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
+                    GameObject enemyInstance = Instantiate(randomEnemy, enemySpawnPos, Quaternion.identity, mapParent);
+                    
+                    if (roomController != null) roomController.AddEnemy(enemyInstance);
                 }
             }
         }
@@ -233,7 +283,7 @@ public class MapGenerator : MonoBehaviour
             return targetArray[Random.Range(0, targetArray.Length)];
         }
         
-        return null; // 배열이 비어있으면 null 반환
+        return null; 
     }
 
     private int CountNeighbors(Vector2Int pos)
