@@ -32,7 +32,7 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log($"플레이어 체력: {CurrentHealth} / {maxHealth}");
         OnHealthChanged?.Invoke();
 
-        if (CurrentHealth == 0) Die();
+        if (CurrentHealth <= 0) Die();
     }
 
     private void Die()

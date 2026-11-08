@@ -626,7 +626,7 @@ GameObject:
   - component: {fileID: 138310296}
   - component: {fileID: 138310295}
   - component: {fileID: 138310294}
-  m_Layer: 10
+  m_Layer: 8
   m_Name: Square
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3096,6 +3096,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 2.5
   stopDistance: 0.1
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 0
+  agentRadius: 0.45
+  cellSize: 0.5
+  pathRefreshInterval: 0.3
+  maxSearchNodes: 1000
 --- !u!50 &915705816
 Rigidbody2D:
   serializedVersion: 5
@@ -5421,6 +5428,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 0
   stopDistance: 5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 0
+  agentRadius: 0.45
+  cellSize: 0.5
+  pathRefreshInterval: 0.3
+  maxSearchNodes: 1000
 --- !u!50 &1538968379
 Rigidbody2D:
   serializedVersion: 5

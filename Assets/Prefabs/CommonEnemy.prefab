@@ -85,7 +85,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
   m_Color: {r: 1, g: 0, b: 0.020209193, a: 1}
@@ -132,7 +132,7 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: -0.25}
   m_Radius: 0.5
 --- !u!50 &9004514881359963370
 Rigidbody2D:
@@ -175,6 +175,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 2.5
   stopDistance: 0.1
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 256
+  agentRadius: 0.45
+  cellSize: 0.5
+  pathRefreshInterval: 0.3
+  maxSearchNodes: 1000
 --- !u!114 &8952539005787205394
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -190,6 +197,8 @@ MonoBehaviour:
   attackRange: 1.3
   attackCooldown: 1
   damage: 1
+  hitDelay: 0.3
+  attackDuration: 0.6
 --- !u!114 &194973977587899710
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -203,6 +212,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   enemyMaxHealth: 10
+  destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &2363147569339286469
 MonoBehaviour:
