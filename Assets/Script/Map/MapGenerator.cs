@@ -252,38 +252,47 @@ public class MapGenerator : MonoBehaviour
             }
         }
 
-        // 2. 적 스폰 (전투방)
+        // 2. 적 스폰 (전투방 - 스폰 포인트 지정 방식)
         if (type == RoomType.Combat && enemyPrefabs != null && enemyPrefabs.Length > 0)
         {
             RoomController roomController = spawnedRoom.GetComponent<RoomController>();
-            Transform enemySpawnsParent = spawnedRoom.transform.Find("EnemySpawnPoints");
             
-            // 프리팹 내부에 지정된 스폰 위치들이 있다면 그곳에 스폰 (고정 스폰)
-            if (enemySpawnsParent != null && enemySpawnsParent.childCount > 0)
-            {
-                foreach (Transform spawnPoint in enemySpawnsParent)
-                {
-                    GameObject randomEnemy = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
-                    GameObject enemyInstance = Instantiate(randomEnemy, spawnPoint.position, Quaternion.identity, mapParent);
-                    if (roomController != null) roomController.AddEnemy(enemyInstance);
-                }
-            }
-            // ★ 지정된 스폰 위치가 없다면? 네모난 방 영역 내에서 무작위 좌표로 스폰 (랜덤 스폰)
-            else
-            {
-                int count = Random.Range(minEnemiesPerRoom, maxEnemiesPerRoom + 1);
-                for (int i = 0; i < count; i++)
-                {
-                    // 방 중앙을 기준으로 가로(X), 세로(Y) 범위 내에서 랜덤 위치 뽑기
-                    float randomX = Random.Range(-enemySpawnArea.x / 2f, enemySpawnArea.x / 2f);
-                    float randomY = Random.Range(-enemySpawnArea.y / 2f, enemySpawnArea.y / 2f);
-                    Vector3 enemySpawnPos = roomCenterPos + new Vector3(randomX, randomY, 0);
+            // ★ 방 안에서 "EnemySpawnPoints"라는 이름의 부모 오브젝트 찾기
+            Transform spawnPointsParent = spawnedRoom.transform.Find("EnemySpawnPoints");
 
+            if (spawnPointsParent != null && spawnPointsParent.childCount > 0)
+            {
+                // 1) 자식으로 있는 모든 스폰 위치를 리스트에 수집
+                List<Transform> availablePoints = new List<Transform>();
+                foreach (Transform point in spawnPointsParent)
+                {
+                    availablePoints.Add(point);
+                }
+
+                // 2) 이 방에 스폰할 몬스터 수 결정 (스폰 포인트 개수를 넘지 않도록 안전장치)
+                int spawnCount = Random.Range(minEnemiesPerRoom, maxEnemiesPerRoom + 1);
+                spawnCount = Mathf.Min(spawnCount, availablePoints.Count);
+
+                // 3) 스폰 포인트 리스트에서 랜덤하게 뽑아서 생성 (중복 방지)
+                for (int i = 0; i < spawnCount; i++)
+                {
+                    // 남은 스폰 자리 중 하나를 랜덤으로 뽑음
+                    int randomIndex = Random.Range(0, availablePoints.Count);
+                    Transform selectedPoint = availablePoints[randomIndex];
+                    
+                    // 뽑힌 자리는 리스트에서 제거해서 중복 스폰 방지
+                    availablePoints.RemoveAt(randomIndex); 
+
+                    // 몬스터 생성 및 룸 컨트롤러에 등록
                     GameObject randomEnemy = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
-                    GameObject enemyInstance = Instantiate(randomEnemy, enemySpawnPos, Quaternion.identity, mapParent);
+                    GameObject enemyInstance = Instantiate(randomEnemy, selectedPoint.position, Quaternion.identity, mapParent);
                     
                     if (roomController != null) roomController.AddEnemy(enemyInstance);
                 }
+            }
+            else
+            {
+                Debug.LogWarning(spawnedRoom.name + " 방에 'EnemySpawnPoints'가 없어서 몬스터를 스폰하지 않습니다!");
             }
         }
     }
