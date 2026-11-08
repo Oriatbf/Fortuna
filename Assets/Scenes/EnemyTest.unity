@@ -303,6 +303,48 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &36093901 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+  m_PrefabInstance: {fileID: 290632560}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &36093910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 36093901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07c720604e3cf334ea8681dfc17a63f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimation
+  spriteRenderer: {fileID: 0}
+  spriteFacesRight: 1
+  turnDeadZone: 0.05
+--- !u!95 &36093911
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 36093901}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 25de5f9251c2aad4b9cc07089c9c4ff3, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &43747084
 GameObject:
   m_ObjectHideFlags: 0
@@ -1441,6 +1483,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7788019020147178563, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7788019020147178563, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7788019020147178563, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
       propertyPath: m_Name
       value: CommonEnemy
@@ -1448,7 +1502,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 36093911}
+    - targetCorrespondingSourceObject: {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 36093910}
   m_SourcePrefab: {fileID: 100100000, guid: d50e5370dcba00140988d79fea32087e, type: 3}
 --- !u!1 &315635241
 GameObject:
@@ -3364,6 +3424,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   enemyMaxHealth: 10
+  destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &915705814
 MonoBehaviour:
@@ -3380,6 +3441,8 @@ MonoBehaviour:
   attackRange: 1.3
   attackCooldown: 1
   damage: 1
+  hitDelay: 0.3
+  attackDuration: 0.6
 --- !u!114 &915705815
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5713,6 +5776,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   enemyMaxHealth: 1000
+  destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &1538968378
 MonoBehaviour:

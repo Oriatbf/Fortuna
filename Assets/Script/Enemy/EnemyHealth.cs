@@ -6,10 +6,12 @@ using UnityEngine;
 public class EnemyHealth : MonoBehaviour
 {
     [SerializeField] private int enemyMaxHealth = 10;
-    
+    [SerializeField] private float destroyDelay = 2f;   // 사망 후 오브젝트를 지우는 시간(초). 사망 모션 + 시체가 남아 있는 시간
 
     private int enemyCurrentHealth;
-    
+
+    public bool IsDead { get; private set; }
+
     public StatusHolder Status;
 
 
@@ -23,7 +25,7 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeDamage(int damage,Color? color = null)
     {
-        if (enemyCurrentHealth <= 0) return;
+        if (IsDead) return;
         ShowDamageText(damage, color ?? damageTextColor);
         enemyCurrentHealth -= damage;
         Debug.Log($"{name} 체력: {enemyCurrentHealth} / {enemyMaxHealth} (피해 {damage})");
@@ -33,7 +35,30 @@ public class EnemyHealth : MonoBehaviour
 
     private void Die()
     {
-        Destroy(gameObject);
+        IsDead = true;
+
+        // 이동, 공격 등 다른 스크립트를 모두 끔
+        foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
+        {
+            if (behaviour == this || behaviour is EnemyAnimation) continue;
+            behaviour.enabled = false;
+        }
+
+        // 물리와 충돌을 끔 (시체가 게임에 관여하는 것 방지)
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.simulated = false;
+        }
+        foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
+            col.enabled = false;
+
+        // 사망 모션이 있으면 재생하고 잠시 뒤에 지움
+        EnemyAnimation anim = GetComponent<EnemyAnimation>();
+        if (anim != null) anim.PlayDeath();
+
+        Destroy(gameObject, anim != null ? destroyDelay : 0f);
     }
 
     #region 피해량 디버깅

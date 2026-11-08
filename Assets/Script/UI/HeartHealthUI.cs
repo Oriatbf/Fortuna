@@ -37,7 +37,6 @@ public class HeartHealthUI : MonoBehaviour
         if (playerHealth == null) playerHealth = FindAnyObjectByType<PlayerHealth>();
         if (playerHealth == null)
         {
-            //Debug.LogWarning("HeartHealthUI: PlayerHealth를 찾지 못했습니다.");
             return;
         }
 
