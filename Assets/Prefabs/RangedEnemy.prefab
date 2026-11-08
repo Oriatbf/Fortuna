@@ -175,6 +175,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 1.5
   stopDistance: 5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 256
+  agentRadius: 0.45
+  cellSize: 0.5
+  pathRefreshInterval: 0.3
+  maxSearchNodes: 1000
 --- !u!114 &1058517379580101943
 MonoBehaviour:
   m_ObjectHideFlags: 0

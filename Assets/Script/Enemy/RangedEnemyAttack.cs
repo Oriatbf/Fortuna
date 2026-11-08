@@ -10,6 +10,11 @@ public class RangedEnemyAttack : MonoBehaviour
     [SerializeField] private int damage = 1;                // 데미지
     [SerializeField] private float spawnOffset = 0.6f;      // 적 중심에서 얼마나 떨어진 곳에서 발사할지
 
+    [Header("다중 발사")]
+    [SerializeField] private int projectileCount = 1;       // 한 번에 쏘는 투사체 수 (1이면 한 발)
+    [Tooltip("투사체가 퍼지는 전체 각도. 360이면 사방으로 고르게 발사")]
+    [SerializeField][Range(0f, 360f)] private float spreadAngle = 30f;
+
     private PlayerHealth target;
     private float nextAttackTime;
 
@@ -33,11 +38,35 @@ public class RangedEnemyAttack : MonoBehaviour
         }
     }
 
-    private void Fire(Vector2 direction)
+    private void Fire(Vector2 baseDirection)
     {
-        Vector2 spawnPos = (Vector2)transform.position + direction * spawnOffset;
-        RangedEnemyProjectile p = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
-        p.Launch(direction, projectileSpeed, damage);
+        int count = Mathf.Max(1, projectileCount);
+
+        for (int i = 0; i < count; i++)
+        {
+            float angle = GetAngleOffset(i, count);
+            Vector2 dir = Quaternion.Euler(0f, 0f, angle) * baseDirection; // 기준 방향을 angle만큼 회전
+
+
+            Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
+            RangedEnemyProjectile p = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
+            p.Launch(dir, projectileSpeed, damage);
+        }
+    }
+
+    private float GetAngleOffset(int i, int count)
+    {
+        if(count == 1) return 0f;   // 한 발이면 정면
+
+        if(spreadAngle >= 360f)
+        {
+            // 360도로 고르게 나눔
+            return 360f / count * i;
+        }
+
+        // 부채꼴. 플레이어 방향을 가운데로 해서 좌우로 고르게 퍼짐
+        float step = spreadAngle / (count - 1);
+        return -spreadAngle / 2f + step * i;
     }
 
     // Scene 창에서 공격 범위를 빨간 원으로 보여줌

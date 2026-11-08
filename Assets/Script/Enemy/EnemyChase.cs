@@ -5,14 +5,39 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyChase : MonoBehaviour
 {
+    [Header("이동")]
     [SerializeField] private float moveSpeed = 2.5f;     // 이동 속도
     [SerializeField] private float stopDistance = 0.1f;  // 이 거리 안으로 들어오면 멈춤 (떨림 방지)
 
+    [Header("장애물 회피 (길찾기)")]
+    [SerializeField] private LayerMask obstacleMask;           // 장애물(벽 등)이 속한 레이어
+    [SerializeField] private float agentRadius = 0.45f;        // 적 몸 크기(반지름)보다 살짝 작게
+    [SerializeField] private float cellSize = 0.5f;            // 길찾기 격자 한 칸의 크기
+    [SerializeField] private float pathRefreshInterval = 0.3f; // 길을 다시 찾는 간격(초)
+    [SerializeField] private int maxSearchNodes = 1000;        // 한 번에 탐색할 최대 칸 수
+
+    // 길찾기에 쓰는 칸 정보
+    private class Node
+    {
+        public Vector2Int cell;
+        public Node parent;
+        public float g;   // 출발점에서 여기까지 온 거리
+        public float h;   // 여기서 목표까지 남은 거리(추정)
+        public float F => g + h;
+    }
+
+    private static readonly Vector2Int[] Directions =
+    {
+        new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1),
+        new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1)
+    };
+
     private Rigidbody2D rb;
     private Transform target;   // 쫓아갈 대상 (플레이어)
+    private readonly List<Vector2> path = new List<Vector2>();   // 따라갈 경유 지점들
+    private int pathIndex;
+    private float nextPathTime;
 
-    private readonly List<Vector2> wallNormals = new List<Vector2>();  // 지금 닿아 있는 벽들의 방향(법선)
-    private Vector2 slideDir;   // 벽에 정면으로 막혔을 때 미끄러져 가기로 정한 방향
 
     private void Awake()
     {
@@ -35,98 +60,179 @@ public class EnemyChase : MonoBehaviour
         // 플레이어가 없으면 멈춤
         if (target == null)
         {
-            Stop();
+            rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        Vector2 toTarget = (Vector2)target.position - rb.position;
-        if (toTarget.magnitude <= stopDistance)
+        Vector2 pos = rb.position;
+        Vector2 targetPos = target.position;
+        float distance = Vector2.Distance(pos, targetPos);
+        bool clear = IsClear(pos, targetPos);
+
+        // 충분히 가깝고 사이에 장애물도 없다면 멈춤
+        if (distance <= stopDistance && clear)
         {
-            Stop();
+            rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        Vector2 dir = toTarget.normalized;   // 플레이어를 향한 방향
-        Vector2 moveDir = dir;
+        Vector2 moveTarget;
 
-        if (wallNormals.Count == 0)
+        if (clear)
         {
-            slideDir = Vector2.zero;   // 벽에서 떨어졌으니 미끄러지려던 방향을 지움
+            // 장애물이 없으면 직진
+            path.Clear();
+            moveTarget = targetPos;
         }
         else
         {
-            // 벽 쪽으로 향하는 성분만 제거 -> 벽 면을 따라 가는 방향만 남음
-            foreach (Vector2 n in wallNormals)
+            // 장애물이 가로막으면 돌아가는 길 찾기 (nextPathTime 간격으로)
+            if (path.Count == 0 || Time.time >= nextPathTime)
             {
-                float into = Vector2.Dot(moveDir, n);
-                if (into < 0f) moveDir -= n * into;
+                FindPath(pos, targetPos);
+                nextPathTime = Time.time + pathRefreshInterval;
             }
 
-            if (moveDir.magnitude < 0.2f)
+            // 가까워진 경유지점은 건너뛰고, 다음 지점이 바로 보이면 그쪽 지름길로 감
+            while (pathIndex < path.Count - 1 &&
+                Vector2.Distance(pos, path[pathIndex]) < cellSize * 0.4f || IsClear(pos, path[pathIndex + 1]))
             {
-                // 벽에 거의 정면으로 막혀서 남는 방향이 없을 때: 벽을 따라 한쪽으로 돌아감
-                moveDir = GetSlideDirection(wallNormals[0], dir);
+                pathIndex++;
             }
-            else
+            moveTarget = path[pathIndex];
+        }
+        Vector2 dir = moveTarget - pos;
+        rb.linearVelocity = dir.sqrMagnitude < 0.0001f ? Vector2.zero : dir.normalized * moveSpeed;
+    }
+
+    // from에서 to까지 적 크기의 원이 장애물에 안 걸리고 갈 수 있는지 검사
+    private bool IsClear(Vector2 from, Vector2 to)
+    {
+        Vector2 d = to - from;
+        float dist = d.magnitude;
+        if (dist < 0.01f) return true;
+        return Physics2D.CircleCast(from, agentRadius, d / dist, dist, obstacleMask).collider == null;
+    }
+
+
+    // A* 길찾기
+    private void FindPath(Vector2 startPos, Vector2 goalPos)
+    {
+        path.Clear();
+        pathIndex = 0;
+
+        Vector2Int start = WorldToCell(startPos);
+        Vector2Int goal = WorldToCell(goalPos);
+
+        List<Node> open = new List<Node>();                       // 앞으로 살펴볼 칸
+        HashSet<Vector2Int> closed = new HashSet<Vector2Int>();   // 이미 살펴본 칸
+        Dictionary<Vector2Int, Node> nodes = new Dictionary<Vector2Int, Node>();
+        Dictionary<Vector2Int, bool> walkCache = new Dictionary<Vector2Int, bool>();
+
+        Node startNode = new Node { cell = start, h = Heuristic(start, goal) };
+        open.Add(startNode);
+        nodes[start] = startNode;
+
+        Node best = startNode;   // 목표에 가장 가까워진 칸 (길이 없을 때 대비)
+        Node found = null;
+        int searched = 0;
+
+        while (open.Count > 0 && searched < maxSearchNodes)
+        {
+            // F 값이 가장 작은(가장 유망한) 칸을 고름
+            int bi = 0;
+            for (int i = 1; i < open.Count; i++)
+                if (open[i].F < open[bi].F) bi = i;
+            Node cur = open[bi];
+            open[bi] = open[open.Count - 1];
+            open.RemoveAt(open.Count - 1);
+
+            if (cur.cell == goal)
             {
-                moveDir.Normalize();   // 길이를 1로 맞춰서 속도가 줄지 않게 함
+                found = cur;
+                break;
+            }
+
+            closed.Add(cur.cell);
+            searched++;
+            if (cur.h < best.h) best = cur;
+
+            foreach (Vector2Int dir in Directions)
+            {
+                Vector2Int next = cur.cell + dir;
+                if (closed.Contains(next)) continue;
+                if (!IsWalkable(next, start, goal, walkCache)) continue;
+
+                bool diagonal = dir.x != 0 && dir.y != 0;
+                // 대각선 이동은 양옆 두 칸도 지나갈 수 있어야 함 (벽 모서리 끼임 방지)
+                if (diagonal &&
+                    (!IsWalkable(cur.cell + new Vector2Int(dir.x, 0), start, goal, walkCache) ||
+                     !IsWalkable(cur.cell + new Vector2Int(0, dir.y), start, goal, walkCache)))
+                    continue;
+
+                float newG = cur.g + (diagonal ? 1.414f : 1f);
+
+                if (nodes.TryGetValue(next, out Node existing))
+                {
+                    // 이미 알던 칸이면 더 짧은 길로 왔을 때만 갱신
+                    if (newG < existing.g)
+                    {
+                        existing.g = newG;
+                        existing.parent = cur;
+                    }
+                    continue;
+                }
+
+                Node n = new Node { cell = next, parent = cur, g = newG, h = Heuristic(next, goal) };
+                nodes[next] = n;
+                open.Add(n);
             }
         }
 
-        rb.linearVelocity = moveDir * moveSpeed;
-        wallNormals.Clear();   // 다음 물리 계산에서 새로 모으기 위해 비움
+        // 목표에 도착했으면 그 길을, 못 찾았으면 목표에 가장 가까웠던 칸까지의 길을 사용
+        Node end = found ?? best;
+        for (Node n = end; n != null; n = n.parent)
+            path.Add(CellToWorld(n.cell));
+        path.Reverse();
+
+        // 목표에 도착한 경우 마지막 지점은 칸 중심이 아니라 플레이어의 실제 위치로
+        if (found != null) path[path.Count - 1] = goalPos;
     }
 
-    private void Stop()
+    // 이 칸을 지나갈 수 있는지 (장애물이 없는지) 검사. 시작/목표 칸은 항상 지나갈 수 있다고 봄
+    private bool IsWalkable(Vector2Int cell, Vector2Int start, Vector2Int goal, Dictionary<Vector2Int, bool> cache)
     {
-        rb.linearVelocity = Vector2.zero;
-        wallNormals.Clear();
+        if (cell == start || cell == goal) return true;
+        if (cache.TryGetValue(cell, out bool walkable)) return walkable;
+
+        walkable = Physics2D.OverlapCircle(CellToWorld(cell), agentRadius, obstacleMask) == null;
+        cache[cell] = walkable;
+        return walkable;
     }
 
-    // 벽 표면을 따라가는 두 방향(좌/우) 중 하나를 고름
-    private Vector2 GetSlideDirection(Vector2 normal, Vector2 dir)
+    // 목표까지 남은 거리 추정 (8방향 이동 기준)
+    private static float Heuristic(Vector2Int a, Vector2Int b)
     {
-        Vector2 tangent = new Vector2(-normal.y, normal.x);   // 벽 면과 나란한 방향
-        float side;
-
-        if (slideDir != Vector2.zero)
-        {
-            side = Vector2.Dot(tangent, slideDir);   // 이미 가던 방향이 있으면 계속 그쪽으로 (왔다갔다 X)
-        }
-        else
-        {
-            side = Vector2.Dot(tangent, dir);        // 처음에는 플레이어 쪽에 가까운 방향
-            if (Mathf.Abs(side) < 0.05f)             // 정확히 정면이라 구분이 안 되면 랜덤
-                side = Random.value < 0.5f ? 1f : -1f;
-        }
-
-        slideDir = tangent * Mathf.Sign(side);
-        return slideDir;
+        int dx = Mathf.Abs(a.x - b.x);
+        int dy = Mathf.Abs(a.y - b.y);
+        return (dx + dy) + (1.414f - 2f) * Mathf.Min(dx, dy);
     }
 
-    private void OnCollisionEnter2D(Collision2D collision) => CollectWallContacts(collision);
-    private void OnCollisionStay2D(Collision2D collision) => CollectWallContacts(collision);
-
-    // 닿아 있는 벽의 방향을 모음
-    private void CollectWallContacts(Collision2D collision)
+    private Vector2Int WorldToCell(Vector2 p)
     {
-        Collider2D other = collision.collider;
+        return new Vector2Int(Mathf.FloorToInt(p.x / cellSize), Mathf.FloorToInt(p.y / cellSize));
+    }
 
-        // 플레이어, 다른 적, 투사체는 벽이 아니므로 무시
-        if (other.GetComponentInParent<PlayerHealth>() != null) return;
-        if (other.GetComponentInParent<EnemyHealth>() != null) return;
-        if (other.GetComponentInParent<Projectile>() != null) return;
-        //if (other.GetComponentInParent<EnemyProjectile>() != null) return;
-        // EnemyProjectile 있는데 왜 안되는지 모르겠음. 일단 주석 처리
+    private Vector2 CellToWorld(Vector2Int c)
+    {
+        return new Vector2((c.x + 0.5f) * cellSize, (c.y + 0.5f) * cellSize);
+    }
 
-        for (int i = 0; i < collision.contactCount; i++)
-        {
-            ContactPoint2D contact = collision.GetContact(i);
-            Vector2 n = contact.normal;
-
-            // 법선이 항상 '벽에서 나를 향하는 방향'이 되도록 맞춤
-            if (Vector2.Dot(n, rb.position - contact.point) < 0f) n = -n;
-            wallNormals.Add(n);
-        }
+    // Scene 창에서 적을 선택하면 찾은 길을 하늘색 선으로 보여줌
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.cyan;
+        for (int i = 0; i < path.Count - 1; i++)
+            Gizmos.DrawLine(path[i], path[i + 1]);
     }
 }
