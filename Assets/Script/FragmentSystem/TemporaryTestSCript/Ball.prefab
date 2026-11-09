@@ -144,7 +144,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ball
   speed: 20
-  radius: 0.5
+  radius: 0.4
   wallMask:
     serializedVersion: 2
     m_Bits: 1024
@@ -152,8 +152,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   maxBouncesPerFrame: 4
-  splitMinWallAngle: 10
+  spinSpeed: 540
   haloMaterial: {fileID: 2100000, guid: d9e9457a46e64d87aedb27206f0e443d, type: 2}
+  haloScale: 1.6
+  splitMinWallAngle: 10
 --- !u!50 &-5572985757178057263
 Rigidbody2D:
   serializedVersion: 5

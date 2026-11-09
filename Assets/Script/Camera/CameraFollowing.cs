@@ -29,6 +29,7 @@ public class CameraFollowing : MonoBehaviour
             target.position.y + offset.y,
             transform.position.z);
 
-        transform.position = Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime);
+        // unscaledDeltaTime: 시간이 느려져도(산데비스탄) 플레이어는 원래 속도로 움직이니 카메라도 원래 속도로 따라감
+        transform.position = Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
     }
 }
