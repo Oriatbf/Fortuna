@@ -1,13 +1,25 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 카메라가 목표를 부드럽게 따라다니게 하는 스크립트
+// - 데드존: 플레이어가 화면 가운데 근처에서 조금 움직일 땐 카메라가 가만히 있음
+// - 마우스 미리보기: 마우스를 화면 가장자리로 가져갈수록 카메라가 그쪽으로 살짝 밀려서 조준하는 방향이 더 보임
 public class CameraFollowing : MonoBehaviour
 {
     [SerializeField] private Transform target;          // 따라갈 대상 (비워두면 플레이어를 자동으로 찾음)
     [SerializeField] private float smoothTime = 0.15f;  // 따라가는 부드러움 (작을수록 빨리 따라붙음, 0이면 즉시)
     [SerializeField] private Vector2 offset = Vector2.zero;   // 플레이어 기준으로 카메라를 얼마나 어긋나게 둘지
 
+    [Header("데드존")]
+    [Tooltip("플레이어가 이 범위(가로, 세로 반쪽 크기) 안에서 움직이면 카메라가 따라가지 않음. 0이면 항상 따라감")]
+    [SerializeField] private Vector2 deadZone = new(0.75f, 0.5f);
+
+    [Header("마우스 방향 미리보기")]
+    [Tooltip("마우스가 화면 끝에 있을 때 카메라가 그쪽으로 밀리는 최대 거리 (월드 단위). 0이면 끔")]
+    [SerializeField] private float lookAheadDistance = 2.5f;
+
     private Vector3 velocity;   // SmoothDamp가 내부적으로 쓰는 값
+    private Vector2 focus;      // 데드존 기준점 (플레이어가 데드존을 벗어나면 끌려감)
 
     private void Start()
     {
@@ -16,6 +28,7 @@ public class CameraFollowing : MonoBehaviour
             PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
             if (player != null) target = player.transform;
         }
+        if (target != null) focus = target.position;
     }
 
     // 플레이어가 먼저 움직인 뒤에 카메라가 따라가도록 LateUpdate를 사용
@@ -23,13 +36,34 @@ public class CameraFollowing : MonoBehaviour
     {
         if (target == null) return;   // 플레이어가 없거나 사라졌으면 제자리에 멈춤
 
+        UpdateFocus(target.position);
+        Vector2 goal2D = focus + offset + LookAhead();
+
         // 카메라의 z값(깊이)은 그대로 두고 x, y만 목표 위치로 이동
-        Vector3 goal = new Vector3(
-            target.position.x + offset.x,
-            target.position.y + offset.y,
-            transform.position.z);
+        Vector3 goal = new Vector3(goal2D.x, goal2D.y, transform.position.z);
 
         // unscaledDeltaTime: 시간이 느려져도(산데비스탄) 플레이어는 원래 속도로 움직이니 카메라도 원래 속도로 따라감
         transform.position = Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+    }
+
+    // 플레이어가 기준점에서 deadZone보다 멀어진 만큼만 기준점을 끌고 감 (축마다 따로)
+    private void UpdateFocus(Vector2 player)
+    {
+        Vector2 d = player - focus;
+        if (Mathf.Abs(d.x) > deadZone.x) focus.x = player.x - Mathf.Sign(d.x) * deadZone.x;
+        if (Mathf.Abs(d.y) > deadZone.y) focus.y = player.y - Mathf.Sign(d.y) * deadZone.y;
+    }
+
+    // 마우스가 화면 가운데서 얼마나 벗어났는지(-1~1)로 계산.
+    // 마우스의 월드 좌표로 계산하면 카메라가 움직일 때 그 좌표도 같이 밀려서 계속 끌려가므로 화면 좌표를 씀
+    private Vector2 LookAhead()
+    {
+        Mouse mouse = Mouse.current;
+        if (lookAheadDistance <= 0f || mouse == null || Screen.width == 0 || Screen.height == 0) return Vector2.zero;
+        if (InventoryManager.BlocksPlayerInput) return Vector2.zero; // 인벤토리 조작 중엔 카메라(=격자판 UI)가 흔들리지 않게
+
+        Vector2 screen = mouse.position.ReadValue();
+        Vector2 fromCenter = new Vector2(screen.x / Screen.width - 0.5f, screen.y / Screen.height - 0.5f) * 2f;
+        return Vector2.ClampMagnitude(fromCenter, 1f) * lookAheadDistance;
     }
 }
