@@ -24,13 +24,22 @@ public class InventoryManager : Singleton<InventoryManager>
 
 
     public bool IsOpen { get; private set; }
+
+    // 플레이어 조작(이동/발사)을 막아야 하는지: 인벤토리나 디버그 콘솔이 열려 있을 때
+    // static이라 씬에 인벤토리가 없어도 Inst 에러 없이 바로 확인 가능
+    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen;
+    private static bool isAnyOpen;
+
     public FragmentData[] PlacedFragments => placed.Values.Distinct().ToArray(); // 격자판에 설치된 조각 (능력 발동 대상)
     public SpriteRenderer CellPrefab => grid.cellPrefab;
 
     void Awake()
     {
         if (grid == null) grid = FindAnyObjectByType<CircleGrid>();
+        isAnyOpen = false; // Domain Reload를 꺼도 이전 플레이 값이 남지 않게
     }
+
+    void OnDestroy() => isAnyOpen = false; // 열린 채로 씬이 바뀌어도 조작이 막힌 채로 남지 않게
 
     // static 이벤트라 Domain Reload를 꺼도 구독이 남지 않게 꼭 해제
     void OnEnable() => FragmentData.Activated += Flash;
@@ -156,6 +165,7 @@ public class InventoryManager : Singleton<InventoryManager>
     void SetOpen(bool open)
     {
         IsOpen = open; // 격자판은 항상 보이고, 조각 목록과 설치만 열렸을 때 동작
+        isAnyOpen = open;
         Select(-1);
         if (!open && tooltipOwner != null) FragmentTooltip.Hide(tooltipOwner); // 닫으면 설명도 닫기
         if (!open) tooltipOwner = null;

@@ -13,6 +13,10 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField] private float maxChargeTime = 2f;     // 최대 차징 시간(초)
     [SerializeField] private float minSpeed = 10f;          // 클릭만 했을 때(차징 0초) 속도
     [SerializeField] private float maxSpeed = 80f;         // 3초 이상 눌렀을 때 속도
+    [Tooltip("이만큼(0~1) 차야 발사됨. 덜 찬 상태로 떼면 발사 취소. 1이면 가득 찼을 때만")]
+    [SerializeField, Range(0f, 1f)] private float minChargeToFire = 1f;
+    [Tooltip("켜면 누르고 있는 동안 가득 찰 때마다 자동으로 발사하고 다시 차징")]
+    [SerializeField] private bool autoFire = false;
 
     [Header("데미지 설정")]
     [SerializeField] private int minDamage = 1;
@@ -42,6 +46,11 @@ public class PlayerShooter : MonoBehaviour
     {
         Mouse mouse = Mouse.current;
         if (mouse == null || cam == null) return;
+        if (InventoryManager.BlocksPlayerInput)
+        {
+            isCharging = false; // 차징 중에 인벤토리를 열면 취소 (닫은 뒤 버튼을 떼도 발사 안 됨)
+            return;              // 인벤토리 클릭(조각 설치)이 발사로 이어지지 않게
+        }
 
         // 버튼을 누르면 차징 시작
         if (mouse.leftButton.wasPressedThisFrame)
@@ -50,14 +59,28 @@ public class PlayerShooter : MonoBehaviour
             chargeStartTime = Time.unscaledTime;
         }
 
+        // 자동 발사: 누르고 있는 동안 가득 차면 바로 발사하고 처음부터 다시 차징
+        if (autoFire && isCharging && mouse.leftButton.isPressed && ChargeRatio >= 1f)
+        {
+            FireCharged(mouse);
+            chargeStartTime = Time.unscaledTime;
+        }
+
         // 버튼을 떼면 누른 시간에 비례한 속도와 데미지로 발사
         if (mouse.leftButton.wasReleasedThisFrame && isCharging)
         {
-            float speed = Mathf.Lerp(minSpeed, maxSpeed, ChargeRatio);
-            int damage = Mathf.RoundToInt(Mathf.Lerp(minDamage, maxDamage, ChargeRatio));
-            Shoot(mouse.position.ReadValue(), speed, damage);
+            // 덜 찼으면 발사하지 않고 차징만 취소
+            if (ChargeRatio >= minChargeToFire) FireCharged(mouse);
             isCharging = false;
         }
+    }
+
+    // 지금 차징량에 비례한 속도/데미지로 마우스 방향 발사
+    private void FireCharged(Mouse mouse)
+    {
+        float speed = Mathf.Lerp(minSpeed, maxSpeed, ChargeRatio);
+        int damage = Mathf.RoundToInt(Mathf.Lerp(minDamage, maxDamage, ChargeRatio));
+        Shoot(mouse.position.ReadValue(), speed, damage);
     }
 
     private void Shoot(Vector2 screenPos, float speed, int damage)

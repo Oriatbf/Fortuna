@@ -156,6 +156,8 @@ MonoBehaviour:
   maxChargeTime: 0.7
   minSpeed: 10
   maxSpeed: 20
+  minChargeToFire: 1
+  autoFire: 0
   minDamage: 1
   maxDamage: 1
 --- !u!58 &8673364654509786973

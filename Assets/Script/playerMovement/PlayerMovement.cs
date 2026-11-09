@@ -22,7 +22,11 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
         Keyboard kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null || InventoryManager.BlocksPlayerInput) // 인벤토리/콘솔이 열려 있으면 멈춤
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
 
         float x = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
         float y = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
