@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _Project.Pooling;
 using UnityEngine;
 
 public class RoomController : MonoBehaviour
@@ -53,9 +54,6 @@ public class RoomController : MonoBehaviour
         }
     }
 
-    // ==========================================
-    // ★ 추가: 맵 생성기가 몬스터를 이 방에 등록할 때 씀
-    // ==========================================
     public void AddEnemy(GameObject enemy)
     {
         enemies.Add(enemy);
@@ -119,7 +117,7 @@ public class RoomController : MonoBehaviour
             isFighting = false;
             isCleared = true; 
             OpenDoors();      
-            //PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
+            PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
         }
     }
 }
