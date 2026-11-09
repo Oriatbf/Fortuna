@@ -28,7 +28,9 @@ public static class ListExtensions
     public static List<T> NonDupRandomT<T>(this List<T> list,int count) //중복 없는 랜덤 반환
     {
         HashSet<T> randomHashSet = new HashSet<T>();
-        
+        // 서로 다른 값 개수보다 많이 달라고 하면 HashSet이 못 채워서 무한 루프 (빈 목록이면 0개 반환)
+        count = Mathf.Min(count, list.Distinct().Count());
+
         while (randomHashSet.Count < count)
         {
             int random = Random.Range(0, list.Count);

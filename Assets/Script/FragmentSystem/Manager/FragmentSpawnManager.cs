@@ -95,32 +95,32 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
 
     public void SpawnRandomFragment(Vector2 targetPos)
     {
-        Rarity fragmentValueRarity = Rarity.Common;
-        Rarity rarity = Rarity.Common;
-        int rand = Random.Range(1,100+1);
-        for (int i = 0; i < fragmentValueRatios.Count; i++)
+        // 두 등급을 각자 다른 난수로 뽑음 (같은 난수를 쓰면 가치 등급과 효과 등급이 항상 같은 단계로 묶여 나옴)
+        Rarity fragmentValueRarity = Roll(fragmentValueRatios.Select(r => (r.valueRarity, r.ratio)));
+        Rarity rarity = Roll(rarityRatios.Select(r => (r.rarity, r.ratio)));
+
+        var targetList = fragmentDatas.FindAll(x => x.rarity == rarity && x.fragmentValueRarity == fragmentValueRarity);
+        if (targetList.Count == 0) // 뽑힌 등급의 조각이 없으면 전체에서 뽑음 (빈 목록에서 꺼내면 에러)
         {
-            if (rand <= fragmentValueRatios[i].ratio)
-            {
-                fragmentValueRarity = fragmentValueRatios[i].valueRarity;
-                break;
-            }
+            Debug.LogWarning($"[FragmentSpawn] 가치 {fragmentValueRarity} / 등급 {rarity} 조각이 없어서 전체에서 뽑음");
+            targetList = fragmentDatas;
         }
-        
-        for (int i = 0; i < rarityRatios.Count; i++)
+        if (targetList.Count == 0)
         {
-            if (rand <= rarityRatios[i].ratio)
-            {
-                rarity = rarityRatios[i].rarity;
-                break;
-            }
+            Debug.LogError($"[FragmentSpawn] Resources/{FragmentDataPath}에 조각이 하나도 없음");
+            return;
         }
-        
-        var targetList = fragmentDatas.FindAll(x=>x.rarity == rarity && x.fragmentValueRarity == fragmentValueRarity);
-        var target = targetList.NonDupRandomT(1);
-        
-        SpawnFragment(target[0],targetPos);
-        
+
+        SpawnFragment(targetList[Random.Range(0, targetList.Count)], targetPos);
+    }
+
+    // 누적 확률표(RelocationRatio로 누적된 값)에서 1~100 난수로 하나 뽑기
+    private static Rarity Roll(IEnumerable<(Rarity rarity, int ratio)> cumulative)
+    {
+        int rand = Random.Range(1, 100 + 1);
+        foreach (var (r, ratio) in cumulative)
+            if (rand <= ratio) return r;
+        return Rarity.Common; // 표가 비었거나 합이 100보다 작을 때
     }
 
     /// <summary>필드에 조각 생성. template를 비우면 Inspector의 fragmentTemplate 사용</summary>
