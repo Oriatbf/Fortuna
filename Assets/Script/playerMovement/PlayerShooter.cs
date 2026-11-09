@@ -1,3 +1,4 @@
+using _Project.Pooling;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -40,6 +41,7 @@ public class PlayerShooter : MonoBehaviour
     {
         // Inst는 없으면 에러 로그를 남겨서 직접 찾음 (조각 시스템이 없는 씬에서도 발사는 되게)
         inventory = FindAnyObjectByType<InventoryManager>();
+        
     }
 
     private void Update()
