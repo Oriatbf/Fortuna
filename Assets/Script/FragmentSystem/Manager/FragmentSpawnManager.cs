@@ -41,6 +41,22 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
 
     void Start()
     {
+        if (fragmentValueRatios.Count == 0)
+        {
+            fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Common, ratio = 50});
+            fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Rare, ratio = 30});
+            fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Epic, ratio = 15});
+            fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Legendary, ratio = 5});
+        }
+
+        if (rarityRatios.Count == 0)
+        {
+            rarityRatios.Add(new RarityRatio() { rarity = Rarity.Common, ratio = 50});
+            rarityRatios.Add(new RarityRatio() { rarity = Rarity.Rare, ratio = 30});
+            rarityRatios.Add(new RarityRatio() { rarity = Rarity.Epic, ratio = 15});
+            rarityRatios.Add(new RarityRatio() { rarity = Rarity.Legendary, ratio = 5});
+            
+        }
         GetAllFragments();
         RelocationRatio();
     }
