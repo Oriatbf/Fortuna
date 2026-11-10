@@ -36,6 +36,10 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     [SerializeField] private float fragmentSpawnSpread = 3f;     // 생성 위치 랜덤 반경
     [SerializeField] private float fragmentScale = 0.3f;         // 필드 조각 크기 (격자판 칸 크기와 같게)
 
+    [Header("시작 조각 고르기")]
+    [SerializeField] private int starterPicks = 2;    // 고르는 횟수 (0이면 창 안 띄움)
+    [SerializeField] private int starterChoices = 3;  // 한 번에 보여 줄 후보 수
+
     [Header("먹기")]
     [SerializeField] private float pickupRadius = 0.5f;          // 트리거 반지름 (월드 단위). 플레이어가 이 안에 닿으면 먹음
 
@@ -59,6 +63,14 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         }
         GetAllFragments();
         RelocationRatio();
+        StartCoroutine(OpenStarterPicker());
+    }
+
+    // 한 프레임 뒤에 엶: TimeManager.Start가 timeScale을 1로 되돌려서 창이 열린 채 게임이 안 멈추는 걸 피함
+    private IEnumerator OpenStarterPicker()
+    {
+        yield return null;
+        FragmentPicker.Open(starterPicks, () => RollChoices(starterChoices));
     }
 
     private void RelocationRatio()  //확률 재배치
@@ -95,23 +107,46 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
 
     public void SpawnRandomFragment(Vector2 targetPos)
     {
+        var template = RollTemplate();
+        if (template != null) SpawnFragment(template, targetPos);
+    }
+
+    /// <summary>고르기 창 후보: 서로 다른 조각 count개 (종류가 모자라면 겹침)</summary>
+    public FragmentData[] RollChoices(int count)
+    {
+        var picked = new List<FragmentData>();
+        for (int i = 0; i < count; i++)
+        {
+            var template = RollTemplate(picked);
+            if (template == null) break;
+            picked.Add(template);
+        }
+        return picked.Select(t => FragmentData.CreateFrom(t)).ToArray();
+    }
+
+    // 확률표대로 조각 원본 하나 뽑기. exclude에 있는 건 가능하면 피함
+    private FragmentData RollTemplate(List<FragmentData> exclude = null)
+    {
         // 두 등급을 각자 다른 난수로 뽑음 (같은 난수를 쓰면 가치 등급과 효과 등급이 항상 같은 단계로 묶여 나옴)
         Rarity fragmentValueRarity = Roll(fragmentValueRatios.Select(r => (r.valueRarity, r.ratio)));
         Rarity rarity = Roll(rarityRatios.Select(r => (r.rarity, r.ratio)));
 
-        var targetList = fragmentDatas.FindAll(x => x.rarity == rarity && x.fragmentValueRarity == fragmentValueRarity);
+        var allowed = exclude == null ? fragmentDatas : fragmentDatas.FindAll(x => !exclude.Contains(x));
+        if (allowed.Count == 0) allowed = fragmentDatas; // 조각 종류가 후보 수보다 적으면 겹쳐도 됨
+
+        var targetList = allowed.FindAll(x => x.rarity == rarity && x.fragmentValueRarity == fragmentValueRarity);
         if (targetList.Count == 0) // 뽑힌 등급의 조각이 없으면 전체에서 뽑음 (빈 목록에서 꺼내면 에러)
         {
-            Debug.LogWarning($"[FragmentSpawn] 가치 {fragmentValueRarity} / 등급 {rarity} 조각이 없어서 전체에서 뽑음");
-            targetList = fragmentDatas;
+            if (exclude == null) Debug.LogWarning($"[FragmentSpawn] 가치 {fragmentValueRarity} / 등급 {rarity} 조각이 없어서 전체에서 뽑음");
+            targetList = allowed;
         }
         if (targetList.Count == 0)
         {
             Debug.LogError($"[FragmentSpawn] Resources/{FragmentDataPath}에 조각이 하나도 없음");
-            return;
+            return null;
         }
 
-        SpawnFragment(targetList[Random.Range(0, targetList.Count)], targetPos);
+        return targetList[Random.Range(0, targetList.Count)];
     }
 
     // 누적 확률표(RelocationRatio로 누적된 값)에서 1~100 난수로 하나 뽑기
@@ -142,14 +177,14 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         fragmentObj.AddComponent<FieldFragment>().data = data;
     }
 
-    void BuildFragment(GameObject fragmentObj, FragmentData data)
+    public void BuildFragment(GameObject fragmentObj, FragmentData data)
     {
         const float step = 1.05f; // 칸 사이 간격
         Vector2 center = data.CellCenter; // 3x3 가운데가 아니라 실제 모양의 가운데
-        foreach (var c in data.cells) // GetCell이 지나간 순서대로 나옴
+        foreach (var c in data.cells) // 십자가 모양
         {
             var cell = Instantiate(InventoryManager.Inst.CellPrefab, fragmentObj.transform);
-            // 모양의 가운데가 조각 오브젝트 위치(=먹기 트리거 중심), y는 CircleGrid처럼 아래로 증가
+            // 모양의 가운데가 조각 오브젝트 위치(=먹기 트리거 중심), y는 FragmentGrid처럼 아래로 증가
             cell.transform.localPosition = new Vector3(c.x - center.x, -(c.y - center.y), 0f) * step;
             cell.color = data.color;
           

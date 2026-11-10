@@ -18,6 +18,7 @@ public class FragmentData : ScriptableObject {
     public FragmentEffect[] effects;
     public Rarity rarity;            // effect 세기 (stacksByRarity 인덱스)
     public Rarity fragmentValueRarity;
+    [Min(0f)] public float weight = 1f; // 들고 있는 조각 무게 합이 InventoryManager.weightLimit를 넘으면 이동/차징이 느려짐
 
     public static event System.Action<FragmentData> Activated; // 능력 발동 알림 (격자판 반짝임 등)
 
@@ -34,11 +35,10 @@ public class FragmentData : ScriptableObject {
     }
 
     // template(SO 원본)을 복제해서 모양/색만 새로 정한 조각. 원본 에셋은 안 바뀜
-    public static FragmentData CreateFrom(FragmentData fragData,bool customCell = false, int cellCount = 1)
+    public static FragmentData CreateFrom(FragmentData fragData)
     {
         var data = fragData != null ? Instantiate(fragData) : CreateInstance<FragmentData>();
-        if(!customCell) data.cells = Cell.GetCell(fragData.cellCount);
-        else data.cells = Cell.GetCell(cellCount);
+        data.cells = Cell.Cross(); // 일단 모든 조각은 십자가 (다시 랜덤 모양: Cell.GetCell(fragData.cellCount))
         if (data.color.a <= 0f) data.color = Random.ColorHSV(0f, 1f, 0.6f, 0.9f, 0.8f, 1f); // SO에 색이 없으면 랜덤
         if (string.IsNullOrEmpty(data.displayName)) data.displayName = $"Fragment_{data.cells.Length}";
         return data;
@@ -64,6 +64,10 @@ public class FragmentData : ScriptableObject {
 
 public static class Cell
 {
+    // 3x3 십자가: 가운데 (1,1) + 상하좌우
+    public static Vector2Int[] Cross() => new Vector2Int[] { new(1, 0), new(0, 1), new(1, 1), new(2, 1), new(1, 2) };
+
+    // ponytail: 지금은 안 씀 (십자가 고정). 랜덤 모양으로 돌아갈 때 CreateFrom에서 다시 호출
     public static Vector2Int[] GetCell(int cnt)
     {
         const int maxWidth = 3;

@@ -50,10 +50,10 @@ public class AudioManager : Singleton<AudioManager>
         if (_audioCaster != null) _audioCaster.PlayAudio(audioName);
     }
 
-    public void PlaySFX(string audioName)
+    public void PlaySFX(string audioName, float pitch = 1f)
     {
         EnsureCaster();
-        if (_audioCaster != null) _audioCaster.PlayAudio(audioName);
+        if (_audioCaster != null) _audioCaster.PlayAudio(audioName, pitch);
     }
 
     public AudioCaster GetAudioCaster()

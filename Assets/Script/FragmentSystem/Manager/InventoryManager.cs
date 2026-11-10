@@ -6,14 +6,25 @@ using UnityEngine;
 /// <summary>
 /// 인벤토리 매니저 (InventoryManager.Inst로 접근). I키로 여닫는 인벤토리. 먹은 조각 목록을 보여주고 (격자판은 항상 보임),
 /// 조각을 클릭 → 격자판 위에서 클릭하면 설치한다. 우클릭은 선택 취소.
+/// 격자판은 크기 제한이 없고, 첫 조각은 시작 칸을 덮어야 하며 그 뒤로는 이미 붙인 칸에 맞닿게만 붙일 수 있다.
+/// 붙인 모양이 그대로 공 모양이 된다 (PlacedCells → Ball).
 /// 선택 중이 아닐 때 격자판의 조각을 우클릭하면 제거되어 목록으로 돌아온다.
 /// </summary>
 public class InventoryManager : Singleton<InventoryManager>
 {
-    [SerializeField] private CircleGrid grid; // 비우면 씬에서 찾음
+    [SerializeField] private FragmentGrid grid; // 비우면 씬에서 찾음
     [SerializeField] private int itemsPerRow = 6;
     [SerializeField] private float flashDuration = 0.3f; // 능력 발동 시 반짝이는 시간
     [SerializeField] private float flashScale = 1.3f;    // 반짝일 때 칸 크기 배율
+
+    [Header("무게")]
+    [SerializeField] private float weightLimit = 5f;      // 들고 있는 조각(인벤토리 + 격자판) 무게 합이 이걸 넘으면 느려짐
+    [SerializeField] private float slowPerWeight = 0.1f;  // 넘은 무게 1당 느려지는 비율
+    [SerializeField, Range(0.05f, 1f)] private float minSpeedMultiplier = 0.3f; // 아무리 무거워도 이 배율 아래로는 안 느려짐
+    private float carriedWeight;
+
+    // 이동 속도/차징 속도 배율 (1 = 정상). static이라 씬에 인벤토리가 없어도 1
+    public static float SpeedMultiplier { get; private set; } = 1f;
 
     // ponytail: 회전 없음
     private readonly List<FragmentData> items = new();                    // 먹은 조각
@@ -27,17 +38,21 @@ public class InventoryManager : Singleton<InventoryManager>
 
     // 플레이어 조작(이동/발사)을 막아야 하는지: 인벤토리나 디버그 콘솔이 열려 있을 때
     // static이라 씬에 인벤토리가 없어도 Inst 에러 없이 바로 확인 가능
-    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen;
+    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen || FragmentPicker.IsOpen;
     private static bool isAnyOpen;
 
     public FragmentData[] PlacedFragments => placed.Values.Distinct().ToArray(); // 격자판에 설치된 조각 (능력 발동 대상)
+    public IReadOnlyDictionary<Vector2Int, FragmentData> PlacedCells => placed;   // 붙인 칸 모양 (공 모양)
     public SpriteRenderer CellPrefab => grid.cellPrefab;
 
     void Awake()
     {
-        if (grid == null) grid = FindAnyObjectByType<CircleGrid>();
+        if (grid == null) grid = FindAnyObjectByType<FragmentGrid>();
         isAnyOpen = false; // Domain Reload를 꺼도 이전 플레이 값이 남지 않게
+        SpeedMultiplier = 1f;
     }
+
+    void Start() => ShowStartCell();
 
     void OnDestroy() => isAnyOpen = false; // 열린 채로 씬이 바뀌어도 조작이 막힌 채로 남지 않게
 
@@ -83,23 +98,26 @@ public class InventoryManager : Singleton<InventoryManager>
         foreach (var c in CellsOf(data))
         {
             placed.Remove(c);
-            if (!grid.TryGetCellView(c, out var view)) continue;
-            view.color = grid.cellPrefab.color; // 빈 칸 색
-            view.transform.localScale = Vector3.one * grid.cellSize;
+            grid.RemoveView(c);
         }
+        ShowStartCell();
         items.Add(data);
         RefreshTray();
     }
 
+    // 조각은 먹을 때만 늘어남 (설치/제거는 인벤토리 ↔ 격자판 이동이라 무게 그대로)
     public void Add(FragmentData data)
     {
         items.Add(data);
+        carriedWeight += data.weight;
+        float over = Mathf.Max(0f, carriedWeight - weightLimit);
+        SpeedMultiplier = Mathf.Clamp(1f - over * slowPerWeight, minSpeedMultiplier, 1f);
         RefreshTray();
     }
 
     void Update()
     {
-        if (T_DebugConsole.IsOpen) return; // 명령어에 i를 쳐도 인벤토리가 안 열리게
+        if (T_DebugConsole.IsOpen || FragmentPicker.IsOpen) return; // 명령어에 i를 쳐도 / 조각 고르는 중엔 인벤토리가 안 열리게
         if (Input.GetKeyDown(KeyCode.I)) SetOpen(!IsOpen);
         if (!IsOpen)
         {
@@ -185,13 +203,15 @@ public class InventoryManager : Singleton<InventoryManager>
         Vector2Int offset = PlacementOffset(data, mouse); // 칸 c는 c + offset 자리에 놓임
         var renderers = ghost.GetComponentsInChildren<SpriteRenderer>(); // cells와 같은 순서
 
-        bool canPlace = true;
+        bool free = true, touches = false;
         for (int i = 0; i < data.cells.Length; i++)
         {
             Vector2Int target = data.cells[i] + offset;
-            canPlace &= grid.IsUsable(target) && !placed.ContainsKey(target);
+            free &= !placed.ContainsKey(target);
+            touches |= Touches(target);
             renderers[i].transform.position = grid.CellToWorld(target);
         }
+        bool canPlace = free && touches;
 
         Color color = canPlace ? data.color : Color.red;
         color.a = 0.7f;
@@ -199,6 +219,21 @@ public class InventoryManager : Singleton<InventoryManager>
 
         if (Input.GetMouseButtonDown(1)) Select(-1);
         else if (Input.GetMouseButtonDown(0) && canPlace) Place(data, offset);
+    }
+
+    // 빈 판이면 시작 칸, 아니면 이미 붙인 칸의 상하좌우 이웃이어야 붙일 수 있음
+    // ponytail: 떼어낼 때 연결 검사 없음. 가운데 조각을 떼면 모양이 끊길 수 있음 (막으려면 Remove에서 BFS)
+    bool Touches(Vector2Int c) => placed.Count == 0
+        ? c == grid.startCell
+        : placed.ContainsKey(c + Vector2Int.up) || placed.ContainsKey(c + Vector2Int.down)
+          || placed.ContainsKey(c + Vector2Int.left) || placed.ContainsKey(c + Vector2Int.right);
+
+    // 빈 판일 때만 첫 조각을 붙일 시작 칸을 빈 칸 색으로 보여 줌
+    void ShowStartCell()
+    {
+        if (placed.ContainsKey(grid.startCell)) return;
+        if (placed.Count == 0) grid.GetOrCreateView(grid.startCell);
+        else grid.RemoveView(grid.startCell);
     }
 
     // 마우스가 조각 모양의 가운데에 오도록, 조각 칸 좌표 → 격자판 칸 좌표로 옮기는 양
@@ -219,8 +254,9 @@ public class InventoryManager : Singleton<InventoryManager>
         {
             Vector2Int target = c + offset;
             placed[target] = data;
-            if (grid.TryGetCellView(target, out var view)) view.color = data.color;
+            grid.GetOrCreateView(target).color = data.color;
         }
+        ShowStartCell();
         items.RemoveAt(selected);
         Select(-1);
     }
@@ -236,7 +272,8 @@ public class InventoryManager : Singleton<InventoryManager>
         grid.AnchorToTopLeft(); // 처음 열 때 격자판 위치가 아직 안 잡혀 있을 수 있음
         float step = grid.cellSize + grid.spacing;
         float slot = 4 * step; // 조각 하나(최대 3칸) + 여백
-        Vector3 origin = grid.transform.position + new Vector3(grid.Size * step + 0.5f, 0f, 0f); // 격자판 오른쪽
+        int cols = placed.Keys.Select(c => c.x + 1).Append(grid.startCell.x + 3).Max(); // 붙인 모양의 오른쪽 끝 (빈 판이면 첫 조각 자리만큼)
+        Vector3 origin = grid.transform.position + new Vector3(cols * step + 0.5f, 0f, 0f); // 격자판 오른쪽
 
         for (int i = 0; i < items.Count; i++)
         {
