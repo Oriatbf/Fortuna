@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _Project.Pooling;
 using UnityEngine;
 
 public class RoomController : MonoBehaviour
@@ -53,9 +54,6 @@ public class RoomController : MonoBehaviour
         }
     }
 
-    // ==========================================
-    // ★ 추가: 맵 생성기가 몬스터를 이 방에 등록할 때 씀
-    // ==========================================
     public void AddEnemy(GameObject enemy)
     {
         enemies.Add(enemy);
@@ -107,21 +105,19 @@ public class RoomController : MonoBehaviour
 
         foreach (GameObject enemy in enemies)
         {
-            // 유니티에서 몬스터가 Destroy 되면 null로 처리됨
             if (enemy != null) 
             {
-                allDead = false; // 살아있는 놈이 하나라도 있으면 아직 클리어 아님
+                allDead = false; 
                 break;
             }
         }
 
-        // 다 죽었다면?
         if (allDead)
         {
             isFighting = false;
-            isCleared = true; // 클리어 처리 (다시 들어와도 안 닫힘)
-            OpenDoors();      // 문 열기!
-            Debug.Log("방 클리어! 모든 적을 처치하여 문이 열립니다.");
+            isCleared = true; 
+            OpenDoors();      
+            PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
         }
     }
 }
