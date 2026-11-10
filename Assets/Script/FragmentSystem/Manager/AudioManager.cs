@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-public class AudioManager : MonoBehaviour
+public class AudioManager : Singleton<AudioManager>
 {
     private AudioCaster _audioCaster;
     
@@ -36,7 +36,7 @@ public class AudioManager : MonoBehaviour
             var btn = hit.gameObject.GetComponentInParent<Button>();
             if (btn != null && btn.interactable && btn.isActiveAndEnabled)
             {
-                PlayAudio("Button");
+                PlaySFX("Button");
                 return; // 최상단 버튼 하나만
             }
         }
@@ -47,10 +47,10 @@ public class AudioManager : MonoBehaviour
     public void PlayBGM(string audioName)
     {
         EnsureCaster();
-        if (_audioCaster != null) _audioCaster.PlayBGM(audioName);
+        if (_audioCaster != null) _audioCaster.PlayAudio(audioName);
     }
 
-    public void PlayAudio(string audioName)
+    public void PlaySFX(string audioName)
     {
         EnsureCaster();
         if (_audioCaster != null) _audioCaster.PlayAudio(audioName);

@@ -78,7 +78,7 @@ namespace _Project.Script.Caster
         }
 
         // 같은 BGM이 이미 재생 중이면 다시 시작하지 않아 끊기지 않는다
-        public void PlayBGM(string audioName)
+        private void PlayBGM(string audioName)
         {
             var targetData = _audioDatas.Find(a => a.audioName == audioName);
             if (targetData == null || targetData.clip == null)

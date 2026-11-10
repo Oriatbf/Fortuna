@@ -151,6 +151,8 @@ public class Ball : MonoBehaviour
 
    private void Bounce(Vector2 wallNormal)
    {
+      
+      AudioManager.Inst.PlaySFX("Bounce");
       // 입사각 = 반사각
       dir = Vector2.Reflect(dir, wallNormal).normalized;
       _ballContext.curBounceCnt += 1;

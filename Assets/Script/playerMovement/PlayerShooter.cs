@@ -1,4 +1,5 @@
 using _Project.Pooling;
+using _Project.Script.Caster;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -87,6 +88,8 @@ public class PlayerShooter : MonoBehaviour
 
     private void Shoot(Vector2 screenPos, float speed, int damage)
     {
+        AudioManager.Inst.PlaySFX("Shoot");
+        
         // 마우스 화면 좌표 -> 월드 좌표
         Vector3 mouseWorld = cam.ScreenToWorldPoint(screenPos);
         mouseWorld.z = 0f;
