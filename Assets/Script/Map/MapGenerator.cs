@@ -150,7 +150,10 @@ public class MapGenerator : MonoBehaviour
             if (CountNeighbors(pos) == 1) deadEnds.Add(pos);
         }
 
-        // 1. 보스방(End) 배치
+        // 이미 특수방으로 지정된 위치들을 기록할 리스트 (서로 붙지 않게 체크용)
+        List<Vector2Int> assignedSpecialRooms = new List<Vector2Int>();
+
+        // 1. 보스방(End) 배치: 시작방에서 최대한 먼 곳
         Vector2Int endRoomPos;
         if (deadEnds.Count > 0)
         {
@@ -163,32 +166,78 @@ public class MapGenerator : MonoBehaviour
         }
         rooms[endRoomPos].type = RoomType.End;
         availableRooms.Remove(endRoomPos);
+        assignedSpecialRooms.Add(endRoomPos); // 특수방 목록에 추가
 
-        // 2. 특수방(상점/이벤트) 위치 픽
+        // 2. 시작방 주변 1칸(상하좌우)을 제외한 안전한 방 리스트 생성
+        List<Vector2Int> safeDeadEnds = deadEnds.Where(pos => 
+            Mathf.Abs(pos.x - startPos.x) + Mathf.Abs(pos.y - startPos.y) > 1).ToList();
+            
+        List<Vector2Int> safeAvailableRooms = availableRooms.Where(pos => 
+            Mathf.Abs(pos.x - startPos.x) + Mathf.Abs(pos.y - startPos.y) > 1).ToList();
+
+        // =========================================================
+        // ★ 핵심: "이미 배치된 다른 특수방과 최소 2칸 이상 떨어져 있는가?" 검사하는 함수
+        // =========================================================
+        bool IsFarFromOtherSpecials(Vector2Int pos)
+        {
+            foreach (var specialPos in assignedSpecialRooms)
+            {
+                // 맨해튼 거리(가로 + 세로 칸수)가 2 미만이면 너무 붙어있는 것임
+                if (Mathf.Abs(pos.x - specialPos.x) + Mathf.Abs(pos.y - specialPos.y) < 2)
+                {
+                    return false; 
+                }
+            }
+            return true;
+        }
+
+        // 3. 특수방(상점/이벤트) 위치를 똑똑하게 뽑는 내부 함수
         Vector2Int GetRandomSpecialRoomPos()
         {
             Vector2Int selectedPos;
-            if (deadEnds.Count > 0)
+
+            // 1순위: 시작방과도 멀고, 다른 특수방들과도 안 붙어 있는 '안전 + 거리 유지' 막다른 길
+            var perfectDeadEnds = safeDeadEnds.Where(IsFarFromOtherSpecials).ToList();
+            if (perfectDeadEnds.Count > 0)
             {
-                selectedPos = deadEnds[Random.Range(0, deadEnds.Count)];
+                selectedPos = perfectDeadEnds[Random.Range(0, perfectDeadEnds.Count)];
+                safeDeadEnds.Remove(selectedPos);
                 deadEnds.Remove(selectedPos);
+                safeAvailableRooms.Remove(selectedPos);
+                availableRooms.Remove(selectedPos);
             }
+            // 2순위: 막다른 길은 아니지만 특수방끼리 안 붙는 일반 방
             else
             {
-                selectedPos = availableRooms[Random.Range(0, availableRooms.Count)];
+                var perfectAvailable = safeAvailableRooms.Where(IsFarFromOtherSpecials).ToList();
+                if (perfectAvailable.Count > 0)
+                {
+                    selectedPos = perfectAvailable[Random.Range(0, perfectAvailable.Count)];
+                }
+                else
+                {
+                    // 3순위 (최후의 보루): 방 개수가 너무 적어 자리가 없다면 조건 완화해서 남은 곳 중 선택
+                    selectedPos = availableRooms.Count > 0 ? availableRooms[0] : endRoomPos;
+                }
+
+                safeDeadEnds.Remove(selectedPos);
+                deadEnds.Remove(selectedPos);
+                safeAvailableRooms.Remove(selectedPos);
+                availableRooms.Remove(selectedPos);
             }
-            availableRooms.Remove(selectedPos);
+
+            assignedSpecialRooms.Add(selectedPos); // 이번에 뽑힌 방도 특수방 리스트에 등록
             return selectedPos;
         }
 
-        // 3. 상점방(Shop) 배치
-        if (availableRooms.Count > 0) rooms[GetRandomSpecialRoomPos()].type = RoomType.Shop;
+        // 4. 상점방(Shop) 배치
+        rooms[GetRandomSpecialRoomPos()].type = RoomType.Shop;
 
-        // 4. 이벤트방(Event) 배치
+        // 5. 이벤트방(Event) 배치 (1~2개)
         int eventRoomCount = Random.Range(1, 3);
         for (int i = 0; i < eventRoomCount; i++)
         {
-            if (availableRooms.Count > 0) rooms[GetRandomSpecialRoomPos()].type = RoomType.Event;
+            rooms[GetRandomSpecialRoomPos()].type = RoomType.Event;
         }
     }
 
