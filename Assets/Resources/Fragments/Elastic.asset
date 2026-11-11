@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6245cb7ae59d44ab1deee6d572e75e, type: 3}
+  m_Name: Elastic
+  m_EditorClassIdentifier: Assembly-CSharp::FragmentData
+  displayName: "\uD0C4\uC131"
+  description: "[\uD295\uAE40\uD69F\uC218 \uC99D\uAC00 \uC9DD] 3\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4 \uC774 \uACF5 \uB370\uBBF8\uC9C0 +1"
+  color: {r: 1, g: 0.9, b: 0.2, a: 1}
+  pattern: {fileID: 0}
+  cellCount: 5
+  cells: []
+  trigger: 3
+  conditions:
+  - {fileID: 11400000, guid: 579612682c034e16960800fe2b072bc6, type: 2}
+  effects:
+  - {fileID: 11400000, guid: 6648ea168a67d1448b0eba9c6fa664ad, type: 2}
+  rarity: 0
+  fragmentValueRarity: 0
+  weight: 1

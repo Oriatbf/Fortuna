@@ -168,10 +168,11 @@ public class InventoryManager : Singleton<InventoryManager>
     {
         Object owner = null;
         FragmentData data = null;
+        int hovered = selected < 0 ? PickTrayItem(mouse) : -1;
+        for (int s = 0; s < traySlots.Count; s++) traySlots[s].color = s == hovered ? SlotHoverColor : SlotColor; // 마우스 올린 칸 밝게
         if (selected < 0)
         {
-            int i = PickTrayItem(mouse);
-            if (i >= 0) { owner = trayViews[i]; data = items[i]; } // 목록 칸마다 owner가 달라야 옮겨 다닐 때 내용이 바뀜
+            if (hovered >= 0) { owner = trayViews[hovered]; data = items[hovered]; } // 목록 칸마다 owner가 달라야 옮겨 다닐 때 내용이 바뀜
             else if (placed.TryGetValue(grid.WorldToCell(mouse), out var p)) { owner = p; data = p; }
         }
 
@@ -187,13 +188,35 @@ public class InventoryManager : Singleton<InventoryManager>
         Select(-1);
         if (!open && tooltipOwner != null) FragmentTooltip.Hide(tooltipOwner); // 닫으면 설명도 닫기
         if (!open) tooltipOwner = null;
+        if (!open)
+        {
+            grid.SetHints(null);
+            grid.SetFooter(null, Color.white);
+        }
+    }
+
+    private PlayerShooter shooter; // 계산은 공 프리팹 값으로
+
+    // cells칸 모양일 때 공 속도/튕김을 조각판 아래에 표시. preview면 노랗게 (조각을 붙일 자리에 올렸을 때)
+    void ShowStats(int cells, bool preview)
+    {
+        if (shooter == null) shooter = FindAnyObjectByType<PlayerShooter>();
+        grid.SetFooter(shooter != null ? shooter.ShapePreview(cells) : "", preview ? Color.yellow : Color.white);
+    }
+
+    // 조각 칸이 닿을 수 있는 빈 칸 (빈 판이면 시작 칸)
+    List<Vector2Int> AttachableCells()
+    {
+        if (placed.Count == 0) return new List<Vector2Int> { grid.startCell };
+        Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        return placed.Keys.SelectMany(c => dirs.Select(d => c + d)).Where(c => !placed.ContainsKey(c)).Distinct().ToList();
     }
 
     void Select(int index)
     {
         if (ghost != null) Destroy(ghost);
         selected = index;
-        if (index >= 0) ghost = CreateView(items[index], 0.7f);
+        if (index >= 0) ghost = CreateView(items[index], 0.7f, GhostOrder);
         RefreshTray();
     }
 
@@ -216,6 +239,7 @@ public class InventoryManager : Singleton<InventoryManager>
         Color color = canPlace ? data.color : Color.red;
         color.a = 0.7f;
         foreach (var r in renderers) r.color = color;
+        ShowStats(canPlace ? placed.Count + data.cells.Length : placed.Count, canPlace); // 붙이면 어떻게 되는지 미리
 
         if (Input.GetMouseButtonDown(1)) Select(-1);
         else if (Input.GetMouseButtonDown(0) && canPlace) Place(data, offset);
@@ -263,28 +287,97 @@ public class InventoryManager : Singleton<InventoryManager>
 
     // ───────────────────────── 목록 표시 ─────────────────────────
 
+    // 정렬 순서: 조각판(20~24) 위에 인벤토리 창(30~34), 들고 있는 조각(40)이 맨 위, 툴팁(200)은 그보다 위
+    private const int PanelOrder = 30, SlotOrder = 31, PieceOrder = 33, TextOrder = 34, GhostOrder = 40;
+    private const float PieceScale = 0.55f; // 목록 칸 안의 조각 크기 (격자판 칸 대비)
+    private const float SlotGap = 0.2f, PanelPad = 0.35f, HeaderHeight = 0.8f, FooterHeight = 0.6f;
+    private static readonly Vector2 SlotSize = new(2.3f, 2.7f);
+    private static readonly Color PanelColor = new(0.07f, 0.08f, 0.11f, 0.88f);
+    private static readonly Color EdgeColor = new(1f, 1f, 1f, 0.15f);
+    private static readonly Color SlotColor = new(0.16f, 0.17f, 0.22f, 1f);
+    private static readonly Color SlotHoverColor = new(0.28f, 0.3f, 0.38f, 1f);
+    private static readonly Color DimText = new(1f, 1f, 1f, 0.55f);
+
+    private readonly List<GameObject> trayChrome = new();    // 창 배경/글자 (다시 그릴 때 지움)
+    private readonly List<SpriteRenderer> traySlots = new(); // trayViews와 같은 순서. 클릭/호버 판정
+
+    // 조각판 오른쪽에 인벤토리 창: 제목(개수, 무게) + 조각 칸들 + 조작 안내
     void RefreshTray()
     {
         foreach (var v in trayViews) Destroy(v);
+        foreach (var v in trayChrome) Destroy(v);
         trayViews.Clear();
+        traySlots.Clear();
+        trayChrome.Clear();
         if (!IsOpen) return;
 
         grid.AnchorToTopLeft(); // 처음 열 때 격자판 위치가 아직 안 잡혀 있을 수 있음
-        float step = grid.cellSize + grid.spacing;
-        float slot = 4 * step; // 조각 하나(최대 3칸) + 여백
-        int cols = placed.Keys.Select(c => c.x + 1).Append(grid.startCell.x + 3).Max(); // 붙인 모양의 오른쪽 끝 (빈 판이면 첫 조각 자리만큼)
-        Vector3 origin = grid.transform.position + new Vector3(cols * step + 0.5f, 0f, 0f); // 격자판 오른쪽
+        grid.SetHints(AttachableCells());
+        ShowStats(placed.Count, false); // 조각판 크기가 여기서 정해져서 BoardRight는 그다음에 읽음
 
+        int cols = Mathf.Clamp(items.Count, 1, itemsPerRow);
+        int rows = Mathf.Max(1, (items.Count + itemsPerRow - 1) / itemsPerRow);
+        float width = PanelPad * 2f + cols * SlotSize.x + (cols - 1) * SlotGap;
+        float height = HeaderHeight + rows * SlotSize.y + (rows - 1) * SlotGap + FooterHeight;
+        Vector2 topLeft = new(grid.BoardRight + 0.3f, 0f);
+
+        var panel = UIPanel.Create("InventoryPanel", grid.transform, new Vector2(width, height), PanelColor, PanelOrder);
+        var edge = UIPanel.Create("InventoryEdge", grid.transform, new Vector2(width, height), EdgeColor, PanelOrder, outline: true);
+        panel.transform.localPosition = edge.transform.localPosition = new Vector3(topLeft.x + width * 0.5f, topLeft.y - height * 0.5f, 0f);
+        trayChrome.Add(panel.gameObject);
+        trayChrome.Add(edge.gameObject);
+
+        trayChrome.Add(AddText($"인벤토리  {items.Count}", grid.transform, new Vector2(topLeft.x + PanelPad, topLeft.y - 0.2f),
+            0.045f, Color.white, TextAnchor.UpperLeft).gameObject);
+        bool heavy = SpeedMultiplier < 1f;
+        string weight = $"무게 {carriedWeight:0.#} / {weightLimit:0.#}" + (heavy ? $"  ·  이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%" : "");
+        trayChrome.Add(AddText(weight, grid.transform, new Vector2(topLeft.x + width - PanelPad, topLeft.y - 0.27f),
+            0.032f, heavy ? new Color(1f, 0.45f, 0.4f) : DimText, TextAnchor.UpperRight).gameObject);
+        trayChrome.Add(AddText("클릭: 집기  ·  우클릭: 떼기/취소  ·  I: 닫기", grid.transform,
+            new Vector2(topLeft.x + PanelPad, topLeft.y - height + FooterHeight - 0.15f), 0.028f, DimText, TextAnchor.UpperLeft).gameObject);
+        if (items.Count == 0)
+            trayChrome.Add(AddText("가진 조각이 없어요", grid.transform,
+                new Vector2(topLeft.x + width * 0.5f, topLeft.y - HeaderHeight - SlotSize.y * 0.5f), 0.035f, DimText, TextAnchor.MiddleCenter).gameObject);
+
+        Vector3 pieceCenter = grid.CellToLocal(Vector2Int.one); // CreateView에서 3x3 칸의 가운데
         for (int i = 0; i < items.Count; i++)
         {
-            var view = CreateView(items[i], i == selected ? 0.3f : 1f);
-            view.transform.position = origin + new Vector3(i % itemsPerRow * slot, -(i / itemsPerRow) * slot, 0f);
-            view.transform.SetParent(grid.transform, true); // 격자판 자식이라 카메라가 움직여도 같이 따라감
-            trayViews.Add(view);
+            var data = items[i];
+            float x = topLeft.x + PanelPad + (i % itemsPerRow) * (SlotSize.x + SlotGap) + SlotSize.x * 0.5f;
+            float y = topLeft.y - HeaderHeight - (i / itemsPerRow) * (SlotSize.y + SlotGap) - SlotSize.y * 0.5f;
+
+            var slot = UIPanel.Create(data.displayName, grid.transform, SlotSize, SlotColor, SlotOrder);
+            slot.transform.localPosition = new Vector3(x, y, 0f);
+            Color ringColor = data.color;
+            ringColor.a = i == selected ? 1f : 0.5f; // 들고 있는 조각은 테두리 진하게
+            UIPanel.Create("Ring", slot.transform, SlotSize, ringColor, SlotOrder + 1, outline: true);
+
+            var piece = CreateView(data, i == selected ? 0.3f : 1f, PieceOrder);
+            piece.transform.SetParent(slot.transform, false);
+            piece.transform.localScale = Vector3.one * PieceScale;
+            piece.transform.localPosition = new Vector3(0f, 0.25f, 0f) - pieceCenter * PieceScale;
+
+            AddText(data.displayName, slot.transform, new Vector2(0f, -SlotSize.y * 0.5f + 0.35f), 0.03f, Color.white, TextAnchor.MiddleCenter);
+
+            trayViews.Add(slot.gameObject);
+            traySlots.Add(slot);
         }
     }
 
-    GameObject CreateView(FragmentData data, float alpha)
+    TextMesh AddText(string text, Transform parent, Vector2 localPos, float size, Color color, TextAnchor anchor)
+    {
+        var t = EnemyHealth.CreateText("Label", Vector3.zero, color);
+        t.text = text;
+        t.characterSize = size;
+        t.anchor = anchor;
+        t.alignment = anchor == TextAnchor.UpperRight ? TextAlignment.Right : anchor == TextAnchor.MiddleCenter ? TextAlignment.Center : TextAlignment.Left;
+        t.GetComponent<MeshRenderer>().sortingOrder = TextOrder;
+        t.transform.SetParent(parent, false);
+        t.transform.localPosition = localPos;
+        return t;
+    }
+
+    GameObject CreateView(FragmentData data, float alpha, int order)
     {
         var root = new GameObject(data.displayName);
         Color color = data.color;
@@ -299,17 +392,17 @@ public class InventoryManager : Singleton<InventoryManager>
             cell.transform.localPosition = grid.CellToLocal(c) + centerShift;
             cell.transform.localScale = Vector3.one * grid.cellSize;
             cell.color = color;
-            cell.sortingOrder = 10; // 격자판 위에 그리기
+            cell.sortingOrder = order;
         }
         return root;
     }
 
+    // 마우스가 올라간 목록 칸 (칸 전체가 클릭 영역)
     int PickTrayItem(Vector2 mouse)
     {
-        for (int i = 0; i < trayViews.Count; i++)
-            foreach (var cell in trayViews[i].GetComponentsInChildren<SpriteRenderer>())
-                if (cell.bounds.Contains(new Vector3(mouse.x, mouse.y, cell.bounds.center.z)))
-                    return i;
+        for (int i = 0; i < traySlots.Count; i++)
+            if (traySlots[i].bounds.Contains(new Vector3(mouse.x, mouse.y, traySlots[i].bounds.center.z)))
+                return i;
         return -1;
     }
 }

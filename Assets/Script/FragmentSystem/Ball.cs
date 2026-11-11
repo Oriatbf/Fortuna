@@ -55,6 +55,9 @@ public class Ball : MonoBehaviour
    [Tooltip("튕긴 순간 숫자가 몇 배로 커졌다 돌아오는지")]
    [SerializeField] private float popScale = 1.8f;
    [SerializeField] private float popDuration = 0.15f;
+   [Tooltip("부딪힐 때 카메라 흔들림 (0~1)")]
+   [SerializeField] private float wallHitShake = 0.05f;
+   [SerializeField] private float enemyHitShake = 0.25f;
 
    // 분열 복제본이 이미 커진 크기에서 또 커지지 않게 원래 크기를 기억 (직렬화돼야 Instantiate가 값을 복사함)
    [SerializeField, HideInInspector] private Vector3 baseScale;
@@ -69,6 +72,15 @@ public class Ball : MonoBehaviour
       comboPop = 1f;
       transform.localScale = baseScale * Mathf.Min(1f + combo * growPerBounce, maxGrow);
       AudioManager.Inst.PlaySFX("Bounce", Mathf.Min(1f + (combo - 1) * pitchPerBounce, maxPitch)); // 첫 튕김은 원래 음
+   }
+
+   // 부딪힌 자리에 빛 + 불꽃. 콤보 색, 적이면 더 크게
+   private void SpawnHitEffect(RaycastHit2D hit)
+   {
+      Sprite flash = TryGetComponent(out SpriteRenderer body) ? body.sprite : null;
+      bool enemy = hit.transform.GetComponent<EnemyHealth>() != null;
+      HitEffect.Spawn(hit.point, hit.normal, comboText.color, flash, haloMaterial, enemy);
+      CameraFollowing.Shake(enemy ? enemyHitShake : wallHitShake);
    }
 
    // 흰색 → 노랑 → 빨강
@@ -166,8 +178,35 @@ public class Ball : MonoBehaviour
       this.dir = dir.normalized;
       if (fragments != null) _fragments = fragments;
       if (launchSpeed > 0f) speed = launchSpeed;
+      ApplyShapeWeight(shape); // Launch 조각(튕김 증가 등)보다 먼저 깎아야 그 효과가 안 사라짐
       Fire(BallEventType.Launch);
    }
+
+   [Header("모양 무게")]
+   [Tooltip("이 칸 수까지는 페널티 없음 (십자가 하나 = 5칸)")]
+   [SerializeField] private int freeShapeCells = 5;
+   [Tooltip("넘은 칸 1개당 공 속도가 줄어드는 비율")]
+   [SerializeField] private float slowPerExtraCell = 0.03f;
+   [SerializeField, Range(0.1f, 1f)] private float minShapeSpeed = 0.4f;
+   [Tooltip("넘은 칸이 이만큼 쌓일 때마다 튕김 횟수 -1 (0이면 안 줄어듦)")]
+   [SerializeField] private int extraCellsPerLostBounce = 5;
+   [SerializeField] private int minBounces = 1;
+
+   // 모양이 클수록(판정이 넓어 맞히기 쉬울수록) 느리고 덜 튕김. 분열 복제본은 깎인 값을 그대로 물려받음
+   private void ApplyShapeWeight(IReadOnlyDictionary<Vector2Int, FragmentData> shape)
+   {
+      int cells = shape?.Count ?? 0;
+      speed *= ShapeSpeedMultiplier(cells);
+      _ballContext.leftBounceCnt = ShapeBounces(cells, _ballContext.leftBounceCnt);
+   }
+
+   // 인벤토리 미리보기도 이걸 씀 (프리팹에서 호출해도 됨)
+   private int ExtraCells(int cells) => Mathf.Max(0, cells - freeShapeCells);
+   public float ShapeSpeedMultiplier(int cells) =>
+      ExtraCells(cells) == 0 ? 1f : Mathf.Max(minShapeSpeed, 1f - ExtraCells(cells) * slowPerExtraCell);
+   public int ShapeBounces(int cells, int bounces) =>
+      ExtraCells(cells) == 0 || extraCellsPerLostBounce <= 0 ? bounces
+         : Mathf.Max(minBounces, bounces - ExtraCells(cells) / extraCellsPerLostBounce);
 
    // 조각마다 trigger/condition 확인 후 능력 발동
    private void Fire(BallEventType evt)
@@ -200,19 +239,22 @@ public class Ball : MonoBehaviour
          float travel = Mathf.Max(hit.distance - SkinWidth, 0f);
          pos += dir * travel;
          distance -= travel;
-         
+
+         // 이번에 부딪힌 적 (벽이면 null). 튕김/소멸 이벤트보다 먼저 정해야 그 조각들이 이전에 맞은 적을 건드리지 않음
+         _ballContext.target = hit.transform.GetComponent<EnemyHealth>();
+
          // 남은 튕김 횟수가 없으면 벽에 닿은 위치에서 소멸
          if (_ballContext.leftBounceCnt <= 0)
          {
             transform.position = pos;
+            SpawnHitEffect(hit);
             Die();
             return;
          }
          // 튕기는 순간 발동하는 조각(감전 등)이 ctx.ball 위치를 읽으니, 이벤트 전에 실제 튕긴 자리로 옮겨 둠
          transform.position = pos;
          Bounce(hit.normal);
-         
-         _ballContext.target = hit.transform.GetComponent<EnemyHealth>(); // 적이 아니면 null
+         SpawnHitEffect(hit); // 튕긴 뒤라 콤보 색이 이번 튕김 기준
          if (_ballContext.target != null)
          {
             _ballContext.enemyBounceCnt += 1;

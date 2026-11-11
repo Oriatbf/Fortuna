@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6245cb7ae59d44ab1deee6d572e75e, type: 3}
+  m_Name: FireStack
+  m_EditorClassIdentifier: Assembly-CSharp::FragmentData
+  displayName: "\uD654\uC5FC \uC99D\uD3ED"
+  description: "[\uC810\uD654 \uC9DD] \uD654\uC0C1 \uAC78\uB9B0 \uC801\uC744 \uB9DE\uD788\uBA74 \uD654\uC0C1 3\uC2A4\uD0DD \uCD94\uAC00"
+  color: {r: 1, g: 0.5, b: 0.1, a: 1}
+  pattern: {fileID: 0}
+  cellCount: 5
+  cells: []
+  trigger: 0
+  conditions:
+  - {fileID: 11400000, guid: 7c093f72a6ba1e14fa69c4ffb51f56f4, type: 2}
+  effects:
+  - {fileID: 11400000, guid: a259779fb16e4755b0d73d1fbaa6e069, type: 2}
+  rarity: 0
+  fragmentValueRarity: 0
+  weight: 1

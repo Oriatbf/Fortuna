@@ -32,6 +32,10 @@ public class PlayerShooter : MonoBehaviour
     // 현재 차징 정도 (0 ~ 1). ChargeGauge가 사용
     public float ChargeRatio => isCharging ? Mathf.Clamp01(chargeTime / maxChargeTime) : 0f;
 
+    // 인벤토리 미리보기: cells칸 모양으로 쏘면 공 속도/튕김이 어떻게 되는지
+    public string ShapePreview(int cells) =>
+        $"공 속도 {Mathf.RoundToInt(ballPrefab.ShapeSpeedMultiplier(cells) * 100f)}% · 튕김 {ballPrefab.ShapeBounces(cells, bounceCount)}회";
+
     private void Awake()
     {
         cam = Camera.main;

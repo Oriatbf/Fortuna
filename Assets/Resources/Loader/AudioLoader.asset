@@ -16,3 +16,9 @@ MonoBehaviour:
   - audioName: BGM
     clip: {fileID: 8300000, guid: e94015d0ff094ea4b95f225955ef721b, type: 3}
     audioType: 0
+  - audioName: Shoot
+    clip: {fileID: 8300000, guid: fa363b1a6f64caf4cb429c865b0182a6, type: 3}
+    audioType: 1
+  - audioName: Bounce
+    clip: {fileID: 8300000, guid: 1adc0746126814548943465f012f368d, type: 3}
+    audioType: 1
