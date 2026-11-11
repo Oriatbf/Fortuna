@@ -109,6 +109,7 @@ public class MapGenerator : MonoBehaviour
         if (currentStage < maxStage)
         {
             currentStage++;
+            if (MinimapManager.Inst != null) MinimapManager.Inst.ClearMap();
             GenerateStage(); // 맵 재생성 + HandleSpawns에서 플레이어를 0,0 시작방으로 자동 이동시킴
         }
         else
