@@ -1069,6 +1069,9 @@ MonoBehaviour:
   horizontalCorridorPrefab: {fileID: 7000390168260686314, guid: 54d9ca43810e79e4eab205b5a853aa6b, type: 3}
   verticalCorridorPrefab: {fileID: 7000390168260686314, guid: edf3d79575fb22c489db3cd74055aa39, type: 3}
   playerPrefab: {fileID: 6061998732914273256, guid: a725f16b461f49c4f83092507a0f32c5, type: 3}
+  obstaclePrefabs:
+  - {fileID: 2548818573545074519, guid: 943d225c56338ba42b3f57b53dc41d03, type: 3}
+  - {fileID: 959036300796983242, guid: 7b449c7cd92c879449e4d0438a473bb5, type: 3}
   stageSettings:
   - enemyPrefabs:
     - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}

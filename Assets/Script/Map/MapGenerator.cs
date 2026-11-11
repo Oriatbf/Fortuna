@@ -54,6 +54,8 @@ public class MapGenerator : MonoBehaviour
 
     [Header("Spawn Settings")]
     public GameObject playerPrefab;
+
+    public GameObject[] obstaclePrefabs;
     
     [Header("스테이지별 난이도 설정")]
     public StageSetting[] stageSettings;
@@ -353,6 +355,29 @@ public class MapGenerator : MonoBehaviour
             else
             {
                 Debug.LogWarning(spawnedRoom.name + " 방에 'EnemySpawnPoints'가 없거나 몬스터 프리팹이 설정되지 않았습니다!");
+            }
+        }
+
+        if (type == RoomType.Combat && obstaclePrefabs != null && obstaclePrefabs.Length > 0)
+        {
+            // 방 안에서 "ObstacleSpawnSets"라는 부모 찾기
+            Transform obstacleSetsParent = spawnedRoom.transform.Find("ObstacleSpawnSets");
+
+            if (obstacleSetsParent != null && obstacleSetsParent.childCount > 0)
+            {
+                // 1) 여러 세트(자식 오브젝트들) 중 하나를 랜덤으로 뽑기
+                int randomSetIndex = Random.Range(0, obstacleSetsParent.childCount);
+                Transform selectedSet = obstacleSetsParent.GetChild(randomSetIndex);
+
+                // 2) 뽑힌 세트 안에 있는 모든 좌표(Point)들에 장애물 생성
+                foreach (Transform point in selectedSet)
+                {
+                    // 등록된 장애물(벽, 상자 등) 중 하나를 랜덤으로 골라서 생성
+                    GameObject randomObs = obstaclePrefabs[Random.Range(0, obstaclePrefabs.Length)];
+                    
+                    // 생성한 장애물을 방(spawnedRoom)의 자식으로 묶어주어 깔끔하게 정리
+                    Instantiate(randomObs, point.position, Quaternion.identity, spawnedRoom.transform);
+                }
             }
         }
     }
