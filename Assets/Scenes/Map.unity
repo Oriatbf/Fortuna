@@ -1069,16 +1069,31 @@ MonoBehaviour:
   horizontalCorridorPrefab: {fileID: 7000390168260686314, guid: 54d9ca43810e79e4eab205b5a853aa6b, type: 3}
   verticalCorridorPrefab: {fileID: 7000390168260686314, guid: edf3d79575fb22c489db3cd74055aa39, type: 3}
   playerPrefab: {fileID: 6061998732914273256, guid: a725f16b461f49c4f83092507a0f32c5, type: 3}
-  enemyPrefabs:
-  - {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
-  - {fileID: 7348576859538243881, guid: d82a48eaf7b0fc341b27f1c4653758d4, type: 3}
-  - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}
-  - {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
-  - {fileID: 1075838198446400707, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
-  - {fileID: 7348576859538243881, guid: 41d26f51e31b207488a0c0d524fea5b1, type: 3}
-  minEnemiesPerRoom: 4
-  maxEnemiesPerRoom: 10
-  enemySpawnArea: {x: 30, y: 6}
+  stageSettings:
+  - enemyPrefabs:
+    - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}
+    - {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
+    - {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+    - {fileID: 7348576859538243881, guid: 41d26f51e31b207488a0c0d524fea5b1, type: 3}
+    - {fileID: 1075838198446400707, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
+    minEnemiesPerRoom: 5
+    maxEnemiesPerRoom: 7
+  - enemyPrefabs:
+    - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}
+    - {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
+    - {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+    - {fileID: 7348576859538243881, guid: 41d26f51e31b207488a0c0d524fea5b1, type: 3}
+    - {fileID: 1075838198446400707, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
+    minEnemiesPerRoom: 7
+    maxEnemiesPerRoom: 10
+  - enemyPrefabs:
+    - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}
+    - {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
+    - {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+    - {fileID: 7348576859538243881, guid: 41d26f51e31b207488a0c0d524fea5b1, type: 3}
+    - {fileID: 1075838198446400707, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
+    minEnemiesPerRoom: 10
+    maxEnemiesPerRoom: 12
   mapParent: {fileID: 1800465670}
 --- !u!4 &1993052411
 Transform:

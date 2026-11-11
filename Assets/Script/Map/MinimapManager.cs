@@ -7,24 +7,30 @@ public class MinimapManager : MonoBehaviour
     public static MinimapManager Inst;
 
     [Header("UI Settings")]
-    public RectTransform mapContent;   // 새로 만든 도화지 (방 아이콘들의 부모)
+    public RectTransform mapContent;
     public GameObject roomIconPrefab;
     public float iconSpacing = 40f;
 
     [Header("Player Tracking")]
-    public RectTransform playerIcon;   // 새로 만든 플레이어 마커
+    public RectTransform playerIcon;
 
     private Dictionary<Vector2Int, Image> icons = new Dictionary<Vector2Int, Image>();
     private Vector2Int currentPos;
+
+    // ★ 추가: 미니맵 아이콘 재활용 바구니 (오브젝트 풀링)
+    private Queue<Image> iconPool = new Queue<Image>();
 
     private void Awake() { Inst = this; }
 
     public void ClearMap()
     {
-        foreach (Transform child in mapContent) 
+        foreach (var img in icons.Values)
         {
-            // 플레이어 마커는 지워지면 안 되므로 예외 처리
-            if (child != playerIcon) Destroy(child.gameObject);
+            if (img != null)
+            {
+                img.gameObject.SetActive(false); // 화면에서 숨김
+                iconPool.Enqueue(img);           // 풀에 반납
+            }
         }
         icons.Clear();
     }
@@ -33,41 +39,51 @@ public class MinimapManager : MonoBehaviour
     {
         if (icons.ContainsKey(gridPos)) return;
 
-        GameObject iconObj = Instantiate(roomIconPrefab, mapContent);
+        Image img;
+        GameObject iconObj;
+
+        // 최적화: 바구니에 남은 아이콘이 있으면 꺼내 쓰고, 없으면 새로 만듦
+        if (iconPool.Count > 0)
+        {
+            img = iconPool.Dequeue();
+            iconObj = img.gameObject;
+            iconObj.SetActive(true); // 다시 화면에 띄움
+        }
+        else
+        {
+            // 바구니가 비어있을 때만 새로 생성 (Instantiate 최소화!)
+            iconObj = Instantiate(roomIconPrefab, mapContent);
+            img = iconObj.GetComponent<Image>();
+        }
+
+        // 아이콘 위치 및 색상 세팅
         RectTransform rect = iconObj.GetComponent<RectTransform>();
-        
         rect.anchoredPosition = new Vector2(gridPos.x * iconSpacing, gridPos.y * iconSpacing);
-        
-        Image img = iconObj.GetComponent<Image>();
-        img.color = new Color(0.3f, 0.3f, 0.3f, 1f); // 안 가본 방 (어두운 색)
+        img.color = new Color(0.3f, 0.3f, 0.3f, 1f); 
         
         icons.Add(gridPos, img);
         
-        // 새로 생성된 방 아이콘을 무조건 플레이어 아이콘보다 뒤에 그려지도록 순서 변경
+        // 새로 배치된 아이콘이 플레이어 마커 밑에 깔리도록 순서 조정
         iconObj.transform.SetAsFirstSibling(); 
     }
 
     public void EnterRoom(Vector2Int gridPos)
     {
-        // 1. 이전 방 색상을 하얀색(방문 완료)으로 변경
         if (icons.ContainsKey(currentPos)) 
             icons[currentPos].color = Color.white;
 
-        // 2. 현재 방 색상 변경
         if (icons.ContainsKey(gridPos)) 
         {
-            icons[gridPos].color = new Color(0.8f, 1f, 0.8f); // 옅은 연두색 등 원하는 색으로!
+            icons[gridPos].color = new Color(0.8f, 1f, 0.8f);
             currentPos = gridPos;
             
-            // 3. 플레이어 마커를 현재 방 UI 위치로 텔레포트
             Vector2 targetPos = new Vector2(gridPos.x * iconSpacing, gridPos.y * iconSpacing);
             if (playerIcon != null)
             {
                 playerIcon.anchoredPosition = targetPos;
-                playerIcon.SetAsLastSibling(); // 마커가 무조건 맨 위에 보이게
+                playerIcon.SetAsLastSibling(); 
             }
 
-            // 4. (핵심) 맵 전체를 움직여서 현재 위치를 미니맵 정중앙에 고정!
             if (mapContent != null)
             {
                 mapContent.anchoredPosition = -targetPos;
