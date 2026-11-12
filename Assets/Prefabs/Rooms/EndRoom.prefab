@@ -142,7 +142,7 @@ Tilemap:
     - m_LocalIndex: 127
       m_Tile:
         serializedVersion: 2
-        m_TileIndex: 5
+        m_TileIndex: 4
         m_TileSpriteIndex: 0
         m_TileMatrixIndex: 0
         m_TileColorIndex: 0
@@ -1435,8 +1435,8 @@ Tilemap:
     - m_LocalIndex: 112
       m_Tile:
         serializedVersion: 2
-        m_TileIndex: 6
-        m_TileSpriteIndex: 1
+        m_TileIndex: 4
+        m_TileSpriteIndex: 0
         m_TileMatrixIndex: 0
         m_TileColorIndex: 0
         m_TileObjectToInstantiateIndex: 65535
@@ -2808,8 +2808,8 @@ Tilemap:
     - m_LocalIndex: 241
       m_Tile:
         serializedVersion: 2
-        m_TileIndex: 6
-        m_TileSpriteIndex: 1
+        m_TileIndex: 4
+        m_TileSpriteIndex: 0
         m_TileMatrixIndex: 0
         m_TileColorIndex: 0
         m_TileObjectToInstantiateIndex: 65535
@@ -5602,14 +5602,14 @@ Tilemap:
     m_RefCount: 0
     m_Data: {fileID: 0}
   - serializedVersion: 2
+    m_RefCount: 3
+    m_Data: {fileID: 11400000, guid: 7acdd5f29e7f8184da32108b48cc786c, type: 2}
+  - serializedVersion: 2
     m_RefCount: 0
     m_Data: {fileID: 0}
   - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: d765ebdfbb90e1349ad8482ce3f375a0, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 2
-    m_Data: {fileID: 11400000, guid: 981474f6df4be8e43b7d6d228c2bcda7, type: 2}
+    m_RefCount: 0
+    m_Data: {fileID: 0}
   - serializedVersion: 2
     m_RefCount: 443
     m_Data: {fileID: 11400000, guid: 4158e363318b18346b351f92dea03f63, type: 2}
@@ -5618,10 +5618,10 @@ Tilemap:
     m_Data: {fileID: 11400000, guid: 7fe0f376e0747064a8de289f26b37db7, type: 2}
   m_TileSpriteArray:
   - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: -1071430000, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
+    m_RefCount: 3
+    m_Data: {fileID: -825250436, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
   - serializedVersion: 2
-    m_RefCount: 2
+    m_RefCount: 0
     m_Data: {fileID: -1666500734, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
   - serializedVersion: 2
     m_RefCount: 443
@@ -5631,7 +5631,7 @@ Tilemap:
     m_Data: {fileID: -570979032, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
   m_TileMatrixArray:
   - serializedVersion: 2
-    m_RefCount: 1104
+    m_RefCount: 7682
     m_Data:
       e00: 1
       e01: 0
@@ -7167,7 +7167,7 @@ Tilemap:
     m_Data: {fileID: -336712622, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
   m_TileMatrixArray:
   - serializedVersion: 2
-    m_RefCount: 192
+    m_RefCount: 96
     m_Data:
       e00: 1
       e01: 0
@@ -7765,6 +7765,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54be141820d09284bb71e144c50fcc42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomController
+  isCombatRoom: 1
 --- !u!68 &7172759409666319855
 EdgeCollider2D:
   m_ObjectHideFlags: 0

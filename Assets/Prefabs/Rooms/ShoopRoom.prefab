@@ -2497,12 +2497,9 @@ Tilemap:
   - serializedVersion: 2
     m_RefCount: 5
     m_Data: {fileID: 963518308, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 0
-    m_Data: {fileID: -1752388792, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
   m_TileMatrixArray:
   - serializedVersion: 2
-    m_RefCount: 472
+    m_RefCount: 236
     m_Data:
       e00: 1
       e01: 0
@@ -4367,7 +4364,7 @@ Tilemap:
     m_Data: {fileID: -1607882866, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
   m_TileMatrixArray:
   - serializedVersion: 2
-    m_RefCount: 288
+    m_RefCount: 144
     m_Data:
       e00: 1
       e01: 0
@@ -5541,7 +5538,7 @@ Tilemap:
       e32: 0
       e33: 7.3e-43
   - serializedVersion: 2
-    m_RefCount: 8
+    m_RefCount: 16
     m_Data:
       e00: 1
       e01: 0
@@ -5888,6 +5885,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44dc7d925ed60584b9aada9c00ace17b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopController
+  potionPrice: 15
+  fragmentPrice: 40
   potionPrefab: {fileID: 1474148617366101347, guid: 19bbb13d867fbe44492618bf556f05e4, type: 3}
   potionSpawnPoint: {fileID: 3554377655708331103}
   itemSpawnPoints:
