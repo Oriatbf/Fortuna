@@ -125,9 +125,11 @@ public class InventoryManager : Singleton<InventoryManager>
         }
 
         Vector2 mouse = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        if (selected >= 0) DragSelected(mouse);
+        bool onBoard = grid.ViewContains(mouse); // 확대해서 판 밖으로 나간(안 보이는) 칸은 건드리지 않게
+        if (onBoard && Input.mouseScrollDelta.y != 0f) grid.Zoom(Input.mouseScrollDelta.y);
+        if (selected >= 0) DragSelected(mouse, onBoard);
         else if (Input.GetMouseButtonDown(0)) Select(PickTrayItem(mouse));
-        else if (Input.GetMouseButtonDown(1) && placed.TryGetValue(grid.WorldToCell(mouse), out var data)) Remove(data);
+        else if (Input.GetMouseButtonDown(1) && onBoard && placed.TryGetValue(grid.WorldToCell(mouse), out var data)) Remove(data);
 
         UpdateTooltip(mouse);
     }
@@ -172,7 +174,7 @@ public class InventoryManager : Singleton<InventoryManager>
         if (selected < 0)
         {
             if (hovered >= 0) { owner = trayViews[hovered]; data = items[hovered]; } // 목록 칸마다 owner가 달라야 옮겨 다닐 때 내용이 바뀜
-            else if (placed.TryGetValue(grid.WorldToCell(mouse), out var p)) { owner = p; data = p; }
+            else if (grid.ViewContains(mouse) && placed.TryGetValue(grid.WorldToCell(mouse), out var p)) { owner = p; data = p; }
         }
 
         if (tooltipOwner != null && tooltipOwner != owner) FragmentTooltip.Hide(tooltipOwner);
@@ -219,7 +221,7 @@ public class InventoryManager : Singleton<InventoryManager>
         RefreshTray();
     }
 
-    void DragSelected(Vector2 mouse)
+    void DragSelected(Vector2 mouse, bool onBoard)
     {
         var data = items[selected];
         if (Input.GetKeyDown(KeyCode.R))
@@ -230,6 +232,7 @@ public class InventoryManager : Singleton<InventoryManager>
         }
         Vector2Int offset = PlacementOffset(data, mouse); // 칸 c는 c + offset 자리에 놓임
         var renderers = ghost.GetComponentsInChildren<SpriteRenderer>(); // cells와 같은 순서
+        ghost.transform.localScale = Vector3.one * grid.ZoomScale; // 확대/축소한 판의 칸과 같은 크기
 
         bool free = true, touches = false;
         for (int i = 0; i < data.cells.Length; i++)
@@ -239,7 +242,7 @@ public class InventoryManager : Singleton<InventoryManager>
             touches |= Touches(target);
             renderers[i].transform.position = grid.CellToWorld(target);
         }
-        bool canPlace = free && touches;
+        bool canPlace = free && touches && onBoard;
 
         Color color = canPlace ? data.color : Color.red;
         color.a = 0.7f;
@@ -272,7 +275,7 @@ public class InventoryManager : Singleton<InventoryManager>
         Vector2 center = data.CellCenter;
         Vector2Int pivot = Vector2Int.FloorToInt(center);
         Vector2 frac = center - pivot; // 0 또는 0.5
-        float step = grid.cellSize + grid.spacing;
+        float step = (grid.cellSize + grid.spacing) * grid.ZoomScale; // 확대한 만큼 칸도 커짐
         Vector2Int hovered = grid.WorldToCell(mouse - new Vector2(frac.x * step, -frac.y * step)); // 격자판 y는 아래로 증가
         return hovered - pivot;
     }
@@ -338,7 +341,7 @@ public class InventoryManager : Singleton<InventoryManager>
         string weight = $"무게 {carriedWeight:0.#} / {weightLimit:0.#}" + (heavy ? $"  ·  이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%" : "");
         trayChrome.Add(AddText(weight, grid.transform, new Vector2(topLeft.x + width - PanelPad, topLeft.y - 0.27f),
             0.032f, heavy ? new Color(1f, 0.45f, 0.4f) : DimText, TextAnchor.UpperRight).gameObject);
-        trayChrome.Add(AddText("클릭: 집기  ·  R: 회전  ·  우클릭: 떼기/취소  ·  I: 닫기", grid.transform,
+        trayChrome.Add(AddText("클릭: 집기  ·  R: 회전  ·  우클릭: 떼기/취소  ·  휠: 조각판 확대/축소  ·  I: 닫기", grid.transform,
             new Vector2(topLeft.x + PanelPad, topLeft.y - height + FooterHeight - 0.15f), 0.028f, DimText, TextAnchor.UpperLeft).gameObject);
         if (items.Count == 0)
             trayChrome.Add(AddText("가진 조각이 없어요", grid.transform,
