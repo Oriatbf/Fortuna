@@ -124,12 +124,15 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     }
 
     /// <summary>필드에 조각 생성. template를 비우면 Inspector의 fragmentTemplate 사용</summary>
-    public void SpawnFragment(FragmentData fragData ,Vector2 targetPos)
+    public void SpawnFragment(FragmentData fragData ,Vector2 targetPos,bool randomPop = false)
     {
         var data = FragmentData.CreateFrom(fragData );
 
         var fragmentObj = new GameObject(data.displayName);
-        fragmentObj.transform.position = targetPos + Random.insideUnitCircle * fragmentSpawnSpread;
+        
+        if(randomPop)fragmentObj.transform.position = targetPos + Random.insideUnitCircle * fragmentSpawnSpread;
+        else fragmentObj.transform.position = targetPos;
+        
         fragmentObj.transform.localScale = Vector3.one * fragmentScale;
         BuildFragment(fragmentObj, data);
 
