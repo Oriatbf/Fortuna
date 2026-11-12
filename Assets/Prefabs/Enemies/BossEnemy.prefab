@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2187413465987240959
+--- !u!1 &2968649924013166456
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,44 +8,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6249246825151558653}
-  - component: {fileID: 7097060845700708391}
-  - component: {fileID: 6464026820999326837}
-  - component: {fileID: 6353437723418605840}
-  - component: {fileID: 8184257779963914709}
-  - component: {fileID: 4312825399576306571}
-  - component: {fileID: 1394097726070468737}
-  - component: {fileID: 752905675131107846}
+  - component: {fileID: 3143326987277285616}
+  - component: {fileID: 1592382433207138966}
   m_Layer: 0
-  m_Name: ChargingEnemy
+  m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6249246825151558653
+--- !u!4 &3143326987277285616
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
+  m_GameObject: {fileID: 2968649924013166456}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -13.3, y: 4.73, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 8225808164219411355}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &7097060845700708391
+--- !u!212 &1592382433207138966
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
+  m_GameObject: {fileID: 2968649924013166456}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -87,24 +81,62 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.98823535, g: 0.91372555, b: 0.058823533, a: 1}
+  m_Sprite: {fileID: -1706695883, guid: b631ed305dfd43c488e0f8edf5c829bc, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 3.625, y: 4.0625}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!58 &6464026820999326837
-CircleCollider2D:
+--- !u!1 &7979164445201253073
+GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8225808164219411355}
+  - component: {fileID: 4237957887521113724}
+  - component: {fileID: 4091311213123948433}
+  - component: {fileID: 6972169873051698164}
+  - component: {fileID: 5497946181368680112}
+  - component: {fileID: 6808407508677318742}
+  - component: {fileID: 6389811393217375551}
+  m_Layer: 0
+  m_Name: BossEnemy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8225808164219411355
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7979164445201253073}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 13.89, y: -1.36, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3143326987277285616}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!70 &4237957887521113724
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7979164445201253073}
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
@@ -133,16 +165,17 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.5
---- !u!50 &6353437723418605840
+  m_Size: {x: 6.5, y: 7.5}
+  m_Direction: 0
+--- !u!50 &4091311213123948433
 Rigidbody2D:
   serializedVersion: 5
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
-  m_BodyType: 0
+  m_GameObject: {fileID: 7979164445201253073}
+  m_BodyType: 2
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
@@ -161,34 +194,13 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &8184257779963914709
+--- !u!114 &6972169873051698164
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44a445a067e466c4c847e843792f7d67, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
-  moveSpeed: 2.5
-  stopDistance: 0.1
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 256
-  agentRadius: 0.45
-  cellSize: 0.5
-  pathRefreshInterval: 0.3
-  maxSearchNodes: 1000
---- !u!114 &4312825399576306571
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
+  m_GameObject: {fileID: 7979164445201253073}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eedf90fd357920e4e8ede8e47d4115c1, type: 3}
@@ -197,13 +209,13 @@ MonoBehaviour:
   uiOffset: 0.8
   iconSize: 0.35
   timerColor: {r: 0, g: 0, b: 0, a: 0.6}
---- !u!114 &1394097726070468737
+--- !u!114 &5497946181368680112
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
+  m_GameObject: {fileID: 7979164445201253073}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d7bc59bd426a1184e987779a9027db00, type: 3}
@@ -212,23 +224,75 @@ MonoBehaviour:
   enemyMaxHealth: 10
   destroyDelay: 2
   Status: {fileID: 0}
---- !u!114 &752905675131107846
+--- !u!114 &6808407508677318742
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
+  m_GameObject: {fileID: 7979164445201253073}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4a6dff859c6972e4c9339c004f5eddfd, type: 3}
+  m_Script: {fileID: 11500000, guid: 319783a86891fe34cac663a8e557fd46, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyCharge
-  triggerRange: 6
-  dashCooldown: 1.5
-  windupTime: 0.7
-  dashSpeed: 14
-  dashDistance: 8
-  recoverTime: 1
-  damage: 2
-  windupColor: {r: 1, g: 0, b: 0, a: 1}
+  m_EditorClassIdentifier: Assembly-CSharp::BossController
+  bulletPrefab: {fileID: 5386489969591853946, guid: 63ca5fc8101351e428acab979ec26e2e, type: 3}
+  bulletDamage: 1
+  bulletSpeed: 4
+  spawnRadius: 0.8
+  startDelay: 1.5
+  restBetweenPatterns: 2
+  avoidSamePatternTwice: 1
+  ringWindup: 1
+  ringBullets: 16
+  ringWaves: 4
+  ringInterval: 0.6
+  ringColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  spiralWindup: 1
+  spiralDuration: 4
+  spiralFireInterval: 0.08
+  spiralAngleStep: 17
+  spiralArms: 2
+  spiralColor: {r: 0.3, g: 0.9, b: 1, a: 1}
+  minionPrefab: {fileID: 8134416583086006255, guid: a3cfef8b3cadc4a4aaa92973f8f82a9d, type: 3}
+  summonWindup: 1.2
+  summonCountPhase1: 3
+  summonCountPhase2: 6
+  maxMinions: 10
+  summonRadius: 2.5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 1024
+  summonColor: {r: 0.8, g: 0.4, b: 1, a: 1}
+  bloodGlobPrefab: {fileID: 8005823681164500524, guid: d9fc6265e70ce7a4eafa753482d00af8, type: 3}
+  bloodWindup: 1
+  bloodGlobsPhase1: 5
+  bloodGlobsPhase2: 9
+  bloodMinRange: 2.5
+  bloodMaxRange: 7
+  bloodFlightTime: 0.9
+  bloodLaunchInterval: 0.15
+  bloodColor: {r: 0.3, g: 0, b: 0.1, a: 1}
+  phase2HealthRatio: 0.5
+  phase2Intensity: 1.5
+  phase2RestMultiplier: 0.6
+  phase2Color: {r: 1, g: 0.45, b: 0.45, a: 1}
+  phase2ColorFadeTime: 1
+  killMinionsOnDeath: 1
+--- !u!114 &6389811393217375551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7979164445201253073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79f14ae27374be641a0d732be1500246, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHeartbeat
+  visual: {fileID: 0}
+  beatsPerMinute: 35
+  beatsPerMinuteLowHealth: 130
+  firstBeatSize: 0.05
+  secondBeatSize: 0
