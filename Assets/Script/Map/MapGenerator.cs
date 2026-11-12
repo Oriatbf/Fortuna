@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
+using _Project.Pooling;
 
 public enum RoomType { None, Start, Combat, Shop, Event, End }
 
@@ -81,6 +82,10 @@ public class MapGenerator : MonoBehaviour
 
     public void GenerateStage()
     {
+
+
+        ClearLeftoverItems();
+
         // 1. 기존 맵 및 스폰 오브젝트 삭제
         foreach (GameObject obj in spawnedRooms)
         {
@@ -115,6 +120,33 @@ public class MapGenerator : MonoBehaviour
         
         Invoke("ForceEnterStartRoom", 0.1f);
     }
+
+    private void ClearLeftoverItems()
+{
+    // 1. 씬에 굴러다니는 아이템 조각(FieldFragment) 삭제
+    FieldFragment[] fragments = FindObjectsOfType<FieldFragment>();
+    foreach (var frag in fragments)
+    {
+        if (frag != null) Destroy(frag.gameObject);
+    }
+
+    // 2. 안 까고 남겨둔 포션(HealthPotion) 삭제
+    HealthPotion[] potions = FindObjectsOfType<HealthPotion>();
+    foreach (var potion in potions)
+    {
+        if (potion != null) Destroy(potion.gameObject);
+    }
+
+    // 3. 남겨진 보물상자(Chest) 풀링 반납 (수정됨)
+    Chest[] chests = FindObjectsOfType<Chest>();
+    foreach (var chest in chests)
+    {
+        if (chest != null)
+        {
+            PoolManager.Inst.ReturnToPool("Chest", chest.transform);
+        }
+    }
+}
 
     private void ForceEnterStartRoom()
     {
