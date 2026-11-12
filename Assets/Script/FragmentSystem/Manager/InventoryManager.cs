@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// 인벤토리 매니저 (InventoryManager.Inst로 접근). I키로 여닫는 인벤토리. 먹은 조각 목록을 보여주고 (격자판은 항상 보임),
-/// 조각을 클릭 → 격자판 위에서 클릭하면 설치한다. 우클릭은 선택 취소.
+/// 조각을 클릭 → 격자판 위에서 클릭하면 설치한다. 들고 있을 때 R은 시계 방향 회전, 우클릭은 선택 취소.
 /// 격자판은 크기 제한이 없고, 첫 조각은 시작 칸을 덮어야 하며 그 뒤로는 이미 붙인 칸에 맞닿게만 붙일 수 있다.
 /// 붙인 모양이 그대로 공 모양이 된다 (PlacedCells → Ball).
 /// 선택 중이 아닐 때 격자판의 조각을 우클릭하면 제거되어 목록으로 돌아온다.
@@ -26,7 +26,6 @@ public class InventoryManager : Singleton<InventoryManager>
     // 이동 속도/차징 속도 배율 (1 = 정상). static이라 씬에 인벤토리가 없어도 1
     public static float SpeedMultiplier { get; private set; } = 1f;
 
-    // ponytail: 회전 없음
     private readonly List<FragmentData> items = new();                    // 먹은 조각
     private readonly Dictionary<Vector2Int, FragmentData> placed = new(); // 설치된 칸
     private readonly List<GameObject> trayViews = new();                  // items와 같은 순서
@@ -223,6 +222,12 @@ public class InventoryManager : Singleton<InventoryManager>
     void DragSelected(Vector2 mouse)
     {
         var data = items[selected];
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            // 조각마다 따로 복제된 데이터라 cells를 바로 돌려도 다른 조각엔 영향 없음. 칸 순서는 그대로라 미리보기 렌더러와 짝이 유지됨
+            data.cells = Cell.RotateClockwise(data.cells);
+            RefreshTray(); // 목록 칸의 모양도 돌아간 대로
+        }
         Vector2Int offset = PlacementOffset(data, mouse); // 칸 c는 c + offset 자리에 놓임
         var renderers = ghost.GetComponentsInChildren<SpriteRenderer>(); // cells와 같은 순서
 
@@ -333,7 +338,7 @@ public class InventoryManager : Singleton<InventoryManager>
         string weight = $"무게 {carriedWeight:0.#} / {weightLimit:0.#}" + (heavy ? $"  ·  이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%" : "");
         trayChrome.Add(AddText(weight, grid.transform, new Vector2(topLeft.x + width - PanelPad, topLeft.y - 0.27f),
             0.032f, heavy ? new Color(1f, 0.45f, 0.4f) : DimText, TextAnchor.UpperRight).gameObject);
-        trayChrome.Add(AddText("클릭: 집기  ·  우클릭: 떼기/취소  ·  I: 닫기", grid.transform,
+        trayChrome.Add(AddText("클릭: 집기  ·  R: 회전  ·  우클릭: 떼기/취소  ·  I: 닫기", grid.transform,
             new Vector2(topLeft.x + PanelPad, topLeft.y - height + FooterHeight - 0.15f), 0.028f, DimText, TextAnchor.UpperLeft).gameObject);
         if (items.Count == 0)
             trayChrome.Add(AddText("가진 조각이 없어요", grid.transform,
