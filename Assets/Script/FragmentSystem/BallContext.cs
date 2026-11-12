@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -21,6 +22,10 @@ public class BallContext
     public float splitSpread = 20f;   //분열된 공 사이 각도
     public int splitGeneration = 0;   //지금까지 분열한 횟수 (원래 공 0)
 
+    public bool boomerang = false;    //튕김을 다 쓰면 사라지지 않고 지나온 길을 거꾸로 되짚어 돌아옴 (한 번만, BoomerangEffect)
+    public float sizeBonus = 0f;      //공 크기 보너스 (0.5면 1.5배). 충돌 판정도 같이 커짐 (GrowEffect)
+    public List<float> extraShotAngles = new(); //발사 때 추가로 날릴 공의 각도 (180 = 반대 방향). Ball이 발사 직후 처리 (ExtraShotEffect)
+
     // 키 입력 발동 (KeyPressed 이벤트일 때만 채워짐)
     public KeyCode pressedKey = KeyCode.None; //이번에 눌린 키
     public CastOrigin castOrigin;             //어디서 발동 중인지
@@ -37,6 +42,7 @@ public class BallContext
         c.ball = ball;
         c.target = null;
         c.splitCount = 0;
+        c.extraShotAngles = new List<float>(); // 목록은 공마다 따로 (같이 쓰면 한쪽에서 비울 때 같이 비워짐)
         return c;
     }
 

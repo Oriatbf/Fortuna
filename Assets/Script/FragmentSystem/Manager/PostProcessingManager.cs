@@ -20,13 +20,37 @@ public class PostProcessingManager : Singleton<PostProcessingManager>
     private Bloom bloom;
     private ChromaticAberration chromaticAberration;
     private ColorAdjustments colorAdjustments;
+    private Vignette vignette;
+    private float baseVignetteIntensity; // 볼륨에 원래 설정된 값 (피격 효과 뒤 되돌림)
+    private Color baseVignetteColor;
 
     private void Start()
     {
+        Camera cam = Camera.main;
+        var camData = cam.GetUniversalAdditionalCameraData();
+        camData.renderPostProcessing = true;
+        
+        
         volume = FindObjectOfType<Volume>();
         volume.profile.TryGet(out bloom);
         volume.profile.TryGet(out chromaticAberration);
         volume.profile.TryGet(out colorAdjustments);
+        // 피격 효과용. 볼륨에 없으면 추가 (profile은 실행 중 복사본이라 에셋은 안 바뀜)
+        if (!volume.profile.TryGet(out vignette)) vignette = volume.profile.Add<Vignette>(true);
+        baseVignetteIntensity = vignette.intensity.overrideState ? vignette.intensity.value : 0f;
+        baseVignetteColor = vignette.color.overrideState ? vignette.color.value : Color.black;
+    }
+
+    /// <summary>플레이어 피격: 화면 가장자리가 빨갛게 번쩍였다가 사라짐. 연달아 맞으면 처음부터 다시</summary>
+    public void FlashDamage(float intensity = 0.45f, float duration = 0.4f)
+    {
+        if (vignette == null) return;
+        DOTween.Kill(vignette);
+        vignette.color.Override(new Color(0.85f, 0f, 0f));
+        vignette.intensity.Override(intensity);
+        DOTween.To(() => vignette.intensity.value, x => vignette.intensity.value = x, baseVignetteIntensity, duration)
+            .SetEase(Ease.OutQuad).SetUpdate(true).SetTarget(vignette) // 시간이 느려져도(산데비스탄) 원래 속도로
+            .OnComplete(() => vignette.color.value = baseVignetteColor);
     }
 
     public void SetChromaticAberration(float value, float duration = 0)

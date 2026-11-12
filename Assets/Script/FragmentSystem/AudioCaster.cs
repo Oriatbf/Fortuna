@@ -55,7 +55,8 @@ namespace _Project.Script.Caster
         //public float GetBGMVolume()    => _settings.bgm;
        // public float GetSFXVolume()    => _settings.sfx;
 
-        public void PlayAudio(string audioName)
+        // pitch: 효과음만 적용 (1이 원래 음)
+        public void PlayAudio(string audioName, float pitch = 1f)
         {
             var targetData = _audioDatas.Find(a => a.audioName == audioName);
             if (targetData == null || targetData.clip == null)
@@ -70,11 +71,25 @@ namespace _Project.Script.Caster
                     PlayBGM(audioName);
                     break;
                 case AudioType.SFX:
-                    sfxSource.PlayOneShot(targetData.clip);
+                    if (Mathf.Approximately(pitch, 1f)) sfxSource.PlayOneShot(targetData.clip);
+                    else PlayPitched(targetData.clip, pitch);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
+        }
+
+        // 음높이가 다른 효과음은 잠깐 쓰는 AudioSource로 따로 재생 (sfxSource.pitch를 바꾸면 이미 나는 소리까지 바뀜)
+        private void PlayPitched(AudioClip clip, float pitch)
+        {
+            var src = new GameObject("SFX_" + clip.name).AddComponent<AudioSource>();
+            src.transform.SetParent(transform, false);
+            src.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup; // SFX 볼륨 설정 그대로
+            src.volume = sfxSource.volume;
+            src.pitch = pitch;
+            src.clip = clip;
+            src.Play();
+            Destroy(src.gameObject, clip.length / pitch + 0.1f);
         }
 
         // 같은 BGM이 이미 재생 중이면 다시 시작하지 않아 끊기지 않는다

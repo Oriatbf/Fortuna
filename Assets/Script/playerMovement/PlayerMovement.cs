@@ -38,6 +38,6 @@ public class PlayerMovement : MonoBehaviour
     {
         // fixedUnscaledDeltaTime = fixedDeltaTime / timeScale (실제 흐른 시간)
         // 시간을 느리게 해도(TimeManager.SetTimeScale) 플레이어는 원래 속도로 움직임
-        rb.MovePosition(rb.position + moveInput * moveSpeed * Time.fixedUnscaledDeltaTime);
+        rb.MovePosition(rb.position + moveInput * (moveSpeed * InventoryManager.SpeedMultiplier) * Time.fixedUnscaledDeltaTime); // 조각이 무거우면 느려짐
     }
 }

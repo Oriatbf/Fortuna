@@ -16,7 +16,7 @@ public class EnemyHealthRatio : Condition
     {
 
         if (ctx.target == null) return false;
-        float healthRatio = 100;//ctx.target.
+        float healthRatio = ctx.target.HealthRatio * 100f; // ratio는 % 단위 (30 = 30%)
         
         switch (compare)
         {

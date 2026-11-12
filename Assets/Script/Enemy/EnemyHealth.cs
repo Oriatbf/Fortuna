@@ -12,6 +12,7 @@ public class EnemyHealth : MonoBehaviour
     private EnemyHitFlash hitFlash;
 
     public bool IsDead { get; private set; }
+    public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f; // 0~1 (처형 조건)
 
     public int CurrentHealth => enemyCurrentHealth;
     public int MaxHealth => enemyMaxHealth;
