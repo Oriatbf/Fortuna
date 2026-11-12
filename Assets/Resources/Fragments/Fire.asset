@@ -18,9 +18,8 @@ MonoBehaviour:
   pattern: {fileID: 21300000, guid: 01c41f83501cc1940b437b1a2f563474, type: 3}
   cells:
   - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
+  - {x: 1, y: 0}
+  - {x: 2, y: 0}
   trigger: 0
   conditions: []
   effects:

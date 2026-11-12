@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6245cb7ae59d44ab1deee6d572e75e, type: 3}
+  m_Name: VenomDrain
+  m_EditorClassIdentifier: Assembly-CSharp::FragmentData
+  displayName: "\uD761\uD608 \uB3C5"
+  description: "[\uB3C5 \uC9DD] 3\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4, \uB3C5 \uAC78\uB9B0 \uC801\uC744 \uB9DE\uD788\uBA74 \uCCB4\uB825 1 \uD68C\uBCF5"
+  color: {r: 0.4, g: 0.9, b: 0.2, a: 1}
+  pattern: {fileID: 0}
+  cellCount: 5
+  cells:
+  - {x: 0, y: 0}
+  - {x: 2, y: 0}
+  - {x: 0, y: 1}
+  - {x: 1, y: 1}
+  - {x: 2, y: 1}
+  trigger: 0
+  conditions:
+  - {fileID: 11400000, guid: 545b880675c449fa859a936cce249fc8, type: 2}
+  - {fileID: 11400000, guid: 579612682c034e16960800fe2b072bc6, type: 2}
+  effects:
+  - {fileID: 11400000, guid: 87dc06dd4fbe31a469982b6f4e6aaa69, type: 2}
+  rarity: 0
+  fragmentValueRarity: 0
+  weight: 1

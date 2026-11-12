@@ -25,6 +25,7 @@ public class RangedEnemyProjectile : MonoBehaviour
     {
         damage = launchDamage;
         rb.linearVelocity = direction.normalized * speed;
+        transform.right = direction;   // 방향이 있는 그림의 오른쪽(앞쪽)이 날아가는 방향을 보게 함
         Destroy(gameObject, lifetime);
     }
 

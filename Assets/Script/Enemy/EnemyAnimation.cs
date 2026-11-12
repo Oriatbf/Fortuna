@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 적의 애니메이션과 좌우 방향을 관리하는 스크립트
-[RequireComponent(typeof(Animator))]
+/*[RequireComponent(typeof(Animator))]*/
 public class EnemyAnimation : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer spriteRenderer;   // 비워두면 자동으로 찾음
@@ -13,6 +13,9 @@ public class EnemyAnimation : MonoBehaviour
     private static readonly int DieTrigger = Animator.StringToHash("Die");
 
     private Animator animator;
+
+    // Animator가 붙어 있는지
+    public bool HasAnimator => animator != null;
     private Transform target;
     private bool isDead;
     private float facingLockedUntil;   // 공격 중에는 방향을 바꾸지 않기 위한 시각
@@ -42,17 +45,34 @@ public class EnemyAnimation : MonoBehaviour
         spriteRenderer.flipX = spriteFacesRight ? !targetOnRight : targetOnRight;
     }
 
-    // 공격 모션 재생. lockFacingTime 동안은 바라보는 방향을 고정 (휘두르는 도중 뒤집히지 않게)
+    // 공격 모션 재생. lockFacingTime 동안은 바라보는 방향을 고정
     public void PlayAttack(float lockFacingTime)
     {
         facingLockedUntil = Time.time + lockFacingTime;
-        animator.SetTrigger(AttackTrigger);
+        if (animator != null) animator.SetTrigger(AttackTrigger);
+    }
+
+    // 이름으로 Animator 상태를 바로 재생 (상태 사이에 전환선을 만들지 않아도 됨)
+    public void PlayState(string stateName)
+    {
+        if (animator != null) animator.Play(stateName, 0, 0f);
+    }
+
+    // duration초 동안 바라보는 방향을 고정 (돌진하는 동안 뒤집히지 않게)
+    public void LockFacing(float duration)
+    {
+        facingLockedUntil = Time.time + duration;
     }
 
     // 사망 모션 재생. 이후로는 방향을 바꾸지 않음
     public void PlayDeath()
     {
         isDead = true;
-        animator.SetTrigger(DieTrigger);
+        if (animator == null) return;   // Animator가 없으면 재생할 모션이 없음
+
+        // Animator에 'Death' 상태가 있으면 바로 재생하고, 없으면 Die 트리거로 전환
+        int deathState = Animator.StringToHash("Death");
+        if (animator.HasState(0, deathState)) animator.Play(deathState, 0, 0f);
+        else animator.SetTrigger(DieTrigger);
     }
 }

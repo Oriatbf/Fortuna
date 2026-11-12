@@ -18,7 +18,7 @@ public class FragmentTooltip : MonoBehaviour
     private Object owner; // 지금 툴팁을 띄운 대상 (다른 조각이 Hide해도 안 꺼지게)
 
     private static Sprite _square;
-    private static Sprite Square => _square != null ? _square
+    public static Sprite Square => _square != null ? _square
         : _square = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
 
     public static void Show(Object owner, FragmentData data)
@@ -40,7 +40,7 @@ public class FragmentTooltip : MonoBehaviour
     // <b>이름</b> / 회색 발동 조건 / 설명
     private static string Describe(FragmentData data)
     {
-        string s = $"<b>{data.displayName}</b>\n<color=#BBBBBB>발동: {TriggerText(data)}</color>";
+        string s = $"<b>{data.displayName}</b>\n<color=#BBBBBB>발동: {TriggerText(data)} · 무게 {data.weight:0.#}</color>";
         if (!string.IsNullOrWhiteSpace(data.description)) s += "\n" + data.description;
         return s;
     }

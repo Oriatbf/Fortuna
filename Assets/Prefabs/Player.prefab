@@ -137,7 +137,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 350110827ca12e84ba1af2ce1f1b66f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  moveSpeed: 8
+  moveSpeed: 7
 --- !u!114 &8053904674163554902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -151,13 +151,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooter
   ballPrefab: {fileID: 8952157446825805273, guid: 794d8f2b53957dd4eb3f3cccd5f1e07f, type: 3}
-  bounceCount: 5
+  bounceCount: 3
   spawnOffset: 0.6
   maxChargeTime: 0.7
-  minSpeed: 10
-  maxSpeed: 20
+  minSpeed: 30
+  maxSpeed: 30
   minChargeToFire: 1
-  autoFire: 0
+  autoFire: 1
   minDamage: 1
   maxDamage: 1
 --- !u!58 &8673364654509786973

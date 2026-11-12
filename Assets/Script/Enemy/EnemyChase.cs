@@ -1,13 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 적이 플레이어를 쫒아가는 스크립트. 벽에 부딪히면 벽 면을 따라 미끄러지면서 계속 쫓아간다.
+// 적이 플레이어를 쫒아가는 스크립트
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyChase : MonoBehaviour
 {
     [Header("이동")]
     [SerializeField] private float moveSpeed = 2.5f;     // 이동 속도
     [SerializeField] private float stopDistance = 0.1f;  // 이 거리 안으로 들어오면 멈춤 (떨림 방지)
+
+    [Header("적끼리 뭉침 방지")]
+    [SerializeField] private float separationRadius = 0.9f;    // 이 거리 안에 다른 적이 있으면 서로 밀어냄
+    [SerializeField] private float separationStrength = 1.5f;  // 밀어내는 힘 (클수록 확실히 벌어짐, 0이면 끔)
 
     [Header("장애물 회피 (길찾기)")]
     [SerializeField] private LayerMask obstacleMask;           // 장애물(벽 등)이 속한 레이어
@@ -32,6 +36,9 @@ public class EnemyChase : MonoBehaviour
         new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1)
     };
 
+    // 살아 있는 모든 추적 적 목록 (서로의 위치를 알기 위해)
+    private static readonly List<EnemyChase> all = new List<EnemyChase>();
+
     private Rigidbody2D rb;
     private Transform target;   // 쫓아갈 대상 (플레이어)
     private readonly List<Vector2> path = new List<Vector2>();   // 따라갈 경유 지점들
@@ -46,6 +53,14 @@ public class EnemyChase : MonoBehaviour
         rb.freezeRotation = true;   // 회전 방지
         // 벽에 닿았을 때 마찰 때문에 달라붙지 않도록 마찰을 0으로
         rb.sharedMaterial = new PhysicsMaterial2D { friction = 0f, bounciness = 0f };
+    }
+
+    private void OnEnable() { all.Add(this); }
+
+    private void OnDisable()
+    {
+        all.Remove(this);
+        if (rb != null) rb.linearVelocity = Vector2.zero;   // 꺼지는 순간(공격 중 등) 미끄러지지 않도록
     }
 
     private void Start()
@@ -102,7 +117,31 @@ public class EnemyChase : MonoBehaviour
             moveTarget = path[pathIndex];
         }
         Vector2 dir = moveTarget - pos;
-        rb.linearVelocity = dir.sqrMagnitude < 0.0001f ? Vector2.zero : dir.normalized * moveSpeed;
+        Vector2 velocity = dir.sqrMagnitude < 0.0001f ? Vector2.zero : dir.normalized * moveSpeed;
+
+        // 가까이 있는 다른 적에게서 멀어지는 방향의 힘을 더함
+        velocity += GetSeparation(pos) * separationStrength;
+        rb.linearVelocity = Vector2.ClampMagnitude(velocity, moveSpeed * 1.3f);
+    }
+
+    // 주변 적들이 나를 밀어내는 방향 (가까울수록 강함)
+    private Vector2 GetSeparation(Vector2 pos)
+    {
+        if (separationStrength <= 0f) return Vector2.zero;
+
+        Vector2 push = Vector2.zero;
+        foreach (EnemyChase other in all)
+        {
+            if (other == this) continue;
+
+            Vector2 away = pos - other.rb.position;
+            float d = away.magnitude;
+            if (d >= separationRadius) continue;
+
+            if (d < 0.001f) away = Random.insideUnitCircle;   // 완전히 겹쳤으면 아무 방향으로
+            push += away.normalized * (1f - d / separationRadius);
+        }
+        return push;
     }
 
     // from에서 to까지 적 크기의 원이 장애물에 안 걸리고 갈 수 있는지 검사

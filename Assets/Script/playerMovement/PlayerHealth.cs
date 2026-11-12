@@ -29,6 +29,8 @@ public class PlayerHealth : MonoBehaviour
         if (CurrentHealth <= 0) return;   // 이미 죽었으면 무시
 
         CurrentHealth = CurrentHealth - damage;
+        CameraFollowing.Shake(0.5f); // 맞으면 크게 흔들림
+        PostProcessingManager.Inst.FlashDamage(); // 화면 가장자리가 빨갛게 번쩍
         Debug.Log($"플레이어 체력: {CurrentHealth} / {maxHealth}");
         OnHealthChanged?.Invoke();
 

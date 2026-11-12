@@ -18,8 +18,31 @@ public class CameraFollowing : MonoBehaviour
     [Tooltip("마우스가 화면 끝에 있을 때 카메라가 그쪽으로 밀리는 최대 거리 (월드 단위). 0이면 끔")]
     [SerializeField] private float lookAheadDistance = 2.5f;
 
+    [Header("흔들림")]
+    [Tooltip("흔들림이 최대일 때 카메라가 밀리는 거리 (월드 단위)")]
+    [SerializeField] private float maxShakeOffset = 0.35f;
+    [Tooltip("초당 줄어드는 흔들림 양 (클수록 빨리 멈춤)")]
+    [SerializeField] private float shakeDecay = 2.5f;
+    [SerializeField] private float shakeFrequency = 25f;
+
     private Vector3 velocity;   // SmoothDamp가 내부적으로 쓰는 값
     private Vector2 focus;      // 데드존 기준점 (플레이어가 데드존을 벗어나면 끌려감)
+    private Vector3 smoothPos;  // 흔들림 빼고 따라가는 위치 (흔들린 위치로 SmoothDamp하면 따라가기가 같이 흔들림)
+    private float trauma;       // 0~1. 제곱해서 써서 약한 건 살짝, 센 건 확 흔들림
+
+    private static CameraFollowing inst;
+
+    /// <summary>카메라 흔들기. amount 0~1 (벽 0.05, 적 0.25, 피격 0.5 정도). 여러 번 맞으면 더해짐</summary>
+    public static void Shake(float amount)
+    {
+        if (inst != null) inst.trauma = Mathf.Min(1f, inst.trauma + amount);
+    }
+
+    private void Awake()
+    {
+        inst = this;
+        smoothPos = transform.position;
+    }
 
     private void Start()
     {
@@ -40,10 +63,21 @@ public class CameraFollowing : MonoBehaviour
         Vector2 goal2D = focus + offset + LookAhead();
 
         // 카메라의 z값(깊이)은 그대로 두고 x, y만 목표 위치로 이동
-        Vector3 goal = new Vector3(goal2D.x, goal2D.y, transform.position.z);
+        Vector3 goal = new Vector3(goal2D.x, goal2D.y, smoothPos.z);
 
         // unscaledDeltaTime: 시간이 느려져도(산데비스탄) 플레이어는 원래 속도로 움직이니 카메라도 원래 속도로 따라감
-        transform.position = Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+        smoothPos = Vector3.SmoothDamp(smoothPos, goal, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+        transform.position = smoothPos + ShakeOffset();
+    }
+
+    // 펄린 노이즈로 부드럽게 흔들고, trauma는 시간이 지나면 줄어듦
+    private Vector3 ShakeOffset()
+    {
+        if (trauma <= 0f) return Vector3.zero;
+        trauma = Mathf.Max(0f, trauma - shakeDecay * Time.unscaledDeltaTime);
+        float t = Time.unscaledTime * shakeFrequency;
+        float s = trauma * trauma * maxShakeOffset;
+        return new Vector3((Mathf.PerlinNoise(t, 0f) - 0.5f) * 2f * s, (Mathf.PerlinNoise(0f, t) - 0.5f) * 2f * s, 0f);
     }
 
     // 플레이어가 기준점에서 deadZone보다 멀어진 만큼만 기준점을 끌고 감 (축마다 따로)

@@ -26,12 +26,15 @@ public class PlayerShooter : MonoBehaviour
 
     private Camera cam;
     private bool isCharging;
-    private float chargeStartTime;
+    private float chargeTime; // 차징한 시간. 조각이 무거우면 천천히 쌓임
     private InventoryManager inventory; // 씬에 있으면 격자판에 설치된 조각 능력을 공에 넘김
 
-    // 현재 차징 정도 (0 ~ 1). 나중에 게이지 UI를 만들 때 쓸 수 있음
-    public float ChargeRatio =>
-        isCharging ? Mathf.Clamp01((Time.unscaledTime - chargeStartTime) / maxChargeTime) : 0f; // 시간이 느려져도 차징은 원래 속도
+    // 현재 차징 정도 (0 ~ 1). ChargeGauge가 사용
+    public float ChargeRatio => isCharging ? Mathf.Clamp01(chargeTime / maxChargeTime) : 0f;
+
+    // 인벤토리 미리보기: cells칸 모양으로 쏘면 공 속도/튕김이 어떻게 되는지
+    public string ShapePreview(int cells) =>
+        $"공 속도 {Mathf.RoundToInt(ballPrefab.ShapeSpeedMultiplier(cells) * 100f)}% · 튕김 {ballPrefab.ShapeBounces(cells, bounceCount)}회";
 
     private void Awake()
     {
@@ -59,14 +62,16 @@ public class PlayerShooter : MonoBehaviour
         if (mouse.leftButton.wasPressedThisFrame)
         {
             isCharging = true;
-            chargeStartTime = Time.unscaledTime;
+            chargeTime = 0f;
         }
+        // 시간이 느려져도 차징은 원래 속도(unscaled), 조각이 무거우면 느리게
+        if (isCharging) chargeTime += Time.unscaledDeltaTime * InventoryManager.SpeedMultiplier;
 
         // 자동 발사: 누르고 있는 동안 가득 차면 바로 발사하고 처음부터 다시 차징
         if (autoFire && isCharging && mouse.leftButton.isPressed && ChargeRatio >= 1f)
         {
             FireCharged(mouse);
-            chargeStartTime = Time.unscaledTime;
+            chargeTime = 0f;
         }
 
         // 버튼을 떼면 누른 시간에 비례한 속도와 데미지로 발사
@@ -101,6 +106,6 @@ public class PlayerShooter : MonoBehaviour
         Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
         Ball ball = Instantiate(ballPrefab, spawnPos, Quaternion.identity);
         var ctx = new BallContext(bounceCount,ball) { damage = damage }; // 차징 데미지를 공의 기본 데미지로
-        ball.Init(ctx, dir, inventory != null ? inventory.PlacedFragments : null, speed);
+        ball.Init(ctx, dir, inventory != null ? inventory.PlacedFragments : null, speed, inventory != null ? inventory.PlacedCells : null);
     }
 }
