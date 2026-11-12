@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 적이 플레이어를 쫒아가는 스크립트. 벽에 부딪히면 벽 면을 따라 미끄러지면서 계속 쫓아간다.
+// 적이 플레이어를 쫒아가는 스크립트
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyChase : MonoBehaviour
 {

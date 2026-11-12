@@ -1,20 +1,17 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 화면 위쪽에 보스 체력바를 보여주는 스크립트.
-// - 보스의 체력 비율(EnemyHealth.HealthRatio)에 맞춰 빨간 채움이 줄어든다.
-// - 체력이 줄면 채움이 부드럽게 따라 줄어든다.
-// - 보스가 아직 없으면 체력바를 숨기고, 보스가 나타나면 보여주고, 죽으면 숨긴다.
-// 사용: Canvas 아래의 BossHealthBar 오브젝트(틀 그림이 있는 오브젝트)에 붙인다.
+// 보스 체력바를 보여주는 스크립트
+// 보스가 아직 없으면 체력바를 숨기고, 보스가 나타나면 보여주고, 죽으면 숨긴다.
 public class BossHealthBar : MonoBehaviour
 {
     [Header("참조")]
     [SerializeField] private EnemyHealth boss;     // 비워두면 BossController가 붙은 보스를 자동으로 찾음
-    [SerializeField] private Image fillImage;      // 빨간 채움 이미지 (BossBar_Fill)
+    [SerializeField] private Image fillImage;      // 빨간 채움 이미지
     [SerializeField] private GameObject root;      // 켜고 끌 대상 (비워두면 이 오브젝트 전체)
 
     [Header("움직임")]
-    [SerializeField] private float fillSpeed = 1.5f;       // 채움이 줄어드는 속도 (초당 비율, 클수록 빠름)
+    [SerializeField] private float fillSpeed = 1.5f;       // 채움이 줄어드는 속도
     [SerializeField] private float hideDelayAfterDeath = 1.5f;   // 보스가 죽은 뒤 체력바가 사라지기까지의 시간
     [SerializeField] private float searchInterval = 0.5f;  // 보스를 아직 못 찾았을 때 다시 찾는 간격(초)
 
@@ -27,7 +24,7 @@ public class BossHealthBar : MonoBehaviour
     {
         if (root == null) root = gameObject;
 
-        // 채움 이미지를 '가로로 줄어드는 방식'으로 자동 설정 (손으로 안 해도 됨)
+        // 채움 이미지를 가로로 줄어드는 방식으로 자동 설정
         if (fillImage != null)
         {
             fillImage.type = Image.Type.Filled;

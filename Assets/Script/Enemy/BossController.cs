@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 제자리에서 움직이지 않고, 정해진 순서의 패턴으로 공격하는 보스.
+// 제자리형 보스
 // 패턴 순서: [링 탄막] -> [소용돌이 탄막] -> [근거리 적 소환] -> 반복
 // 각 패턴 직전에 몸 색이 변하는 '예고'가 있어서, 색을 보고 어떤 패턴이 올지 알 수 있다. (플레이어가 익혀서 파훼)
 // 체력이 일정 이하로 떨어지면 2페이즈: 탄이 더 많아지고 패턴 사이 휴식이 짧아진다.
@@ -10,12 +10,12 @@ using UnityEngine;
 public class BossController : MonoBehaviour
 {
     [Header("공통")]
-    [SerializeField] private RangedEnemyProjectile bulletPrefab;     // 보스가 쏘는 탄환 (EnemyProjectile이 붙은 프리팹)
-    [SerializeField] private int bulletDamage = 1;             // 탄 한 발의 피해 (1 = 반 칸)
+    [SerializeField] private RangedEnemyProjectile bulletPrefab;
+    [SerializeField] private int bulletDamage = 1;
     [SerializeField] private float bulletSpeed = 4f;
     [SerializeField] private float spawnRadius = 0.8f;         // 보스 중심에서 이만큼 떨어진 곳에서 탄이 나감
     [SerializeField] private float startDelay = 1.5f;          // 등장 후 첫 패턴까지 대기 시간
-    [SerializeField] private float restBetweenPatterns = 2f;   // 패턴 사이 휴식 (플레이어가 숨 돌리는 시간)
+    [SerializeField] private float restBetweenPatterns = 2f;   // 패턴 사이 휴식
 
     [Header("패턴 1: 링 탄막 (원형으로 한 번에 퍼짐, 매 번 틈이 엇갈림)")]
     [SerializeField] private float ringWindup = 1f;            // 예고 시간
@@ -33,7 +33,7 @@ public class BossController : MonoBehaviour
     [SerializeField] private Color spiralColor = new Color(0.3f, 0.9f, 1f); // 예고 색: 하늘
 
     [Header("패턴 3: 근거리 적 소환")]
-    [SerializeField] private GameObject minionPrefab;          // 소환할 근거리 적 프리팹 (CommonEnemy)
+    [SerializeField] private GameObject minionPrefab; 
     [SerializeField] private float summonWindup = 1.2f;
     [SerializeField] private int summonCount = 3;              // 한 번에 소환하는 수
     [SerializeField] private int maxMinions = 6;               // 동시에 살아 있을 수 있는 최대 수

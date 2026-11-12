@@ -9,6 +9,7 @@ public class EnemyHealth : MonoBehaviour
     [SerializeField] private float destroyDelay = 2f;   // 사망 후 오브젝트를 지우는 시간(초). 사망 모션 + 시체가 남아 있는 시간
 
     private int enemyCurrentHealth;
+    private EnemyHitFlash hitFlash;
 
     public bool IsDead { get; private set; }
 
@@ -23,6 +24,11 @@ public class EnemyHealth : MonoBehaviour
     private void Awake()
     {
         enemyCurrentHealth = enemyMaxHealth;
+
+        // 맞았을 때 흰색으로 반짝이는 효과 (프리팹에 없으면 자동으로 붙임)
+        hitFlash = GetComponent<EnemyHitFlash>();
+        if (hitFlash == null) hitFlash = gameObject.AddComponent<EnemyHitFlash>();
+
         // RequireComponent는 에디터에서 새로 붙일 때만 동작해서, 이미 씬에 있던 적은 없을 수 있음
         if (!TryGetComponent(out Status)) Status = gameObject.AddComponent<StatusHolder>();
     }
@@ -34,6 +40,8 @@ public class EnemyHealth : MonoBehaviour
         enemyCurrentHealth -= damage;
         Debug.Log($"{name} 체력: {enemyCurrentHealth} / {enemyMaxHealth} (피해 {damage})");
 
+        if (hitFlash != null) hitFlash.Flash();
+
         if (enemyCurrentHealth <= 0) Die();
     }
 
@@ -44,7 +52,7 @@ public class EnemyHealth : MonoBehaviour
         // 이동, 공격 등 다른 스크립트를 모두 끔
         foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
         {
-            if (behaviour == this || behaviour is EnemyAnimation) continue;
+            if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash) continue; // 사망모션과 마지막 피격모션은 남겨둠
             behaviour.enabled = false;
         }
 

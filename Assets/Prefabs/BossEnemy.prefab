@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 6972169873051698164}
   - component: {fileID: 5497946181368680112}
   - component: {fileID: 6808407508677318742}
+  - component: {fileID: 6389811393217375551}
   m_Layer: 0
   m_Name: BossEnemy
   m_TagString: Untagged
@@ -220,7 +221,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7bc59bd426a1184e987779a9027db00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  enemyMaxHealth: 100
+  enemyMaxHealth: 10
   destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &6808407508677318742
@@ -265,3 +266,20 @@ MonoBehaviour:
   phase2Intensity: 1.5
   phase2RestMultiplier: 0.6
   killMinionsOnDeath: 1
+--- !u!114 &6389811393217375551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7979164445201253073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79f14ae27374be641a0d732be1500246, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHeartbeat
+  visual: {fileID: 0}
+  beatsPerMinute: 35
+  beatsPerMinuteLowHealth: 130
+  firstBeatSize: 0.05
+  secondBeatSize: 0
