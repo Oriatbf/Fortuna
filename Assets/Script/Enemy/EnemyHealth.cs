@@ -58,7 +58,7 @@ public class EnemyHealth : MonoBehaviour
         EnemyAnimation anim = GetComponent<EnemyAnimation>();
         if (anim != null) anim.PlayDeath();
 
-        Destroy(gameObject, anim != null ? destroyDelay : 0f);
+        Destroy(gameObject, anim != null && anim.HasAnimator ? destroyDelay : 0f);
     }
 
     #region 피해량 디버깅
