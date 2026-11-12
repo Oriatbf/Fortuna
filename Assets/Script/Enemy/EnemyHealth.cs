@@ -11,10 +11,12 @@ public class EnemyHealth : MonoBehaviour
     private int enemyCurrentHealth;
     private EnemyHitFlash hitFlash;
 
-    public bool IsDead { get; private set; } 
+    public bool IsDead { get; private set; }
+    public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f; // 0~1 (처형 조건)
+
     public int CurrentHealth => enemyCurrentHealth;
     public int MaxHealth => enemyMaxHealth;
-    public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f;   // 0 ~ 1 (보스 페이즈 판단 등에 사용 및 처형조건) 
+    //public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f;   // 0 ~ 1 (보스 페이즈 판단 등에 사용)
 
     public StatusHolder Status;
 
