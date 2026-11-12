@@ -4,31 +4,38 @@ using UnityEngine;
 
 public class RoomController : MonoBehaviour
 {
-    private GameObject doorUp;
-    private GameObject doorDown;
-    private GameObject doorLeft;
-    private GameObject doorRight;
+    [Header("Room Settings")]
+    // ★ 이 체크박스를 끄면 문이 닫히지 않는 안전방(상점, 이벤트, 시작방)이 됩니다.
+    public bool isCombatRoom = true; 
 
+    private GameObject doorUp, doorDown, doorLeft, doorRight;
     private List<GameObject> activeDoors = new List<GameObject>();
-    
-    // ★ 몬스터 관리용 변수
     private List<GameObject> enemies = new List<GameObject>();
+    
     private bool isCleared = false; 
-    private bool isFighting = false; // 현재 전투가 진행 중인지 확인
+    private bool isFighting = false;
+    private Vector2Int gridPos; 
 
     private void Awake()
     {
         Transform up = transform.Find("Door_Up");
         if (up != null) doorUp = up.gameObject;
-
         Transform down = transform.Find("Door_Down");
         if (down != null) doorDown = down.gameObject;
-
         Transform left = transform.Find("Door_Left");
         if (left != null) doorLeft = left.gameObject;
-
         Transform right = transform.Find("Door_Right");
         if (right != null) doorRight = right.gameObject;
+    }
+
+    private void Start()
+    {
+        gridPos = new Vector2Int(
+            Mathf.RoundToInt(transform.position.x / 48f), 
+            Mathf.RoundToInt(transform.position.y / 30f)
+        );
+
+        if (MinimapManager.Inst != null) MinimapManager.Inst.AddRoom(gridPos);
     }
 
     public void SetupDoors(bool hasUp, bool hasDown, bool hasLeft, bool hasRight)
@@ -43,73 +50,57 @@ public class RoomController : MonoBehaviour
     private void ConfigureDoor(GameObject doorObj, bool isConnected)
     {
         if (doorObj == null) return;
-        if (isConnected)
-        {
-            activeDoors.Add(doorObj);
-            doorObj.SetActive(false); 
-        }
-        else
-        {
-            doorObj.SetActive(true);  
-        }
+        if (isConnected) { activeDoors.Add(doorObj); doorObj.SetActive(false); }
+        else doorObj.SetActive(true);  
     }
 
     public void AddEnemy(GameObject enemy)
     {
         enemies.Add(enemy);
-        enemy.SetActive(false); // 처음 스폰될 때는 숨겨둠(정지 상태)
+        enemy.SetActive(false); 
     }
 
     public void CloseDoors()
     {
-        foreach (GameObject door in activeDoors)
-            if (door != null) door.SetActive(true);
+        foreach (GameObject door in activeDoors) if (door != null) door.SetActive(true);
     }
 
     public void OpenDoors()
     {
-        foreach (GameObject door in activeDoors)
-            if (door != null) door.SetActive(false);
+        foreach (GameObject door in activeDoors) if (door != null) door.SetActive(false);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (isCleared || !collision.CompareTag("Player")) return;
+        if (!collision.CompareTag("Player")) return;
 
+        // ★ 1. 미니맵 현재 위치 업데이트 (방 종류 상관없이 무조건 실행!)
+        if (MinimapManager.Inst != null) MinimapManager.Inst.EnterRoom(gridPos);
+
+        // ★ 2. 안전방(상점/이벤트/시작방)이거나 이미 클리어한 방이면 문 안 닫음
+        if (!isCombatRoom || isCleared) return;
+
+        // ★ 3. 전투방일 경우에만 문을 닫고 전투 돌입
         CloseDoors();
-        isFighting = true; // 전투 상태 돌입
-        Debug.Log("플레이어 입장! 문이 닫히고 전투가 시작됩니다.");
+        isFighting = true;
 
-        // ★ 잠들어 있던 적들 모두 깨우기
         foreach (GameObject enemy in enemies)
         {
             if (enemy != null) enemy.SetActive(true); 
         }
     }
 
-    // ==========================================
-    // ★ 추가: 매 프레임마다 적들이 다 죽었는지 감시
-    // ==========================================
     private void Update()
     {
-        // 전투 중일 때만 적의 생존 여부를 검사
-        if (isFighting && !isCleared)
-        {
-            CheckEnemiesStatus();
-        }
+        if (isFighting && !isCleared) CheckEnemiesStatus();
     }
 
     private void CheckEnemiesStatus()
     {
         bool allDead = true;
-
         foreach (GameObject enemy in enemies)
         {
-            if (enemy != null) 
-            {
-                allDead = false; 
-                break;
-            }
+            if (enemy != null) { allDead = false; break; }
         }
 
         if (allDead)
