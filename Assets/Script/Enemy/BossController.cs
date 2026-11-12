@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 제자리형 보스
-// 패턴 순서: [링 탄막] -> [소용돌이 탄막] -> [근거리 적 소환] -> 반복
+// 패턴: [링 탄막] / [소용돌이 탄막] / [근거리 적 소환] / [피 장판] 중 랜덤
 // 각 패턴 직전에 몸 색이 변하는 '예고'가 있어서, 색을 보고 어떤 패턴이 올지 알 수 있다
 // 체력이 일정 이하로 떨어지면 2페이즈: 탄이 더 많아지고 패턴 사이 휴식이 짧아진다.
 [RequireComponent(typeof(EnemyHealth))]
@@ -42,6 +42,17 @@ public class BossController : MonoBehaviour
     [SerializeField] private float summonRadius = 2.5f;        // 보스 중심에서 이만큼 떨어진 곳에 나타남
     [SerializeField] private LayerMask obstacleMask;           // 벽 레이어 (벽 안에 소환되지 않게)
     [SerializeField] private Color summonColor = new Color(0.8f, 0.4f, 1f); // 예고 색: 보라
+
+    [Header("패턴 4: 피 장판 (피를 뿜어 바닥에 피 장판을 깔음)")]
+    [SerializeField] private BloodGlob bloodGlobPrefab;        // 피 덩어리 프리팹 (BloodGlob이 붙은 것)
+    [SerializeField] private float bloodWindup = 1f;           // 예고 시간
+    [SerializeField] private int bloodGlobsPhase1 = 5;         // 1페이즈에서 뿜는 피 덩어리 수
+    [SerializeField] private int bloodGlobsPhase2 = 9;         // 2페이즈에서 뿜는 피 덩어리 수
+    [SerializeField] private float bloodMinRange = 5f;       // 보스에서 이 거리 이상 떨어진 곳에 떨어짐
+    [SerializeField] private float bloodMaxRange = 30f;         // 이 거리 이하
+    [SerializeField] private float bloodFlightTime = 0.9f;     // 날아가는 시간(초)
+    [SerializeField] private float bloodLaunchInterval = 0.15f;// 피 덩어리 사이 발사 간격(초)
+    [SerializeField] private Color bloodColor = new Color(0.3f, 0f, 0.1f);   // 예고 색: 검붉은색
 
     [Header("2페이즈 (체력이 이 비율 이하일 때)")]
     [SerializeField, Range(0f, 1f)] private float phase2HealthRatio = 0.5f;
@@ -128,7 +139,10 @@ public class BossController : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
+        telegraphing = false;
         ResetLook();
+
+        if (health != null && health.IsDead) BloodPuddle.ClearAll();   // 보스가 죽으면 피 장판도 사라짐
 
         if (killMinionsOnDeath && health != null && health.IsDead)
         {
@@ -138,7 +152,7 @@ public class BossController : MonoBehaviour
     }
 
     // ---------- 패턴 선택 ----------
-    private const int PatternCount = 3;
+    private const int PatternCount = 4;
     private int lastPattern = -1;
 
     private IEnumerator PatternLoop()
@@ -160,9 +174,13 @@ public class BossController : MonoBehaviour
                     yield return Telegraph(spiralColor, spiralWindup);
                     yield return SpiralPattern();
                     break;
-                default:
+                case 2:
                     yield return Telegraph(summonColor, summonWindup);
                     SummonPattern();
+                    break;
+                default:
+                    yield return Telegraph(bloodColor, bloodWindup);
+                    yield return BloodPattern();
                     break;
             }
 
@@ -181,6 +199,7 @@ public class BossController : MonoBehaviour
         for (int i = 0; i < PatternCount; i++)
         {
             if (i == 2 && !canSummon) continue;
+            if (i == 3 && bloodGlobPrefab == null) continue;   // 피 덩어리 프리팹이 없으면 이 패턴은 뺌
             if (avoidSamePatternTwice && i == lastPattern) continue;   // 같은 패턴이 연속으로 나오지 않게
             candidates.Add(i);
         }
@@ -290,6 +309,43 @@ public class BossController : MonoBehaviour
             EnemyHealth mh = m.GetComponent<EnemyHealth>();
             if (mh != null) minions.Add(mh);
         }
+    }
+
+    // ---------- 패턴 4: 피 장판 ----------
+    private IEnumerator BloodPattern()
+    {
+        int count = IsPhase2 ? bloodGlobsPhase2 : bloodGlobsPhase1;
+        PlayerHealth player = FindAnyObjectByType<PlayerHealth>();
+
+        for (int i = 0; i < count; i++)
+        {
+            // 첫 번째는 플레이어가 서 있던 자리를 노리고, 나머지는 주변에 흩뿌림
+            Vector2 target = (i == 0 && player != null)
+                ? (Vector2)player.transform.position
+                : PickBloodTarget();
+
+            BloodGlob glob = Instantiate(bloodGlobPrefab, transform.position, Quaternion.identity);
+            glob.Launch(target, bloodFlightTime);
+
+            yield return new WaitForSeconds(bloodLaunchInterval);
+        }
+
+        // 마지막 피 덩어리가 떨어질 때까지 기다림
+        yield return new WaitForSeconds(bloodFlightTime);
+    }
+
+    // 보스 주변의 무작위 지점 (벽 안은 피함)
+    private Vector2 PickBloodTarget()
+    {
+        Vector2 pos = transform.position;
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            float a = Random.Range(0f, 360f) * Mathf.Deg2Rad;
+            float r = Random.Range(bloodMinRange, bloodMaxRange);
+            pos = (Vector2)transform.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            if (Physics2D.OverlapCircle(pos, 0.5f, obstacleMask) == null) return pos;
+        }
+        return pos;   // 8번 다 벽이면 마지막 위치 그대로
     }
 
     // ---------- 탄 한 발 발사 ----------
