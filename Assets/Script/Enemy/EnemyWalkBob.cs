@@ -1,12 +1,13 @@
 using UnityEngine;
 
-// 걷는 그림이 없는 적(그림 한 장)이 걸어 다니는 것처럼 보이게 하는 스크립트.
+// 애니메이션이 없는 적이 걸어 다니는 것처럼 보이게 하는 스크립트
 // 이동 중에는 스프라이트를 위아래로 통통 튀기고, 좌우로 뒤뚱거리며, 살짝 늘었다 줄었다 한다.
 // 멈추면 원래 자세로 부드럽게 돌아온다.
-// 주의: 흔드는 대상은 '스프라이트가 붙은 자식 오브젝트'여야 한다. (루트를 흔들면 물리/충돌이 같이 흔들림)
+// 주의: 흔드는 대상은 '스프라이트가 붙은 자식 오브젝트'여야 한다.
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyWalkBob : MonoBehaviour
 {
+    
     [Header("흔들 대상 (비워두면 자식의 SpriteRenderer를 자동으로 찾음)")]
     [SerializeField] private Transform visual;
 

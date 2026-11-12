@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 제자리형 보스
 // 패턴 순서: [링 탄막] -> [소용돌이 탄막] -> [근거리 적 소환] -> 반복
-// 각 패턴 직전에 몸 색이 변하는 '예고'가 있어서, 색을 보고 어떤 패턴이 올지 알 수 있다. (플레이어가 익혀서 파훼)
+// 각 패턴 직전에 몸 색이 변하는 '예고'가 있어서, 색을 보고 어떤 패턴이 올지 알 수 있다
 // 체력이 일정 이하로 떨어지면 2페이즈: 탄이 더 많아지고 패턴 사이 휴식이 짧아진다.
 [RequireComponent(typeof(EnemyHealth))]
 public class BossController : MonoBehaviour
@@ -16,6 +16,7 @@ public class BossController : MonoBehaviour
     [SerializeField] private float spawnRadius = 0.8f;         // 보스 중심에서 이만큼 떨어진 곳에서 탄이 나감
     [SerializeField] private float startDelay = 1.5f;          // 등장 후 첫 패턴까지 대기 시간
     [SerializeField] private float restBetweenPatterns = 2f;   // 패턴 사이 휴식
+    [SerializeField] private bool avoidSamePatternTwice = true;// 체크하면 같은 패턴이 연속으로 나오지 않음
 
     [Header("패턴 1: 링 탄막 (원형으로 한 번에 퍼짐, 매 번 틈이 엇갈림)")]
     [SerializeField] private float ringWindup = 1f;            // 예고 시간
@@ -35,16 +36,21 @@ public class BossController : MonoBehaviour
     [Header("패턴 3: 근거리 적 소환")]
     [SerializeField] private GameObject minionPrefab; 
     [SerializeField] private float summonWindup = 1.2f;
-    [SerializeField] private int summonCount = 3;              // 한 번에 소환하는 수
-    [SerializeField] private int maxMinions = 6;               // 동시에 살아 있을 수 있는 최대 수
+    [SerializeField] private int summonCountPhase1 = 3;        // 1페이즈에서 한 번에 소환하는 수
+    [SerializeField] private int summonCountPhase2 = 6;        // 2페이즈에서 한 번에 소환하는 수
+    [SerializeField] private int maxMinions = 10;               // 동시에 살아 있을 수 있는 최대 수
     [SerializeField] private float summonRadius = 2.5f;        // 보스 중심에서 이만큼 떨어진 곳에 나타남
     [SerializeField] private LayerMask obstacleMask;           // 벽 레이어 (벽 안에 소환되지 않게)
     [SerializeField] private Color summonColor = new Color(0.8f, 0.4f, 1f); // 예고 색: 보라
 
     [Header("2페이즈 (체력이 이 비율 이하일 때)")]
     [SerializeField, Range(0f, 1f)] private float phase2HealthRatio = 0.5f;
-    [SerializeField] private float phase2Intensity = 1.5f;     // 탄 수/소환 수 배율
+    [SerializeField] private float phase2Intensity = 2f;     // 탄 수/소환 수 배율
     [SerializeField] private float phase2RestMultiplier = 0.6f;// 패턴 사이 휴식 배율 (작을수록 빨라짐)
+
+    [Header("2페이즈 전환 연출")]
+    [SerializeField] private Color phase2Color = new Color(0.8f, 0.4f, 0.4f);   // 2페이즈에서 몸에 곱해지는 색
+    [SerializeField] private float phase2ColorFadeTime = 1f;                    // 색이 바뀌는 데 걸리는 시간(초)
 
     [Header("사망")]
     [SerializeField] private bool killMinionsOnDeath = true;   // 보스가 죽으면 소환된 적도 같이 죽임
@@ -56,6 +62,12 @@ public class BossController : MonoBehaviour
     private Vector3 baseScale;
     private Transform visual;
     private readonly List<EnemyHealth> minions = new List<EnemyHealth>();
+
+    // 체력이 2페이즈 기준 이하로 처음 떨어지는 순간 한 번 알려주는 신호 (체력바 깜빡임 등이 받아서 사용)
+    public event System.Action OnPhase2Started;
+
+    private bool phase2Triggered;
+    private bool telegraphing;     // 지금 예고 연출 중인지 (예고 중에는 색을 예고 색이 맡음)
 
     private bool IsPhase2 => health.HealthRatio <= phase2HealthRatio;
     private float Intensity => IsPhase2 ? phase2Intensity : 1f;
@@ -75,7 +87,41 @@ public class BossController : MonoBehaviour
 
     private void OnEnable()
     {
+        // 잠들었다 깨어나는 경우 등으로 다시 켜졌을 때 2페이즈 색을 유지
+        if (phase2Triggered) ApplyBaseColor(phase2Color);
         StartCoroutine(PatternLoop());
+    }
+
+    private void Update()
+    {
+        // 체력이 기준 이하로 처음 떨어지면 2페이즈 시작 (한 번만)
+        if (!phase2Triggered && health != null && !health.IsDead && health.HealthRatio <= phase2HealthRatio)
+        {
+            phase2Triggered = true;
+            OnPhase2Started?.Invoke();
+            StartCoroutine(Phase2ColorRoutine());
+        }
+    }
+
+    // 몸 색을 2페이즈 색으로 서서히 바꿈
+    private IEnumerator Phase2ColorRoutine()
+    {
+        Color start = baseColor;
+        float elapsed = 0f;
+        while (elapsed < phase2ColorFadeTime)
+        {
+            elapsed += Time.deltaTime;
+            ApplyBaseColor(Color.Lerp(start, phase2Color, Mathf.Clamp01(elapsed / phase2ColorFadeTime)));
+            yield return null;
+        }
+        ApplyBaseColor(phase2Color);
+    }
+
+    // 기본 색을 바꾸고, 예고 중이 아니면 화면에도 바로 반영
+    private void ApplyBaseColor(Color c)
+    {
+        baseColor = c;
+        if (sprite != null && !telegraphing) sprite.color = baseColor;
     }
 
     // 사망 등으로 꺼지면 모든 패턴을 멈추고 색/크기를 되돌림
@@ -91,25 +137,59 @@ public class BossController : MonoBehaviour
         }
     }
 
-    // ---------- 패턴 순서 (고정 순서 = 플레이어가 외울 수 있음) ----------
+    // ---------- 패턴 선택 ----------
+    private const int PatternCount = 3;
+    private int lastPattern = -1;
+
     private IEnumerator PatternLoop()
     {
         yield return new WaitForSeconds(startDelay);
 
         while (true)
         {
-            yield return Telegraph(ringColor, ringWindup);
-            yield return RingPattern();
-            yield return Rest();
+            int pattern = PickPattern();
+            lastPattern = pattern;
 
-            yield return Telegraph(spiralColor, spiralWindup);
-            yield return SpiralPattern();
-            yield return Rest();
+            switch (pattern)
+            {
+                case 0:
+                    yield return Telegraph(ringColor, ringWindup);
+                    yield return RingPattern();
+                    break;
+                case 1:
+                    yield return Telegraph(spiralColor, spiralWindup);
+                    yield return SpiralPattern();
+                    break;
+                default:
+                    yield return Telegraph(summonColor, summonWindup);
+                    SummonPattern();
+                    break;
+            }
 
-            yield return Telegraph(summonColor, summonWindup);
-            SummonPattern();
             yield return Rest();
         }
+    }
+
+    // 다음 패턴을 랜덤으로 고름
+    private int PickPattern()
+    {
+        // 소환수가 이미 가득 찼거나 소환할 프리팹이 없으면 소환 패턴은 후보에서 뺌
+        minions.RemoveAll(m => m == null || m.IsDead);
+        bool canSummon = minionPrefab != null && minions.Count < maxMinions;
+
+        List<int> candidates = new List<int>();
+        for (int i = 0; i < PatternCount; i++)
+        {
+            if (i == 2 && !canSummon) continue;
+            if (avoidSamePatternTwice && i == lastPattern) continue;   // 같은 패턴이 연속으로 나오지 않게
+            candidates.Add(i);
+        }
+
+        // 후보가 하나도 없으면(모두 제외된 경우) 제한 없이 고름
+        if (candidates.Count == 0)
+            for (int i = 0; i < PatternCount; i++) candidates.Add(i);
+
+        return candidates[Random.Range(0, candidates.Count)];
     }
 
     private IEnumerator Rest()
@@ -141,6 +221,7 @@ public class BossController : MonoBehaviour
             visual.localScale = baseScale * (1f + 0.08f * t);   // 가만히 있다가 점점 부풀어 오름
             yield return null;
         }
+        telegraphing = false;
         ResetLook();
     }
 
@@ -195,7 +276,7 @@ public class BossController : MonoBehaviour
 
         minions.RemoveAll(m => m == null || m.IsDead);   // 이미 죽은 소환수는 목록에서 정리
 
-        int count = Mathf.RoundToInt(summonCount * Intensity);
+        int count = IsPhase2 ? summonCountPhase2 : summonCountPhase1;
         float startAngle = Random.Range(0f, 360f);
 
         for (int i = 0; i < count && minions.Count < maxMinions; i++)

@@ -242,6 +242,7 @@ MonoBehaviour:
   spawnRadius: 0.8
   startDelay: 1.5
   restBetweenPatterns: 2
+  avoidSamePatternTwice: 1
   ringWindup: 1
   ringBullets: 16
   ringWaves: 4
@@ -256,7 +257,7 @@ MonoBehaviour:
   minionPrefab: {fileID: 8134416583086006255, guid: a3cfef8b3cadc4a4aaa92973f8f82a9d, type: 3}
   summonWindup: 1.2
   summonCount: 3
-  maxMinions: 6
+  maxMinions: 10
   summonRadius: 2.5
   obstacleMask:
     serializedVersion: 2
@@ -265,6 +266,8 @@ MonoBehaviour:
   phase2HealthRatio: 0.5
   phase2Intensity: 1.5
   phase2RestMultiplier: 0.6
+  phase2Color: {r: 1, g: 0.45, b: 0.45, a: 1}
+  phase2ColorFadeTime: 1
   killMinionsOnDeath: 1
 --- !u!114 &6389811393217375551
 MonoBehaviour:

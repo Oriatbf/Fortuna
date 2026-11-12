@@ -10,6 +10,10 @@ public class BossHealthBar : MonoBehaviour
     [SerializeField] private Image fillImage;      // 빨간 채움 이미지
     [SerializeField] private GameObject root;      // 켜고 끌 대상 (비워두면 이 오브젝트 전체)
 
+    [Header("2페이즈 진입 연출 (체력이 절반이 되면 채움이 깜빡임)")]
+    [SerializeField] private float blinkDuration = 3f;       // 깜빡이는 시간(초)
+    [SerializeField] private float blinkInterval = 0.15f;    // 켜졌다 꺼지는 간격(초). 작을수록 빠르게 깜빡임
+
     [Header("움직임")]
     [SerializeField] private float fillSpeed = 1.5f;       // 채움이 줄어드는 속도
     [SerializeField] private float hideDelayAfterDeath = 1.5f;   // 보스가 죽은 뒤 체력바가 사라지기까지의 시간
@@ -18,6 +22,8 @@ public class BossHealthBar : MonoBehaviour
     private float shown = 1f;        // 지금 화면에 보이는 채움 비율
     private float nextSearchTime;
     private float hideTime = -1f;
+    private BossController bossController;
+    private Coroutine blinkRoutine;
     private bool bossWasFound;       // 보스를 한 번이라도 찾았는지 (삭제된 뒤에도 기억하기 위해)
 
     private void Awake()
@@ -62,9 +68,11 @@ public class BossHealthBar : MonoBehaviour
             {
                 nextSearchTime = Time.time + searchInterval;
                 BossController found = FindAnyObjectByType<BossController>();
-                if (found != null)
+                if (found != null && found.enabled)
                 {
                     boss = found.GetComponent<EnemyHealth>();
+                    bossController = found;
+                    bossController.OnPhase2Started += OnBossPhase2;   // 2페이즈 진입 신호 받기
                     bossWasFound = true;
                     shown = 1f;
                     hideTime = -1f;
@@ -84,6 +92,33 @@ public class BossHealthBar : MonoBehaviour
             if (shown <= 0f && hideTime < 0f) hideTime = Time.time + hideDelayAfterDeath;
             if (hideTime >= 0f && Time.time >= hideTime) SetVisible(false);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (bossController != null) bossController.OnPhase2Started -= OnBossPhase2;
+    }
+
+    // 보스가 2페이즈에 들어가면 남은 체력을 잠시 깜빡이게 함
+    private void OnBossPhase2()
+    {
+        if (fillImage == null) return;
+        if (blinkRoutine != null) StopCoroutine(blinkRoutine);
+        blinkRoutine = StartCoroutine(BlinkRoutine());
+    }
+
+    private System.Collections.IEnumerator BlinkRoutine()
+    {
+        float elapsed = 0f;
+        while (elapsed < blinkDuration)
+        {
+            fillImage.enabled = !fillImage.enabled;   // 껐다 켰다를 번갈아 함
+            yield return new WaitForSeconds(blinkInterval);
+            elapsed += blinkInterval;
+        }
+
+        fillImage.enabled = true;   // 끝나면 반드시 켜진 상태로
+        blinkRoutine = null;
     }
 
     private void SetVisible(bool visible)
