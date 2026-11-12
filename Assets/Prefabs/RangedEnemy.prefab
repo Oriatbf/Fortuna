@@ -195,6 +195,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   enemyMaxHealth: 10
+  destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &6306235473384157049
 MonoBehaviour:
@@ -209,11 +210,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangedEnemyAttack
   projectilePrefab: {fileID: 5386489969591853946, guid: 49f44d01fc195504e940cb0f53ab58da, type: 3}
-  attackRange: 7
+  attackRange: 15
   attackCooldown: 2
   projectileSpeed: 6
   damage: 1
   spawnOffset: 0.6
+  projectileCount: 1
+  spreadAngle: 30
 --- !u!114 &5179915966572543318
 MonoBehaviour:
   m_ObjectHideFlags: 0

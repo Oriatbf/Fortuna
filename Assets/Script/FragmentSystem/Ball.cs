@@ -111,7 +111,7 @@ public class Ball : MonoBehaviour
    [SerializeField] private float haloScale = 1.6f; // 공 이미지보다 몇 배 크게
 
    [Tooltip("조각 모양 공에서 한 칸의 월드 크기")]
-   [SerializeField] private float shapeCellSize = 0.125f;
+   [SerializeField] private float shapeCellSize = 0.1875f;
 
    private void CreateHalo()
    {

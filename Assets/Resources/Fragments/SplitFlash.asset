@@ -17,7 +17,10 @@ MonoBehaviour:
   color: {r: 1, g: 0.45, b: 0.8, a: 1}
   pattern: {fileID: 0}
   cellCount: 5
-  cells: []
+  cells:
+  - {x: 0, y: 0}
+  - {x: 1, y: 0}
+  - {x: 1, y: 1}
   trigger: 6
   conditions: []
   effects:

@@ -38,7 +38,8 @@ public class FragmentData : ScriptableObject {
     public static FragmentData CreateFrom(FragmentData fragData)
     {
         var data = fragData != null ? Instantiate(fragData) : CreateInstance<FragmentData>();
-        data.cells = Cell.Cross(); // 일단 모든 조각은 십자가 (다시 랜덤 모양: Cell.GetCell(fragData.cellCount))
+        // 에셋에 정한 모양 사용 (겹친 칸 제거, 왼쪽 위를 (0,0)으로). 비어 있으면 십자가
+        data.cells = data.cells is { Length: > 0 } ? Cell.Normalize(data.cells.Distinct()) : Cell.Cross();
         if (data.color.a <= 0f) data.color = Random.ColorHSV(0f, 1f, 0.6f, 0.9f, 0.8f, 1f); // SO에 색이 없으면 랜덤
         if (string.IsNullOrEmpty(data.displayName)) data.displayName = $"Fragment_{data.cells.Length}";
         return data;
@@ -64,10 +65,22 @@ public class FragmentData : ScriptableObject {
 
 public static class Cell
 {
-    // 3x3 십자가: 가운데 (1,1) + 상하좌우
+    // 3x3 십자가: 가운데 (1,1) + 상하좌우. 모양을 안 정한 조각의 기본값
     public static Vector2Int[] Cross() => new Vector2Int[] { new(1, 0), new(0, 1), new(1, 1), new(2, 1), new(1, 2) };
 
-    // ponytail: 지금은 안 씀 (십자가 고정). 랜덤 모양으로 돌아갈 때 CreateFrom에서 다시 호출
+    // 시계 방향 90도 회전 (격자판 y는 아래로 증가: 오른쪽 → 아래 → 왼쪽 → 위)
+    public static Vector2Int[] RotateClockwise(Vector2Int[] cells) =>
+        Normalize(cells.Select(c => new Vector2Int(-c.y, c.x)));
+
+    // 가장 왼쪽 위 칸이 (0,0)이 되게 옮김 (UI가 3x3 안에서 가운데 맞춤)
+    public static Vector2Int[] Normalize(IEnumerable<Vector2Int> cells)
+    {
+        var list = cells.ToList();
+        var min = new Vector2Int(list.Min(c => c.x), list.Min(c => c.y));
+        return list.Select(c => c - min).ToArray();
+    }
+
+    // ponytail: 지금은 안 씀 (모양은 에셋에서 정함). 랜덤 모양이 필요하면 CreateFrom에서 호출
     public static Vector2Int[] GetCell(int cnt)
     {
         const int maxWidth = 3;

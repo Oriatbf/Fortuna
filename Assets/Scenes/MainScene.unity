@@ -1342,6 +1342,8 @@ MonoBehaviour:
   starterPicks: 2
   starterChoices: 3
   pickupRadius: 0.5
+  popHeight: 1.5
+  popDuration: 0.6
 --- !u!4 &252489648
 Transform:
   m_ObjectHideFlags: 0
@@ -6371,7 +6373,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0

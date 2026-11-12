@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using DG.Tweening;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -164,7 +165,7 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         var data = FragmentData.CreateFrom(fragData );
 
         var fragmentObj = new GameObject(data.displayName);
-        fragmentObj.transform.position = targetPos + Random.insideUnitCircle * fragmentSpawnSpread;
+        fragmentObj.transform.position = targetPos; // 상자 자리에서 출발
         fragmentObj.transform.localScale = Vector3.one * fragmentScale;
         BuildFragment(fragmentObj, data);
 
@@ -174,14 +175,33 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         var trigger = fragmentObj.AddComponent<CircleCollider2D>();
         trigger.isTrigger = true;
         trigger.radius = pickupRadius / fragmentScale; // 오브젝트 스케일만큼 나눠서 월드 크기를 pickupRadius로
+        trigger.enabled = false; // 날아가는 중엔 못 먹음
         fragmentObj.AddComponent<FieldFragment>().data = data;
+
+        PopOut(fragmentObj.transform, trigger, targetPos + Random.insideUnitCircle * fragmentSpawnSpread, data.color);
+    }
+
+    [Header("튀어나오기")]
+    [SerializeField] private float popHeight = 1.5f;    // 포물선 최고 높이 (월드 단위)
+    [SerializeField] private float popDuration = 0.6f;
+
+    // 출발 자리에서 불꽃이 튀고, 조각이 위로 튀어나와 포물선으로 떨어진 뒤 착지할 때 통 튐. 착지해야 먹을 수 있음
+    // 크기는 착지 뒤에만 건드림: 이름표 배경이 첫 프레임 크기로 맞춰져서 날아가는 중에 크기가 바뀌면 이름표가 어긋남
+    private void PopOut(Transform t, Collider2D trigger, Vector2 landPos, Color color)
+    {
+        HitEffect.Spawn(t.position, Vector2.up, color, null, null, strong: true);
+        t.DOJump(landPos, popHeight, 1, popDuration).SetLink(t.gameObject).OnComplete(() =>
+        {
+            trigger.enabled = true;
+            t.DOPunchScale(Vector3.one * (fragmentScale * 0.3f), 0.25f, 6, 0.5f).SetLink(t.gameObject);
+        });
     }
 
     public void BuildFragment(GameObject fragmentObj, FragmentData data)
     {
         const float step = 1.05f; // 칸 사이 간격
         Vector2 center = data.CellCenter; // 3x3 가운데가 아니라 실제 모양의 가운데
-        foreach (var c in data.cells) // 십자가 모양
+        foreach (var c in data.cells) // 에셋에 정한 모양
         {
             var cell = Instantiate(InventoryManager.Inst.CellPrefab, fragmentObj.transform);
             // 모양의 가운데가 조각 오브젝트 위치(=먹기 트리거 중심), y는 FragmentGrid처럼 아래로 증가
