@@ -26,6 +26,11 @@ public class PostProcessingManager : Singleton<PostProcessingManager>
 
     private void Start()
     {
+        Camera cam = Camera.main;
+        var camData = cam.GetUniversalAdditionalCameraData();
+        camData.renderPostProcessing = true;
+        
+        
         volume = FindObjectOfType<Volume>();
         volume.profile.TryGet(out bloom);
         volume.profile.TryGet(out chromaticAberration);
