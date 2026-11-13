@@ -390,6 +390,14 @@ public class MapGenerator : MonoBehaviour
             }
         }
 
+        // 이벤트방: 핀볼 기계 (프리팹에 직접 넣어 뒀으면 그걸 씀)
+        if (type == RoomType.Event && spawnedRoom.GetComponentInChildren<PinballMachine>() == null)
+        {
+            var machine = new GameObject("PinballMachine");
+            machine.transform.SetParent(spawnedRoom.transform, false);
+            machine.AddComponent<PinballMachine>();
+        }
+
         if (type == RoomType.Combat && obstaclePrefabs != null && obstaclePrefabs.Length > 0)
         {
             // 방 안에서 "ObstacleSpawnSets"라는 부모 찾기
