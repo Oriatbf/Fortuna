@@ -19,7 +19,7 @@ public class Chest : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         player = FindAnyObjectByType<PlayerMovement>();
-        prompt = CreatePrompt();
+        prompt = CreatePrompt(transform, promptOffset, promptSize);
     }
 
     private void Update()
@@ -46,14 +46,14 @@ public class Chest : MonoBehaviour
         Debug.Log("상자가 열렸습니다");
     }
 
-    // 어두운 네모 + 흰 "E" 글자. 상자 자식이라 상자가 없어지면 같이 사라짐
-    private GameObject CreatePrompt()
+    // 어두운 네모 + 흰 "E" 글자. owner 자식이라 owner가 없어지면 같이 사라짐 (PinballMachine도 씀)
+    public static GameObject CreatePrompt(Transform owner, Vector3 promptOffset, float promptSize)
     {
         var root = new GameObject("InteractPrompt");
-        root.transform.SetParent(transform, false);
-        root.transform.position = transform.position + promptOffset;
-        // 상자 스케일과 상관없이 같은 크기로 보이게
-        Vector3 s = transform.lossyScale;
+        root.transform.SetParent(owner, false);
+        root.transform.position = owner.position + promptOffset;
+        // owner 스케일과 상관없이 같은 크기로 보이게
+        Vector3 s = owner.lossyScale;
         root.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f);
 
         var bg = new GameObject("Background").AddComponent<SpriteRenderer>();

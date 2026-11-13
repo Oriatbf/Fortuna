@@ -13,7 +13,8 @@ public class BallContext
     public int gimicBounceCnt = 0;  //특수 오브젝트 튕김 횟수
     public float ballSpeed = 1.0f;  //공 속도
     public float distance = 0;      //지나온 거리
-    public int damage = 1;
+    public int combo = 0;           //콤보: 벽에 튕기면 +1, 적에게 튕기면 +2, 공이 적을 처치하면 +3 (Ball이 더함)
+    public int Damage => Mathf.Max(1, combo); //데미지 = 콤보 (최소 1)
 
     public EnemyHealth target; //이번에 맞은 적 없으면 NULL , 후에 튕길 수 있는 오브젝트 클래스로 받을 예정
 

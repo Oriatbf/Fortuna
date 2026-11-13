@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 8673364654509786973}
   - component: {fileID: 7008238927333372056}
   - component: {fileID: 4852308986434124936}
+  - component: {fileID: 8143473061290882086}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -33,8 +34,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -87,9 +88,9 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 1665495925942026336, guid: f6fb7708049d2c3419edf0297a8d451d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -151,15 +152,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooter
   ballPrefab: {fileID: 8952157446825805273, guid: 794d8f2b53957dd4eb3f3cccd5f1e07f, type: 3}
-  bounceCount: 3
+  bounceCount: 5
   spawnOffset: 0.6
   maxChargeTime: 0.7
   minSpeed: 30
   maxSpeed: 30
   minChargeToFire: 1
   autoFire: 1
-  minDamage: 1
-  maxDamage: 1
 --- !u!58 &8673364654509786973
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -194,7 +193,7 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: 0.5}
   m_Radius: 0.5
 --- !u!114 &7008238927333372056
 MonoBehaviour:
@@ -214,6 +213,7 @@ MonoBehaviour:
   backColor: {r: 0, g: 0, b: 0, a: 0.7}
   lowColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   fullColor: {r: 1, g: 0, b: 0, a: 1}
+  blockedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
 --- !u!114 &4852308986434124936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -227,3 +227,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 10
+--- !u!95 &8143473061290882086
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6061998732914273256}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3323ab4175c064c48a5da37de231fd30, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

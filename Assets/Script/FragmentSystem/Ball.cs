@@ -31,14 +31,30 @@ public class Ball : MonoBehaviour
 
       CreateHalo();
       if (baseScale == Vector3.zero) baseScale = transform.localScale; // 분열 복제본은 원래 공의 값을 물려받음
-      comboText = EnemyHealth.CreateText("Combo", transform.position, Color.white);
-      comboText.characterSize = 0.04f;
-      comboText.GetComponent<MeshRenderer>().sortingOrder = 50;
+      Alive++;
    }
 
-   private void OnDestroy()
+   private void OnDestroy() => Alive--;
+
+   // ───────────────────────── 날아가는 공 수 / 회수 ─────────────────────────
+
+   /// <summary>지금 날아가는 공 수 (분열/추가 발사 포함). 0이어야 다음 발사 가능 (PlayerShooter)</summary>
+   public static int Alive { get; private set; }
+
+   /// <summary>지금까지 나온 가장 높은 콤보. 전투방이 시작할 때 0으로 돌리고 끝날 때 골드로 바꿈 (RoomController)</summary>
+   public static int BestCombo { get; set; }
+
+   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+   private static void ResetStatics() { Alive = 0; BestCombo = 0; } // Domain Reload를 꺼도 플레이마다 0부터
+
+   /// <summary>날아가는 공 전부 회수: 콤보를 끊고 바로 사라짐 (사라질 때 발동하는 조각은 안 터짐)</summary>
+   public static void RecallAll()
    {
-      if (comboText != null) Destroy(comboText.gameObject);
+      foreach (var ball in FindObjectsByType<Ball>())
+      {
+         HitEffect.Spawn(ball.transform.position, Vector2.up, Color.white, null, null, strong: false);
+         Destroy(ball.gameObject);
+      }
    }
 
    // ───────────────────────── 콤보 연출 ─────────────────────────
@@ -50,11 +66,6 @@ public class Ball : MonoBehaviour
    [Tooltip("튕길 때마다 튕김 소리 음이 이만큼 올라감")]
    [SerializeField] private float pitchPerBounce = 0.06f;
    [SerializeField] private float maxPitch = 2f;
-   [Tooltip("이 콤보에서 숫자 색이 가장 진한 빨강")]
-   [SerializeField] private int comboForMaxColor = 10;
-   [Tooltip("튕긴 순간 숫자가 몇 배로 커졌다 돌아오는지")]
-   [SerializeField] private float popScale = 1.8f;
-   [SerializeField] private float popDuration = 0.15f;
    [Tooltip("부딪힐 때 카메라 흔들림 (0~1)")]
    [SerializeField] private float wallHitShake = 0.05f;
    [SerializeField] private float enemyHitShake = 0.25f;
@@ -62,15 +73,13 @@ public class Ball : MonoBehaviour
    // 분열 복제본이 이미 커진 크기에서 또 커지지 않게 원래 크기를 기억 (직렬화돼야 Instantiate가 값을 복사함)
    [SerializeField, HideInInspector] private Vector3 baseScale;
    [SerializeField, HideInInspector] private float visualGrow = 1f; // 콤보로 커진 배율 (보이는 크기만). 복제본도 물려받게 직렬화
-   private TextMesh comboText; // 공 자식이 아님: 공이 돌아도 글자는 똑바로
-   private float comboPop;     // 1 → 0
 
-   // 튕길 때: 숫자 갱신 + 튀기 + 공 커짐 + 소리 음 올림
+   // 튕길 때: 화면 위 COMBO 갱신 + 공 커짐 + 소리 음 올림
    private void ShowCombo()
    {
-      int combo = _ballContext.curBounceCnt;
-      RefreshComboText();
-      comboPop = 1f;
+      int combo = _ballContext.combo;
+      BestCombo = Mathf.Max(BestCombo, combo);
+      ComboDisplay.Report(this, combo);
       visualGrow = Mathf.Min(1f + combo * growPerBounce, maxGrow);
       AudioManager.Inst.PlaySFX("Bounce", Mathf.Min(1f + (combo - 1) * pitchPerBounce, maxPitch)); // 첫 튕김은 원래 음
    }
@@ -80,27 +89,13 @@ public class Ball : MonoBehaviour
    {
       Sprite flash = TryGetComponent(out SpriteRenderer body) ? body.sprite : null;
       bool enemy = hit.transform.GetComponent<EnemyHealth>() != null;
-      HitEffect.Spawn(hit.point, hit.normal, comboText.color, flash, haloMaterial, enemy);
+      HitEffect.Spawn(hit.point, hit.normal, ComboDisplay.ColorFor(_ballContext.curBounceCnt), flash, haloMaterial, enemy);
       CameraFollowing.Shake(enemy ? enemyHitShake : wallHitShake);
-   }
-
-   // 흰색 → 노랑 → 빨강
-   private void RefreshComboText()
-   {
-      int combo = _ballContext.curBounceCnt;
-      comboText.text = combo > 0 ? combo.ToString() : "";
-      float t = Mathf.Clamp01((float)combo / comboForMaxColor);
-      comboText.color = t < 0.5f ? Color.Lerp(Color.white, Color.yellow, t * 2f)
-                                 : Color.Lerp(Color.yellow, Color.red, (t - 0.5f) * 2f);
    }
 
    private void LateUpdate()
    {
-      comboPop = Mathf.Max(0f, comboPop - Time.deltaTime / popDuration);
       transform.localScale = baseScale * (visualGrow * SizeMultiplier); // 콤보(보이기만) × 크기 능력(판정 포함)
-      float grow = transform.localScale.x / baseScale.x;
-      comboText.transform.position = transform.position + Vector3.up * (radius * grow + 0.2f);
-      comboText.transform.localScale = Vector3.one * Mathf.Lerp(1f, popScale, comboPop);
    }
 
    // ───────────────────────── 연출 (회전, 빛) ─────────────────────────
@@ -217,7 +212,7 @@ public class Ball : MonoBehaviour
    {
       foreach (var f in _fragments)
          if (f.TryActivate(evt, _ballContext))
-            Debug.Log($"[Fragment] {f.displayName} 발동 ({evt}) → damage {_ballContext.damage}");
+            Debug.Log($"[Fragment] {f.displayName} 발동 ({evt}) → combo {_ballContext.combo}");
    }
 
    private void Update()
@@ -247,6 +242,7 @@ public class Ball : MonoBehaviour
 
          // 이번에 부딪힌 적 (벽이면 null). 튕김/소멸 이벤트보다 먼저 정해야 그 조각들이 이전에 맞은 적을 건드리지 않음
          _ballContext.target = hit.transform.GetComponent<EnemyHealth>();
+         var special = _ballContext.target == null ? hit.transform.GetComponent<SpecialObject>() : null;
 
          // 남은 튕김 횟수가 없으면 벽에 닿은 위치에서 소멸
          if (_ballContext.leftBounceCnt <= 0)
@@ -260,14 +256,22 @@ public class Ball : MonoBehaviour
          transform.position = pos;
          _path.Add(pos);
          Bounce(hit.normal);
-         SpawnHitEffect(hit); // 튕긴 뒤라 콤보 색이 이번 튕김 기준
          if (_ballContext.target != null)
          {
             _ballContext.enemyBounceCnt += 1;
             Fire(BallEventType.HitEnemy);
-            _ballContext.target.TakeDamage(_ballContext.damage);
+            StrikeTarget();
          }
-         _ballContext.damage += 1; // 튕길 때마다 다음 타격 데미지 +1 (이번 타격엔 안 붙음)
+         else if (special != null) // 종/기둥: 콤보를 더 주고 특수 오브젝트 이벤트
+         {
+            _ballContext.gimicBounceCnt += 1;
+            _ballContext.combo += special.ComboGain;
+            special.OnBallHit(_ballContext); // 콤보를 더한 뒤라 종 파동 데미지가 이번 콤보 기준
+            Fire(BallEventType.HitSpecialObject);
+         }
+         else _ballContext.combo += 1; // 벽: 콤보 +1
+         ShowCombo();
+         SpawnHitEffect(hit); // 콤보를 더한 뒤라 이펙트 색이 이번 콤보 기준
 
          // Bounce/HitEnemy 때 발동한 SplitEffect가 분열을 요청했으면 지금 튕긴 자리에서 분열
          if (_ballContext.splitCount > 0) Split(pos, hit.normal);
@@ -307,10 +311,21 @@ public class Ball : MonoBehaviour
       
       // 입사각 = 반사각
       dir = Vector2.Reflect(dir, wallNormal).normalized;
-      _ballContext.curBounceCnt += 1;
+      _ballContext.curBounceCnt += 1; // 튕긴 횟수 ("N번째 튕김마다" 조건용). 콤보와는 따로 셈
       _ballContext.leftBounceCnt -= 1;
-      ShowCombo();
       Fire(BallEventType.Bounce);
+   }
+
+   // 맞기 전 콤보로 때리고(최소 1) 콤보 +2. 이 타격으로 죽으면 콤보 +3 + 처치 이벤트
+   private void StrikeTarget()
+   {
+      var enemy = _ballContext.target;
+      bool wasAlive = !enemy.IsDead;
+      enemy.TakeDamage(_ballContext.Damage);
+      _ballContext.combo += wasAlive ? 2 : 1; // 죽는 중인 적(시체)은 벽처럼 +1
+      if (!wasAlive || !enemy.IsDead) return;
+      _ballContext.combo += 3;
+      Fire(BallEventType.KillEnemy);
    }
 
    // ───────────────────────── 키 입력 발동 ─────────────────────────
@@ -371,7 +386,6 @@ public class Ball : MonoBehaviour
       _fragments = fragments;
       speed = launchSpeed;
       _path = new List<Vector2>(path);
-      RefreshComboText(); // 물려받은 콤보 숫자 바로 표시
    }
 
    // ───────────────────────── 추가 발사 / 부메랑 / 크기 ─────────────────────────
@@ -437,8 +451,9 @@ public class Ball : MonoBehaviour
          if (enemy == null || !_returnHits.Add(enemy)) continue;
          _ballContext.target = enemy;
          Fire(BallEventType.HitEnemy);
+         StrikeTarget(); // 돌아오는 길의 타격도 콤보 +2, 처치 +3
+         ShowCombo();
          SpawnHitEffect(_hits[i]);
-         enemy.TakeDamage(_ballContext.damage);
       }
    }
 

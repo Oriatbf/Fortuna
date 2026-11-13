@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8430492401958624490}
   - component: {fileID: 2206161613678927903}
   - component: {fileID: 692656033857580011}
+  - component: {fileID: 7310944512230157341}
   m_Layer: 10
   m_Name: "\uC885"
   m_TagString: Untagged
@@ -139,3 +140,25 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1598964, y: 1.0396702}
   m_EdgeRadius: 0
+--- !u!114 &7310944512230157341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2548818573545074519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c3f1a92b7d64e0f9a5b2c6d1e4f7a83, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Bell
+  comboGain: 3
+  sfx: Bounce
+  sfxPitch: 0.45
+  punch: 0.15
+  waveRadius: 4.5
+  waveDamageRatio: 1
+  waveColor: {r: 1, g: 0.85, b: 0.4, a: 0.9}
+  waveTime: 0.35
+  swingAngle: 15
+  swingTime: 1
