@@ -16,7 +16,7 @@ public class EnemyHealth : MonoBehaviour
 
     public int CurrentHealth => enemyCurrentHealth;
     public int MaxHealth => enemyMaxHealth;
-    public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f;   // 0 ~ 1 (보스 페이즈 판단 등에 사용)
+    //public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f;   // 0 ~ 1 (보스 페이즈 판단 등에 사용)
 
     public StatusHolder Status;
 
