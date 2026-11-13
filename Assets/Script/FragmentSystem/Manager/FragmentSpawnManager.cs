@@ -106,10 +106,10 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         fragmentDatas = Resources.LoadAll<FragmentData>(FragmentDataPath).ToList();
     }
 
-    public void SpawnRandomFragment(Vector2 targetPos)
+    public void SpawnRandomFragment(Vector2 targetPos,bool popOut = false)
     {
         var template = RollTemplate();
-        if (template != null) SpawnFragment(template, targetPos);
+        if (template != null) SpawnFragment(template, targetPos,popOut);
     }
 
     /// <summary>고르기 창 후보: 서로 다른 조각 count개 (종류가 모자라면 겹침)</summary>
@@ -160,7 +160,7 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     }
 
     /// <summary>필드에 조각 생성. template를 비우면 Inspector의 fragmentTemplate 사용</summary>
-    public void SpawnFragment(FragmentData fragData ,Vector2 targetPos)
+    public void SpawnFragment(FragmentData fragData ,Vector2 targetPos,bool popOut = false)
     {
         var data = FragmentData.CreateFrom(fragData );
 
@@ -177,8 +177,9 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         trigger.radius = pickupRadius / fragmentScale; // 오브젝트 스케일만큼 나눠서 월드 크기를 pickupRadius로
         trigger.enabled = false; // 날아가는 중엔 못 먹음
         fragmentObj.AddComponent<FieldFragment>().data = data;
-
-        PopOut(fragmentObj.transform, trigger, targetPos + Random.insideUnitCircle * fragmentSpawnSpread, data.color);
+        
+        if(popOut) 
+            PopOut(fragmentObj.transform, trigger, targetPos + Random.insideUnitCircle * fragmentSpawnSpread, data.color);
     }
 
     [Header("튀어나오기")]
