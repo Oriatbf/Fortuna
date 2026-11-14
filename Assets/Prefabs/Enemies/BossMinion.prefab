@@ -175,6 +175,8 @@ MonoBehaviour:
   stopDistance: 0.1
   separationRadius: 0.9
   separationStrength: 1.5
+  surroundRadius: 1
+  slotSpread: 180
   obstacleMask:
     serializedVersion: 2
     m_Bits: 256

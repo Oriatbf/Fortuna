@@ -1374,7 +1374,11 @@ MonoBehaviour:
   rarityRatios: []
   fragmentSpawnSpread: 3
   fragmentScale: 0.3
+  starterPicks: 2
+  starterChoices: 3
   pickupRadius: 0.5
+  popHeight: 1.5
+  popDuration: 0.6
 --- !u!4 &252489648
 Transform:
   m_ObjectHideFlags: 0
@@ -1699,6 +1703,9 @@ MonoBehaviour:
   itemsPerRow: 6
   flashDuration: 0.3
   flashScale: 1.3
+  weightLimit: 5
+  slowPerWeight: 0.1
+  minSpeedMultiplier: 0.3
 --- !u!4 &430571284
 Transform:
   m_ObjectHideFlags: 0
@@ -1835,11 +1842,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e509cae18d93674d94b4003b4019d77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CircleGrid
-  maxWidth: 5
-  roundness: 0
   cellSize: 0.3
   spacing: 0.05
   screenMargin: {x: 0.5, y: 0.5}
+  startCell: {x: 2, y: 2}
+  openBoardSize: {x: 12, y: 12}
+  minZoom: 0.3
+  maxZoom: 2.5
+  zoomStep: 1.15
   targetCamera: {fileID: 0}
   cellPrefab: {fileID: 714002147216265759, guid: 35e1dc2eed2c9c84c8d2d27b8de41938, type: 3}
 --- !u!4 &455066019
@@ -4134,10 +4144,8 @@ MonoBehaviour:
   horizontalCorridorPrefab: {fileID: 0}
   verticalCorridorPrefab: {fileID: 0}
   playerPrefab: {fileID: 0}
-  enemyPrefabs: []
-  minEnemiesPerRoom: 2
-  maxEnemiesPerRoom: 4
-  enemySpawnArea: {x: 20, y: 10}
+  obstaclePrefabs: []
+  stageSettings: []
   mapParent: {fileID: 0}
 --- !u!4 &1239040764
 Transform:
@@ -6809,6 +6817,11 @@ MonoBehaviour:
   target: {fileID: 0}
   smoothTime: 0.15
   offset: {x: 0, y: 0}
+  deadZone: {x: 0.75, y: 0.5}
+  lookAheadDistance: 2.5
+  maxShakeOffset: 0.35
+  shakeDecay: 2.5
+  shakeFrequency: 25
 --- !u!1 &2055055980
 GameObject:
   m_ObjectHideFlags: 0
@@ -7085,6 +7098,50 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &2113659406
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2113659408}
+  - component: {fileID: 2113659407}
+  m_Layer: 0
+  m_Name: PoolManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2113659407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113659406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6a2a99fc88e1684db922abfd469cea9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Project.Pooling.PoolManager
+--- !u!4 &2113659408
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113659406}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4143, y: 0.20062, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &8602897272827173986
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7180,3 +7237,4 @@ SceneRoots:
   - {fileID: 663729860}
   - {fileID: 8602897272827173986}
   - {fileID: 811530906}
+  - {fileID: 2113659408}
