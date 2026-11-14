@@ -12,6 +12,8 @@ public class EnemyChase : MonoBehaviour
     [Header("적끼리 뭉침 방지")]
     [SerializeField] private float separationRadius = 0.9f;    // 이 거리 안에 다른 적이 있으면 서로 밀어냄
     [SerializeField] private float separationStrength = 1.5f;  // 밀어내는 힘 (클수록 확실히 벌어짐, 0이면 끔)
+    [SerializeField] private float surroundRadius = 1.0f;      // 플레이어 주변 이 거리에 자기 자리를 잡고 멈춤 (공격 범위보다 작게, 0이면 끔)
+    [SerializeField] private float slotSpread = 70f;           // 자리 각도를 접근 방향에서 최대 몇 도까지 벌릴지
 
     [Header("장애물 회피 (길찾기)")]
     [SerializeField] private LayerMask obstacleMask;           // 장애물(벽 등)이 속한 레이어
@@ -44,6 +46,9 @@ public class EnemyChase : MonoBehaviour
     private readonly List<Vector2> path = new List<Vector2>();   // 따라갈 경유 지점들
     private int pathIndex;
     private float nextPathTime;
+    private bool hasSlot;        // 플레이어 주변에 자기 자리를 정했는지
+    private float slotAngle;     // 자리의 각도(라디안, 플레이어 기준)
+    private float slotOffset;    // 이 적만의 고정된 각도 치우침(도)
 
 
     private void Awake()
@@ -53,9 +58,11 @@ public class EnemyChase : MonoBehaviour
         rb.freezeRotation = true;   // 회전 방지
         // 벽에 닿았을 때 마찰 때문에 달라붙지 않도록 마찰을 0으로
         rb.sharedMaterial = new PhysicsMaterial2D { friction = 0f, bounciness = 0f };
+
+        slotOffset = Random.Range(-slotSpread, slotSpread);
     }
 
-    private void OnEnable() { all.Add(this); }
+    private void OnEnable() { all.Add(this); hasSlot = false; }
 
     private void OnDisable()
     {
@@ -82,7 +89,7 @@ public class EnemyChase : MonoBehaviour
         Vector2 pos = rb.position;
         Vector2 targetPos = target.position;
         float distance = Vector2.Distance(pos, targetPos);
-        bool clear = IsClear(pos, targetPos);
+        bool clear = IsClear(pos, targetPos); // 플레이어까지 장애물 없이 직선으로 갈 수 있는가
 
         // 충분히 가깝고 사이에 장애물도 없다면 멈춤
         if (distance <= stopDistance && clear)
@@ -91,9 +98,36 @@ public class EnemyChase : MonoBehaviour
             return;
         }
 
+        // 플레이어 근처에 오면 한 점에 몰리지 않고 자기 자리(플레이어 둘레의 한 점)로 간다
+        bool useSlot = surroundRadius > 0f && clear && distance < surroundRadius * 2f;
+        if (!useSlot && distance > surroundRadius * 2.5f) hasSlot = false;
+
         Vector2 moveTarget;
 
-        if (clear)
+        if (useSlot)
+        {
+            if (!hasSlot)
+            {
+                // 들어온 방향을 기준으로 이 적만의 각도만큼 치우친 자리를 한 번만 정함
+                Vector2 fromPlayer = pos - targetPos;
+                float baseAngle = Mathf.Atan2(fromPlayer.y, fromPlayer.x);
+                slotAngle = baseAngle + slotOffset * Mathf.Deg2Rad;
+                hasSlot = true;
+            }
+
+            path.Clear();
+            Vector2 slotPos = targetPos + new Vector2(Mathf.Cos(slotAngle), Mathf.Sin(slotAngle)) * surroundRadius;
+            // 자리가 벽 속이면 플레이어 쪽으로 직진
+            moveTarget = IsClear(pos, slotPos) ? slotPos : targetPos;
+
+            // 자리에 거의 도착했으면 멈춤 (밀려나는 힘만 적용)
+            if (Vector2.Distance(pos, moveTarget) < 0.15f)
+            {
+                rb.linearVelocity = Vector2.ClampMagnitude(GetSeparation(pos) * separationStrength, moveSpeed);
+                return;
+            }
+        }
+        else if (clear)
         {
             // 장애물이 없으면 직진
             path.Clear();
@@ -101,6 +135,7 @@ public class EnemyChase : MonoBehaviour
         }
         else
         {
+            hasSlot = false;
             // 장애물이 가로막으면 돌아가는 길 찾기 (nextPathTime 간격으로)
             if (path.Count == 0 || Time.time >= nextPathTime)
             {
