@@ -19,6 +19,7 @@ public enum CastOrigin
 {
     Balls,  //지금 날아가는 공마다 그 공 위치에서 (공이 없으면 발동 안 함)
     Player, //플레이어 위치에서 (공이 없어도 발동)
+    NextShot, //키를 누르면 장전 → 다음에 쏘는 공에 부여. 그 공에서 조각의 trigger 때 발동 (InventoryManager가 장전, PlayerShooter가 넘김)
 }
 
 public enum Rarity

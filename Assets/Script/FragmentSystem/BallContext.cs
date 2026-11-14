@@ -36,6 +36,7 @@ public class BallContext
     public CastOrigin castOrigin;             //어디서 발동 중인지
     public Vector2 castPosition;              //플레이어 시전일 때 위치 (공이 없으니까)
     public FragmentData fragment;             //지금 조건/효과를 확인 중인 조각 (조각별 쿨타임용)
+    public List<FragmentData> armed;          //키로 장전해서 이 공에 부여된 조각 (CastOrigin.NextShot). 분열한 공도 같이 씀
 
     // 효과가 쓸 위치: 공에서 발동이면 공 위치, 플레이어 시전이면 플레이어 위치
     public Vector2 Position => ball != null ? (Vector2)ball.transform.position : castPosition;

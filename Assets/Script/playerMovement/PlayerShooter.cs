@@ -108,6 +108,7 @@ public class PlayerShooter : MonoBehaviour
         Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
         Ball ball = Instantiate(ballPrefab, spawnPos, Quaternion.identity);
         var ctx = new BallContext(bounceCount,ball); // 콤보 0에서 시작 (데미지 = 콤보, 최소 1)
+        if (inventory != null) ctx.armed = inventory.TakeArmed(); // Shift로 장전한 조각을 이 공에 부여
         ball.Init(ctx, dir, inventory != null ? inventory.PlacedFragments : null, speed, inventory != null ? inventory.PlacedCells : null);
     }
 }

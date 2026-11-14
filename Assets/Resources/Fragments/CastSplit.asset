@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CastSplit
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uAC15\uC81C \uBD84\uC5F4"
-  description: "[\uBD84\uC5F4 \uC12C\uAD11/\uBD84\uC5F4 \uD0C4\uC131 \uC9DD] Q \uD0A4: \uB0A0\uC544\uAC00\uB294 \uACF5\uC774 \uB2E4\uC74C \uD295\uAE40\uC5D0 \uBD84\uC5F4 (\uCFE8\uD0C0\uC784 8\uCD08)"
+  description: "[\uBD84\uC5F4 \uC12C\uAD11/\uBD84\uC5F4 \uD0C4\uC131 \uC9DD] \uC88C Shift \uD0A4: \uB2E4\uC74C \uBC1C\uC0AC \uC2DC \uACF5\uC774 \uCC98\uC74C \uD295\uAE38 \uB54C \uBD84\uC5F4 (\uCFE8\uD0C0\uC784 8\uCD08)"
   color: {r: 1, g: 0.45, b: 0.8, a: 1}
   pattern: {fileID: 0}
   cellCount: 5
@@ -23,7 +23,7 @@ MonoBehaviour:
   - {x: 0, y: 2}
   - {x: 1, y: 2}
   - {x: 2, y: 2}
-  trigger: 10
+  trigger: 3
   conditions:
   - {fileID: 11400000, guid: 9706a5c462e647428883a366a961d079, type: 2}
   effects:

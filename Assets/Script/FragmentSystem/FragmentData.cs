@@ -38,8 +38,9 @@ public class FragmentData : ScriptableObject {
     public static FragmentData CreateFrom(FragmentData fragData)
     {
         var data = fragData != null ? Instantiate(fragData) : CreateInstance<FragmentData>();
-        // 에셋에 정한 모양 사용 (겹친 칸 제거, 왼쪽 위를 (0,0)으로). 비어 있으면 십자가
-        data.cells = data.cells is { Length: > 0 } ? Cell.Normalize(data.cells.Distinct()) : Cell.Cross();
+        // 칸 수만 에셋을 따르고 모양은 만들 때마다 랜덤 (에셋에 그린 칸 수, 비어 있으면 cellCount)
+        int count = data.cells is { Length: > 0 } ? data.cells.Distinct().Count() : Mathf.Max(1, data.cellCount);
+        data.cells = Cell.RandomShape(count);
         if (data.color.a <= 0f) data.color = Random.ColorHSV(0f, 1f, 0.6f, 0.9f, 0.8f, 1f); // SO에 색이 없으면 랜덤
         if (string.IsNullOrEmpty(data.displayName)) data.displayName = $"Fragment_{data.cells.Length}";
         return data;
@@ -65,8 +66,6 @@ public class FragmentData : ScriptableObject {
 
 public static class Cell
 {
-    // 3x3 십자가: 가운데 (1,1) + 상하좌우. 모양을 안 정한 조각의 기본값
-    public static Vector2Int[] Cross() => new Vector2Int[] { new(1, 0), new(0, 1), new(1, 1), new(2, 1), new(1, 2) };
 
     // 시계 방향 90도 회전 (격자판 y는 아래로 증가: 오른쪽 → 아래 → 왼쪽 → 위)
     public static Vector2Int[] RotateClockwise(Vector2Int[] cells) =>
@@ -80,40 +79,17 @@ public static class Cell
         return list.Select(c => c - min).ToArray();
     }
 
-    // ponytail: 지금은 안 씀 (모양은 에셋에서 정함). 랜덤 모양이 필요하면 CreateFrom에서 호출
-    public static Vector2Int[] GetCell(int cnt)
+    // count칸짜리 랜덤 모양 (모든 칸이 상하좌우로 이어짐). 이미 있는 칸 중 하나 옆에 한 칸씩 붙여 나감
+    // 크기 제한이 없어서 일자/ㄱ자/네모 등 그 칸 수로 나올 수 있는 모양이 다 나옴
+    public static Vector2Int[] RandomShape(int count)
     {
-        const int maxWidth = 3;
-        cnt = Mathf.Clamp(cnt, 1, maxWidth * maxWidth); // 범위 밖이면 무한 루프라 제한
-
-        var start = new Vector2Int(Random.Range(0, maxWidth), Random.Range(0, maxWidth));
-        var cells = new HashSet<Vector2Int> { start };
-        var path = new Stack<Vector2Int>(); // 지나온 길 (막히면 되돌아가기용)
-        path.Push(start);
-
-        while (cells.Count < cnt)
+        var cells = new List<Vector2Int> { Vector2Int.zero };
+        Vector2Int[] dirs = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
+        while (cells.Count < count)
         {
-            Vector2Int cur = path.Peek();
-            bool moved = false;
-            foreach (var d in RandomDir())
-            {
-                Vector2Int next = cur + d;
-                if (next.x < 0 || next.x >= maxWidth || next.y < 0 || next.y >= maxWidth) continue;
-                if (!cells.Add(next)) continue; // 이미 방문한 칸은 건너뜀
-                path.Push(next);
-                moved = true;
-                break;
-            }
-            if (!moved) path.Pop(); // 사방이 막히면 이전 칸으로 되돌아감
+            Vector2Int next = cells[Random.Range(0, cells.Count)] + dirs[Random.Range(0, 4)];
+            if (!cells.Contains(next)) cells.Add(next);
         }
-
-        return cells.ToArray();
-    }
-
-    public static Vector2Int[] RandomDir()
-    {
-        Vector2Int[] dirs = {Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left};
-        dirs.Shuffle();
-        return dirs;
+        return Normalize(cells);
     }
 }

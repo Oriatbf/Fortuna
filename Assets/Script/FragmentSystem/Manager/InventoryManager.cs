@@ -136,16 +136,36 @@ public class InventoryManager : Singleton<InventoryManager>
 
     private Transform player; // 플레이어 시전 위치 (처음 쓸 때 찾음)
 
+    private readonly List<FragmentData> armed = new(); // 키로 장전해서 다음 공에 부여할 조각
+    public bool IsArmed(FragmentData data) => armed.Contains(data);
+
+    /// <summary>장전된 조각을 꺼내고 비움 (PlayerShooter가 쏠 때). 그새 조각판에서 뗀 조각은 빼고, 없으면 null</summary>
+    public List<FragmentData> TakeArmed()
+    {
+        var list = armed.Where(placed.ContainsValue).ToList();
+        armed.Clear();
+        return list.Count > 0 ? list : null;
+    }
+
     // 격자판에 설치된 조각 중 "플레이어 시전"(CastOrigin.Player) 키 조건이 있으면 플레이어 위치에서 바로 발동
-    // 공에서 발동(CastOrigin.Balls)은 각 Ball이 처리
+    // "다음 공에 부여"(CastOrigin.NextShot)는 장전만 해 둠. 공에서 발동(CastOrigin.Balls)은 각 Ball이 처리
     void CheckPlayerKeyCasts()
     {
-        if (!Input.anyKeyDown) return;
         foreach (var data in placed.Values.Distinct())
         {
             if (data.conditions == null) continue;
             foreach (var c in data.conditions)
             {
+                if (c is KeyBindingCondition n && n.origin == CastOrigin.NextShot)
+                {
+                    if (Input.GetKeyDown(n.key) && !armed.Contains(data) && n.IsReady(data))
+                    {
+                        armed.Add(data);
+                        n.MarkUsed(data); // 쿨타임은 장전하는 순간부터
+                        Flash(data);      // 조각판에서 반짝여서 장전된 걸 알려줌
+                    }
+                    continue;
+                }
                 if (c is not KeyBindingCondition k || k.origin != CastOrigin.Player || !Input.GetKeyDown(k.key)) continue;
                 if (player == null)
                 {
@@ -243,15 +263,40 @@ public class InventoryManager : Singleton<InventoryManager>
             touches |= Touches(target);
             renderers[i].transform.position = grid.CellToWorld(target);
         }
-        bool canPlace = free && touches && onBoard;
+        KeyBindingCondition sameKey = SameKeySkill(data);
+        bool canPlace = free && touches && onBoard && sameKey == null;
 
         Color color = canPlace ? data.color : Color.red;
         color.a = 0.7f;
         foreach (var r in renderers) r.color = color;
-        ShowStats(canPlace ? placed.Keys.Concat(data.cells.Select(c => c + offset)) : placed.Keys, canPlace); // 붙이면 어떻게 되는지 미리
+        if (sameKey != null) grid.SetFooter($"{sameKey.KeyName} 스킬은 하나만 설치할 수 있어요", Color.red);
+        else ShowStats(canPlace ? placed.Keys.Concat(data.cells.Select(c => c + offset)) : placed.Keys, canPlace); // 붙이면 어떻게 되는지 미리
 
         if (Input.GetMouseButtonDown(1)) Select(-1);
         else if (Input.GetMouseButtonDown(0) && canPlace) Place(data, offset);
+    }
+
+    // 키 스킬은 키마다 하나만: data의 키를 이미 설치된 다른 조각이 쓰고 있으면 그 키 조건 (없으면 null)
+    KeyBindingCondition SameKeySkill(FragmentData data)
+    {
+        foreach (var k in KeySkills(data))
+            if (placed.Values.Any(p => p != data && KeySkills(p).Any(o => o.key == k.key))) return k;
+        return null;
+    }
+
+    static IEnumerable<KeyBindingCondition> KeySkills(FragmentData data) =>
+        data.conditions == null ? Enumerable.Empty<KeyBindingCondition>() : data.conditions.OfType<KeyBindingCondition>();
+
+    /// <summary>격자판에 설치된 조각 중 key로 발동하는 스킬 (키마다 하나만 설치되니 하나). 없으면 null</summary>
+    public FragmentData PlacedKeySkill(KeyCode key, out KeyBindingCondition condition)
+    {
+        foreach (var d in placed.Values)
+        {
+            condition = KeySkills(d).FirstOrDefault(k => k.key == key);
+            if (condition != null) return d;
+        }
+        condition = null;
+        return null;
     }
 
     // 빈 판이면 시작 칸, 아니면 이미 붙인 칸의 상하좌우 이웃이어야 붙일 수 있음

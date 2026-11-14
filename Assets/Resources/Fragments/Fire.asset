@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Fire
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uC810\uD654"
-  description: This is Test
+  description: "\uC801\uC744 \uB9DE\uD788\uBA74 \uD654\uC0C1 1\uC2A4\uD0DD (3\uCD08 \uB3D9\uC548 1\uCD08\uB9C8\uB2E4 \uC2A4\uD0DD\uB9CC\uD07C \uD53C\uD574)"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 21300000, guid: 01c41f83501cc1940b437b1a2f563474, type: 3}
   cells:

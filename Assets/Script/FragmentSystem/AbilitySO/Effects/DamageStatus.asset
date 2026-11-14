@@ -12,4 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06ef02ee7430478387a8d77d81dffbe5, type: 3}
   m_Name: DamageStatus
   m_EditorClassIdentifier: Assembly-CSharp::DamageStatus
-  stacksByRarity: 01000000020000000300000004000000
+  stacksByRarity:
+  - 1
+  - 2
+  - 3
+  - 4

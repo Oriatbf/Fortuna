@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IncreaseBoumce
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uD295\uAE40\uD69F\uC218 \uC99D\uAC00"
-  description: 
+  description: "\uBC1C\uC0AC\uD560 \uB54C \uD295\uAE40 \uD69F\uC218 +1"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 0}
   cellCount: 1

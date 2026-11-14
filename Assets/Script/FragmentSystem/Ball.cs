@@ -242,9 +242,11 @@ public class Ball : MonoBehaviour
    private void Update()
    {
       CheckKeyCasts();
-      if (_returnIndex >= 0) ReturnMove(CurrentSpeed * Time.deltaTime);
-      else Move(CurrentSpeed * Time.deltaTime);
-      transform.Rotate(0f, 0f, spinSpeed * Time.deltaTime); // 이동은 position만 쓰니 회전해도 궤적엔 영향 없음
+      // 시간을 느리게 해도(산데비스탄 등 TimeManager.SetTimeScale) 공은 원래 속도. 멈췄을 때(timeScale 0, 조각 고르기 창 등)는 같이 멈춤
+      float dt = Time.timeScale > 0f ? Time.unscaledDeltaTime : 0f;
+      if (_returnIndex >= 0) ReturnMove(CurrentSpeed * dt);
+      else Move(CurrentSpeed * dt);
+      transform.Rotate(0f, 0f, spinSpeed * dt); // 이동은 position만 쓰니 회전해도 궤적엔 영향 없음
    }
 
    // 범퍼 등으로 잠깐 빨라짐: multiplier배에서 duration초 동안 원래 속도로 줄어듦
@@ -254,9 +256,9 @@ public class Ball : MonoBehaviour
    {
       _boost = multiplier;
       _boostDuration = Mathf.Max(0.01f, duration);
-      _boostEnd = Time.time + _boostDuration;
+      _boostEnd = Time.unscaledTime + _boostDuration;
    }
-   private float CurrentSpeed => speed * Mathf.Lerp(1f, _boost, Mathf.Clamp01((_boostEnd - Time.time) / _boostDuration));
+   private float CurrentSpeed => speed * Mathf.Lerp(1f, _boost, Mathf.Clamp01((_boostEnd - Time.unscaledTime) / _boostDuration));
 
    private void Move(float distance)
    {
@@ -407,7 +409,7 @@ public class Ball : MonoBehaviour
    // 플레이어 시전(CastOrigin.Player)은 InventoryManager가 처리
    private void CheckKeyCasts()
    {
-      if (!Input.anyKeyDown || T_DebugConsole.IsOpen || _ballContext == null) return;
+      if (T_DebugConsole.IsOpen || _ballContext == null) return; // anyKeyDown은 Shift 같은 보조키만 누르면 안 켜질 수 있어서 안 씀
       _firedKeys.Clear();
       foreach (var f in _fragments)
       {

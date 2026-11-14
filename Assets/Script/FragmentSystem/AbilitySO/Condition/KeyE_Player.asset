@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9b78c350bf74bc09dc63ba45659214b, type: 3}
   m_Name: KeyE_Player
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindingCondition
-  key: 101
+  key: 304
   cooldown: 5
   origin: 1
