@@ -31,8 +31,8 @@ public class PlayerShooter : MonoBehaviour
     // 날아가는 공(분열/추가 발사 포함)이 다 사라져야 다음 발사. 그동안은 차징도 안 쌓임 (미리 장전 불가)
     public bool CanFire => Ball.Alive == 0;
 
-    // 인벤토리 미리보기: cells칸 모양으로 쏘면 공 속도/튕김이 어떻게 되는지
-    public string ShapePreview(int cells) =>
+    // 인벤토리 미리보기: cells 모양으로 쏘면 공 속도/튕김이 어떻게 되는지
+    public string ShapePreview(System.Collections.Generic.IEnumerable<Vector2Int> cells) =>
         $"공 속도 {Mathf.RoundToInt(ballPrefab.ShapeSpeedMultiplier(cells) * 100f)}% · 튕김 {ballPrefab.ShapeBounces(cells, bounceCount)}회";
 
     private void Awake()

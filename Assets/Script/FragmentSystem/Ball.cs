@@ -184,6 +184,10 @@ public class Ball : MonoBehaviour
    [Header("모양 무게")]
    [Tooltip("이 칸 수까지는 페널티 없음 (십자가 하나 = 5칸)")]
    [SerializeField] private int freeShapeCells = 5;
+   [Tooltip("가로, 세로가 각각 이 칸 수까지는 페널티 없음 (십자가 하나 = 3x3)")]
+   [SerializeField] private int freeShapeLength = 3;
+   [Tooltip("가로나 세로가 넘은 1칸이 넘은 칸 몇 개만큼 무거운지 (가로, 세로 따로 셈. 0이면 길이 페널티 없음)")]
+   [SerializeField, Min(0f)] private float extraCellsPerLength = 2f;
    [Tooltip("넘은 칸 1개당 공 속도가 줄어드는 비율")]
    [SerializeField] private float slowPerExtraCell = 0.03f;
    [SerializeField, Range(0.1f, 1f)] private float minShapeSpeed = 0.4f;
@@ -194,18 +198,38 @@ public class Ball : MonoBehaviour
    // 모양이 클수록(판정이 넓어 맞히기 쉬울수록) 느리고 덜 튕김. 분열 복제본은 깎인 값을 그대로 물려받음
    private void ApplyShapeWeight(IReadOnlyDictionary<Vector2Int, FragmentData> shape)
    {
-      int cells = shape?.Count ?? 0;
-      speed *= ShapeSpeedMultiplier(cells);
-      _ballContext.leftBounceCnt = ShapeBounces(cells, _ballContext.leftBounceCnt);
+      if (shape == null) return;
+      speed *= ShapeSpeedMultiplier(shape.Keys);
+      _ballContext.leftBounceCnt = ShapeBounces(shape.Keys, _ballContext.leftBounceCnt);
+   }
+
+   // 넘은 칸 = 칸 수가 freeShapeCells를 넘은 만큼 + 가로/세로가 freeShapeLength를 넘은 칸마다 extraCellsPerLength개
+   // 판정 원은 모양의 가장 먼 칸까지 덮어서, 칸 수보다 길이가 판정 크기를 정함
+   private float ExtraCells(IEnumerable<Vector2Int> cells)
+   {
+      int count = 0;
+      Vector2Int min = default, max = default;
+      foreach (var c in cells)
+      {
+         min = count == 0 ? c : Vector2Int.Min(min, c);
+         max = count == 0 ? c : Vector2Int.Max(max, c);
+         count++;
+      }
+      if (count == 0) return 0f;
+      Vector2Int size = max - min + Vector2Int.one;
+      int extraLength = Mathf.Max(0, size.x - freeShapeLength) + Mathf.Max(0, size.y - freeShapeLength);
+      return Mathf.Max(0, count - freeShapeCells) + extraLength * extraCellsPerLength;
    }
 
    // 인벤토리 미리보기도 이걸 씀 (프리팹에서 호출해도 됨)
-   private int ExtraCells(int cells) => Mathf.Max(0, cells - freeShapeCells);
-   public float ShapeSpeedMultiplier(int cells) =>
-      ExtraCells(cells) == 0 ? 1f : Mathf.Max(minShapeSpeed, 1f - ExtraCells(cells) * slowPerExtraCell);
-   public int ShapeBounces(int cells, int bounces) =>
-      ExtraCells(cells) == 0 || extraCellsPerLostBounce <= 0 ? bounces
-         : Mathf.Max(minBounces, bounces - ExtraCells(cells) / extraCellsPerLostBounce);
+   public float ShapeSpeedMultiplier(IEnumerable<Vector2Int> cells) =>
+      Mathf.Clamp(1f - ExtraCells(cells) * slowPerExtraCell, minShapeSpeed, 1f);
+   public int ShapeBounces(IEnumerable<Vector2Int> cells, int bounces)
+   {
+      float extra = ExtraCells(cells);
+      return extra <= 0f || extraCellsPerLostBounce <= 0 ? bounces
+         : Mathf.Max(minBounces, bounces - Mathf.FloorToInt(extra / extraCellsPerLostBounce));
+   }
 
    // 조각마다 trigger/condition 확인 후 능력 발동
    private void Fire(BallEventType evt)
