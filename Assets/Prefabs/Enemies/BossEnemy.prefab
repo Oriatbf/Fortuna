@@ -4769,8 +4769,8 @@ GameObject:
   - component: {fileID: 6972169873051698164}
   - component: {fileID: 5497946181368680112}
   - component: {fileID: 6808407508677318742}
-  - component: {fileID: 6389811393217375551}
   - component: {fileID: 5331770049587187770}
+  - component: {fileID: 3199029875702127791}
   m_Layer: 0
   m_Name: BossEnemy
   m_TagString: Untagged
@@ -4914,12 +4914,20 @@ MonoBehaviour:
   ringWaves: 4
   ringInterval: 0.6
   ringColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  ringClip: {fileID: 8300000, guid: 1a11a49f215867e4e9930030d9b687e6, type: 3}
+  ringVolume: 0.7
   spiralWindup: 1
   spiralDuration: 4
   spiralFireInterval: 0.08
   spiralAngleStep: 17
   spiralArms: 2
   spiralColor: {r: 0.3, g: 0.9, b: 1, a: 1}
+  spiralShotClip: {fileID: 8300000, guid: 3ae5d24d3a0b5ae428b1ebfe44bc1fbf, type: 3}
+  spiralShotVolume: 0.4
+  spiralSoundsPerSecond: 5
+  spiralPitchJitter: 0.07
+  spiralPitchStart: 0.95
+  spiralPitchEnd: 1.15
   minionPrefab: {fileID: 8134416583086006255, guid: a3cfef8b3cadc4a4aaa92973f8f82a9d, type: 3}
   summonWindup: 1.2
   summonCountPhase1: 3
@@ -4930,6 +4938,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1024
   summonColor: {r: 0.33962253, g: 0, b: 0.509434, a: 1}
+  summonChargeClip: {fileID: 8300000, guid: 005519916ed61d94c9af192cca06ea30, type: 3}
+  summonChargeVolume: 0.6
+  summonCastClip: {fileID: 8300000, guid: db85694d8f44d804c8b83de27aa25225, type: 3}
+  summonCastVolume: 0.9
   bloodGlobPrefab: {fileID: 8005823681164500524, guid: d9fc6265e70ce7a4eafa753482d00af8, type: 3}
   bloodWindup: 1
   bloodGlobsPhase1: 5
@@ -4948,23 +4960,6 @@ MonoBehaviour:
   attackTrigger: Attack
   attackPopTime: 0.583
   killMinionsOnDeath: 1
---- !u!114 &6389811393217375551
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7979164445201253073}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 79f14ae27374be641a0d732be1500246, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossHeartbeat
-  visual: {fileID: 0}
-  beatsPerMinute: 35
-  beatsPerMinuteLowHealth: 130
-  firstBeatSize: 0.05
-  secondBeatSize: 0
 --- !u!114 &5331770049587187770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4997,3 +4992,22 @@ MonoBehaviour:
   corpseHold: 2
   fadeDuration: 1
   soundVolume: 1
+--- !u!114 &3199029875702127791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7979164445201253073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61478662afc2baf498bb6027b8ca960e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossBeatSound
+  animator: {fileID: 0}
+  beatStateName: HeartMonsterBeat
+  lubClip: {fileID: 8300000, guid: 7dde86a0ca7308f47b14eb7d85e838ff, type: 3}
+  dubClip: {fileID: 8300000, guid: 49d059bad5dfb26408cacfac51ae0fc7, type: 3}
+  volume: 1
+  lubPhase: 0.1
+  dubPhase: 0.45

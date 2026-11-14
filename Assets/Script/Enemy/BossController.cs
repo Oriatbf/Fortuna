@@ -24,6 +24,8 @@ public class BossController : MonoBehaviour
     [SerializeField] private int ringWaves = 4;                // 링을 몇 번 쏘는지
     [SerializeField] private float ringInterval = 0.6f;        // 링 사이 간격(초)
     [SerializeField] private Color ringColor = new Color(1f, 0.9f, 0.2f);   // 예고 색: 노랑
+    [SerializeField] private AudioClip ringClip;               // 링 발사 소리 (링 한 번당 한 번 남)
+    [SerializeField, Range(0f, 4f)] private float ringVolume = 0.7f;
 
     [Header("패턴 2: 소용돌이 탄막 (빙글빙글 돌면서 발사)")]
     [SerializeField] private float spiralWindup = 1f;
@@ -32,6 +34,12 @@ public class BossController : MonoBehaviour
     [SerializeField] private float spiralAngleStep = 17f;      // 한 발마다 회전하는 각도
     [SerializeField] private int spiralArms = 2;               // 팔 개수 (2면 반대편에서 동시에 나감)
     [SerializeField] private Color spiralColor = new Color(0.3f, 0.9f, 1f); // 예고 색: 하늘
+    [SerializeField] private AudioClip spiralShotClip;         // 소용돌이 발사 소리 (짧은 '피융')
+    [SerializeField, Range(0f, 4f)] private float spiralShotVolume = 0.4f;
+    [SerializeField] private float spiralSoundsPerSecond = 5f; // 1초에 소리가 나는 횟수
+    [SerializeField, Range(0f, 0.3f)] private float spiralPitchJitter = 0.07f;  // 발사마다 음 높이가 랜덤하게 흔들리는 정도
+    [SerializeField] private float spiralPitchStart = 0.95f;    // 소용돌이가 시작할 때 음 높이
+    [SerializeField] private float spiralPitchEnd = 1.15f;      // 끝날 때 음 높이 (점점 올라가며 휘몰아침)
 
     [Header("패턴 3: 근거리 적 소환")]
     [SerializeField] private GameObject minionPrefab;
@@ -42,6 +50,10 @@ public class BossController : MonoBehaviour
     [SerializeField] private float summonRadius = 2.5f;        // 보스 중심에서 이만큼 떨어진 곳에 나타남
     [SerializeField] private LayerMask obstacleMask;           // 벽 레이어 (벽 안에 소환되지 않게)
     [SerializeField] private Color summonColor = new Color(0.8f, 0.4f, 1f); // 예고 색: 보라
+    [SerializeField] private AudioClip summonChargeClip;       // 기운을 모으는 소리 (예고 시간에 맞춰 늘이거나 줄여 재생)
+    [SerializeField, Range(0f, 4f)] private float summonChargeVolume = 0.6f;
+    [SerializeField] private AudioClip summonCastClip;         // 소환되는 순간의 '촥' 소리
+    [SerializeField, Range(0f, 4f)] private float summonCastVolume = 0.9f;
 
     [Header("패턴 4: 피 장판 (피를 뿜어 바닥에 피 장판을 깔음)")]
     [SerializeField] private BloodGlob bloodGlobPrefab;        // 피 덩어리 프리팹 (BloodGlob이 붙은 것)
@@ -72,7 +84,6 @@ public class BossController : MonoBehaviour
     [SerializeField] private bool killMinionsOnDeath = true;   // 보스가 죽으면 소환된 적도 같이 죽임
 
     private EnemyHealth health;
-    private BossHeartbeat heartbeat;   // 있으면 평소 박동을 맡김 (예고 중에는 박동을 멈춤)
     private SpriteRenderer sprite;
     private Color baseColor = Color.white;
     private Vector3 baseScale;
@@ -92,7 +103,6 @@ public class BossController : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<EnemyHealth>();
-        heartbeat = GetComponent<BossHeartbeat>();
         sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null)
         {
@@ -154,6 +164,7 @@ public class BossController : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
+        if (chargeSource != null) Destroy(chargeSource.gameObject);   // 기 모으는 중 죽으면 소리도 끊음
         telegraphing = false;
         ResetLook();
 
@@ -190,6 +201,7 @@ public class BossController : MonoBehaviour
                     yield return SpiralPattern();
                     break;
                 case 2:
+                    StartChargeSound();
                     yield return Telegraph(summonColor, summonWindup);
                     SummonPattern();
                     break;
@@ -241,8 +253,6 @@ public class BossController : MonoBehaviour
             yield break;
         }
 
-        if (heartbeat != null) heartbeat.Paused = true;   // 예고 중에는 박동 멈춤
-
         // 공격 애니메이션: 예고가 끝나는 순간에 '팡!' 프레임이 오도록 재생 속도를 맞춤
         if (useAttackAnim && duration > 0.01f)
         {
@@ -269,7 +279,6 @@ public class BossController : MonoBehaviour
 
     private void ResetLook()
     {
-        if (heartbeat != null) heartbeat.Paused = false;   // 예고가 끝나면 박동 다시 시작
         if (animator != null)
         {
             animator.speed = 1f;   // '팡!' 이후 나머지 동작은 원래 속도로
@@ -290,6 +299,7 @@ public class BossController : MonoBehaviour
         {
             // 홀수 번째 링은 반 칸 어긋나게 쏨 -> 앞 링의 틈 사이로 지나가야 피할 수 있음
             float offset = (wave % 2 == 1) ? step * 0.5f : 0f;
+            PlaySfx(ringClip, ringVolume, 1f, 0.05f);
             for (int i = 0; i < count; i++)
                 FireBullet(offset + step * i);
 
@@ -303,9 +313,17 @@ public class BossController : MonoBehaviour
         float interval = spiralFireInterval / (IsPhase2 ? phase2Intensity : 1f);
         float angle = 0f;
         float elapsed = 0f;
+        float nextSoundTime = 0f;
 
         while (elapsed < spiralDuration)
         {
+            // 소리: 팔이 몇 개든 1초에 spiralSoundsPerSecond번만 남 (시간이 갈수록 음이 높아짐)
+            if (spiralShotClip != null && elapsed >= nextSoundTime)
+            {
+                PlaySpiralSound(Mathf.Lerp(spiralPitchStart, spiralPitchEnd, elapsed / spiralDuration));
+                nextSoundTime += 1f / Mathf.Max(0.1f, spiralSoundsPerSecond);
+            }
+
             // 팔 개수만큼 같은 간격으로 동시에 발사
             for (int arm = 0; arm < spiralArms; arm++)
                 FireBullet(angle + 360f / spiralArms * arm);
@@ -316,11 +334,70 @@ public class BossController : MonoBehaviour
         }
     }
 
+    // 소환 예고 시간(summonWindup)에 딱 맞게 늘이거나 줄여서 재생: 기운이 최고조일 때 '촥!'이 이어짐
+    private AudioSource chargeSource;
+    private void StartChargeSound()
+    {
+        if (summonChargeClip == null || summonWindup < 0.01f) return;
+        if (chargeSource != null) Destroy(chargeSource.gameObject);
+        GameObject go = new GameObject("SummonChargeSfx");
+        go.transform.position = transform.position;
+        chargeSource = go.AddComponent<AudioSource>();
+        chargeSource.clip = summonChargeClip;
+        chargeSource.volume = Mathf.Min(1f, summonChargeVolume);
+        chargeSource.pitch = Mathf.Clamp(summonChargeClip.length / summonWindup, 0.5f, 2f);
+        chargeSource.spatialBlend = 0f;
+        chargeSource.Play();
+        Destroy(go, summonWindup + 0.5f);
+    }
+
+    // 일회용 소리 (볼륨 1 초과는 겹쳐 재생, 음 높이는 조금씩 랜덤)
+    private void PlaySfx(AudioClip clip, float volume, float pitch, float jitter)
+    {
+        if (clip == null) return;
+        float remain = volume;
+        while (remain > 0.001f)
+        {
+            float v = Mathf.Min(1f, remain);
+            remain -= v;
+            GameObject go = new GameObject("BossSfx");
+            go.transform.position = transform.position;
+            AudioSource src = go.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.volume = v;
+            src.pitch = pitch * (1f + Random.Range(-jitter, jitter));
+            src.spatialBlend = 0f;
+            src.Play();
+            Destroy(go, clip.length / Mathf.Max(0.1f, src.pitch) + 0.1f);
+        }
+    }
+
+    // 음 높이를 바꿀 수 있는 일회용 소리 (볼륨 1 초과는 겹쳐 재생)
+    private void PlaySpiralSound(float pitch)
+    {
+        float remain = spiralShotVolume;
+        while (remain > 0.001f)
+        {
+            float v = Mathf.Min(1f, remain);
+            remain -= v;
+            GameObject go = new GameObject("SpiralSfx");
+            go.transform.position = transform.position;
+            AudioSource src = go.AddComponent<AudioSource>();
+            src.clip = spiralShotClip;
+            src.volume = v;
+            src.pitch = pitch * (1f + Random.Range(-spiralPitchJitter, spiralPitchJitter));
+            src.spatialBlend = 0f;
+            src.Play();
+            Destroy(go, spiralShotClip.length / Mathf.Max(0.1f, pitch) + 0.1f);
+        }
+    }
+
     // ---------- 패턴 3: 소환 ----------
     private void SummonPattern()
     {
         if (minionPrefab == null) return;
 
+        PlaySfx(summonCastClip, summonCastVolume, 1f, 0.04f);   // '촥!'
         minions.RemoveAll(m => m == null || m.IsDead);   // 이미 죽은 소환수는 목록에서 정리
 
         int count = IsPhase2 ? summonCountPhase2 : summonCountPhase1;

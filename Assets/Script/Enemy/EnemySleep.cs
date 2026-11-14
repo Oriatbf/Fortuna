@@ -12,7 +12,7 @@ public class EnemySleep : MonoBehaviour
 
     // 잠든 동안에도 켜 둘 스크립트
     private static bool IsAlwaysOn(MonoBehaviour b) =>
-        b is EnemySleep || b is EnemyHealth || b is EnemyHitFlash || b is EnemyWalkBob || b is BossHeartbeat;
+        b is EnemySleep || b is EnemyHealth || b is EnemyHitFlash || b is EnemyWalkBob;
 
     // 씬에 있는 모든 잠든 적 목록 (방 단위로 한꺼번에 깨우기 위해)
     private static readonly List<EnemySleep> all = new List<EnemySleep>();
