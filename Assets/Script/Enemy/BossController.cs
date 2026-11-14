@@ -34,7 +34,7 @@ public class BossController : MonoBehaviour
     [SerializeField] private Color spiralColor = new Color(0.3f, 0.9f, 1f); // 예고 색: 하늘
 
     [Header("패턴 3: 근거리 적 소환")]
-    [SerializeField] private GameObject minionPrefab; 
+    [SerializeField] private GameObject minionPrefab;
     [SerializeField] private float summonWindup = 1.2f;
     [SerializeField] private int summonCountPhase1 = 3;        // 1페이즈에서 한 번에 소환하는 수
     [SerializeField] private int summonCountPhase2 = 6;        // 2페이즈에서 한 번에 소환하는 수
@@ -63,6 +63,11 @@ public class BossController : MonoBehaviour
     [SerializeField] private Color phase2Color = new Color(0.8f, 0.4f, 0.4f);   // 2페이즈에서 몸에 곱해지는 색
     [SerializeField] private float phase2ColorFadeTime = 1f;                    // 색이 바뀌는 데 걸리는 시간(초)
 
+    [Header("공격 애니메이션 (선택: Animator에 Trigger 파라미터가 있을 때만 작동)")]
+    [SerializeField] private Animator animator;                // 비워두면 자식(Visual)에서 자동으로 찾음
+    [SerializeField] private string attackTrigger = "Attack";  // Animator의 Trigger 이름
+    [SerializeField] private float attackPopTime = 0.583f;     // 공격 클립이 시작되고 '팡!' 하는 프레임까지의 시간(초). 7번째 프레임 ÷ Samples 12 = 0.583
+
     [Header("사망")]
     [SerializeField] private bool killMinionsOnDeath = true;   // 보스가 죽으면 소환된 적도 같이 죽임
 
@@ -72,6 +77,7 @@ public class BossController : MonoBehaviour
     private Color baseColor = Color.white;
     private Vector3 baseScale;
     private Transform visual;
+    private bool useAttackAnim;    // Animator에 공격 Trigger가 있어서 예고를 애니메이션으로 연출하는지
     private readonly List<EnemyHealth> minions = new List<EnemyHealth>();
 
     // 체력이 2페이즈 기준 이하로 처음 떨어지는 순간 한 번 알려주는 신호 (체력바 깜빡임 등이 받아서 사용)
@@ -93,6 +99,15 @@ public class BossController : MonoBehaviour
             baseColor = sprite.color;
             visual = sprite.transform;
             baseScale = visual.localScale;
+        }
+
+        // 공격 애니메이션: Animator에 attackTrigger 이름의 Trigger 파라미터가 있을 때만 사용
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            foreach (AnimatorControllerParameter p in animator.parameters)
+                if (p.name == attackTrigger && p.type == AnimatorControllerParameterType.Trigger)
+                    useAttackAnim = true;
         }
     }
 
@@ -228,6 +243,13 @@ public class BossController : MonoBehaviour
 
         if (heartbeat != null) heartbeat.Paused = true;   // 예고 중에는 박동 멈춤
 
+        // 공격 애니메이션: 예고가 끝나는 순간에 '팡!' 프레임이 오도록 재생 속도를 맞춤
+        if (useAttackAnim && duration > 0.01f)
+        {
+            animator.speed = attackPopTime / duration;
+            animator.SetTrigger(attackTrigger);
+        }
+
         float elapsed = 0f;
         while (elapsed < duration)
         {
@@ -237,7 +259,8 @@ public class BossController : MonoBehaviour
             // 깜빡이는 속도가 점점 빨라짐: 곧 시작된다는 신호
             float blink = Mathf.Sin(elapsed * Mathf.Lerp(10f, 40f, t)) * 0.5f + 0.5f;
             sprite.color = Color.Lerp(baseColor, color, blink);
-            visual.localScale = baseScale * (1f + 0.08f * t);   // 가만히 있다가 점점 부풀어 오름
+            // 애니메이션이 움츠러듦을 맡을 때는 코드로 부풀리지 않음 (겹치면 이상해 보임)
+            if (!useAttackAnim) visual.localScale = baseScale * (1f + 0.08f * t);   // 가만히 있다가 점점 부풀어 오름
             yield return null;
         }
         telegraphing = false;
@@ -247,6 +270,11 @@ public class BossController : MonoBehaviour
     private void ResetLook()
     {
         if (heartbeat != null) heartbeat.Paused = false;   // 예고가 끝나면 박동 다시 시작
+        if (animator != null)
+        {
+            animator.speed = 1f;   // '팡!' 이후 나머지 동작은 원래 속도로
+            if (useAttackAnim && !isActiveAndEnabled) animator.ResetTrigger(attackTrigger);   // 예고 도중 꺼졌으면 남은 Trigger 정리
+        }
         if (sprite == null) return;
         sprite.color = baseColor;
         visual.localScale = baseScale;

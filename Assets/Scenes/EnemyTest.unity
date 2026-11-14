@@ -7106,26 +7106,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 6808407508677318742, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
-      propertyPath: bloodMaxRange
-      value: 15
-      objectReference: {fileID: 0}
-    - target: {fileID: 6808407508677318742, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
-      propertyPath: bloodMinRange
-      value: 2.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6808407508677318742, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
-      propertyPath: summonColor.b
-      value: 0.509434
-      objectReference: {fileID: 0}
-    - target: {fileID: 6808407508677318742, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
-      propertyPath: summonColor.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6808407508677318742, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
-      propertyPath: summonColor.r
-      value: 0.33962253
-      objectReference: {fileID: 0}
     - target: {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
       propertyPath: m_Name
       value: BossEnemy

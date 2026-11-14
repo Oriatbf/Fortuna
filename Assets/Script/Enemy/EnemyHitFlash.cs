@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 적이 맞았을 때 몸이 흰색으로 반짝이는 효과.
-// EnemyHealth가 자동으로 붙여 주므로, 프리팹에 직접 추가할 필요가 없다.
+// EnemyHealth가 자동으로 붙여 주므로, 프리팹에 직접 추가할 필요가 없다. (모든 적/보스에 적용됨)
 public class EnemyHitFlash : MonoBehaviour
 {
     [SerializeField] private float duration = 0.12f;   // 반짝이는 전체 시간(초). 앞쪽 절반은 완전 흰색, 뒤쪽 절반은 서서히 사라짐
@@ -70,7 +70,7 @@ public class EnemyHitFlash : MonoBehaviour
             float alpha = t < 0.5f ? 1f : 1f - (t - 0.5f) * 2f;
             overlay.color = new Color(1f, 1f, 1f, alpha);
 
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;   // 시간이 멈춘 상태(보스 사망 연출)에서도 반짝이도록 실제 시간 사용
             yield return null;
         }
 
@@ -78,8 +78,8 @@ public class EnemyHitFlash : MonoBehaviour
         routine = null;
     }
 
-    // 흰색 실루엣 그림 만들기
-    private static Sprite GetWhiteSprite(Sprite src)
+    // ---------- 흰색 실루엣 그림 만들기 ----------
+    public static Sprite GetWhiteSprite(Sprite src)   // 다른 스크립트(보스 체력바 등)에서도 흰색 그림이 필요할 때 사용
     {
         if (src == null) return null;
         if (whiteSprites.TryGetValue(src, out Sprite cached) && cached != null) return cached;

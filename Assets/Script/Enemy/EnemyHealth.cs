@@ -43,6 +43,10 @@ public class EnemyHealth : MonoBehaviour
 
         if (hitFlash != null) hitFlash.Flash();
 
+        // 잠든 상태에서 맞았다면 깨움 (EnemySleep이 있을 때만)
+        EnemySleep sleep = GetComponent<EnemySleep>();
+        if (sleep != null) sleep.OnDamaged();
+
         if (enemyCurrentHealth <= 0) Die();
     }
 
@@ -66,6 +70,15 @@ public class EnemyHealth : MonoBehaviour
         }
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
             col.enabled = false;
+
+        // 보스 사망 연출(BossDeath)이 있으면 그쪽에 맡기고, 연출이 끝난 뒤에 지움
+        BossDeath bossDeath = GetComponent<BossDeath>();
+        if (bossDeath != null)
+        {
+            bossDeath.Begin();
+            Destroy(gameObject, bossDeath.TotalDuration);
+            return;
+        }
 
         // 사망 모션이 있으면 재생하고 잠시 뒤에 지움
         EnemyAnimation anim = GetComponent<EnemyAnimation>();
