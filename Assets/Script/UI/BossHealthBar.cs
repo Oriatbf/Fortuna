@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 // 보스 체력바를 보여주는 스크립트
 // 보스가 아직 없으면 체력바를 숨기고, 보스가 나타나면 보여주고, 죽으면 숨긴다.
+// 사용: Canvas 아래의 BossHealthBar 오브젝트(틀 그림이 있는 오브젝트)에 붙인다.
 public class BossHealthBar : MonoBehaviour
 {
     [Header("참조")]
@@ -68,7 +69,12 @@ public class BossHealthBar : MonoBehaviour
             {
                 nextSearchTime = Time.time + searchInterval;
                 BossController found = FindAnyObjectByType<BossController>();
-                if (found != null && found.enabled)
+
+                // 보스가 잠든 동안(EnemySleep)에는 체력바를 안 보여주고, 깨어나면 보여줌
+                EnemySleep sleep = found != null ? found.GetComponent<EnemySleep>() : null;
+                bool asleep = sleep != null && sleep.IsAsleep;
+
+                if (found != null && found.enabled && !asleep)
                 {
                     boss = found.GetComponent<EnemyHealth>();
                     bossController = found;
@@ -90,7 +96,17 @@ public class BossHealthBar : MonoBehaviour
         if (dead)
         {
             if (shown <= 0f && hideTime < 0f) hideTime = Time.time + hideDelayAfterDeath;
-            if (hideTime >= 0f && Time.time >= hideTime) SetVisible(false);
+            if (hideTime >= 0f && Time.time >= hideTime)
+            {
+                SetVisible(false);
+
+                // 다음 보스가 나타나면 다시 보여줄 수 있도록 초기화
+                if (bossController != null) bossController.OnPhase2Started -= OnBossPhase2;
+                boss = null;
+                bossController = null;
+                bossWasFound = false;
+                hideTime = -1f;
+            }
         }
     }
 
@@ -109,6 +125,7 @@ public class BossHealthBar : MonoBehaviour
 
     private System.Collections.IEnumerator BlinkRoutine()
     {
+
         float elapsed = 0f;
         while (elapsed < blinkDuration)
         {
