@@ -57,7 +57,12 @@ public class RoomController : MonoBehaviour
     public void AddEnemy(GameObject enemy)
     {
         enemies.Add(enemy);
-        enemy.SetActive(false); 
+        //enemy.SetActive(false);
+
+        // 수정: 보이는 상태로 가만히 서 있다가, 플레이어가 방에 들어오면 움직이기 시작
+        // 프리팹에 EnemySleep이 이미 붙어 있으면 그걸 그대로 사용
+        if (enemy.GetComponent<EnemySleep>() == null)
+            enemy.AddComponent<EnemySleep>();
     }
 
     public void CloseDoors()
@@ -84,9 +89,19 @@ public class RoomController : MonoBehaviour
         CloseDoors();
         isFighting = true;
 
+        /*
         foreach (GameObject enemy in enemies)
         {
             if (enemy != null) enemy.SetActive(true); 
+        }
+        */
+
+        // 수정: 잠들어 있던 적들을 깨움 (SetActive 대신 Wake)
+        foreach (GameObject enemy in enemies)
+        {
+            if (enemy == null) continue;
+            EnemySleep sleep = enemy.GetComponent<EnemySleep>();
+            if (sleep != null) sleep.Wake();
         }
     }
 

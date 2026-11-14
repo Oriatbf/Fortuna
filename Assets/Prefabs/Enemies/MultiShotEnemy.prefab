@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 5179915966572543318}
   - component: {fileID: 6401608928845349937}
   - component: {fileID: 5448695633374229259}
-  m_Layer: 10
+  m_Layer: 0
   m_Name: MultiShotEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
