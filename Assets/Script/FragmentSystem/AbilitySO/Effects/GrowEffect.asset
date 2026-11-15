@@ -12,5 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 283e8084e1b240dcab2a3564286fa3c6, type: 3}
   m_Name: GrowEffect
   m_EditorClassIdentifier: Assembly-CSharp::GrowEffect
-  growByRarity: cdcccc3d9a99193ecdcc4c3e0000803e
+  growByRarity:
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
   maxBonus: 1

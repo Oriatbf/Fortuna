@@ -13,7 +13,12 @@ public class BallContext
     public int gimicBounceCnt = 0;  //특수 오브젝트 튕김 횟수
     public float ballSpeed = 1.0f;  //공 속도
     public float distance = 0;      //지나온 거리
-    public int damage = 1;
+    //콤보: 벽에 튕기면 +1, 적에게 튕기면 +2, 공이 적을 처치하면 +3 (Ball이 더함)
+    //분열/추가 발사로 생긴 공은 같은 콤보를 같이 씀 (CloneForSplit이 참조를 그대로 복사) → 어느 공이 튕겨도 다 같이 오름
+    public int combo { get => sharedCombo.value; set => sharedCombo.value = value; }
+    private class Counter { public int value; }
+    private Counter sharedCombo = new();
+    public int Damage => Mathf.Max(1, combo); //데미지 = 콤보 (최소 1)
 
     public EnemyHealth target; //이번에 맞은 적 없으면 NULL , 후에 튕길 수 있는 오브젝트 클래스로 받을 예정
 
@@ -31,11 +36,12 @@ public class BallContext
     public CastOrigin castOrigin;             //어디서 발동 중인지
     public Vector2 castPosition;              //플레이어 시전일 때 위치 (공이 없으니까)
     public FragmentData fragment;             //지금 조건/효과를 확인 중인 조각 (조각별 쿨타임용)
+    public List<FragmentData> armed;          //키로 장전해서 이 공에 부여된 조각 (CastOrigin.NextShot). 분열한 공도 같이 씀
 
     // 효과가 쓸 위치: 공에서 발동이면 공 위치, 플레이어 시전이면 플레이어 위치
     public Vector2 Position => ball != null ? (Vector2)ball.transform.position : castPosition;
 
-    // 분열된 공용 복사본. 튕김 횟수/데미지 등은 그대로, 공마다 따로 줄어들게 새 객체로
+    // 분열된 공용 복사본. 튕김 횟수 등은 공마다 따로 줄어들게 새 객체로 (콤보만 공유)
     public BallContext CloneForSplit(Ball ball)
     {
         var c = (BallContext)MemberwiseClone();

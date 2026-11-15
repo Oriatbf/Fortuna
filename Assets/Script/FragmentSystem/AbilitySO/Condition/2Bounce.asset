@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6926cf9925cfe04ea1b91f923821201, type: 3}
   m_Name: 2Bounce
   m_EditorClassIdentifier: Assembly-CSharp::EveryNBounceCondition
-  n: 5
+  n: 2

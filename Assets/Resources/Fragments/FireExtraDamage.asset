@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FireExtraDamage
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uCD94\uAC00 \uD654\uC0C1 \uB51C"
-  description: 
+  description: "[\uC810\uD654 \uC9DD] \uD654\uC0C1 \uAC78\uB9B0 \uC801\uC744 \uB9DE\uD788\uBA74 \uCF64\uBCF4 +1"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 0}
   cells:

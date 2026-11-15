@@ -2752,64 +2752,51 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!1 &754702559
-GameObject:
+--- !u!1001 &9100000000022735449
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 754702560}
-  - component: {fileID: 754702561}
-  m_Layer: 5
-  m_Name: HeartsPanel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &754702560
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 754702559}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 811530906}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &754702561
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 754702559}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c19328d7294a62340abadfca264b8380, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HeartHealthUI
-  playerHealth: {fileID: 0}
-  fullHeart: {fileID: -1218823883695198015, guid: 4351aa1a2dac4654bbf372f31e22cfa4, type: 3}
-  halfHeart: {fileID: 6948363335905235593, guid: 102e1b2ffcef9194795d65058baa856e, type: 3}
-  emptyHeart: {fileID: -511133062249068954, guid: a04164632ec06a84daec841387efac4c, type: 3}
-  heartSize: 27
-  spacing: 8
-  margin: {x: 80, y: 20}
-  shakeDuration: 0.3
-  shakeStrength: 6
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4100000000000000001, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: m_Name
+      value: HeartCanvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 4200000000000000002, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 4200000000000000002, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -20
+      objectReference: {fileID: 0}
+    - target: {fileID: 4300000000000000002, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 27
+      objectReference: {fileID: 0}
+    - target: {fileID: 4300000000000000002, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 27
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100000000000000003, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: m_RenderMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100000000000000003, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4100000000000000004, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: m_UiScaleMode
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
 --- !u!1 &754990577
 GameObject:
   m_ObjectHideFlags: 0
@@ -3274,7 +3261,6 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 754702560}
   - {fileID: 1592135125}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7173,3 +7159,4 @@ SceneRoots:
   - {fileID: 663729860}
   - {fileID: 8602897272827173986}
   - {fileID: 811530906}
+  - {fileID: 9100000000022735449}

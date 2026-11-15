@@ -6,7 +6,11 @@ public class RoomController : MonoBehaviour
 {
     [Header("Room Settings")]
     // ★ 이 체크박스를 끄면 문이 닫히지 않는 안전방(상점, 이벤트, 시작방)이 됩니다.
-    public bool isCombatRoom = true; 
+    public bool isCombatRoom = true;
+
+    [Header("콤보 보상")]
+    [Tooltip("방을 클리어하면 이 방에서 나온 최대 콤보 × 이 값만큼 골드")]
+    public int goldPerCombo = 2;
 
     private GameObject doorUp, doorDown, doorLeft, doorRight;
     private List<GameObject> activeDoors = new List<GameObject>();
@@ -14,7 +18,8 @@ public class RoomController : MonoBehaviour
     
     private bool isCleared = false; 
     private bool isFighting = false;
-    private Vector2Int gridPos; 
+    private Vector2Int gridPos;
+    private Transform player; // 콤보 보상 글자 띄울 위치
 
     private void Awake()
     {
@@ -88,6 +93,8 @@ public class RoomController : MonoBehaviour
         // ★ 3. 전투방일 경우에만 문을 닫고 전투 돌입
         CloseDoors();
         isFighting = true;
+        Ball.BestCombo = 0; // 이 방 전투의 최대 콤보만 셈
+        player = collision.transform;
 
         /*
         foreach (GameObject enemy in enemies)
@@ -122,8 +129,19 @@ public class RoomController : MonoBehaviour
         {
             isFighting = false;
             isCleared = true; 
-            OpenDoors();      
+            OpenDoors();
             PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
+            GiveComboGold();
         }
+    }
+
+    private void GiveComboGold()
+    {
+        int combo = Ball.BestCombo;
+        int gold = combo * goldPerCombo;
+        if (gold <= 0) return;
+        GoldManager.Inst.AddGold(gold);
+        Vector3 at = player != null ? player.position + Vector3.up * 1.5f : transform.position;
+        EnemyHealth.Popup($"MAX COMBO {combo}  +{gold}G", at, Color.yellow, 0.06f);
     }
 }

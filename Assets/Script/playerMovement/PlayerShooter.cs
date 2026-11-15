@@ -20,10 +20,6 @@ public class PlayerShooter : MonoBehaviour
     [Tooltip("켜면 누르고 있는 동안 가득 찰 때마다 자동으로 발사하고 다시 차징")]
     [SerializeField] private bool autoFire = false;
 
-    [Header("데미지 설정")]
-    [SerializeField] private int minDamage = 1;
-    [SerializeField] private int maxDamage = 5;
-
     private Camera cam;
     private bool isCharging;
     private float chargeTime; // 차징한 시간. 조각이 무거우면 천천히 쌓임
@@ -32,9 +28,12 @@ public class PlayerShooter : MonoBehaviour
     // 현재 차징 정도 (0 ~ 1). ChargeGauge가 사용
     public float ChargeRatio => isCharging ? Mathf.Clamp01(chargeTime / maxChargeTime) : 0f;
 
-    // 인벤토리 미리보기: cells칸 모양으로 쏘면 공 속도/튕김이 어떻게 되는지
-    public string ShapePreview(int cells) =>
-        $"공 속도 {Mathf.RoundToInt(ballPrefab.ShapeSpeedMultiplier(cells) * 100f)}% · 튕김 {ballPrefab.ShapeBounces(cells, bounceCount)}회";
+    // 날아가는 공(분열/추가 발사 포함)이 다 사라져야 다음 발사. 그동안은 차징도 안 쌓임 (미리 장전 불가)
+    public bool CanFire => Ball.Alive == 0;
+
+    // 인벤토리 미리보기: cells 모양으로 쏘면 튕김이 몇 번인지
+    public string ShapePreview(System.Collections.Generic.IEnumerable<Vector2Int> cells) =>
+        $"튕김 {ballPrefab.ShapeBounces(cells, bounceCount)}회";
 
     private void Awake()
     {
@@ -45,7 +44,7 @@ public class PlayerShooter : MonoBehaviour
     {
         // Inst는 없으면 에러 로그를 남겨서 직접 찾음 (조각 시스템이 없는 씬에서도 발사는 되게)
         inventory = FindAnyObjectByType<InventoryManager>();
-        
+        AimCursor.Create(this); // 마우스 커서 대신 차징이 차오르는 조준점
     }
 
     private void Update()
@@ -58,6 +57,9 @@ public class PlayerShooter : MonoBehaviour
             return;              // 인벤토리 클릭(조각 설치)이 발사로 이어지지 않게
         }
 
+        // 우클릭: 날아가는 공 회수 (콤보가 끊기는 대신 바로 다시 쏠 수 있음)
+        if (mouse.rightButton.wasPressedThisFrame && !CanFire) Ball.RecallAll();
+
         // 버튼을 누르면 차징 시작
         if (mouse.leftButton.wasPressedThisFrame)
         {
@@ -65,33 +67,33 @@ public class PlayerShooter : MonoBehaviour
             chargeTime = 0f;
         }
         // 시간이 느려져도 차징은 원래 속도(unscaled), 조각이 무거우면 느리게
-        if (isCharging) chargeTime += Time.unscaledDeltaTime * InventoryManager.SpeedMultiplier;
+        // 공이 날아가는 동안은 0에 묶여 있다가, 공이 다 사라지면 그때부터 차오름 (누르고 있으면 이어서)
+        if (isCharging) chargeTime = CanFire ? chargeTime + Time.unscaledDeltaTime * InventoryManager.SpeedMultiplier : 0f;
 
         // 자동 발사: 누르고 있는 동안 가득 차면 바로 발사하고 처음부터 다시 차징
-        if (autoFire && isCharging && mouse.leftButton.isPressed && ChargeRatio >= 1f)
+        if (autoFire && isCharging && mouse.leftButton.isPressed && ChargeRatio >= 1f && CanFire)
         {
             FireCharged(mouse);
             chargeTime = 0f;
         }
 
-        // 버튼을 떼면 누른 시간에 비례한 속도와 데미지로 발사
+        // 버튼을 떼면 누른 시간에 비례한 속도로 발사 (데미지는 콤보로 정해짐)
         if (mouse.leftButton.wasReleasedThisFrame && isCharging)
         {
-            // 덜 찼으면 발사하지 않고 차징만 취소
-            if (ChargeRatio >= minChargeToFire) FireCharged(mouse);
+            // 덜 찼거나 공이 아직 날아가는 중이면 발사하지 않고 차징만 취소
+            if (ChargeRatio >= minChargeToFire && CanFire) FireCharged(mouse);
             isCharging = false;
         }
     }
 
-    // 지금 차징량에 비례한 속도/데미지로 마우스 방향 발사
+    // 지금 차징량에 비례한 속도로 마우스 방향 발사
     private void FireCharged(Mouse mouse)
     {
         float speed = Mathf.Lerp(minSpeed, maxSpeed, ChargeRatio);
-        int damage = Mathf.RoundToInt(Mathf.Lerp(minDamage, maxDamage, ChargeRatio));
-        Shoot(mouse.position.ReadValue(), speed, damage);
+        Shoot(mouse.position.ReadValue(), speed);
     }
 
-    private void Shoot(Vector2 screenPos, float speed, int damage)
+    private void Shoot(Vector2 screenPos, float speed)
     {
         AudioManager.Inst.PlaySFX("Shoot");
         
@@ -105,7 +107,8 @@ public class PlayerShooter : MonoBehaviour
 
         Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
         Ball ball = Instantiate(ballPrefab, spawnPos, Quaternion.identity);
-        var ctx = new BallContext(bounceCount,ball) { damage = damage }; // 차징 데미지를 공의 기본 데미지로
+        var ctx = new BallContext(bounceCount,ball); // 콤보 0에서 시작 (데미지 = 콤보, 최소 1)
+        if (inventory != null) ctx.armed = inventory.TakeArmed(); // Shift로 장전한 조각을 이 공에 부여
         ball.Init(ctx, dir, inventory != null ? inventory.PlacedFragments : null, speed, inventory != null ? inventory.PlacedCells : null);
     }
 }

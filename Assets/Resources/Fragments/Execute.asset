@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Execute
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uCC98\uD615"
-  description: "[\uC810\uD654/\uB3C5 \uC9DD] \uCCB4\uB825 30% \uC774\uD558\uC778 \uC801\uC744 \uB9DE\uD788\uBA74 \uC774 \uACF5 \uB370\uBBF8\uC9C0 +2"
+  description: "[\uC810\uD654/\uB3C5 \uC9DD] \uCCB4\uB825 30% \uC774\uD558\uC778 \uC801\uC744 \uB9DE\uD788\uBA74 \uCF64\uBCF4 +2"
   color: {r: 0.9, g: 0.15, b: 0.15, a: 1}
   pattern: {fileID: 0}
   cellCount: 5

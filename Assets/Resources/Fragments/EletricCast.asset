@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EletricCast
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uAC10\uC804 \uC2DC\uC804"
-  description: "E \uD0A4\uB97C \uB204\uB974\uBA74 \uB0A0\uC544\uAC00\uB294 \uACF5\uB9C8\uB2E4 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C \uC804\uAE30 \uCDA9\uACA9"
+  description: "\uC88C Shift \uD0A4: \uB2E4\uC74C \uBC1C\uC0AC \uC2DC \uACF5\uC774 \uD295\uAE38 \uB54C\uB9C8\uB2E4 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C \uC804\uAE30 \uCDA9\uACA9 (\uCFE8\uD0C0\uC784 5\uCD08)"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 0}
   cellCount: 2
@@ -22,7 +22,7 @@ MonoBehaviour:
   - {x: 0, y: 1}
   - {x: 0, y: 2}
   - {x: 1, y: 2}
-  trigger: 10
+  trigger: 3
   conditions:
   - {fileID: 11400000, guid: 7e76126c66a64a6d859f150803763086, type: 2}
   effects:

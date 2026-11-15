@@ -48,10 +48,14 @@ public class FragmentTooltip : MonoBehaviour
     // 키 입력 조각은 어떤 키인지/쿨타임/어디서 발동하는지까지 보여줌 (예: E 키 · 쿨타임 5초 · 날아가는 공에서)
     private static string TriggerText(FragmentData data)
     {
+        if (data.conditions != null)
+            foreach (var c in data.conditions)
+                if (c is KeyBindingCondition { origin: CastOrigin.NextShot } n)
+                    return $"{n.KeyName} 키 · 쿨타임 {n.cooldown:0.#}초 · 다음 발사 시 ({TriggerName(data.trigger)})";
         if (data.trigger == BallEventType.KeyPressed && data.conditions != null)
             foreach (var c in data.conditions)
                 if (c is KeyBindingCondition k)
-                    return $"{k.key} 키 · 쿨타임 {k.cooldown:0.#}초 · {(k.origin == CastOrigin.Balls ? "날아가는 공에서" : "플레이어에게서")}";
+                    return $"{k.KeyName} 키 ·쿨타임 {k.cooldown:0.#}초 · {(k.origin == CastOrigin.Balls ? "날아가는 공에서" : "플레이어에게서")}";
         return TriggerName(data.trigger);
     }
 

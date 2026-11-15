@@ -13,6 +13,7 @@ public class ChargeGauge : MonoBehaviour
     [SerializeField] private Color backColor = new Color(0f, 0f, 0f, 0.7f);
     [SerializeField] private Color lowColor = Color.yellow;   // 차징이 적을 때 색
     [SerializeField] private Color fullColor = Color.red;     // 가득 찼을 때 색
+    [SerializeField] private Color blockedColor = new Color(0.5f, 0.5f, 0.5f); // 공이 아직 날아가서 못 쏠 때 색
 
     private PlayerShooter shooter;
     private GameObject root;
@@ -75,6 +76,8 @@ public class ChargeGauge : MonoBehaviour
         // 차징 정도에 따라 막대 길이와 색을 바꿈
         // 기준점이 왼쪽이라 크기가 늘어나면 왼쪽 -> 오른쪽으로 차오름
         fillTransform.localScale = new Vector3(innerWidth * ratio, size.y - padding * 2f, 1f);
-        fillRenderer.color = Color.Lerp(lowColor, fullColor, ratio); // lowColor에서 fullColor로 자연스럽게 변하게 함
+        fillRenderer.color = shooter.CanFire
+            ? Color.Lerp(lowColor, fullColor, ratio) // lowColor에서 fullColor로 자연스럽게 변하게 함
+            : blockedColor;                          // 공이 아직 날아가는 중: 모으기만 되고 쏠 수는 없음
     }
 }

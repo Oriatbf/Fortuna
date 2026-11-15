@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fe08d48f1fc4d50b35f6f6edb2141c7, type: 3}
   m_Name: SplitEffect_Second
   m_EditorClassIdentifier: Assembly-CSharp::SplitEffect
-  countByRarity: 02000000020000000300000003000000
+  countByRarity:
+  - 2
+  - 2
+  - 3
+  - 3
   spread: 25
   maxSplitGeneration: 2

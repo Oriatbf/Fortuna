@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Shatter
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uC5BC\uC74C \uAE68\uAE30"
-  description: "[\uB454\uD654 \uC9DD] \uBE59\uACB0 \uAC78\uB9B0 \uC801\uC744 \uB9DE\uD788\uBA74 \uC774 \uACF5 \uB370\uBBF8\uC9C0 +2"
+  description: "[\uB454\uD654 \uC9DD] \uC801\uC744 \uB9DE\uD788\uBA74 \uBE59\uACB0 1\uC2A4\uD0DD. \uC774\uBBF8 \uBE59\uACB0 \uAC78\uB9B0 \uC801\uC774\uBA74 \uCF64\uBCF4 +2"
   color: {r: 0.4, g: 0.85, b: 1, a: 1}
   pattern: {fileID: 0}
   cellCount: 5
@@ -27,6 +27,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fe29a22c7e694c6b8c8f01a6fcf28a8e, type: 2}
   effects:
   - {fileID: 11400000, guid: 89142d9e79104799a4f1a304461cc6af, type: 2}
+  alwaysEffects:
+  - {fileID: 11400000, guid: eec72fc43d0532746a6a7e7b61b897ac, type: 2}
   rarity: 0
   fragmentValueRarity: 0
   weight: 1

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ToxicBoost
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uB9F9\uB3C5"
-  description: "[\uB3C5 \uC9DD] \uB3C5 \uAC78\uB9B0 \uC801\uC744 \uB9DE\uD788\uBA74 \uB3C5 3\uC2A4\uD0DD \uCD94\uAC00"
+  description: "[\uB3C5 \uC9DD] \uC801\uC744 \uB9DE\uD788\uBA74 \uB3C5 1\uC2A4\uD0DD. \uC774\uBBF8 \uB3C5 \uAC78\uB9B0 \uC801\uC774\uBA74 \uB3C5 3\uC2A4\uD0DD \uCD94\uAC00"
   color: {r: 0.4, g: 0.9, b: 0.2, a: 1}
   pattern: {fileID: 0}
   cellCount: 5
@@ -27,6 +27,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 545b880675c449fa859a936cce249fc8, type: 2}
   effects:
   - {fileID: 11400000, guid: 5eead87fe25743b4a895a9e3b1a3395f, type: 2}
+  alwaysEffects:
+  - {fileID: 11400000, guid: ca422c862a6b10e4daac16dfd5eb3267, type: 2}
   rarity: 0
   fragmentValueRarity: 0
   weight: 1

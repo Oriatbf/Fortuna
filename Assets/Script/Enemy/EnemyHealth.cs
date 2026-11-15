@@ -1,4 +1,5 @@
 using System.Collections;
+using DG.Tweening;
 using UnityEngine;
 
 [RequireComponent(typeof(StatusHolder))]    //StatusHolder가 없을 시 항상 붙이기
@@ -132,6 +133,17 @@ public class EnemyHealth : MonoBehaviour
         mr.material = text.font.material;
         mr.sortingOrder = 100; // 스프라이트 위에 그리기
         return text;
+    }
+
+    // 1초 동안 떠오르다 사라지는 안내 글자 (핀볼 결과, 콤보 보상 등)
+    public static void Popup(string message, Vector3 position, Color color, float size = 0.05f)
+    {
+        var text = CreateText("Popup", position, color);
+        text.text = message;
+        text.characterSize = size;
+        text.GetComponent<MeshRenderer>().sortingOrder = 101;
+        text.transform.DOMoveY(position.y + 1f, 1f).SetLink(text.gameObject);
+        Destroy(text.gameObject, 1f);
     }
 
     IEnumerator FloatUp(Transform t, TextMesh text)
