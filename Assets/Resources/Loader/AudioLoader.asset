@@ -22,3 +22,6 @@ MonoBehaviour:
   - audioName: Bounce
     clip: {fileID: 8300000, guid: 1adc0746126814548943465f012f368d, type: 3}
     audioType: 1
+  - audioName: Hurt
+    clip: {fileID: 8300000, guid: a8a3695dc293de040856587c81e54a67, type: 3}
+    audioType: 1

@@ -180,6 +180,8 @@ MonoBehaviour:
   obstaclePrefabs:
   - {fileID: 2548818573545074519, guid: 943d225c56338ba42b3f57b53dc41d03, type: 3}
   - {fileID: 959036300796983242, guid: 7b449c7cd92c879449e4d0438a473bb5, type: 3}
+  bossPrefabs:
+  - {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
   stageSettings:
   - enemyPrefabs:
     - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}
