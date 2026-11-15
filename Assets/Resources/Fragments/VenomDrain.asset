@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: VenomDrain
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uD761\uD608 \uB3C5"
-  description: "[\uB3C5 \uC9DD] 3\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4, \uB3C5 \uAC78\uB9B0 \uC801\uC744 \uB9DE\uD788\uBA74 \uCCB4\uB825 1 \uD68C\uBCF5"
+  description: "[\uB3C5 \uC9DD] \uC801\uC744 \uB9DE\uD788\uBA74 \uB3C5 1\uC2A4\uD0DD. 3\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4, \uC774\uBBF8 \uB3C5 \uAC78\uB9B0 \uC801\uC744 \uB9DE\uD788\uBA74 \uCCB4\uB825 1 \uD68C\uBCF5"
   color: {r: 0.4, g: 0.9, b: 0.2, a: 1}
   pattern: {fileID: 0}
   cellCount: 5
@@ -29,6 +29,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 579612682c034e16960800fe2b072bc6, type: 2}
   effects:
   - {fileID: 11400000, guid: 87dc06dd4fbe31a469982b6f4e6aaa69, type: 2}
+  alwaysEffects:
+  - {fileID: 11400000, guid: ca422c862a6b10e4daac16dfd5eb3267, type: 2}
   rarity: 0
   fragmentValueRarity: 0
   weight: 1

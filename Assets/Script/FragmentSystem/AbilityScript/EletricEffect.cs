@@ -10,11 +10,13 @@ public class EletricEffect : FragmentEffect
     public override void Apply(BallContext ctx, Rarity rarity)
     {
         var enemies = FindObjectsByType<EnemyHealth>();
-        Vector2 ballPos = ctx.Position; // 공에서 발동이면 공 위치, 플레이어 시전(키 입력)이면 플레이어 위치
+        Vector2 at = ctx.Position; // 공에서 발동이면 공 위치, 플레이어 시전(키 입력)이면 플레이어 위치
+        LightningBolt.Ring(at, distance, boltColor); // 범위 (적이 없어도 보임)
+        LightningBolt.Strike(at, boltColor);         // 충격 위치에 내려침
         for (int i = 0; i < enemies.Length; i++)
         {
-            if (Vector2.Distance(ballPos, enemies[i].transform.position) > distance) continue;
-            LightningBolt.Spawn(ballPos, enemies[i].transform.position, boltColor); // 공 → 적 번개
+            if (Vector2.Distance(at, enemies[i].transform.position) > distance) continue;
+            LightningBolt.Strike(enemies[i].transform.position, boltColor); // 맞은 적마다 내려침
             enemies[i].TakeDamage(damageByRarity[(int)rarity]);
         }
     }

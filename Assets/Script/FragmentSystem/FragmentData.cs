@@ -1,4 +1,4 @@
-using System;
+ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -18,7 +18,9 @@ public class FragmentData : ScriptableObject {
     public FragmentEffect[] effects;
     public Rarity rarity;            // effect 세기 (stacksByRarity 인덱스)
     public Rarity fragmentValueRarity;
-    [Min(0f)] public float weight = 1f; // 들고 있는 조각 무게 합이 InventoryManager.weightLimit를 넘으면 이동/차징이 느려짐
+    public FragmentEffect[] alwaysEffects; // 조건과 상관없이 trigger 때마다 발동 (조건 판정이 끝난 뒤 적용 → 여기서 건 화상이 이번 조건을 만족시키지 않음)
+    // 무게 = 칸 수 / 2 (소수점 버림). 들고 있는 조각 무게 합이 InventoryManager.weightLimit를 넘으면 이동/차징이 느려짐
+    public int weight => (cells?.Length ?? 0) / 2;
 
     public static event System.Action<FragmentData> Activated; // 능력 발동 알림 (격자판 반짝임 등)
 
@@ -46,21 +48,39 @@ public class FragmentData : ScriptableObject {
         return data;
     }
 
-    // 이벤트가 trigger와 같고 condition을 모두 만족하면 effect 발동
-    public bool TryActivate(BallEventType evt, BallContext ctx)
+    // 1단계: 이 이벤트에 조건을 통과하는지 (효과는 안 씀). Ball은 모든 조각을 먼저 판정하고 효과를 적용함
+    public bool Passes(BallEventType evt, BallContext ctx)
     {
         if (evt != trigger) return false;
         ctx.fragment = this; // 조건이 "어느 조각인지" 알 수 있게 (조각별 쿨타임 등)
         // 빈 슬롯(None)은 무시
-        if (conditions != null && !conditions.All(c => c == null || c.Check(ctx))) return false;
-        if (conditions != null)
-            foreach (var c in conditions)
-                if (c != null) c.OnActivated(ctx); // 진짜 발동했을 때만 쿨타임 시작
-        if (effects != null)
-            foreach (var effect in effects)
-                if (effect != null) effect.Apply(ctx, rarity);
+        return conditions == null || conditions.All(c => c == null || c.Check(ctx));
+    }
+
+    // 2단계: 통과했으면 effects, trigger만 맞으면 alwaysEffects
+    public bool Activate(BallEventType evt, BallContext ctx, bool passed)
+    {
+        if (evt != trigger || !passed && alwaysEffects is not { Length: > 0 }) return false;
+        ctx.fragment = this;
+        if (passed)
+        {
+            if (conditions != null)
+                foreach (var c in conditions)
+                    if (c != null) c.OnActivated(ctx); // 진짜 발동했을 때만 쿨타임 시작
+            Apply(effects, ctx);
+        }
+        Apply(alwaysEffects, ctx);
         Activated?.Invoke(this);
         return true;
+    }
+
+    public bool TryActivate(BallEventType evt, BallContext ctx) => Activate(evt, ctx, Passes(evt, ctx));
+
+    private void Apply(FragmentEffect[] list, BallContext ctx)
+    {
+        if (list == null) return;
+        foreach (var effect in list)
+            if (effect != null) effect.Apply(ctx, rarity);
     }
 }
 

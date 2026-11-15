@@ -9,8 +9,8 @@ public class Bell : SpecialObject
 {
     [Header("파동")]
     [SerializeField] private float waveRadius = 4.5f;
-    [Tooltip("파동 데미지 = 이번 콤보 × 이 값 (최소 1)")]
-    [SerializeField] private float waveDamageRatio = 1f;
+    [Tooltip("파동 데미지 (콤보와 상관없이 고정)")]
+    [SerializeField] private int waveDamage = 3;
     [SerializeField] private Color waveColor = new(1f, 0.85f, 0.4f, 0.9f);
     [SerializeField] private float waveTime = 0.35f;
 
@@ -31,7 +31,7 @@ public class Bell : SpecialObject
     {
         PlaySfx();
         Swing(ctx.ball != null && ctx.ball.transform.position.x < transform.position.x);
-        Wave(ctx.Damage);
+        Wave();
     }
 
     // 왼쪽에서 맞으면 아래쪽이 오른쪽으로 밀려남 (꼭대기 축 기준 반시계 = +각도)
@@ -43,13 +43,12 @@ public class Bell : SpecialObject
             .SetLink(gameObject);
     }
 
-    private void Wave(int combo)
+    private void Wave()
     {
         Vector2 origin = body != null ? (Vector2)body.bounds.center : (Vector2)transform.position; // 종 바닥(땅)에서 퍼짐
-        int damage = Mathf.Max(1, Mathf.RoundToInt(combo * waveDamageRatio));
         foreach (var enemy in FindObjectsByType<EnemyHealth>())
             if (Vector2.Distance(origin, enemy.transform.position) <= waveRadius)
-                enemy.TakeDamage(damage, waveColor);
+                enemy.TakeDamage(waveDamage, waveColor);
         SpawnRing(origin);
         CameraFollowing.Shake(0.3f);
     }

@@ -157,7 +157,7 @@ MonoBehaviour:
   sfxPitch: 0.45
   punch: 0.15
   waveRadius: 4.5
-  waveDamageRatio: 1
+  waveDamage: 3
   waveColor: {r: 1, g: 0.85, b: 0.4, a: 0.9}
   waveTime: 0.35
   swingAngle: 15

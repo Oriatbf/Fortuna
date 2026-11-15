@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class Ball : MonoBehaviour
@@ -63,25 +64,38 @@ public class Ball : MonoBehaviour
    [Tooltip("튕길 때마다 공이 이만큼 커짐 (보이는 크기만, 충돌 판정은 그대로)")]
    [SerializeField] private float growPerBounce = 0.06f;
    [SerializeField] private float maxGrow = 1.6f;
-   [Tooltip("튕길 때마다 튕김 소리 음이 이만큼 올라감")]
-   [SerializeField] private float pitchPerBounce = 0.06f;
-   [SerializeField] private float maxPitch = 2f;
+   [Tooltip("튕김 소리는 콤보마다 도레미파솔라시도로 한 음씩 올라가고 이 배율에서 멈춤 (2 = 한 옥타브 위 도, 4 = 두 옥타브)")]
+   [SerializeField] private float maxPitch = 4f;
    [Tooltip("부딪힐 때 카메라 흔들림 (0~1)")]
    [SerializeField] private float wallHitShake = 0.05f;
    [SerializeField] private float enemyHitShake = 0.25f;
+   [Tooltip("콤보가 오를 때마다 콤보 1당 이만큼 더 흔들림 (콤보가 높을수록 세게). 부딪힘 흔들림에 더해짐")]
+   [SerializeField] private float shakePerCombo = 0.03f;
+   [SerializeField] private float maxComboShake = 0.5f;
 
    // 분열 복제본이 이미 커진 크기에서 또 커지지 않게 원래 크기를 기억 (직렬화돼야 Instantiate가 값을 복사함)
    [SerializeField, HideInInspector] private Vector3 baseScale;
    [SerializeField, HideInInspector] private float visualGrow = 1f; // 콤보로 커진 배율 (보이는 크기만). 복제본도 물려받게 직렬화
 
-   // 튕길 때: 화면 위 COMBO 갱신 + 공 커짐 + 소리 음 올림
+   // 튕길 때(콤보가 오를 때): 화면 위 COMBO 갱신 + 공 커짐 + 소리 음 올림 + 화면 흔들림
    private void ShowCombo()
    {
       int combo = _ballContext.combo;
       BestCombo = Mathf.Max(BestCombo, combo);
       ComboDisplay.Report(this, combo);
       visualGrow = Mathf.Min(1f + combo * growPerBounce, maxGrow);
-      AudioManager.Inst.PlaySFX("Bounce", Mathf.Min(1f + (combo - 1) * pitchPerBounce, maxPitch)); // 첫 튕김은 원래 음
+      AudioManager.Inst.PlaySFX("Bounce", ComboPitch(combo));
+      CameraFollowing.Shake(Mathf.Min(combo * shakePerCombo, maxComboShake));
+   }
+
+   private static readonly int[] MajorScale = { 0, 2, 4, 5, 7, 9, 11 }; // 도레미파솔라시 (도에서 몇 반음 위인지)
+
+   // 콤보 1 = 원래 음(도), 2 = 레, 3 = 미 ... 8 = 한 옥타브 위 도. 반음 하나 = 2^(1/12)배
+   private float ComboPitch(int combo)
+   {
+      int step = Mathf.Max(0, combo - 1);
+      int semitones = step / 7 * 12 + MajorScale[step % 7];
+      return Mathf.Min(Mathf.Pow(2f, semitones / 12f), maxPitch);
    }
 
    // 부딪힌 자리에 빛 + 불꽃. 콤보 색, 적이면 더 크게
@@ -96,6 +110,48 @@ public class Ball : MonoBehaviour
    private void LateUpdate()
    {
       transform.localScale = baseScale * (visualGrow * SizeMultiplier); // 콤보(보이기만) × 크기 능력(판정 포함)
+      EmitFlame();
+   }
+
+   [Header("콤보 불꽃")]
+   [Tooltip("이 콤보부터 공 뒤로 불꽃 꼬리가 나옴")]
+   [SerializeField] private int flameStartCombo = 3;
+   [Tooltip("이 콤보에서 불꽃이 가장 크고 길고 촘촘함")]
+   [SerializeField] private int flameFullCombo = 12;
+   [SerializeField] private Color flameLowColor = new(1f, 0.55f, 0.1f);  // 콤보가 낮을 때 끝 색 (주황)
+   [SerializeField] private Color flameHighColor = new(0.9f, 0.1f, 0.05f); // 콤보가 높을 때 끝 색 (빨강)
+
+   private Vector2 _flameFrom;
+   private float _flameAcc = -1f; // -1 = 아직 불꽃 안 나옴
+
+   // 지나온 거리마다 불꽃을 깔아서, 공이 빨라도 꼬리가 끊기지 않음
+   private void EmitFlame()
+   {
+      int combo = _ballContext?.combo ?? 0;
+      Vector2 to = transform.position;
+      if (combo < flameStartCombo) { _flameAcc = -1f; return; }
+      if (_flameAcc < 0f) { _flameAcc = 0f; _flameFrom = to; }
+
+      float t = Mathf.Clamp01((combo - flameStartCombo) / (float)Mathf.Max(1, flameFullCombo - flameStartCombo));
+      float r = CurrentRadius * visualGrow;
+      float step = r * Mathf.Lerp(0.9f, 0.35f, t); // 콤보가 높을수록 촘촘하게
+      _flameAcc += Vector2.Distance(_flameFrom, to);
+      int n = Mathf.Min((int)(_flameAcc / step), 40);
+      _flameAcc = Mathf.Min(_flameAcc - n * step, step);
+
+      TryGetComponent(out SpriteRenderer body);
+      int layer = body != null ? body.sortingLayerID : 0, order = body != null ? body.sortingOrder - 2 : 0; // 후광(-1)보다 뒤
+      Color end = Color.Lerp(flameLowColor, flameHighColor, t);
+      float life = Mathf.Lerp(0.15f, 0.35f, t);
+      for (int i = 1; i <= n; i++)
+      {
+         Vector2 p = Vector2.Lerp(_flameFrom, to, i / (float)n);
+         ComboFlame.Spawn(p + UnityEngine.Random.insideUnitCircle * (r * 0.3f), UnityEngine.Random.insideUnitCircle * r,
+            2f * r * Mathf.Lerp(0.8f, 1.5f, t) * UnityEngine.Random.Range(0.8f, 1.1f), end, life, layer, order);
+         if (UnityEngine.Random.value < t * 0.3f) // 콤보가 높으면 작은 불똥이 튐
+            ComboFlame.Spawn(p, UnityEngine.Random.insideUnitCircle.normalized * (r * 6f), r * 0.35f, end, 0.3f, layer, order + 1);
+      }
+      _flameFrom = to;
    }
 
    // ───────────────────────── 연출 (회전, 빛) ─────────────────────────
@@ -182,61 +238,39 @@ public class Ball : MonoBehaviour
    }
 
    [Header("모양 무게")]
-   [Tooltip("이 칸 수까지는 페널티 없음 (십자가 하나 = 5칸)")]
-   [SerializeField] private int freeShapeCells = 5;
-   [Tooltip("가로, 세로가 각각 이 칸 수까지는 페널티 없음 (십자가 하나 = 3x3)")]
-   [SerializeField] private int freeShapeLength = 3;
-   [Tooltip("가로나 세로가 넘은 1칸이 넘은 칸 몇 개만큼 무거운지 (가로, 세로 따로 셈. 0이면 길이 페널티 없음)")]
-   [SerializeField, Min(0f)] private float extraCellsPerLength = 2f;
-   [Tooltip("넘은 칸 1개당 공 속도가 줄어드는 비율")]
-   [SerializeField] private float slowPerExtraCell = 0.03f;
-   [SerializeField, Range(0.1f, 1f)] private float minShapeSpeed = 0.4f;
-   [Tooltip("넘은 칸이 이만큼 쌓일 때마다 튕김 횟수 -1 (0이면 안 줄어듦)")]
-   [SerializeField] private int extraCellsPerLostBounce = 5;
+   [Tooltip("모양의 긴 변이 이 칸 수까지는 페널티 없음")]
+   [SerializeField] private int freeShapeSize = 4;
+   [Tooltip("긴 변이 이 칸 수만큼 더 넘어갈 때마다 튕김 -1 더 (4x4 넘으면 -1, 6x6 넘으면 -2, 8x8 넘으면 -3)")]
+   [SerializeField, Min(1)] private int sizePerLostBounce = 2;
    [SerializeField] private int minBounces = 1;
 
-   // 모양이 클수록(판정이 넓어 맞히기 쉬울수록) 느리고 덜 튕김. 분열 복제본은 깎인 값을 그대로 물려받음
+   // 모양이 클수록(판정이 넓어 맞히기 쉬울수록) 덜 튕김. 분열 복제본은 깎인 값을 그대로 물려받음
    private void ApplyShapeWeight(IReadOnlyDictionary<Vector2Int, FragmentData> shape)
    {
       if (shape == null) return;
-      speed *= ShapeSpeedMultiplier(shape.Keys);
       _ballContext.leftBounceCnt = ShapeBounces(shape.Keys, _ballContext.leftBounceCnt);
    }
 
-   // 넘은 칸 = 칸 수가 freeShapeCells를 넘은 만큼 + 가로/세로가 freeShapeLength를 넘은 칸마다 extraCellsPerLength개
-   // 판정 원은 모양의 가장 먼 칸까지 덮어서, 칸 수보다 길이가 판정 크기를 정함
-   private float ExtraCells(IEnumerable<Vector2Int> cells)
-   {
-      int count = 0;
-      Vector2Int min = default, max = default;
-      foreach (var c in cells)
-      {
-         min = count == 0 ? c : Vector2Int.Min(min, c);
-         max = count == 0 ? c : Vector2Int.Max(max, c);
-         count++;
-      }
-      if (count == 0) return 0f;
-      Vector2Int size = max - min + Vector2Int.one;
-      int extraLength = Mathf.Max(0, size.x - freeShapeLength) + Mathf.Max(0, size.y - freeShapeLength);
-      return Mathf.Max(0, count - freeShapeCells) + extraLength * extraCellsPerLength;
-   }
-
    // 인벤토리 미리보기도 이걸 씀 (프리팹에서 호출해도 됨)
-   public float ShapeSpeedMultiplier(IEnumerable<Vector2Int> cells) =>
-      Mathf.Clamp(1f - ExtraCells(cells) * slowPerExtraCell, minShapeSpeed, 1f);
+   // 판정 원은 모양의 가장 먼 칸까지 덮어서, 칸 수가 아니라 가로/세로 중 긴 변으로 판단
    public int ShapeBounces(IEnumerable<Vector2Int> cells, int bounces)
    {
-      float extra = ExtraCells(cells);
-      return extra <= 0f || extraCellsPerLostBounce <= 0 ? bounces
-         : Mathf.Max(minBounces, bounces - Mathf.FloorToInt(extra / extraCellsPerLostBounce));
+      var list = cells.ToList();
+      if (list.Count == 0) return bounces;
+      int side = Mathf.Max(list.Max(c => c.x) - list.Min(c => c.x), list.Max(c => c.y) - list.Min(c => c.y)) + 1;
+      int lost = Mathf.Max(0, Mathf.CeilToInt((side - freeShapeSize) / (float)sizePerLostBounce)); // 5~6 → 1, 7~8 → 2
+      return lost == 0 ? bounces : Mathf.Max(minBounces, bounces - lost);
    }
 
-   // 조각마다 trigger/condition 확인 후 능력 발동
+   // 모든 조각의 조건을 먼저 판정하고 그다음 효과 적용
+   // (점화가 이번에 건 화상 때문에 화염증폭 조건이 같은 타격에서 맞아버리지 않게)
    private void Fire(BallEventType evt)
    {
-      foreach (var f in _fragments)
-         if (f.TryActivate(evt, _ballContext))
-            Debug.Log($"[Fragment] {f.displayName} 발동 ({evt}) → combo {_ballContext.combo}");
+      var passed = new bool[_fragments.Length];
+      for (int i = 0; i < _fragments.Length; i++) passed[i] = _fragments[i].Passes(evt, _ballContext);
+      for (int i = 0; i < _fragments.Length; i++)
+         if (_fragments[i].Activate(evt, _ballContext, passed[i]))
+            Debug.Log($"[Fragment] {_fragments[i].displayName} 발동 ({evt}) → combo {_ballContext.combo}");
    }
 
    private void Update()
@@ -282,14 +316,6 @@ public class Ball : MonoBehaviour
          _ballContext.target = hit.transform != null ? hit.transform.GetComponent<EnemyHealth>() : null;
          var special = _ballContext.target == null && hit.transform != null ? hit.transform.GetComponent<SpecialObject>() : null;
 
-         // 남은 튕김 횟수가 없으면 벽에 닿은 위치에서 소멸
-         if (_ballContext.leftBounceCnt <= 0)
-         {
-            transform.position = pos;
-            SpawnHitEffect(hit);
-            if (!StartReturn(pos)) Die(); // 부메랑이면 사라지지 않고 돌아감
-            return;
-         }
          // 튕기는 순간 발동하는 조각(감전 등)이 ctx.ball 위치를 읽으니, 이벤트 전에 실제 튕긴 자리로 옮겨 둠
          transform.position = pos;
          _path.Add(pos);
@@ -313,6 +339,15 @@ public class Ball : MonoBehaviour
 
          // Bounce/HitEnemy 때 발동한 SplitEffect가 분열을 요청했으면 지금 튕긴 자리에서 분열
          if (_ballContext.splitCount > 0) Split(pos, hit.normal);
+
+         // 튕김을 다 썼으면 이번 튕김(데미지/콤보/조각 발동)까지 다 적용하고 그 자리에서 소멸 (튕김 5면 5번째에 맞고 사라짐)
+         // 이번 튕김에 발동한 조각이 튕김을 늘려 줬으면 계속 감
+         if (_ballContext.leftBounceCnt <= 0)
+         {
+            transform.position = pos;
+            if (!StartReturn()) Die(); // 부메랑이면 사라지지 않고 돌아감
+            return;
+         }
       }
 
       transform.position = pos;
@@ -482,12 +517,11 @@ public class Ball : MonoBehaviour
    }
 
    // 튕김을 다 쓴 자리에서 부메랑 시작. 한 번만 (돌아온 뒤엔 사라짐)
-   private bool StartReturn(Vector2 pos)
+   private bool StartReturn()
    {
       if (!_ballContext.boomerang || _path.Count == 0) return false;
       _ballContext.boomerang = false;
-      _path.Add(pos);
-      _returnIndex = _path.Count - 2; // 지금 자리 바로 전 튕긴 자리부터
+      _returnIndex = _path.Count - 2; // 지금 자리(마지막 튕긴 자리)는 이미 _path 끝에 있음 → 바로 전 튕긴 자리부터
       _returnHits.Clear();
       return true;
    }

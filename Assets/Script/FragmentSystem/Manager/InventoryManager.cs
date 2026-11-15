@@ -19,10 +19,10 @@ public class InventoryManager : Singleton<InventoryManager>
     [SerializeField] private float flashScale = 1.3f;    // 반짝일 때 칸 크기 배율
 
     [Header("무게")]
-    [SerializeField] private float weightLimit = 5f;      // 들고 있는 조각(인벤토리 + 격자판) 무게 합이 이걸 넘으면 느려짐
-    [SerializeField] private float slowPerWeight = 0.1f;  // 넘은 무게 1당 느려지는 비율
+    [SerializeField] private float weightLimit = 7f;      // 격자판에 설치한 조각 무게 합이 이 배수를 넘을 때마다 한 단계씩 느려짐 (인벤토리에만 있는 조각은 상관없음)
+    [SerializeField] private float slowPerStep = 0.1f;    // 한 단계당 느려지는 비율 (7 넘으면 10%, 14 넘으면 20% ...)
     [SerializeField, Range(0.05f, 1f)] private float minSpeedMultiplier = 0.3f; // 아무리 무거워도 이 배율 아래로는 안 느려짐
-    private float carriedWeight;
+    private float PlacedWeight => placed.Values.Distinct().Sum(d => d.weight);
 
     // 이동 속도/차징 속도 배율 (1 = 정상). static이라 씬에 인벤토리가 없어도 1
     public static float SpeedMultiplier { get; private set; } = 1f;
@@ -37,7 +37,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
     // 플레이어 조작(이동/발사)을 막아야 하는지: 인벤토리나 디버그 콘솔이 열려 있을 때
     // static이라 씬에 인벤토리가 없어도 Inst 에러 없이 바로 확인 가능
-    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen || FragmentPicker.IsOpen;
+    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen || FragmentPicker.IsOpen || PinballUI.IsOpen;
     private static bool isAnyOpen;
 
     public FragmentData[] PlacedFragments => placed.Values.Distinct().ToArray(); // 격자판에 설치된 조각 (능력 발동 대상)
@@ -100,23 +100,27 @@ public class InventoryManager : Singleton<InventoryManager>
             grid.RemoveView(c);
         }
         ShowStartCell();
+        UpdateWeight();
         items.Add(data);
         RefreshTray();
     }
 
-    // 조각은 먹을 때만 늘어남 (설치/제거는 인벤토리 ↔ 격자판 이동이라 무게 그대로)
     public void Add(FragmentData data)
     {
         items.Add(data);
-        carriedWeight += data.weight;
-        float over = Mathf.Max(0f, carriedWeight - weightLimit);
-        SpeedMultiplier = Mathf.Clamp(1f - over * slowPerWeight, minSpeedMultiplier, 1f);
         RefreshTray();
+    }
+
+    // 설치/제거할 때마다 다시 계산
+    void UpdateWeight()
+    {
+        int steps = Mathf.Max(0, Mathf.CeilToInt(PlacedWeight / weightLimit) - 1); // 7 → 0, 8~14 → 1, 15~21 → 2
+        SpeedMultiplier = Mathf.Clamp(1f - steps * slowPerStep, minSpeedMultiplier, 1f);
     }
 
     void Update()
     {
-        if (T_DebugConsole.IsOpen || FragmentPicker.IsOpen) return; // 명령어에 i를 쳐도 / 조각 고르는 중엔 인벤토리가 안 열리게
+        if (T_DebugConsole.IsOpen || FragmentPicker.IsOpen || PinballUI.IsOpen) return; // 명령어에 i를 쳐도 / 조각 고르는 중 / 핀볼 중엔 인벤토리가 안 열리게
         if (Input.GetKeyDown(KeyCode.I)) SetOpen(!IsOpen);
         if (!IsOpen)
         {
@@ -333,6 +337,7 @@ public class InventoryManager : Singleton<InventoryManager>
             grid.GetOrCreateView(target).color = data.color;
         }
         ShowStartCell();
+        UpdateWeight();
         items.RemoveAt(selected);
         Select(-1);
     }
@@ -359,7 +364,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
         v.trayTitle.text = $"인벤토리  {items.Count}";
         bool heavy = SpeedMultiplier < 1f;
-        v.trayWeight.text = $"무게 {carriedWeight:0.#} / {weightLimit:0.#}" + (heavy ? $"  ·  이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%" : "");
+        v.trayWeight.text = $"설치 무게 {PlacedWeight:0.#} / {weightLimit:0.#}" + (heavy ? $"  ·  이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%" : "");
         v.trayWeight.color = heavy ? v.heavyColor : v.weightColor;
         v.trayEmpty.gameObject.SetActive(items.Count == 0);
         v.slots.gameObject.SetActive(items.Count > 0); // 빈 격자가 높이를 잡아먹지 않게
