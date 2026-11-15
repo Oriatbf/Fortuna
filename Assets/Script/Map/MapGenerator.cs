@@ -414,6 +414,7 @@ public class MapGenerator : MonoBehaviour
 
             if (roomController != null)
             {
+                roomController.isCombatRoom = true;
                 roomController.AddEnemy(bossInstance);
             }
         }

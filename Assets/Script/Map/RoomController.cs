@@ -5,8 +5,12 @@ using UnityEngine;
 public class RoomController : MonoBehaviour
 {
     [Header("Room Settings")]
-    // ★ 이 체크박스를 끄면 문이 닫히지 않는 안전방(상점, 이벤트, 시작방)이 됩니다.
+    // ★ 보스방 프리팹도 이 체크박스가 켜져 있어야 입장 시 문이 닫힙니다.
     public bool isCombatRoom = true;
+
+    [Header("보스방 설정")]
+    [Tooltip("비워두면 방 자식 오브젝트 중 NextStagePortal을 자동으로 찾습니다.")]
+    public GameObject nextStagePortal;
 
     [Header("콤보 보상")]
     [Tooltip("방을 클리어하면 이 방에서 나온 최대 콤보 × 이 값만큼 골드")]
@@ -31,6 +35,19 @@ public class RoomController : MonoBehaviour
         if (left != null) doorLeft = left.gameObject;
         Transform right = transform.Find("Door_Right");
         if (right != null) doorRight = right.gameObject;
+
+        // 포탈이 직접 연결되지 않았다면 자식 오브젝트(비활성화 포함)에서 자동 탐색
+        if (nextStagePortal == null)
+        {
+            NextStagePortal portal = GetComponentInChildren<NextStagePortal>(true);
+            if (portal != null) nextStagePortal = portal.gameObject;
+        }
+
+        // 방 생성 시점에는 포탈 숨김 (클리어 후 활성화)
+        if (nextStagePortal != null)
+        {
+            nextStagePortal.SetActive(false);
+        }
     }
 
     private void Start()
@@ -62,10 +79,8 @@ public class RoomController : MonoBehaviour
     public void AddEnemy(GameObject enemy)
     {
         enemies.Add(enemy);
-        //enemy.SetActive(false);
 
-        // 수정: 보이는 상태로 가만히 서 있다가, 플레이어가 방에 들어오면 움직이기 시작
-        // 프리팹에 EnemySleep이 이미 붙어 있으면 그걸 그대로 사용
+        // 보이는 상태로 가만히 서 있다가, 플레이어가 방에 들어오면 움직이기 시작
         if (enemy.GetComponent<EnemySleep>() == null)
             enemy.AddComponent<EnemySleep>();
     }
@@ -84,26 +99,19 @@ public class RoomController : MonoBehaviour
     {
         if (!collision.CompareTag("Player")) return;
 
-        // ★ 1. 미니맵 현재 위치 업데이트 (방 종류 상관없이 무조건 실행!)
+        // 1. 미니맵 현재 위치 업데이트
         if (MinimapManager.Inst != null) MinimapManager.Inst.EnterRoom(gridPos);
 
-        // ★ 2. 안전방(상점/이벤트/시작방)이거나 이미 클리어한 방이면 문 안 닫음
+        // 2. 안전방이거나 이미 클리어한 방이면 문 안 닫음
         if (!isCombatRoom || isCleared) return;
 
-        // ★ 3. 전투방일 경우에만 문을 닫고 전투 돌입
+        // 3. 전투방(보스방 포함)일 경우 문을 닫고 전투 돌입
         CloseDoors();
         isFighting = true;
-        Ball.BestCombo = 0; // 이 방 전투의 최대 콤보만 셈
+        Ball.BestCombo = 0;
         player = collision.transform;
 
-        /*
-        foreach (GameObject enemy in enemies)
-        {
-            if (enemy != null) enemy.SetActive(true); 
-        }
-        */
-
-        // 수정: 잠들어 있던 적들을 깨움 (SetActive 대신 Wake)
+        // 잠들어 있던 적(보스 포함)들을 깨움
         foreach (GameObject enemy in enemies)
         {
             if (enemy == null) continue;
@@ -132,6 +140,12 @@ public class RoomController : MonoBehaviour
             OpenDoors();
             PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
             GiveComboGold();
+
+            // ★ 보스방 클리어 시 다음 스테이지 포탈 활성화
+            if (nextStagePortal != null)
+            {
+                nextStagePortal.SetActive(true);
+            }
         }
     }
 
