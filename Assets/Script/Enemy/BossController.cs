@@ -24,6 +24,8 @@ public class BossController : MonoBehaviour
     [SerializeField] private int ringWaves = 4;                // 링을 몇 번 쏘는지
     [SerializeField] private float ringInterval = 0.6f;        // 링 사이 간격(초)
     [SerializeField] private Color ringColor = new Color(1f, 0.9f, 0.2f);   // 예고 색: 노랑
+    [SerializeField] private AudioClip ringClip;               // 링 발사 소리 (링 한 번당 한 번 남)
+    [SerializeField, Range(0f, 4f)] private float ringVolume = 0.7f;
 
     [Header("패턴 2: 소용돌이 탄막 (빙글빙글 돌면서 발사)")]
     [SerializeField] private float spiralWindup = 1f;
@@ -32,16 +34,28 @@ public class BossController : MonoBehaviour
     [SerializeField] private float spiralAngleStep = 17f;      // 한 발마다 회전하는 각도
     [SerializeField] private int spiralArms = 2;               // 팔 개수 (2면 반대편에서 동시에 나감)
     [SerializeField] private Color spiralColor = new Color(0.3f, 0.9f, 1f); // 예고 색: 하늘
+    [SerializeField] private AudioClip spiralShotClip;         // 소용돌이 발사 소리 (짧은 '피융')
+    [SerializeField, Range(0f, 4f)] private float spiralShotVolume = 0.4f;
+    [SerializeField] private float spiralSoundsPerSecond = 5f; // 1초에 소리가 나는 횟수 (팔이 몇 개든 같음)
+    [SerializeField, Range(0f, 0.3f)] private float spiralPitchJitter = 0.07f;  // 발사마다 음 높이가 랜덤하게 흔들리는 정도 (기계 같지 않게)
+    [SerializeField] private float spiralPitchStart = 0.95f;    // 소용돌이가 시작할 때 음 높이
+    [SerializeField] private float spiralPitchEnd = 1.15f;      // 끝날 때 음 높이 (점점 올라가며 휘몰아침)
 
     [Header("패턴 3: 근거리 적 소환")]
-    [SerializeField] private GameObject minionPrefab; 
+    [SerializeField] private GameObject minionPrefab;
     [SerializeField] private float summonWindup = 1.2f;
     [SerializeField] private int summonCountPhase1 = 3;        // 1페이즈에서 한 번에 소환하는 수
     [SerializeField] private int summonCountPhase2 = 6;        // 2페이즈에서 한 번에 소환하는 수
     [SerializeField] private int maxMinions = 10;               // 동시에 살아 있을 수 있는 최대 수
-    [SerializeField] private float summonRadius = 2.5f;        // 보스 중심에서 이만큼 떨어진 곳에 나타남
+    [SerializeField] private float summonRadius = 2.5f;        // 보스 중심에서 이만큼 떨어진 곳에 나타남 (보스 몸 안이면 자동으로 몸 밖으로 밀어냄)
+    [SerializeField] private float summonBodyMargin = 0.8f;    // 보스 몸 밖으로 나올 때 몸에서 이만큼 더 떨어뜨림
+    [SerializeField] private bool minionsIgnoreBossBody = false;// 켜면 소환수가 보스 몸을 통과함. 끄면(기본) 소환수의 길찾기가 보스 몸을 돌아서 감 (소환수 EnemyChase의 Obstacle Mask에 Boss 레이어 필요)
     [SerializeField] private LayerMask obstacleMask;           // 벽 레이어 (벽 안에 소환되지 않게)
     [SerializeField] private Color summonColor = new Color(0.8f, 0.4f, 1f); // 예고 색: 보라
+    [SerializeField] private AudioClip summonChargeClip;       // 기운을 모으는 소리 (예고 시간에 맞춰 늘이거나 줄여 재생)
+    [SerializeField, Range(0f, 4f)] private float summonChargeVolume = 0.6f;
+    [SerializeField] private AudioClip summonCastClip;         // 소환되는 순간의 '촥' 소리
+    [SerializeField, Range(0f, 4f)] private float summonCastVolume = 0.9f;
 
     [Header("패턴 4: 피 장판 (피를 뿜어 바닥에 피 장판을 깔음)")]
     [SerializeField] private BloodGlob bloodGlobPrefab;        // 피 덩어리 프리팹 (BloodGlob이 붙은 것)
@@ -63,15 +77,20 @@ public class BossController : MonoBehaviour
     [SerializeField] private Color phase2Color = new Color(0.8f, 0.4f, 0.4f);   // 2페이즈에서 몸에 곱해지는 색
     [SerializeField] private float phase2ColorFadeTime = 1f;                    // 색이 바뀌는 데 걸리는 시간(초)
 
+    [Header("공격 애니메이션 (선택: Animator에 Trigger 파라미터가 있을 때만 작동)")]
+    [SerializeField] private Animator animator;                // 비워두면 자식(Visual)에서 자동으로 찾음
+    [SerializeField] private string attackTrigger = "Attack";  // Animator의 Trigger 이름
+    [SerializeField] private float attackPopTime = 0.583f;     // 공격 클립이 시작되고 '팡!' 하는 프레임까지의 시간(초). 7번째 프레임 ÷ Samples 12 = 0.583
+
     [Header("사망")]
     [SerializeField] private bool killMinionsOnDeath = true;   // 보스가 죽으면 소환된 적도 같이 죽임
 
     private EnemyHealth health;
-    private BossHeartbeat heartbeat;   // 있으면 평소 박동을 맡김 (예고 중에는 박동을 멈춤)
     private SpriteRenderer sprite;
     private Color baseColor = Color.white;
     private Vector3 baseScale;
     private Transform visual;
+    private bool useAttackAnim;    // Animator에 공격 Trigger가 있어서 예고를 애니메이션으로 연출하는지
     private readonly List<EnemyHealth> minions = new List<EnemyHealth>();
 
     // 체력이 2페이즈 기준 이하로 처음 떨어지는 순간 한 번 알려주는 신호 (체력바 깜빡임 등이 받아서 사용)
@@ -86,13 +105,21 @@ public class BossController : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<EnemyHealth>();
-        heartbeat = GetComponent<BossHeartbeat>();
-        sprite = GetComponentInChildren<SpriteRenderer>();
+        sprite = EnemyHitFlash.FindBodySprite(gameObject);   // 루트/혈관 그림이 아니라 몸(Visual) 그림을 고름
         if (sprite != null)
         {
             baseColor = sprite.color;
             visual = sprite.transform;
             baseScale = visual.localScale;
+        }
+
+        // 공격 애니메이션: Animator에 attackTrigger 이름의 Trigger 파라미터가 있을 때만 사용
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            foreach (AnimatorControllerParameter p in animator.parameters)
+                if (p.name == attackTrigger && p.type == AnimatorControllerParameterType.Trigger)
+                    useAttackAnim = true;
         }
     }
 
@@ -139,6 +166,7 @@ public class BossController : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
+        if (chargeSource != null) Destroy(chargeSource.gameObject);   // 기 모으는 중 죽으면 소리도 끊음
         telegraphing = false;
         ResetLook();
 
@@ -175,6 +203,7 @@ public class BossController : MonoBehaviour
                     yield return SpiralPattern();
                     break;
                 case 2:
+                    StartChargeSound();
                     yield return Telegraph(summonColor, summonWindup);
                     SummonPattern();
                     break;
@@ -226,7 +255,12 @@ public class BossController : MonoBehaviour
             yield break;
         }
 
-        if (heartbeat != null) heartbeat.Paused = true;   // 예고 중에는 박동 멈춤
+        // 공격 애니메이션: 예고가 끝나는 순간에 '팡!' 프레임이 오도록 재생 속도를 맞춤
+        if (useAttackAnim && duration > 0.01f)
+        {
+            animator.speed = attackPopTime / duration;
+            animator.SetTrigger(attackTrigger);
+        }
 
         float elapsed = 0f;
         while (elapsed < duration)
@@ -237,7 +271,8 @@ public class BossController : MonoBehaviour
             // 깜빡이는 속도가 점점 빨라짐: 곧 시작된다는 신호
             float blink = Mathf.Sin(elapsed * Mathf.Lerp(10f, 40f, t)) * 0.5f + 0.5f;
             sprite.color = Color.Lerp(baseColor, color, blink);
-            visual.localScale = baseScale * (1f + 0.08f * t);   // 가만히 있다가 점점 부풀어 오름
+            // 애니메이션이 움츠러듦을 맡을 때는 코드로 부풀리지 않음 (겹치면 이상해 보임)
+            if (!useAttackAnim) visual.localScale = baseScale * (1f + 0.08f * t);   // 가만히 있다가 점점 부풀어 오름
             yield return null;
         }
         telegraphing = false;
@@ -246,7 +281,11 @@ public class BossController : MonoBehaviour
 
     private void ResetLook()
     {
-        if (heartbeat != null) heartbeat.Paused = false;   // 예고가 끝나면 박동 다시 시작
+        if (animator != null)
+        {
+            animator.speed = 1f;   // '팡!' 이후 나머지 동작은 원래 속도로
+            if (useAttackAnim && !isActiveAndEnabled) animator.ResetTrigger(attackTrigger);   // 예고 도중 꺼졌으면 남은 Trigger 정리
+        }
         if (sprite == null) return;
         sprite.color = baseColor;
         visual.localScale = baseScale;
@@ -262,6 +301,7 @@ public class BossController : MonoBehaviour
         {
             // 홀수 번째 링은 반 칸 어긋나게 쏨 -> 앞 링의 틈 사이로 지나가야 피할 수 있음
             float offset = (wave % 2 == 1) ? step * 0.5f : 0f;
+            PlaySfx(ringClip, ringVolume, 1f, 0.05f);
             for (int i = 0; i < count; i++)
                 FireBullet(offset + step * i);
 
@@ -275,9 +315,17 @@ public class BossController : MonoBehaviour
         float interval = spiralFireInterval / (IsPhase2 ? phase2Intensity : 1f);
         float angle = 0f;
         float elapsed = 0f;
+        float nextSoundTime = 0f;
 
         while (elapsed < spiralDuration)
         {
+            // 소리: 팔이 몇 개든 1초에 spiralSoundsPerSecond번만 남 (시간이 갈수록 음이 높아짐)
+            if (spiralShotClip != null && elapsed >= nextSoundTime)
+            {
+                PlaySpiralSound(Mathf.Lerp(spiralPitchStart, spiralPitchEnd, elapsed / spiralDuration));
+                nextSoundTime += 1f / Mathf.Max(0.1f, spiralSoundsPerSecond);
+            }
+
             // 팔 개수만큼 같은 간격으로 동시에 발사
             for (int arm = 0; arm < spiralArms; arm++)
                 FireBullet(angle + 360f / spiralArms * arm);
@@ -288,11 +336,70 @@ public class BossController : MonoBehaviour
         }
     }
 
+    // 소환 예고 시간(summonWindup)에 딱 맞게 늘이거나 줄여서 재생: 기운이 최고조일 때 '촥!'이 이어짐
+    private AudioSource chargeSource;
+    private void StartChargeSound()
+    {
+        if (summonChargeClip == null || summonWindup < 0.01f) return;
+        if (chargeSource != null) Destroy(chargeSource.gameObject);
+        GameObject go = new GameObject("SummonChargeSfx");
+        go.transform.position = transform.position;
+        chargeSource = go.AddComponent<AudioSource>();
+        chargeSource.clip = summonChargeClip;
+        chargeSource.volume = Mathf.Min(1f, summonChargeVolume);
+        chargeSource.pitch = Mathf.Clamp(summonChargeClip.length / summonWindup, 0.5f, 2f);
+        chargeSource.spatialBlend = 0f;
+        chargeSource.Play();
+        Destroy(go, summonWindup + 0.5f);
+    }
+
+    // 일회용 소리 (볼륨 1 초과는 겹쳐 재생, 음 높이는 조금씩 랜덤)
+    private void PlaySfx(AudioClip clip, float volume, float pitch, float jitter)
+    {
+        if (clip == null) return;
+        float remain = volume;
+        while (remain > 0.001f)
+        {
+            float v = Mathf.Min(1f, remain);
+            remain -= v;
+            GameObject go = new GameObject("BossSfx");
+            go.transform.position = transform.position;
+            AudioSource src = go.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.volume = v;
+            src.pitch = pitch * (1f + Random.Range(-jitter, jitter));
+            src.spatialBlend = 0f;
+            src.Play();
+            Destroy(go, clip.length / Mathf.Max(0.1f, src.pitch) + 0.1f);
+        }
+    }
+
+    // 음 높이를 바꿀 수 있는 일회용 소리 (볼륨 1 초과는 겹쳐 재생)
+    private void PlaySpiralSound(float pitch)
+    {
+        float remain = spiralShotVolume;
+        while (remain > 0.001f)
+        {
+            float v = Mathf.Min(1f, remain);
+            remain -= v;
+            GameObject go = new GameObject("SpiralSfx");
+            go.transform.position = transform.position;
+            AudioSource src = go.AddComponent<AudioSource>();
+            src.clip = spiralShotClip;
+            src.volume = v;
+            src.pitch = pitch * (1f + Random.Range(-spiralPitchJitter, spiralPitchJitter));
+            src.spatialBlend = 0f;
+            src.Play();
+            Destroy(go, spiralShotClip.length / Mathf.Max(0.1f, pitch) + 0.1f);
+        }
+    }
+
     // ---------- 패턴 3: 소환 ----------
     private void SummonPattern()
     {
         if (minionPrefab == null) return;
 
+        PlaySfx(summonCastClip, summonCastVolume, 1f, 0.04f);   // '촥!'
         minions.RemoveAll(m => m == null || m.IsDead);   // 이미 죽은 소환수는 목록에서 정리
 
         int count = IsPhase2 ? summonCountPhase2 : summonCountPhase1;
@@ -302,13 +409,42 @@ public class BossController : MonoBehaviour
         {
             // 보스 주위를 빙 둘러 소환 위치를 정하고, 벽 안이면 건너뜀
             float a = (startAngle + 360f / count * i) * Mathf.Deg2Rad;
-            Vector2 pos = (Vector2)transform.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * summonRadius;
+            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            Vector2 pos = FindSpawnOutsideBody(dir);
             if (Physics2D.OverlapCircle(pos, 0.4f, obstacleMask) != null) continue;
 
             GameObject m = Instantiate(minionPrefab, pos, Quaternion.identity);
             EnemyHealth mh = m.GetComponent<EnemyHealth>();
             if (mh != null) minions.Add(mh);
+            if (minionsIgnoreBossBody) IgnoreBossBody(m);
         }
+    }
+
+    // summonRadius 위치가 보스 몸 안이면, 몸 밖으로 나올 때까지 바깥쪽으로 밀어냄 (보스가 크면 몸 안에 소환돼서 막히는 문제 방지)
+    private Vector2 FindSpawnOutsideBody(Vector2 dir)
+    {
+        Collider2D[] body = GetComponents<Collider2D>();   // 보스 루트의 콜라이더만 (자식인 혈관 등은 제외)
+        Vector2 center = transform.position;
+        float dist = summonRadius;
+        for (int step = 0; step < 40; step++)
+        {
+            Vector2 p = center + dir * dist;
+            bool inside = false;
+            foreach (Collider2D c in body)
+                if (c != null && c.enabled && c.OverlapPoint(p)) { inside = true; break; }
+            if (!inside) break;
+            dist += 0.25f;
+        }
+        return center + dir * (dist + summonBodyMargin);
+    }
+
+    // 소환수가 보스 몸(루트 콜라이더)과는 부딪히지 않게 함
+    private void IgnoreBossBody(GameObject minion)
+    {
+        Collider2D[] body = GetComponents<Collider2D>();
+        foreach (Collider2D mc in minion.GetComponentsInChildren<Collider2D>())
+            foreach (Collider2D bc in body)
+                if (mc != null && bc != null) Physics2D.IgnoreCollision(mc, bc, true);
     }
 
     // ---------- 패턴 4: 피 장판 ----------

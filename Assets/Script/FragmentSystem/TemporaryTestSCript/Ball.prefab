@@ -150,11 +150,28 @@ MonoBehaviour:
     m_Bits: 1024
   enemyMask:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 513
   maxBouncesPerFrame: 4
+  growPerBounce: 0.06
+  maxGrow: 1.6
+  pitchPerBounce: 0.06
+  maxPitch: 2
+  comboForMaxColor: 10
+  popScale: 1.8
+  popDuration: 0.15
+  wallHitShake: 0.05
+  enemyHitShake: 0.25
+  baseScale: {x: 0, y: 0, z: 0}
+  visualGrow: 1
   spinSpeed: 540
   haloMaterial: {fileID: 2100000, guid: d9e9457a46e64d87aedb27206f0e443d, type: 2}
   haloScale: 1.6
+  shapeCellSize: 0.1875
+  freeShapeCells: 5
+  slowPerExtraCell: 0.03
+  minShapeSpeed: 0.4
+  extraCellsPerLostBounce: 5
+  minBounces: 1
   splitMinWallAngle: 10
 --- !u!50 &-5572985757178057263
 Rigidbody2D:

@@ -12,6 +12,13 @@ public class EnemyHealth : MonoBehaviour
     private EnemyHitFlash hitFlash;
 
     public bool IsDead { get; private set; }
+
+    // true면 피해를 받지 않음 (자고 있는 보스 등). 보스 본체는 잠든 동안 이 값이 켜져 있음
+    public bool Invulnerable { get; set; }
+
+    // 죽는 순간(다른 스크립트가 꺼지기 전에) 한 번 알려줌: 보스 혈관이 끊김을 알리는 데 사용
+    public event System.Action<EnemyHealth> Died;
+
     public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f; // 0~1 (처형 조건)
 
     public int CurrentHealth => enemyCurrentHealth;
@@ -36,12 +43,16 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeDamage(int damage,Color? color = null)
     {
-        if (IsDead) return;
+        if (IsDead || Invulnerable) return;
         ShowDamageText(damage, color ?? damageTextColor);
         enemyCurrentHealth -= damage;
         Debug.Log($"{name} 체력: {enemyCurrentHealth} / {enemyMaxHealth} (피해 {damage})");
 
         if (hitFlash != null) hitFlash.Flash();
+
+        // 잠든 상태에서 맞았다면 깨움 (EnemySleep이 있을 때만)
+        EnemySleep sleep = GetComponent<EnemySleep>();
+        if (sleep != null) sleep.OnDamaged();
 
         if (enemyCurrentHealth <= 0) Die();
     }
@@ -49,11 +60,12 @@ public class EnemyHealth : MonoBehaviour
     private void Die()
     {
         IsDead = true;
+        Died?.Invoke(this);
 
         // 이동, 공격 등 다른 스크립트를 모두 끔
         foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
         {
-            if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash) continue; // 사망모션과 마지막 피격모션은 남겨둠
+            if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash || behaviour is BossDeath) continue; // 사망모션과 마지막 피격모션은 남겨둠
             behaviour.enabled = false;
         }
 
@@ -66,6 +78,15 @@ public class EnemyHealth : MonoBehaviour
         }
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
             col.enabled = false;
+
+        // 보스 사망 연출(BossDeath)이 있으면 그쪽에 맡기고, 연출이 끝난 뒤에 지움
+        BossDeath bossDeath = GetComponent<BossDeath>();
+        if (bossDeath != null)
+        {
+            bossDeath.Begin();
+            Destroy(gameObject, bossDeath.TotalDuration);
+            return;
+        }
 
         // 사망 모션이 있으면 재생하고 잠시 뒤에 지움
         EnemyAnimation anim = GetComponent<EnemyAnimation>();

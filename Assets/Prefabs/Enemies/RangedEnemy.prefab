@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 5179915966572543318}
   - component: {fileID: 6564534104163820347}
   - component: {fileID: 2109081873277752578}
-  m_Layer: 10
+  m_Layer: 0
   m_Name: RangedEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -177,6 +177,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 1.5
   stopDistance: 5
+  separationRadius: 0.9
+  separationStrength: 1.5
+  surroundRadius: 1
+  slotSpread: 180
   obstacleMask:
     serializedVersion: 2
     m_Bits: 256

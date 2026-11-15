@@ -1,0 +1,185 @@
+using System.Collections;
+using UnityEngine;
+
+// 자고 있다가 '혈관이 모두 끊기면' 깨어나는 보스 (보스 루트에 붙임)
+// - 처음에는 눈을 감고 자는 상태: 피해를 받지 않고, 방에 들어오거나 맞아도 깨어나지 않음
+// - 자식으로 달린 BossVein이 전부 끊기면 눈을 뜨는 애니메이션 후 깨어나서 패턴 시작
+// - 혈관(BossVein 자식)이 하나도 없으면 아무 것도 하지 않음 (평소처럼 방에 들어오면 깨어남)
+[RequireComponent(typeof(EnemyHealth))]
+public class BossVeinSleep : MonoBehaviour
+{
+    [Header("깨어나는 연출")]
+    [SerializeField] private Animator animator;                // 비워두면 자식에서 자동으로 찾음
+    [SerializeField] private string wakeTrigger = "Wake";      // Animator의 Trigger 이름 (눈 뜨는 애니메이션)
+    [SerializeField] private string sleepStateName = "HeartBossSleep";  // Animator에서 자는 상태의 이름
+    [SerializeField] private string wakeStateName = "HeartBossWake";    // Animator에서 눈 뜨는 상태의 이름 (Trigger로 안 넘어갈 때 직접 재생하는 데 사용)
+    [SerializeField] private float delayBeforeWake = 0.8f;     // 마지막 혈관이 끊긴 뒤, 눈 뜨기 시작하기까지 잠깐 정적(초)
+    [SerializeField] private float wakeAnimTime = 0.7f;        // 눈 뜨는 애니메이션 길이(초). 이 시간이 지나면 패턴 시작 (8프레임 ÷ Samples 12 ≈ 0.67)
+    [SerializeField] private AudioClip wakeClip;               // 깨어날 때 소리 (BossWake.wav)
+    [SerializeField, Range(0f, 4f)] private float wakeVolume = 1f;
+
+    [Header("혈관이 끊길 때 보스가 밀려나는 것 방지")]
+    [SerializeField] private float pinSeconds = 1f;            // 혈관이 끊긴 뒤 이 시간 동안 보스를 끊기기 직전 자리에 붙잡아 둠 (0이면 끔)
+
+    [Header("디버그")]
+    [SerializeField] private bool logMoves = false;             // 보스가 갑자기 옮겨지면 Console에 원인 단서를 남김
+
+    [Header("혈관이 끊길 때 보스 반응")]
+    [SerializeField] private float flinchDuration = 0.18f;     // 몸이 움찔하는 시간 (0이면 없음)
+    [SerializeField] private float flinchStrength = 0.08f;     // 움찔하는 세기(거리)
+
+    private EnemyHealth health;
+    private EnemySleep sleep;
+    private BossVein[] veins;
+    private int remaining;
+    private Transform visual;
+    private bool waking;
+    private Vector3 lastPosition;   // 바로 전 프레임의 위치 (밀려나기 전 자리를 알기 위해)
+    private float pinUntil;         // 이 시간까지 위치를 붙잡아 둠
+    private Vector3 pinPosition;
+
+    public int RemainingVeins => remaining;
+    public bool IsWaking => waking;
+
+    private void Awake()
+    {
+        health = GetComponent<EnemyHealth>();
+        // Animator가 여러 개 있을 수 있어서(루트와 Visual 등), 'Wake' Trigger가 있는 것을 고름
+        if (animator == null || !HasTrigger(animator, wakeTrigger))
+        {
+            foreach (Animator a in GetComponentsInChildren<Animator>(true))
+                if (HasTrigger(a, wakeTrigger)) { animator = a; break; }
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+        }
+
+        veins = GetComponentsInChildren<BossVein>(true);
+        if (veins.Length == 0)
+        {
+            enabled = false;   // 혈관이 없는 보스는 평소 방식대로
+            return;
+        }
+
+        // 자는 상태는 EnemySleep이 맡음. 없으면 붙임. 방/피격으로는 깨어나지 않게 잠금
+        sleep = GetComponent<EnemySleep>();
+        if (sleep == null) sleep = gameObject.AddComponent<EnemySleep>();
+        sleep.Locked = true;
+        health.Invulnerable = true;
+
+        // 움찔하며 흔들 대상: 그림이 붙은 자식(Visual). 보스 루트는 절대 흔들지 않음 (루트를 흔들면 보스가 옮겨짐)
+        if (animator != null && animator.transform != transform) visual = animator.transform;
+        else
+        {
+            SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>();
+            if (sr != null && sr.transform != transform) visual = sr.transform;
+        }
+
+        remaining = veins.Length;
+        foreach (BossVein v in veins) v.Cut += OnVeinCut;
+    }
+
+    private static bool HasTrigger(Animator a, string name)
+    {
+        if (a == null || a.runtimeAnimatorController == null || string.IsNullOrEmpty(name)) return false;
+        foreach (AnimatorControllerParameter p in a.parameters)
+            if (p.name == name && p.type == AnimatorControllerParameterType.Trigger) return true;
+        return false;
+    }
+
+    private void OnDestroy()
+    {
+        if (veins == null) return;
+        foreach (BossVein v in veins) if (v != null) v.Cut -= OnVeinCut;
+    }
+
+    // 매 프레임 자리를 기억해 두고, 혈관이 끊긴 직후에는 그 자리로 되돌림
+    // (배치할 때 옮기는 것은 막지 않음: 혈관이 끊기기 전에는 아무것도 고정하지 않음)
+    private void LateUpdate()
+    {
+        if (logMoves && Time.timeSinceLevelLoad > 1f && Vector3.Distance(transform.position, lastPosition) > 0.05f)
+        {
+            Rigidbody2D rb = GetComponent<Rigidbody2D>();
+            Debug.LogWarning($"[BossVeinSleep] 보스 위치가 갑자기 바뀜: {lastPosition} → {transform.position} " +
+                             $"(부모={(transform.parent != null ? transform.parent.name : "없음")}, " +
+                             $"rb={(rb != null ? rb.bodyType.ToString() : "없음")}, 남은 혈관={remaining}, 깨어나는 중={waking})", this);
+        }
+
+        if (Time.time < pinUntil) transform.position = pinPosition;
+        lastPosition = transform.position;
+    }
+
+    private void OnVeinCut(BossVein vein)
+    {
+        if (pinSeconds > 0f && !waking)
+        {
+            pinPosition = lastPosition;                 // 끊기기 직전 프레임의 자리
+            pinUntil = Time.time + pinSeconds;
+            transform.position = pinPosition;
+        }
+
+        remaining--;
+        if (flinchDuration > 0f && visual != null) StartCoroutine(Flinch());
+        if (remaining <= 0 && !waking) StartCoroutine(WakeRoutine());
+    }
+
+    private IEnumerator Flinch()
+    {
+        Vector3 start = visual.localPosition;   // 움찔하기 직전의 자리를 기준으로 흔들고, 끝나면 그 자리로 되돌림
+        float t = 0f;
+        while (t < flinchDuration && visual != null)
+        {
+            t += Time.deltaTime;
+            float k = 1f - t / flinchDuration;
+            visual.localPosition = start + (Vector3)(Random.insideUnitCircle * flinchStrength * k);
+            yield return null;
+        }
+        if (visual != null) visual.localPosition = start;
+    }
+
+    private IEnumerator WakeRoutine()
+    {
+        waking = true;
+        yield return new WaitForSeconds(delayBeforeWake);
+
+        if (animator == null)
+            Debug.LogWarning("[BossVeinSleep] Animator를 못 찾았어요. 눈 뜨는 연출이 나오지 않아요.", this);
+        else
+        {
+            bool hasParam = false;
+            foreach (AnimatorControllerParameter p in animator.parameters)
+                if (p.name == wakeTrigger && p.type == AnimatorControllerParameterType.Trigger) hasParam = true;
+            if (!hasParam)
+                Debug.LogWarning($"[BossVeinSleep] Animator에 '{wakeTrigger}' Trigger 파라미터가 없어요. (대소문자 확인)", this);
+
+            animator.SetTrigger(wakeTrigger);
+            Debug.Log($"[BossVeinSleep] 깨어남 시작: Wake Trigger 발사 (Animator={animator.name})");
+
+            // Trigger가 Sleep → Wake 전환을 못 일으켰으면(전환 조건 설정 문제 등) 눈 뜨는 상태를 직접 재생
+            yield return null; yield return null; yield return null;
+            AnimatorStateInfo st = animator.GetCurrentAnimatorStateInfo(0);
+            if (!animator.IsInTransition(0) && st.IsName(sleepStateName) && !string.IsNullOrEmpty(wakeStateName))
+            {
+                Debug.LogWarning("[BossVeinSleep] Wake Trigger로 상태가 안 넘어가서 눈 뜨는 상태를 직접 재생합니다. " +
+                                 "Animator의 Sleep → Wake 전환 조건(Wake)과 Has Exit Time을 확인하세요.", this);
+                animator.Play(wakeStateName, 0, 0f);
+            }
+        }
+        PlayWakeSound();
+
+        yield return new WaitForSeconds(wakeAnimTime);
+
+        health.Invulnerable = false;
+        sleep.Unlock();   // 이때부터 BossController 등이 켜져 패턴 시작, 체력바도 나타남
+    }
+
+    private void PlayWakeSound()
+    {
+        if (wakeClip == null) return;
+        float remain = wakeVolume;
+        while (remain > 0.001f)
+        {
+            float v = Mathf.Min(1f, remain);
+            remain -= v;
+            AudioSource.PlayClipAtPoint(wakeClip, transform.position, v);
+        }
+    }
+}

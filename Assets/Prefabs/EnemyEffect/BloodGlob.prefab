@@ -107,4 +107,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BloodGlob
   puddlePrefab: {fileID: 5909090277605690453, guid: 6a2b29948d32dda4eaf71cc8c3bc6c5a, type: 3}
   arcHeight: 1.5
+  launchClip: {fileID: 8300000, guid: e304e2ac005a35e4a88bec3b846cc9b2, type: 3}
+  launchVolume: 0.7
+  landClip: {fileID: 8300000, guid: 6b81eb1381598d04c863d31a1f347f48, type: 3}
+  landVolume: 0.8
+  pitchVariation: 0.08
   markerColor: {r: 1, g: 0.1, b: 0.1, a: 0.35}

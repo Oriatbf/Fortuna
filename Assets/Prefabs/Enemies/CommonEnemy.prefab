@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4128776663423929029}
   - component: {fileID: 409246687472696811}
-  m_Layer: 10
+  m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -109,7 +109,7 @@ GameObject:
   - component: {fileID: 1643815566576542949}
   - component: {fileID: 8190700509956482317}
   - component: {fileID: 4577355819745634010}
-  m_Layer: 10
+  m_Layer: 0
   m_Name: CommonEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -173,6 +173,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 2.5
   stopDistance: 0.1
+  separationRadius: 0.9
+  separationStrength: 1.5
+  surroundRadius: 1
+  slotSpread: 180
   obstacleMask:
     serializedVersion: 2
     m_Bits: 256
