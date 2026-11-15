@@ -1,11 +1,13 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class ShopController : MonoBehaviour
 {
     [Header("상점 가격 설정")]
-    public int potionPrice = 30;     // 여기서 포션 가격 설정
-    public int fragmentPrice = 100;  // 여기서 조각 가격 설정
+    public int potionPrice = 30;
+    public int fragmentPrice = 100;
 
     [Header("포션 설정")]
     public GameObject potionPrefab;
@@ -21,7 +23,7 @@ public class ShopController : MonoBehaviour
 
     private IEnumerator SpawnShopItemsRoutine()
     {
-        // 1. 포션 소환 및 진열대(가격표) 부착
+        // 1. 포션 소환 및 진열대 부착
         if (potionPrefab != null && potionSpawnPoint != null)
         {
             GameObject potion = Instantiate(potionPrefab, potionSpawnPoint.position, Quaternion.identity, transform);
@@ -36,38 +38,25 @@ public class ShopController : MonoBehaviour
             {
                 if (spawnPoint != null)
                 {
+                    // 소환하기 '전'에 씬에 이미 있던 조각들을 미리 기록해 둠
+                    var existingFragments = new HashSet<FieldFragment>(FindObjectsByType<FieldFragment>(FindObjectsSortMode.None));
+
                     // 조각 생성
                     FragmentSpawnManager.Inst.SpawnRandomFragment(spawnPoint.position);
 
-                    // 딱 1프레임 대기 (게임 세상에 태어날 시간 벌기)
                     yield return null; 
 
-                    // ★ 물리 센서 대신 무조건 찾아내는 100% 확실한 방법
-                    FieldFragment[] allFragments = FindObjectsOfType<FieldFragment>();
-                    FieldFragment targetFragment = null;
-                    float closestDist = Mathf.Infinity;
+                    // 소환한 '후'의 모든 조각을 뒤져서, 기존 명단에 없던 "방금 태어난 조각"만 낚아챔
+                    FieldFragment[] currentFragments = FindObjectsByType<FieldFragment>(FindObjectsSortMode.None);
+                    FieldFragment newlySpawned = currentFragments.FirstOrDefault(f => !existingFragments.Contains(f));
 
-                    foreach (var frag in allFragments)
+                    if (newlySpawned != null)
                     {
-                        Collider2D col = frag.GetComponent<Collider2D>();
-                        // 아직 가격표가 안 붙은(충돌체가 켜져 있는) 조각들 중에서
-                        if (col != null && col.enabled)
-                        {
-                            // 내 진열대(spawnPoint)와 가장 가까운 조각을 찾음
-                            float dist = Vector2.Distance(frag.transform.position, spawnPoint.position);
-                            if (dist < 1.0f && dist < closestDist)
-                            {
-                                closestDist = dist;
-                                targetFragment = frag;
-                            }
-                        }
-                    }
+                        // 조각이 진열대와 살짝 다른 좌표에 스폰되었더라도, 진열대 정중앙 위치로 강제 정렬!
+                        newlySpawned.transform.position = spawnPoint.position;
 
-                    // 찾은 조각에 가격표 부착
-                    if (targetFragment != null)
-                    {
                         ShopItemStand stand = spawnPoint.gameObject.AddComponent<ShopItemStand>();
-                        stand.Setup(targetFragment.GetComponent<Collider2D>(), fragmentPrice);
+                        stand.Setup(newlySpawned.GetComponent<Collider2D>(), fragmentPrice);
                     }
                 }
             }
