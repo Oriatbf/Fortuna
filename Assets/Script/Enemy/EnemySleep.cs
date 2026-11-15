@@ -12,7 +12,7 @@ public class EnemySleep : MonoBehaviour
 
     // 잠든 동안에도 켜 둘 스크립트
     private static bool IsAlwaysOn(MonoBehaviour b) =>
-        b is EnemySleep || b is EnemyHealth || b is EnemyHitFlash || b is EnemyWalkBob;
+        b is EnemySleep || b is EnemyHealth || b is EnemyHitFlash || b is EnemyWalkBob || b is BossVeinSleep;
 
     // 씬에 있는 모든 잠든 적 목록 (방 단위로 한꺼번에 깨우기 위해)
     private static readonly List<EnemySleep> all = new List<EnemySleep>();
@@ -22,6 +22,9 @@ public class EnemySleep : MonoBehaviour
     private RigidbodyConstraints2D savedConstraints;
 
     public bool IsAsleep { get; private set; }
+
+    // true면 방에 들어오거나 맞아도 깨어나지 않음. Unlock()으로만 깨울 수 있음 (보스: 혈관이 모두 끊겨야 깨어남)
+    public bool Locked { get; set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() { all.Clear(); }
@@ -63,7 +66,7 @@ public class EnemySleep : MonoBehaviour
 
     public void Wake()
     {
-        if (!IsAsleep) return;
+        if (!IsAsleep || Locked) return;
         IsAsleep = false;
 
         if (rb != null) rb.constraints = savedConstraints;
@@ -71,6 +74,13 @@ public class EnemySleep : MonoBehaviour
         foreach (MonoBehaviour b in sleptBehaviours)
             if (b != null) b.enabled = true;
         sleptBehaviours.Clear();
+    }
+
+    // 잠금을 풀고 깨움
+    public void Unlock()
+    {
+        Locked = false;
+        Wake();
     }
 
     // EnemyHealth가 맞았을 때 부름

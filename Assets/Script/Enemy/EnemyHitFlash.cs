@@ -8,7 +8,7 @@ public class EnemyHitFlash : MonoBehaviour
 {
     [SerializeField] private float duration = 0.12f;   // 반짝이는 전체 시간(초). 앞쪽 절반은 완전 흰색, 뒤쪽 절반은 서서히 사라짐
 
-    // 원본 그림 -> 흰색 실루엣 그림 (한 번 만들면 재사용)
+    // 원본 그림 -> 흰색 실루엣 그림
     private static readonly Dictionary<Texture2D, Texture2D> whiteTextures = new Dictionary<Texture2D, Texture2D>();
     private static readonly Dictionary<Sprite, Sprite> whiteSprites = new Dictionary<Sprite, Sprite>();
 
@@ -25,7 +25,38 @@ public class EnemyHitFlash : MonoBehaviour
 
     private void Awake()
     {
-        source = GetComponentInChildren<SpriteRenderer>();
+        Setup();
+    }
+
+    // 루트에 빈 SpriteRenderer가 있거나 혈관 같은 자식 그림이 있어도, 몸 그림을 찾아감
+    private SpriteRenderer FindSource() => FindBodySprite(gameObject);
+
+    // 오브젝트의 '몸 그림'을 찾음 (보스 스크립트들도 같이 씀): 혈관 같은 별도 EnemyHealth 자식 제외, Animator가 붙은 그림 우선
+    public static SpriteRenderer FindBodySprite(GameObject root)
+    {
+        EnemyHealth me = root.GetComponent<EnemyHealth>();
+        SpriteRenderer best = null;
+        float bestScore = -1f;
+
+        foreach (SpriteRenderer sr in root.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (sr.gameObject.name == "HitFlash") continue;                                  // 내가 만든 겹침 그림은 제외
+            if (me != null && sr.GetComponentInParent<EnemyHealth>() != me) continue;        // 다른 EnemyHealth를 가진 자식 그림은 제외
+
+            float score = 0f;
+            if (sr.sprite != null) score += 10f + sr.sprite.bounds.size.x * sr.sprite.bounds.size.y * 0.01f;   // 그림이 있고 클수록 몸일 가능성이 큼
+            if (sr.GetComponent<Animator>() != null) score += 100f;                          // 애니메이션을 맡은 그림이 가장 유력
+            if (sr.enabled) score += 1f;
+
+            if (score > bestScore) { best = sr; bestScore = score; }
+        }
+        return best;
+    }
+
+    private void Setup()
+    {
+        if (overlay != null) return;
+        source = FindSource();
         if (source == null) return;
 
         // 원래 그림의 자식으로 만들어서 위치, 크기, 회전을 그대로 따라가게 함
@@ -42,6 +73,7 @@ public class EnemyHitFlash : MonoBehaviour
     // 맞았을 때 EnemyHealth가 호출
     public void Flash()
     {
+        if (overlay == null) Setup();   // Awake 때 그림을 못 찾았으면 지금 다시 찾음
         if (source == null || overlay == null || !isActiveAndEnabled) return;
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(FlashRoutine());
@@ -92,6 +124,7 @@ public class EnemyHitFlash : MonoBehaviour
     }
 
     // 원본 텍스처에서 투명도는 그대로 두고 색만 전부 흰색으로 바꾼 텍스처를 만듦
+    // (RenderTexture를 거쳐 읽기 때문에 텍스처의 Read/Write 설정을 켜지 않아도 됨)
     private static Texture2D GetWhiteTexture(Texture2D src)
     {
         if (whiteTextures.TryGetValue(src, out Texture2D cached) && cached != null) return cached;

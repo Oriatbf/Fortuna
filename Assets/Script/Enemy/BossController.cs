@@ -36,8 +36,8 @@ public class BossController : MonoBehaviour
     [SerializeField] private Color spiralColor = new Color(0.3f, 0.9f, 1f); // 예고 색: 하늘
     [SerializeField] private AudioClip spiralShotClip;         // 소용돌이 발사 소리 (짧은 '피융')
     [SerializeField, Range(0f, 4f)] private float spiralShotVolume = 0.4f;
-    [SerializeField] private float spiralSoundsPerSecond = 5f; // 1초에 소리가 나는 횟수
-    [SerializeField, Range(0f, 0.3f)] private float spiralPitchJitter = 0.07f;  // 발사마다 음 높이가 랜덤하게 흔들리는 정도
+    [SerializeField] private float spiralSoundsPerSecond = 5f; // 1초에 소리가 나는 횟수 (팔이 몇 개든 같음)
+    [SerializeField, Range(0f, 0.3f)] private float spiralPitchJitter = 0.07f;  // 발사마다 음 높이가 랜덤하게 흔들리는 정도 (기계 같지 않게)
     [SerializeField] private float spiralPitchStart = 0.95f;    // 소용돌이가 시작할 때 음 높이
     [SerializeField] private float spiralPitchEnd = 1.15f;      // 끝날 때 음 높이 (점점 올라가며 휘몰아침)
 
@@ -47,7 +47,9 @@ public class BossController : MonoBehaviour
     [SerializeField] private int summonCountPhase1 = 3;        // 1페이즈에서 한 번에 소환하는 수
     [SerializeField] private int summonCountPhase2 = 6;        // 2페이즈에서 한 번에 소환하는 수
     [SerializeField] private int maxMinions = 10;               // 동시에 살아 있을 수 있는 최대 수
-    [SerializeField] private float summonRadius = 2.5f;        // 보스 중심에서 이만큼 떨어진 곳에 나타남
+    [SerializeField] private float summonRadius = 2.5f;        // 보스 중심에서 이만큼 떨어진 곳에 나타남 (보스 몸 안이면 자동으로 몸 밖으로 밀어냄)
+    [SerializeField] private float summonBodyMargin = 0.8f;    // 보스 몸 밖으로 나올 때 몸에서 이만큼 더 떨어뜨림
+    [SerializeField] private bool minionsIgnoreBossBody = false;// 켜면 소환수가 보스 몸을 통과함. 끄면(기본) 소환수의 길찾기가 보스 몸을 돌아서 감 (소환수 EnemyChase의 Obstacle Mask에 Boss 레이어 필요)
     [SerializeField] private LayerMask obstacleMask;           // 벽 레이어 (벽 안에 소환되지 않게)
     [SerializeField] private Color summonColor = new Color(0.8f, 0.4f, 1f); // 예고 색: 보라
     [SerializeField] private AudioClip summonChargeClip;       // 기운을 모으는 소리 (예고 시간에 맞춰 늘이거나 줄여 재생)
@@ -103,7 +105,7 @@ public class BossController : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<EnemyHealth>();
-        sprite = GetComponentInChildren<SpriteRenderer>();
+        sprite = EnemyHitFlash.FindBodySprite(gameObject);   // 루트/혈관 그림이 아니라 몸(Visual) 그림을 고름
         if (sprite != null)
         {
             baseColor = sprite.color;
@@ -407,13 +409,42 @@ public class BossController : MonoBehaviour
         {
             // 보스 주위를 빙 둘러 소환 위치를 정하고, 벽 안이면 건너뜀
             float a = (startAngle + 360f / count * i) * Mathf.Deg2Rad;
-            Vector2 pos = (Vector2)transform.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * summonRadius;
+            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            Vector2 pos = FindSpawnOutsideBody(dir);
             if (Physics2D.OverlapCircle(pos, 0.4f, obstacleMask) != null) continue;
 
             GameObject m = Instantiate(minionPrefab, pos, Quaternion.identity);
             EnemyHealth mh = m.GetComponent<EnemyHealth>();
             if (mh != null) minions.Add(mh);
+            if (minionsIgnoreBossBody) IgnoreBossBody(m);
         }
+    }
+
+    // summonRadius 위치가 보스 몸 안이면, 몸 밖으로 나올 때까지 바깥쪽으로 밀어냄 (보스가 크면 몸 안에 소환돼서 막히는 문제 방지)
+    private Vector2 FindSpawnOutsideBody(Vector2 dir)
+    {
+        Collider2D[] body = GetComponents<Collider2D>();   // 보스 루트의 콜라이더만 (자식인 혈관 등은 제외)
+        Vector2 center = transform.position;
+        float dist = summonRadius;
+        for (int step = 0; step < 40; step++)
+        {
+            Vector2 p = center + dir * dist;
+            bool inside = false;
+            foreach (Collider2D c in body)
+                if (c != null && c.enabled && c.OverlapPoint(p)) { inside = true; break; }
+            if (!inside) break;
+            dist += 0.25f;
+        }
+        return center + dir * (dist + summonBodyMargin);
+    }
+
+    // 소환수가 보스 몸(루트 콜라이더)과는 부딪히지 않게 함
+    private void IgnoreBossBody(GameObject minion)
+    {
+        Collider2D[] body = GetComponents<Collider2D>();
+        foreach (Collider2D mc in minion.GetComponentsInChildren<Collider2D>())
+            foreach (Collider2D bc in body)
+                if (mc != null && bc != null) Physics2D.IgnoreCollision(mc, bc, true);
     }
 
     // ---------- 패턴 4: 피 장판 ----------

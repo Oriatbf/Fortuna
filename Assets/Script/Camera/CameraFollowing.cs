@@ -25,12 +25,41 @@ public class CameraFollowing : MonoBehaviour
     [SerializeField] private float shakeDecay = 2.5f;
     [SerializeField] private float shakeFrequency = 25f;
 
+    [Header("연출 포커스 (보스 사망 등)")]
+    [Tooltip("특정 지점을 비출 때 / 다시 플레이어로 돌아올 때 카메라가 움직이는 부드러움. 클수록 천천히 이동")]
+    [SerializeField] private float focusSmoothTime = 0.5f;
+    [Tooltip("연출이 끝나고 플레이어에게 돌아오는 동안 이 시간은 천천히 이동하는 속도를 유지")]
+    [SerializeField] private float returnTime = 0.8f;
+
     private Vector3 velocity;   // SmoothDamp가 내부적으로 쓰는 값
     private Vector2 focus;      // 데드존 기준점 (플레이어가 데드존을 벗어나면 끌려감)
     private Vector3 smoothPos;  // 흔들림 빼고 따라가는 위치 (흔들린 위치로 SmoothDamp하면 따라가기가 같이 흔들림)
     private float trauma;       // 0~1. 제곱해서 써서 약한 건 살짝, 센 건 확 흔들림
 
     private static CameraFollowing inst;
+
+
+    private bool focusActive;      // 특정 지점을 비추는 중인지
+    private Vector2 focusPoint;    // 비출 지점
+    private float returnUntil;     // 이 시간까지는 천천히 플레이어에게 돌아옴 (unscaled time)
+
+    // 카메라가 worldPos를 비추게 함 (보스 사망 연출 등). 끝나면 ReleaseFocus()로 플레이어에게 돌려보냄. 시간이 멈춰 있어도 움직임
+    public static void FocusOn(Vector2 worldPos)
+    {
+        if (inst == null) return;
+        inst.focusActive = true;
+        inst.focusPoint = worldPos;
+    }
+
+    // FocusOn으로 비추던 것을 끝내고, 카메라를 다시 플레이어에게 부드럽게 돌려보냄
+    public static void ReleaseFocus()
+    {
+        if (inst == null || !inst.focusActive) return;
+        inst.focusActive = false;
+        inst.returnUntil = Time.unscaledTime + inst.returnTime;
+        if (inst.target != null) inst.focus = inst.target.position;   // 데드존 기준점도 플레이어 쪽으로 맞춤
+    }
+
 
     /// <summary>카메라 흔들기. amount 0~1 (벽 0.05, 적 0.25, 피격 0.5 정도). 여러 번 맞으면 더해짐</summary>
     public static void Shake(float amount)
@@ -59,8 +88,17 @@ public class CameraFollowing : MonoBehaviour
     {
         if (target == null) return;   // 플레이어가 없거나 사라졌으면 제자리에 멈춤
 
-        UpdateFocus(target.position);
-        Vector2 goal2D = focus + offset + LookAhead();
+        Vector2 goal2D;
+
+        if (focusActive)
+        {
+            goal2D = focusPoint;   // 연출 중: 데드존/마우스 미리보기 없이 그 지점만 비춤
+        }
+        else
+        {
+            UpdateFocus(target.position);
+            goal2D = focus + offset + LookAhead();
+        }
 
         // 카메라의 z값(깊이)은 그대로 두고 x, y만 목표 위치로 이동
         Vector3 goal = new Vector3(goal2D.x, goal2D.y, smoothPos.z);

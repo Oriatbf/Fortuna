@@ -2,6 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 // 보스 사망 연출
+// 사용: 보스 루트 오브젝트(EnemyHealth가 붙은 것)에 붙인다. EnemyHealth가 사망할 때 알아서 불러 준다.
+[DisallowMultipleComponent]
 public class BossDeath : MonoBehaviour
 {
     [Header("시간 정지")]
@@ -41,8 +43,11 @@ public class BossDeath : MonoBehaviour
     [SerializeField] private float corpseHold = 2f;              // 쭈그러든 뒤 그대로 남아 있는 시간(초)
     [SerializeField] private float fadeDuration = 1f;            // 서서히 사라지는 시간(초)
 
+    [Header("카메라")]
+    [SerializeField] private bool focusCamera = true;            // 사망 연출 동안 카메라가 보스를 비추고, 끝나면 플레이어에게 돌아감 (CameraFollowing 필요)
+
     [Header("소리")]
-    [SerializeField, Range(0f, 4f)] private float soundVolume = 1f;
+    [SerializeField, Range(0f, 4f)] private float soundVolume = 1f;   // 1보다 크게 하면 같은 소리를 겹쳐 재생해서 더 크게 들리게 함 (Unity의 볼륨은 1이 최대라서)
 
     // 이 시간이 지나면 오브젝트를 지움 (EnemyHealth가 사용). 시간이 멈춘 구간은 포함하되, 더 길게 잡아 안전하게 둠
     public float TotalDuration =>
@@ -61,7 +66,7 @@ public class BossDeath : MonoBehaviour
         if (started) return;
         started = true;
 
-        sprite = GetComponentInChildren<SpriteRenderer>();
+        sprite = EnemyHitFlash.FindBodySprite(gameObject);
         if (sprite != null) visual = sprite.transform;
         hitFlash = GetComponent<EnemyHitFlash>();
 
@@ -93,9 +98,25 @@ public class BossDeath : MonoBehaviour
             if (e != null && e != self) Destroy(e.gameObject);
     }
 
+    private bool cameraHeld;
+
+    private void ReleaseCamera()
+    {
+        if (!cameraHeld) return;
+        cameraHeld = false;
+        CameraFollowing.ReleaseFocus();
+    }
+
     private IEnumerator Sequence()
     {
         if (sprite == null) { yield return new WaitForSecondsRealtime(TotalDuration); yield break; }
+
+        // ---- 카메라가 보스를 비춤 (몸 그림의 한가운데) ----
+        if (focusCamera)
+        {
+            CameraFollowing.FocusOn(sprite.bounds.center);
+            cameraHeld = true;
+        }
 
         // ---- 0. 시간 정지 ----
         if (freezeTime) { Time.timeScale = 0f; timeFrozenByMe = true; }
@@ -141,6 +162,9 @@ public class BossDeath : MonoBehaviour
             sprite.color = c;
             yield return null;
         }
+
+        // ---- 6. 연출 끝: 카메라가 플레이어에게 돌아감 ----
+        ReleaseCamera();
     }
 
     // 파티클 한 번: 파티클과 효과음을 시작하고, 정해진 시간 동안 보스를 반짝이게 함 (실제 시간 기준)
@@ -198,7 +222,7 @@ public class BossDeath : MonoBehaviour
 
     // 연출 도중 오브젝트가 사라지거나 장면이 바뀌어도 시간이 멈춘 채로 남지 않게 함
     private void OnDisable() { ResumeTime(); }
-    private void OnDestroy() { ResumeTime(); }
+    private void OnDestroy() { ResumeTime(); ReleaseCamera(); }
 
     // Animator에 Die 트리거가 없을 때 대신 코드로 쭈그러뜨림 (몸을 납작하게 + 자주색)
     private IEnumerator DeflateByCode()
