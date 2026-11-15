@@ -872,6 +872,22 @@ PrefabInstance:
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 2014097023}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: bossPrefabs.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'bossPrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8134416583086006255, guid: a3cfef8b3cadc4a4aaa92973f8f82a9d, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: eventRoomPrefabs.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'eventRoomPrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 7000390168260686314, guid: 99b35f9578fd2cb449387ea5574bef04, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

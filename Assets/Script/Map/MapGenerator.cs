@@ -55,8 +55,8 @@ public class MapGenerator : MonoBehaviour
 
     [Header("Spawn Settings")]
     public GameObject playerPrefab;
-
     public GameObject[] obstaclePrefabs;
+    public GameObject[] bossPrefabs; // 엔드 룸에 소환될 보스 프리팹 배열
     
     [Header("스테이지별 난이도 설정")]
     public StageSetting[] stageSettings;
@@ -82,8 +82,6 @@ public class MapGenerator : MonoBehaviour
 
     public void GenerateStage()
     {
-
-
         ClearLeftoverItems();
 
         // 1. 기존 맵 및 스폰 오브젝트 삭제
@@ -122,31 +120,31 @@ public class MapGenerator : MonoBehaviour
     }
 
     private void ClearLeftoverItems()
-{
-    // 1. 씬에 굴러다니는 아이템 조각(FieldFragment) 삭제
-    FieldFragment[] fragments = FindObjectsOfType<FieldFragment>();
-    foreach (var frag in fragments)
     {
-        if (frag != null) Destroy(frag.gameObject);
-    }
-
-    // 2. 안 까고 남겨둔 포션(HealthPotion) 삭제
-    HealthPotion[] potions = FindObjectsOfType<HealthPotion>();
-    foreach (var potion in potions)
-    {
-        if (potion != null) Destroy(potion.gameObject);
-    }
-
-    // 3. 남겨진 보물상자(Chest) 풀링 반납 (수정됨)
-    Chest[] chests = FindObjectsOfType<Chest>();
-    foreach (var chest in chests)
-    {
-        if (chest != null)
+        // 1. 씬에 굴러다니는 아이템 조각(FieldFragment) 삭제
+        FieldFragment[] fragments = FindObjectsOfType<FieldFragment>();
+        foreach (var frag in fragments)
         {
-            PoolManager.Inst.ReturnToPool("Chest", chest.transform);
+            if (frag != null) Destroy(frag.gameObject);
+        }
+
+        // 2. 안 까고 남겨둔 포션(HealthPotion) 삭제
+        HealthPotion[] potions = FindObjectsOfType<HealthPotion>();
+        foreach (var potion in potions)
+        {
+            if (potion != null) Destroy(potion.gameObject);
+        }
+
+        // 3. 남겨진 보물상자(Chest) 풀링 반납
+        Chest[] chests = FindObjectsOfType<Chest>();
+        foreach (var chest in chests)
+        {
+            if (chest != null)
+            {
+                PoolManager.Inst.ReturnToPool("Chest", chest.transform);
+            }
         }
     }
-}
 
     private void ForceEnterStartRoom()
     {
@@ -209,14 +207,11 @@ public class MapGenerator : MonoBehaviour
         List<Vector2Int> safeAvailableRooms = availableRooms.Where(pos => 
             Mathf.Abs(pos.x - startPos.x) + Mathf.Abs(pos.y - startPos.y) > 1).ToList();
 
-        // =========================================================
-        // ★ 핵심: "이미 배치된 다른 특수방과 최소 2칸 이상 떨어져 있는가?" 검사하는 함수
-        // =========================================================
+        // 이미 배치된 다른 특수방과 최소 2칸 이상 떨어져 있는지 검사
         bool IsFarFromOtherSpecials(Vector2Int pos)
         {
             foreach (var specialPos in assignedSpecialRooms)
             {
-                // 맨해튼 거리(가로 + 세로 칸수)가 2 미만이면 너무 붙어있는 것임
                 if (Mathf.Abs(pos.x - specialPos.x) + Mathf.Abs(pos.y - specialPos.y) < 2)
                 {
                     return false; 
@@ -225,12 +220,11 @@ public class MapGenerator : MonoBehaviour
             return true;
         }
 
-        // 3. 특수방(상점/이벤트) 위치를 똑똑하게 뽑는 내부 함수
+        // 3. 특수방(상점/이벤트) 위치를 뽑는 내부 함수
         Vector2Int GetRandomSpecialRoomPos()
         {
             Vector2Int selectedPos;
 
-            // 1순위: 시작방과도 멀고, 다른 특수방들과도 안 붙어 있는 '안전 + 거리 유지' 막다른 길
             var perfectDeadEnds = safeDeadEnds.Where(IsFarFromOtherSpecials).ToList();
             if (perfectDeadEnds.Count > 0)
             {
@@ -240,7 +234,6 @@ public class MapGenerator : MonoBehaviour
                 safeAvailableRooms.Remove(selectedPos);
                 availableRooms.Remove(selectedPos);
             }
-            // 2순위: 막다른 길은 아니지만 특수방끼리 안 붙는 일반 방
             else
             {
                 var perfectAvailable = safeAvailableRooms.Where(IsFarFromOtherSpecials).ToList();
@@ -250,7 +243,6 @@ public class MapGenerator : MonoBehaviour
                 }
                 else
                 {
-                    // 3순위 (최후의 보루): 방 개수가 너무 적어 자리가 없다면 조건 완화해서 남은 곳 중 선택
                     selectedPos = availableRooms.Count > 0 ? availableRooms[0] : endRoomPos;
                 }
 
@@ -260,7 +252,7 @@ public class MapGenerator : MonoBehaviour
                 availableRooms.Remove(selectedPos);
             }
 
-            assignedSpecialRooms.Add(selectedPos); // 이번에 뽑힌 방도 특수방 리스트에 등록
+            assignedSpecialRooms.Add(selectedPos);
             return selectedPos;
         }
 
@@ -355,7 +347,6 @@ public class MapGenerator : MonoBehaviour
             RoomController roomController = spawnedRoom.GetComponent<RoomController>();
             Transform spawnPointsParent = spawnedRoom.transform.Find("EnemySpawnPoints");
 
-            // ★ 현재 스테이지 번호에 맞는 난이도 설정 가져오기 (배열은 0부터 시작하므로 -1)
             int stageIndex = Mathf.Min(currentStage - 1, stageSettings.Length - 1);
             StageSetting currentSetting = stageSettings[stageIndex];
 
@@ -367,7 +358,6 @@ public class MapGenerator : MonoBehaviour
                     availablePoints.Add(point);
                 }
 
-                // ★ 현재 스테이지의 설정된 스폰 수 적용
                 int spawnCount = Random.Range(currentSetting.minEnemiesPerRoom, currentSetting.maxEnemiesPerRoom + 1);
                 spawnCount = Mathf.Min(spawnCount, availablePoints.Count);
 
@@ -377,7 +367,6 @@ public class MapGenerator : MonoBehaviour
                     Transform selectedPoint = availablePoints[randomIndex];
                     availablePoints.RemoveAt(randomIndex); 
 
-                    // ★ 현재 스테이지의 몬스터 배열에서 스폰
                     GameObject randomEnemy = currentSetting.enemyPrefabs[Random.Range(0, currentSetting.enemyPrefabs.Length)];
                     GameObject enemyInstance = Instantiate(randomEnemy, selectedPoint.position, Quaternion.identity, mapParent);
                     
@@ -390,26 +379,42 @@ public class MapGenerator : MonoBehaviour
             }
         }
 
+        // 3. 장애물 스폰 (전투방 전용)
         if (type == RoomType.Combat && obstaclePrefabs != null && obstaclePrefabs.Length > 0)
         {
-            // 방 안에서 "ObstacleSpawnSets"라는 부모 찾기
             Transform obstacleSetsParent = spawnedRoom.transform.Find("ObstacleSpawnSets");
 
             if (obstacleSetsParent != null && obstacleSetsParent.childCount > 0)
             {
-                // 1) 여러 세트(자식 오브젝트들) 중 하나를 랜덤으로 뽑기
                 int randomSetIndex = Random.Range(0, obstacleSetsParent.childCount);
                 Transform selectedSet = obstacleSetsParent.GetChild(randomSetIndex);
 
-                // 2) 뽑힌 세트 안에 있는 모든 좌표(Point)들에 장애물 생성
                 foreach (Transform point in selectedSet)
                 {
-                    // 등록된 장애물(벽, 상자 등) 중 하나를 랜덤으로 골라서 생성
                     GameObject randomObs = obstaclePrefabs[Random.Range(0, obstaclePrefabs.Length)];
-                    
-                    // 생성한 장애물을 방(spawnedRoom)의 자식으로 묶어주어 깔끔하게 정리
                     Instantiate(randomObs, point.position, Quaternion.identity, spawnedRoom.transform);
                 }
+            }
+        }
+
+        // 4. 보스 스폰 (End 룸 전용)
+        if (type == RoomType.End && bossPrefabs != null && bossPrefabs.Length > 0)
+        {
+            RoomController roomController = spawnedRoom.GetComponent<RoomController>();
+            
+            Vector3 bossSpawnPos = roomCenterPos;
+            Transform bossPoint = spawnedRoom.transform.Find("BossSpawnPoint");
+            if (bossPoint != null)
+            {
+                bossSpawnPos = bossPoint.position;
+            }
+
+            GameObject randomBoss = bossPrefabs[Random.Range(0, bossPrefabs.Length)];
+            GameObject bossInstance = Instantiate(randomBoss, bossSpawnPos, Quaternion.identity, mapParent);
+
+            if (roomController != null)
+            {
+                roomController.AddEnemy(bossInstance);
             }
         }
     }
