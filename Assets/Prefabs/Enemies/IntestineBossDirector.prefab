@@ -1,0 +1,307 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &957660539750840778
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5500751475924953310}
+  m_Layer: 0
+  m_Name: Tail
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5500751475924953310
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957660539750840778}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4090083421947965747}
+  m_Father: {fileID: 6781650227240426522}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3584802351610637272
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 741509827154103120}
+  m_Layer: 0
+  m_Name: Boss
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &741509827154103120
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3584802351610637272}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 22551512247538366}
+  m_Father: {fileID: 6781650227240426522}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4554764875466971097
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6781650227240426522}
+  - component: {fileID: 6957002881566339797}
+  - component: {fileID: 7322774761047901309}
+  - component: {fileID: 8292131163938415153}
+  m_Layer: 0
+  m_Name: IntestineBossDirector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6781650227240426522
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4554764875466971097}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 27.40691, y: -19.33303, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 741509827154103120}
+  - {fileID: 5500751475924953310}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6957002881566339797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4554764875466971097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eedf90fd357920e4e8ede8e47d4115c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusHolder
+  uiOffset: 0.8
+  iconSize: 0.35
+  timerColor: {r: 0, g: 0, b: 0, a: 0.6}
+--- !u!114 &7322774761047901309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4554764875466971097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7bc59bd426a1184e987779a9027db00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  enemyMaxHealth: 1
+  destroyDelay: 2
+  Status: {fileID: 0}
+--- !u!114 &8292131163938415153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4554764875466971097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c829804eec31d334395c67641ec4d77c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntestineBossDirector
+  holePrefab: {fileID: 2754361097092360249, guid: 26148194df693d148b70c6223a93c953, type: 3}
+  roomInnerSize: {x: 34, y: 16.4}
+  holeY:
+  - -4
+  - 0
+  - 4
+  holes: []
+  boss: {fileID: 22551512247538366}
+  tail: {fileID: 27332601360402470}
+  maskSprite: {fileID: 21300000, guid: c76c13bb496c5614cb936c080ba83ac8, type: 3}
+  startDelay: 1.5
+  emergeTime: 0.9
+  holdBeforeAttack: 0.3
+  attacksPerAppearance: 1
+  attackGap: 0.8
+  holdAfterAttack: 1.2
+  retractTime: 0.8
+  hiddenTime: 1.6
+  extendedOffset: 3.1
+  retractedOffset: -3
+  bossYOffset: -0.44
+  tailYOffset: 0.19
+  bossSideOffset: -0.3
+  tailSideOffset: -0.3
+  deathDuration: 2.2
+  emergeClip: {fileID: 0}
+  retractClip: {fileID: 0}
+  sfxVolume: 0.8
+--- !u!1001 &4564660488971377458
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 741509827154103120}
+    m_Modifications:
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 11.83049
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.8870792
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5899567772306388013, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_Name
+      value: IntestineBoss
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+--- !u!4 &22551512247538366 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+  m_PrefabInstance: {fileID: 4564660488971377458}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8944370147042539431
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5500751475924953310}
+    m_Modifications:
+    - target: {fileID: 3513822321441684741, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_Name
+      value: IntestineTail
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 11.83049
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.8870792
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+--- !u!114 &27332601360402470 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8953670189359824769, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+  m_PrefabInstance: {fileID: 8944370147042539431}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6085df55f1bf93e4ea70e98fd3bc5454, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntestineTail
+--- !u!4 &4090083421947965747 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+  m_PrefabInstance: {fileID: 8944370147042539431}
+  m_PrefabAsset: {fileID: 0}

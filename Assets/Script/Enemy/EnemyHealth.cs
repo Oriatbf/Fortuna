@@ -73,6 +73,9 @@ public class EnemyHealth : MonoBehaviour
         if (root.enemyCurrentHealth <= 0) root.Die();
     }
 
+    // 외부(보스 관리 스크립트 등)에서 즉시 죽일 때 사용
+    public void Kill() { Die(); }
+
     private void Die()
     {
         if (dead) return;
@@ -87,7 +90,7 @@ public class EnemyHealth : MonoBehaviour
         foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
         {
             if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash || 
-                behaviour is BossDeath || behaviour is SlimeBossController) continue; // 사망모션과 마지막 피격모션은 남겨둠
+                behaviour is BossDeath || behaviour is SlimeBossController || behaviour is IntestineBossDirector) continue; // 사망모션과 마지막 피격모션은 남겨둠
             behaviour.enabled = false;
         }
 
@@ -116,6 +119,15 @@ public class EnemyHealth : MonoBehaviour
         {
             slime.BeginDeath();
             Destroy(gameObject, slime.DeathDuration);
+            return;
+        }
+
+        // 창자 보스는 스스로 퇴장 연출(구멍으로 들어감)을 하고 지움
+        IntestineBossDirector gut = GetComponent<IntestineBossDirector>();
+        if (gut != null)
+        {
+            gut.BeginDeath();
+            Destroy(gameObject, gut.DeathDuration);
             return;
         }
 

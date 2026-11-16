@@ -56,7 +56,24 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private AudioClip endClip;
     [SerializeField, Range(0f, 2f)] private float endVolume = 0.7f;
 
+    [Header("벽 구멍에서 나올 때")]
+    [SerializeField] private float maxAimAngle = 80f;        // 방향을 고정한 경우, 정면에서 이 각도 안으로만 겨냥 (벽 쪽으로 쏘지 않게)
+
     public bool IsAttacking => attacking;
+    public bool AutoAttack { get => autoAttack; set => autoAttack = value; }
+
+    private bool facingLocked;
+    private bool lockedFacingRight;
+
+    // 구멍에서 나올 때는 항상 벽 반대쪽을 보도록 방향을 고정함 (플레이어 쪽으로 몸을 돌리지 않음)
+    public void LockFacing(bool facingRight)
+    {
+        facingLocked = true;
+        lockedFacingRight = facingRight;
+        if (sr != null) sr.flipX = artFacesLeft ? facingRight : !facingRight;
+    }
+
+    public void UnlockFacing() { facingLocked = false; }
 
     private SpriteRenderer sr;
     private Transform player;
@@ -146,8 +163,11 @@ public class IntestineBeamAttack : MonoBehaviour
         EnsureBeamObjects();
 
         // 플레이어가 있는 쪽으로 몸을 돌림 (그림이 왼쪽을 본다면, 오른쪽에 있을 때 뒤집음)
-        bool playerOnRight = player != null && player.position.x > transform.position.x;
-        sr.flipX = artFacesLeft ? playerOnRight : !playerOnRight;
+        if (!facingLocked)
+        {
+            bool playerOnRight = player != null && player.position.x > transform.position.x;
+            sr.flipX = artFacesLeft ? playerOnRight : !playerOnRight;
+        }
 
         float aim = AngleToPlayer();
         int windup = Mathf.Clamp(windupCount, 1, attackFrames != null ? attackFrames.Length : 1);
@@ -233,7 +253,13 @@ public class IntestineBeamAttack : MonoBehaviour
             return right ? 0f : 180f;
         }
         Vector2 d = (Vector2)player.position - from;
-        return Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+        float raw = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+        if (facingLocked)
+        {
+            float baseAngle = lockedFacingRight ? 0f : 180f;
+            raw = baseAngle + Mathf.Clamp(Mathf.DeltaAngle(baseAngle, raw), -maxAimAngle, maxAimAngle);
+        }
+        return raw;
     }
 
     // 광선 한 프레임 갱신: 위치/방향/길이/그림/피해
