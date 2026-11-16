@@ -1,5 +1,6 @@
-using System.Collections;
 using DG.Tweening;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(StatusHolder))]    //StatusHolder가 없을 시 항상 붙이기
@@ -12,7 +13,22 @@ public class EnemyHealth : MonoBehaviour
     private int enemyCurrentHealth;
     private EnemyHitFlash hitFlash;
 
-    public bool IsDead { get; private set; }
+    private bool dead;
+
+    // ---- 체력 공유 (분열 슬라임) ----
+    // 분신(분열로 생긴 슬라임)은 JoinMaster()로 원본에 연결됨. 연결되면 체력/사망을 원본과 함께 씀.
+    private EnemyHealth master;
+    private readonly List<EnemyHealth> followers = new List<EnemyHealth>();
+    private EnemyHealth Root => master != null ? master : this;
+    public EnemyHealth Master => master;
+    public void JoinMaster(EnemyHealth m)
+    {
+        if (m == null || m == this) return;
+        master = m;
+        m.followers.Add(this);
+    }
+
+    public bool IsDead => dead || (master != null && master.dead);
 
     // true면 피해를 받지 않음 (자고 있는 보스 등). 보스 본체는 잠든 동안 이 값이 켜져 있음
     public bool Invulnerable { get; set; }
@@ -20,14 +36,12 @@ public class EnemyHealth : MonoBehaviour
     // 죽는 순간(다른 스크립트가 꺼지기 전에) 한 번 알려줌: 보스 혈관이 끊김을 알리는 데 사용
     public event System.Action<EnemyHealth> Died;
 
-    public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f; // 0~1 (처형 조건)
+    public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f; // 0~1 (처형 조건) (보스 페이즈 판단 등에 사용)
 
-    public int CurrentHealth => enemyCurrentHealth;
-    public int MaxHealth => enemyMaxHealth;
-    //public float HealthRatio => enemyMaxHealth > 0 ? (float)enemyCurrentHealth / enemyMaxHealth : 0f;   // 0 ~ 1 (보스 페이즈 판단 등에 사용)
+    public int CurrentHealth => Root.enemyCurrentHealth;
+    public int MaxHealth => Root.enemyMaxHealth;
 
     public StatusHolder Status;
-
 
 
     private void Awake()
@@ -46,8 +60,9 @@ public class EnemyHealth : MonoBehaviour
     {
         if (IsDead || Invulnerable) return;
         ShowDamageText(damage, color ?? damageTextColor);
-        enemyCurrentHealth -= damage;
-        Debug.Log($"{name} 체력: {enemyCurrentHealth} / {enemyMaxHealth} (피해 {damage})");
+        EnemyHealth root = Root;   // 분신이면 원본의 체력을 깎음
+        root.enemyCurrentHealth -= damage;
+        Debug.Log($"{name} 체력: {root.enemyCurrentHealth} / {root.enemyMaxHealth} (피해 {damage})");
 
         if (hitFlash != null) hitFlash.Flash();
 
@@ -55,18 +70,24 @@ public class EnemyHealth : MonoBehaviour
         EnemySleep sleep = GetComponent<EnemySleep>();
         if (sleep != null) sleep.OnDamaged();
 
-        if (enemyCurrentHealth <= 0) Die();
+        if (root.enemyCurrentHealth <= 0) root.Die();
     }
 
     private void Die()
     {
-        IsDead = true;
+        if (dead) return;
+        dead = true;
         Died?.Invoke(this);
+
+        // 체력을 공유하는 분신들도 함께 죽음
+        foreach (EnemyHealth f in followers.ToArray())
+            if (f != null) f.Die();
 
         // 이동, 공격 등 다른 스크립트를 모두 끔
         foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
         {
-            if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash || behaviour is BossDeath) continue; // 사망모션과 마지막 피격모션은 남겨둠
+            if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash || 
+                behaviour is BossDeath || behaviour is SlimeBossController) continue; // 사망모션과 마지막 피격모션은 남겨둠
             behaviour.enabled = false;
         }
 
@@ -74,7 +95,7 @@ public class EnemyHealth : MonoBehaviour
         Rigidbody2D rb = GetComponent<Rigidbody2D>();
         if (rb != null)
         {
-            rb.linearVelocity = Vector2.zero;
+            if (rb.bodyType != RigidbodyType2D.Static) rb.linearVelocity = Vector2.zero;   // Static 몸에는 속도를 줄 수 없음(경고 방지)
             rb.simulated = false;
         }
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
@@ -86,6 +107,15 @@ public class EnemyHealth : MonoBehaviour
         {
             bossDeath.Begin();
             Destroy(gameObject, bossDeath.TotalDuration);
+            return;
+        }
+
+        // 슬라임 보스는 스스로 죽는 연출(납작해지며 사라짐)을 재생
+        SlimeBossController slime = GetComponent<SlimeBossController>();
+        if (slime != null)
+        {
+            slime.BeginDeath();
+            Destroy(gameObject, slime.DeathDuration);
             return;
         }
 

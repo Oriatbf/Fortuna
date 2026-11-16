@@ -403,12 +403,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeartHealthUI
   playerHealth: {fileID: 0}
+  heartTemplate: {fileID: 0}
   fullHeart: {fileID: -1218823883695198015, guid: 4351aa1a2dac4654bbf372f31e22cfa4, type: 3}
   halfHeart: {fileID: 6948363335905235593, guid: 102e1b2ffcef9194795d65058baa856e, type: 3}
   emptyHeart: {fileID: -511133062249068954, guid: a04164632ec06a84daec841387efac4c, type: 3}
-  heartSize: 40
-  spacing: 8
-  margin: {x: 140, y: 24}
   shakeDuration: 0.3
   shakeStrength: 6
 --- !u!1 &430571282
@@ -445,7 +443,7 @@ MonoBehaviour:
   flashDuration: 0.3
   flashScale: 1.3
   weightLimit: 5
-  slowPerWeight: 0.1
+  slowPerStep: 0.1
   minSpeedMultiplier: 0.3
 --- !u!4 &430571284
 Transform:
@@ -491,16 +489,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e509cae18d93674d94b4003b4019d77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CircleGrid
-  cellSize: 0.3
-  spacing: 0.05
-  screenMargin: {x: 0.5, y: 0.5}
   startCell: {x: 2, y: 2}
-  openBoardSize: {x: 12, y: 12}
-  minZoom: 0.3
-  maxZoom: 2.5
-  zoomStep: 1.15
   targetCamera: {fileID: 0}
   cellPrefab: {fileID: 714002147216265759, guid: 35e1dc2eed2c9c84c8d2d27b8de41938, type: 3}
+  inventoryCanvas: {fileID: 0}
 --- !u!4 &455066019
 Transform:
   m_ObjectHideFlags: 0
@@ -991,6 +983,8 @@ MonoBehaviour:
   maxShakeOffset: 0.35
   shakeDecay: 2.5
   shakeFrequency: 25
+  focusSmoothTime: 0.5
+  returnTime: 0.8
 --- !u!1001 &1697901308165323097
 PrefabInstance:
   m_ObjectHideFlags: 0
