@@ -37,6 +37,9 @@ public class MapGenerator : MonoBehaviour
     [Header("Map Settings")]
     public int minRooms = 7;
     public int maxRooms = 10;
+
+    [Tooltip("특수방(특히 이벤트방끼리) 사이에 유지할 최소 이동 거리(칸 수)")]
+    public int minDistanceBetweenSpecialRooms = 3;
     
     [Header("Grid Offset (방 사이의 간격)")]
     public float gridOffsetX = 48f;  
@@ -75,11 +78,6 @@ public class MapGenerator : MonoBehaviour
         GenerateStage();
     }
 
-    void Update()
-    {
-        
-    }
-
     public void GenerateStage()
     {
         ClearLeftoverItems();
@@ -92,26 +90,122 @@ public class MapGenerator : MonoBehaviour
         spawnedRooms.Clear();
         rooms.Clear();
 
-        // 2. 방 배치 논리 알고리즘
+        // 2. 줄기-가지(Spine & Branch) 던전 구조 생성
         int targetRoomCount = Random.Range(minRooms, maxRooms + 1);
         Vector2Int startPos = Vector2Int.zero;
         rooms.Add(startPos, new Room(startPos, RoomType.Start));
-        List<Vector2Int> currentRooms = new List<Vector2Int> { startPos };
 
-        while (rooms.Count < targetRoomCount)
+        // [Step 1] 시작방에서 바깥쪽으로 멀어지는 메인 줄기(Spine) 생성
+        int mainPathLength = Mathf.Clamp(Mathf.RoundToInt(targetRoomCount * 0.6f), 4, targetRoomCount - 2);
+        Vector2Int currentPos = startPos;
+        Vector2Int lastDirection = Vector2Int.zero;
+        List<Vector2Int> spineRooms = new List<Vector2Int>();
+
+        for (int i = 1; i < mainPathLength; i++)
         {
-            Vector2Int randomRoomPos = currentRooms[Random.Range(0, currentRooms.Count)];
-            Vector2Int randomDir = directions[Random.Range(0, directions.Length)];
-            Vector2Int newRoomPos = randomRoomPos + randomDir;
+            List<Vector2Int> outwardCleanCandidates = new List<Vector2Int>();
+            List<Vector2Int> cleanCandidates = new List<Vector2Int>();
+            List<Vector2Int> fallbackCandidates = new List<Vector2Int>();
 
-            if (!rooms.ContainsKey(newRoomPos))
+            int currentDistFromStart = GetManhattanDistance(startPos, currentPos);
+
+            foreach (Vector2Int dir in directions)
             {
-                rooms.Add(newRoomPos, new Room(newRoomPos, RoomType.Combat));
-                currentRooms.Add(newRoomPos);
+                Vector2Int nextPos = currentPos + dir;
+                if (!rooms.ContainsKey(nextPos))
+                {
+                    fallbackCandidates.Add(nextPos);
+                    if (CountNeighbors(nextPos) == 1)
+                    {
+                        cleanCandidates.Add(nextPos);
+                        
+                        if (GetManhattanDistance(startPos, nextPos) > currentDistFromStart)
+                        {
+                            outwardCleanCandidates.Add(nextPos);
+                            if (dir == lastDirection) outwardCleanCandidates.Add(nextPos);
+                        }
+                    }
+                }
+            }
+
+            Vector2Int chosenPos;
+            if (outwardCleanCandidates.Count > 0)
+                chosenPos = outwardCleanCandidates[Random.Range(0, outwardCleanCandidates.Count)];
+            else if (cleanCandidates.Count > 0)
+                chosenPos = cleanCandidates[Random.Range(0, cleanCandidates.Count)];
+            else if (fallbackCandidates.Count > 0)
+                chosenPos = fallbackCandidates[Random.Range(0, fallbackCandidates.Count)];
+            else
+                break;
+
+            lastDirection = chosenPos - currentPos;
+            currentPos = chosenPos;
+            rooms.Add(currentPos, new Room(currentPos, RoomType.Combat));
+            spineRooms.Add(currentPos);
+        }
+
+        Vector2Int spineTipPos = currentPos;
+
+        // [Step 2] 나머지 방들을 곁가지(Branch)로 확장 (여러 갈래가 생기도록 중간 줄기 방 우선 선택)
+        int safetyCounter = 0;
+        while (rooms.Count < targetRoomCount && safetyCounter < 200)
+        {
+            safetyCounter++;
+
+            // 시작방과 메인 줄기 끝(보스방 후보)을 제외한 중간 줄기 방들에서 먼저 가지를 뻗음
+            List<Vector2Int> preferredParents = spineRooms
+                .Where(pos => pos != spineTipPos && CountNeighbors(pos) <= 2)
+                .ToList();
+
+            List<Vector2Int> branchParents = preferredParents.Count > 0
+                ? preferredParents
+                : rooms.Keys.Where(pos => pos != startPos && pos != spineTipPos).ToList();
+
+            if (branchParents.Count == 0)
+                branchParents = rooms.Keys.Where(pos => pos != startPos).ToList();
+
+            Vector2Int parentPos = branchParents[Random.Range(0, branchParents.Count)];
+
+            List<Vector2Int> validNeighbors = new List<Vector2Int>();
+            foreach (Vector2Int dir in directions)
+            {
+                Vector2Int nextPos = parentPos + dir;
+                if (!rooms.ContainsKey(nextPos) && CountNeighbors(nextPos) == 1)
+                {
+                    validNeighbors.Add(nextPos);
+                }
+            }
+
+            if (validNeighbors.Count == 0 && safetyCounter > 100)
+            {
+                foreach (Vector2Int dir in directions)
+                {
+                    Vector2Int nextPos = parentPos + dir;
+                    if (!rooms.ContainsKey(nextPos)) validNeighbors.Add(nextPos);
+                }
+            }
+
+            if (validNeighbors.Count > 0)
+            {
+                Vector2Int branchPos = validNeighbors[Random.Range(0, validNeighbors.Count)];
+                rooms.Add(branchPos, new Room(branchPos, RoomType.Combat));
             }
         }
 
-        AssignSpecialRooms(startPos);
+        // [Step 3] 시작방에서 실제 이동 거리(BFS) 및 직선 거리가 가장 먼 방을 보스방으로 확정
+        Dictionary<Vector2Int, int> distancesFromStart = CalculateDistancesFrom(startPos);
+
+        Vector2Int endRoomPos = rooms.Keys
+            .Where(pos => pos != startPos)
+            .OrderByDescending(pos => distancesFromStart.ContainsKey(pos) ? distancesFromStart[pos] : 0)
+            .ThenByDescending(pos => GetManhattanDistance(startPos, pos))
+            .ThenByDescending(pos => CountNeighbors(pos) == 1 ? 1 : 0)
+            .First();
+
+        rooms[endRoomPos].type = RoomType.End;
+
+        // [Step 4] 시작방 주위 1칸 제외 + 특수방 및 이벤트방끼리 최대한 떨어지도록 배치
+        AssignSpecialRooms(startPos, endRoomPos);
 
         // 3. 결정된 위치에 프리팹 생성 및 스폰 처리
         InstantiateRooms();
@@ -119,23 +213,146 @@ public class MapGenerator : MonoBehaviour
         Invoke("ForceEnterStartRoom", 0.1f);
     }
 
+    private Dictionary<Vector2Int, int> CalculateDistancesFrom(Vector2Int origin)
+    {
+        Dictionary<Vector2Int, int> distances = new Dictionary<Vector2Int, int>();
+        Queue<Vector2Int> queue = new Queue<Vector2Int>();
+
+        distances[origin] = 0;
+        queue.Enqueue(origin);
+
+        while (queue.Count > 0)
+        {
+            Vector2Int current = queue.Dequeue();
+            int currentDist = distances[current];
+
+            foreach (Vector2Int dir in directions)
+            {
+                Vector2Int neighbor = current + dir;
+                if (rooms.ContainsKey(neighbor) && !distances.ContainsKey(neighbor))
+                {
+                    distances[neighbor] = currentDist + 1;
+                    queue.Enqueue(neighbor);
+                }
+            }
+        }
+
+        return distances;
+    }
+
+    private void AssignSpecialRooms(Vector2Int startPos, Vector2Int endRoomPos)
+    {
+        // 시작방(0칸) 및 시작방 상하좌우 인접 1칸(거리 <= 1)은 원천 제외
+        List<Vector2Int> validSpecialCandidates = rooms.Keys
+            .Where(pos => pos != startPos && pos != endRoomPos && GetManhattanDistance(startPos, pos) > 1)
+            .ToList();
+
+        List<Vector2Int> assignedSpecialRooms = new List<Vector2Int>();
+        List<Vector2Int> assignedEventRooms = new List<Vector2Int>();
+        Dictionary<Vector2Int, Dictionary<Vector2Int, int>> distanceMaps = new Dictionary<Vector2Int, Dictionary<Vector2Int, int>>();
+
+        void RegisterSpecialRoom(Vector2Int specialPos, bool isEventRoom = false)
+        {
+            assignedSpecialRooms.Add(specialPos);
+            if (isEventRoom) assignedEventRooms.Add(specialPos);
+            distanceMaps[specialPos] = CalculateDistancesFrom(specialPos);
+        }
+
+        RegisterSpecialRoom(endRoomPos);
+
+        int GetMinPathDist(Vector2Int pos, List<Vector2Int> targets)
+        {
+            if (targets.Count == 0) return 999;
+            int minDist = int.MaxValue;
+            foreach (var target in targets)
+            {
+                int d = distanceMaps[target].TryGetValue(pos, out int dist) ? dist : 0;
+                if (d < minDist) minDist = d;
+            }
+            return minDist;
+        }
+
+        int GetMinManhattanDist(Vector2Int pos, List<Vector2Int> targets)
+        {
+            if (targets.Count == 0) return 999;
+            int minDist = int.MaxValue;
+            foreach (var target in targets)
+            {
+                int d = GetManhattanDistance(pos, target);
+                if (d < minDist) minDist = d;
+            }
+            return minDist;
+        }
+
+        bool TryGetSpecialRoomPos(bool isEventRoom, out Vector2Int selectedPos)
+        {
+            selectedPos = Vector2Int.zero;
+            if (validSpecialCandidates.Count == 0) return false;
+
+            // 후보 리스트를 미리 섞어서 동일 조건 내 무작위성 확보
+            var shuffled = validSpecialCandidates.OrderBy(_ => Random.value).ToList();
+
+            // 우선순위 점수 계산 후 최적의 방 선택 (이벤트방끼리의 거리를 최우선으로 보장)
+            selectedPos = shuffled
+                // 1순위: 이벤트방인 경우, 기존 이벤트방과 절대 인접하지 않음 (실제 거리 2 이상 & 격자 거리 2 이상)
+                .OrderByDescending(pos => !isEventRoom || (GetMinPathDist(pos, assignedEventRooms) >= 2 && GetMinManhattanDist(pos, assignedEventRooms) >= 2) ? 1 : 0)
+                // 2순위: 이벤트방인 경우, 기존 이벤트방과 설정 거리(minDistanceBetweenSpecialRooms) 이상 떨어짐
+                .ThenByDescending(pos => !isEventRoom || GetMinPathDist(pos, assignedEventRooms) >= minDistanceBetweenSpecialRooms ? 1 : 0)
+                // 3순위: 모든 특수방(보스/상점/이벤트)과 벽을 맞대지 않음 (실제 거리 2 이상 & 격자 거리 2 이상)
+                .ThenByDescending(pos => (GetMinPathDist(pos, assignedSpecialRooms) >= 2 && GetMinManhattanDist(pos, assignedSpecialRooms) >= 2) ? 1 : 0)
+                // 4순위: 모든 특수방과 설정 거리(minDistanceBetweenSpecialRooms) 이상 떨어짐
+                .ThenByDescending(pos => GetMinPathDist(pos, assignedSpecialRooms) >= minDistanceBetweenSpecialRooms ? 1 : 0)
+                // 5순위(동점 시): 다른 이벤트방으로부터 최대한 멀리 떨어진 곳
+                .ThenByDescending(pos => isEventRoom ? GetMinPathDist(pos, assignedEventRooms) : 0)
+                // 6순위(동점 시): 모든 특수방으로부터 최대한 멀리 떨어진 곳
+                .ThenByDescending(pos => GetMinPathDist(pos, assignedSpecialRooms))
+                // 7순위(최후 동점 시): 막다른 길(Dead-End) 우선
+                .ThenByDescending(pos => CountNeighbors(pos) == 1 ? 1 : 0)
+                .First();
+
+            validSpecialCandidates.Remove(selectedPos);
+            RegisterSpecialRoom(selectedPos, isEventRoom);
+            return true;
+        }
+
+        // 1. 상점방(Shop) 배치
+        if (TryGetSpecialRoomPos(false, out Vector2Int shopPos))
+        {
+            rooms[shopPos].type = RoomType.Shop;
+        }
+
+        // 2. 이벤트방(Event) 배치: 최소/최대 방 개수의 중간값 기준으로 1개 또는 2개 결정
+        float midRoomCount = (minRooms + maxRooms) / 2f;
+        int eventRoomCount = (rooms.Count >= midRoomCount) ? 2 : 1;
+
+        for (int i = 0; i < eventRoomCount; i++)
+        {
+            if (TryGetSpecialRoomPos(true, out Vector2Int eventPos))
+            {
+                rooms[eventPos].type = RoomType.Event;
+            }
+        }
+    }
+
+    private int GetManhattanDistance(Vector2Int a, Vector2Int b)
+    {
+        return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+    }
+
     private void ClearLeftoverItems()
     {
-        // 1. 씬에 굴러다니는 아이템 조각(FieldFragment) 삭제
         FieldFragment[] fragments = FindObjectsOfType<FieldFragment>();
         foreach (var frag in fragments)
         {
             if (frag != null) Destroy(frag.gameObject);
         }
 
-        // 2. 안 까고 남겨둔 포션(HealthPotion) 삭제
         HealthPotion[] potions = FindObjectsOfType<HealthPotion>();
         foreach (var potion in potions)
         {
             if (potion != null) Destroy(potion.gameObject);
         }
 
-        // 3. 남겨진 보물상자(Chest) 풀링 반납
         Chest[] chests = FindObjectsOfType<Chest>();
         foreach (var chest in chests)
         {
@@ -165,105 +382,6 @@ public class MapGenerator : MonoBehaviour
         else
         {
             Debug.Log("최종 스테이지 클리어!");
-        }
-    }
-
-    private void AssignSpecialRooms(Vector2Int startPos)
-    {
-        List<Vector2Int> deadEnds = new List<Vector2Int>();
-        List<Vector2Int> availableRooms = new List<Vector2Int>(); 
-
-        foreach (var kvp in rooms)
-        {
-            Vector2Int pos = kvp.Key;
-            if (pos == startPos) continue;
-
-            availableRooms.Add(pos);
-            if (CountNeighbors(pos) == 1) deadEnds.Add(pos);
-        }
-
-        // 이미 특수방으로 지정된 위치들을 기록할 리스트 (서로 붙지 않게 체크용)
-        List<Vector2Int> assignedSpecialRooms = new List<Vector2Int>();
-
-        // 1. 보스방(End) 배치: 시작방에서 최대한 먼 곳
-        Vector2Int endRoomPos;
-        if (deadEnds.Count > 0)
-        {
-            endRoomPos = deadEnds.OrderByDescending(pos => Vector2Int.Distance(startPos, pos)).First();
-            deadEnds.Remove(endRoomPos);
-        }
-        else
-        {
-            endRoomPos = availableRooms.OrderByDescending(pos => Vector2Int.Distance(startPos, pos)).First();
-        }
-        rooms[endRoomPos].type = RoomType.End;
-        availableRooms.Remove(endRoomPos);
-        assignedSpecialRooms.Add(endRoomPos); // 특수방 목록에 추가
-
-        // 2. 시작방 주변 1칸(상하좌우)을 제외한 안전한 방 리스트 생성
-        List<Vector2Int> safeDeadEnds = deadEnds.Where(pos => 
-            Mathf.Abs(pos.x - startPos.x) + Mathf.Abs(pos.y - startPos.y) > 1).ToList();
-            
-        List<Vector2Int> safeAvailableRooms = availableRooms.Where(pos => 
-            Mathf.Abs(pos.x - startPos.x) + Mathf.Abs(pos.y - startPos.y) > 1).ToList();
-
-        // 이미 배치된 다른 특수방과 최소 2칸 이상 떨어져 있는지 검사
-        bool IsFarFromOtherSpecials(Vector2Int pos)
-        {
-            foreach (var specialPos in assignedSpecialRooms)
-            {
-                if (Mathf.Abs(pos.x - specialPos.x) + Mathf.Abs(pos.y - specialPos.y) < 2)
-                {
-                    return false; 
-                }
-            }
-            return true;
-        }
-
-        // 3. 특수방(상점/이벤트) 위치를 뽑는 내부 함수
-        Vector2Int GetRandomSpecialRoomPos()
-        {
-            Vector2Int selectedPos;
-
-            var perfectDeadEnds = safeDeadEnds.Where(IsFarFromOtherSpecials).ToList();
-            if (perfectDeadEnds.Count > 0)
-            {
-                selectedPos = perfectDeadEnds[Random.Range(0, perfectDeadEnds.Count)];
-                safeDeadEnds.Remove(selectedPos);
-                deadEnds.Remove(selectedPos);
-                safeAvailableRooms.Remove(selectedPos);
-                availableRooms.Remove(selectedPos);
-            }
-            else
-            {
-                var perfectAvailable = safeAvailableRooms.Where(IsFarFromOtherSpecials).ToList();
-                if (perfectAvailable.Count > 0)
-                {
-                    selectedPos = perfectAvailable[Random.Range(0, perfectAvailable.Count)];
-                }
-                else
-                {
-                    selectedPos = availableRooms.Count > 0 ? availableRooms[0] : endRoomPos;
-                }
-
-                safeDeadEnds.Remove(selectedPos);
-                deadEnds.Remove(selectedPos);
-                safeAvailableRooms.Remove(selectedPos);
-                availableRooms.Remove(selectedPos);
-            }
-
-            assignedSpecialRooms.Add(selectedPos);
-            return selectedPos;
-        }
-
-        // 4. 상점방(Shop) 배치
-        rooms[GetRandomSpecialRoomPos()].type = RoomType.Shop;
-
-        // 5. 이벤트방(Event) 배치 (1~2개)
-        int eventRoomCount = Random.Range(1, 3);
-        for (int i = 0; i < eventRoomCount; i++)
-        {
-            rooms[GetRandomSpecialRoomPos()].type = RoomType.Event;
         }
     }
 
