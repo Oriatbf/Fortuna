@@ -19,8 +19,8 @@ public class InventoryManager : Singleton<InventoryManager>
     [SerializeField] private float flashScale = 1.3f;    // 반짝일 때 칸 크기 배율
 
     [Header("무게")]
-    [SerializeField] private float weightLimit = 7f;      // 격자판에 설치한 조각 무게 합이 이 배수를 넘을 때마다 한 단계씩 느려짐 (인벤토리에만 있는 조각은 상관없음)
-    [SerializeField] private float slowPerStep = 0.1f;    // 한 단계당 느려지는 비율 (7 넘으면 10%, 14 넘으면 20% ...)
+    [SerializeField] private float weightLimit = 5f;      // 격자판에 설치한 조각 무게 합이 이 배수를 넘을 때마다 한 단계씩 느려짐 (인벤토리에만 있는 조각은 상관없음)
+    [SerializeField] private float slowPerStep = 0.1f;    // 한 단계당 느려지는 비율 (5 넘으면 10%, 10 넘으면 20% ...)
     [SerializeField, Range(0.05f, 1f)] private float minSpeedMultiplier = 0.3f; // 아무리 무거워도 이 배율 아래로는 안 느려짐
     private float PlacedWeight => placed.Values.Distinct().Sum(d => d.weight);
 
@@ -114,7 +114,7 @@ public class InventoryManager : Singleton<InventoryManager>
     // 설치/제거할 때마다 다시 계산
     void UpdateWeight()
     {
-        int steps = Mathf.Max(0, Mathf.CeilToInt(PlacedWeight / weightLimit) - 1); // 7 → 0, 8~14 → 1, 15~21 → 2
+        int steps = Mathf.Max(0, Mathf.CeilToInt(PlacedWeight / weightLimit) - 1); // 5 → 0, 6~10 → 1, 11~15 → 2
         SpeedMultiplier = Mathf.Clamp(1f - steps * slowPerStep, minSpeedMultiplier, 1f);
     }
 
@@ -200,11 +200,31 @@ public class InventoryManager : Singleton<InventoryManager>
         {
             if (hovered >= 0) { owner = traySlots[hovered]; data = items[hovered]; } // 목록 칸마다 owner가 달라야 옮겨 다닐 때 내용이 바뀜
             else if (grid.ViewContains(mouse) && placed.TryGetValue(grid.ScreenToCell(mouse), out var p)) { owner = p; data = p; }
+            else if (RectTransformUtility.RectangleContainsScreenPoint(grid.View.trayWeight.rectTransform, mouse, grid.View.EventCamera))
+                owner = grid.View.trayWeight; // 무게 글자 → 무게 제한 설명
         }
 
         if (tooltipOwner != null && tooltipOwner != owner) FragmentTooltip.Hide(tooltipOwner);
-        if (owner != null) FragmentTooltip.Show(owner, data);
+        if (data != null) FragmentTooltip.Show(owner, data);
+        else if (owner != null) FragmentTooltip.Show(owner, WeightHelp());
         tooltipOwner = owner;
+    }
+
+    // 무게 글자에 마우스를 올리면 나오는 설명 (Inspector 값이 바뀌어도 맞게 숫자는 계산해서 넣음)
+    // TextMesh는 자동 줄바꿈이 없어서 줄을 직접 나눔
+    string WeightHelp()
+    {
+        int slow = Mathf.RoundToInt(slowPerStep * 100f);
+        string L(float v) => v.ToString("0.#");
+        string s = "<b>무게 제한</b>\n"
+                 + "격자판에 설치한 조각의 무게만 더해요.\n"
+                 + "<color=#BBBBBB>인벤토리에 들고만 있는 조각은 상관없어요.</color>\n"
+                 + "조각 무게 = 칸 수 / 2 (소수점 버림)\n"
+                 + $"설치 무게가 {L(weightLimit)}보다 커질 때마다\n"
+                 + $"이동 속도와 차징 속도가 {slow}%씩 느려져요.\n"
+                 + $"<color=#BBBBBB>{L(weightLimit)} 이하: 그대로  ·  {L(weightLimit + 1)}~{L(weightLimit * 2)}: -{slow}%  ·  {L(weightLimit * 2 + 1)}~{L(weightLimit * 3)}: -{slow * 2}%  …\n"
+                 + $"(최대 -{Mathf.RoundToInt((1f - minSpeedMultiplier) * 100f)}%까지)</color>";
+        return SpeedMultiplier < 1f ? s + $"\n<color=#FF7366>지금: 이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%</color>" : s;
     }
 
     void SetOpen(bool open)
@@ -364,7 +384,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
         v.trayTitle.text = $"인벤토리  {items.Count}";
         bool heavy = SpeedMultiplier < 1f;
-        v.trayWeight.text = $"설치 무게 {PlacedWeight:0.#} / {weightLimit:0.#}" + (heavy ? $"  ·  이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%" : "");
+        v.trayWeight.text = $"설치 무게 {PlacedWeight:0.#} / {weightLimit:0.#}" + (heavy ? $"  ·  이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%" : "") + "  (?)"; // (?) = 마우스 올리면 설명
         v.trayWeight.color = heavy ? v.heavyColor : v.weightColor;
         v.trayEmpty.gameObject.SetActive(items.Count == 0);
         v.slots.gameObject.SetActive(items.Count > 0); // 빈 격자가 높이를 잡아먹지 않게

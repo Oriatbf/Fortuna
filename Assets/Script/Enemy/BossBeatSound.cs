@@ -8,8 +8,8 @@ public class BossBeatSound : MonoBehaviour
     [SerializeField] private string beatStateName = "HeartMonsterBeat";   // 박동 애니메이션 상태의 이름
 
     [Header("소리")]
-    [SerializeField] private AudioClip lubClip;     // 첫 번째 '쿵' (BossHeartbeat_Lub.wav)
-    [SerializeField] private AudioClip dubClip;     // 두 번째 '쿵' (BossHeartbeat_Dub.wav)
+    [SerializeField] private string lubSfx = "BossHeartbeat_Lub";   // 첫 번째 '쿵' (AudioLoader 이름)
+    [SerializeField] private string dubSfx = "BossHeartbeat_Dub";   // 두 번째 '쿵' (AudioLoader 이름)
     [SerializeField, Range(0f, 4f)] private float volume = 1f;   // 1보다 크면 소리를 겹쳐 더 크게 냄
 
     [Header("소리가 나는 시점 (애니메이션 한 바퀴를 0~1로 봤을 때)")]
@@ -45,8 +45,8 @@ public class BossBeatSound : MonoBehaviour
         {
             // 같은 바퀴 안에서 시점을 지났거나, 새 바퀴로 넘어오면서 지났는지 검사
             bool wrapped = loop != prevLoop;
-            if (Crossed(prevPhase, phase, lubPhase, wrapped)) Play(lubClip);
-            if (Crossed(prevPhase, phase, dubPhase, wrapped)) Play(dubClip);
+            if (Crossed(prevPhase, phase, lubPhase, wrapped)) Play(lubSfx);
+            if (Crossed(prevPhase, phase, dubPhase, wrapped)) Play(dubSfx);
         }
         prevPhase = phase;
         prevLoop = loop;
@@ -59,16 +59,10 @@ public class BossBeatSound : MonoBehaviour
         return point > prev || point <= cur;
     }
 
-    private void Play(AudioClip clip)
+    // 볼륨이 1을 넘으면 AudioManager가 같은 소리를 겹쳐서 재생
+    private void Play(string sfx)
     {
-        if (clip == null || volume <= 0f) return;
-
-        // 볼륨이 1을 넘으면 같은 소리를 겹쳐서 재생
-        float remaining = volume;
-        while (remaining > 0.001f)
-        {
-            AudioSource.PlayClipAtPoint(clip, transform.position, Mathf.Min(1f, remaining));
-            remaining -= 1f;
-        }
+        if (string.IsNullOrEmpty(sfx) || volume <= 0f) return;
+        AudioManager.Inst.PlaySFX(sfx, 1f, volume);
     }
 }

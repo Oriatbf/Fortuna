@@ -55,41 +55,52 @@ namespace _Project.Script.Caster
         //public float GetBGMVolume()    => _settings.bgm;
        // public float GetSFXVolume()    => _settings.sfx;
 
-        // pitch: 효과음만 적용 (1이 원래 음)
-        public void PlayAudio(string audioName, float pitch = 1f)
+        // pitch, volume: 효과음만 적용 (1이 원래). volume이 1보다 크면 같은 소리를 겹쳐 더 크게 (AudioSource 볼륨은 1이 최대)
+        // 반환: 음 높이나 볼륨을 바꿔서 따로 만든 재생기 (중간에 끊으려면 Destroy). 기본값으로 재생하면 null
+        public AudioSource PlayAudio(string audioName, float pitch = 1f, float volume = 1f)
         {
             var targetData = _audioDatas.Find(a => a.audioName == audioName);
             if (targetData == null || targetData.clip == null)
             {
                 Debug.LogWarning($"[AudioCaster] audio '{audioName}' not found");
-                return;
+                return null;
             }
 
             switch (targetData.audioType)
             {
                 case AudioType.BGM:
                     PlayBGM(audioName);
-                    break;
+                    return null;
                 case AudioType.SFX:
-                    if (Mathf.Approximately(pitch, 1f)) sfxSource.PlayOneShot(targetData.clip);
-                    else PlayPitched(targetData.clip, pitch);
-                    break;
+                    if (Mathf.Approximately(pitch, 1f) && Mathf.Approximately(volume, 1f))
+                    {
+                        sfxSource.PlayOneShot(targetData.clip);
+                        return null;
+                    }
+                    AudioSource last = null;
+                    for (float left = volume; left > 0.001f; left -= 1f)
+                        last = PlayTemp(targetData.clip, pitch, Mathf.Min(1f, left));
+                    return last;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
         }
 
-        // 음높이가 다른 효과음은 잠깐 쓰는 AudioSource로 따로 재생 (sfxSource.pitch를 바꾸면 이미 나는 소리까지 바뀜)
-        private void PlayPitched(AudioClip clip, float pitch)
+        // 이름으로 클립 찾기 (길이가 필요할 때: 보스 소환 기 모으기 소리를 예고 시간에 맞춰 늘이기 등)
+        public AudioClip GetClip(string audioName) => _audioDatas.Find(a => a.audioName == audioName)?.clip;
+
+        // 음높이/볼륨이 다른 효과음은 잠깐 쓰는 AudioSource로 따로 재생 (sfxSource.pitch를 바꾸면 이미 나는 소리까지 바뀜)
+        private AudioSource PlayTemp(AudioClip clip, float pitch, float volume)
         {
             var src = new GameObject("SFX_" + clip.name).AddComponent<AudioSource>();
             src.transform.SetParent(transform, false);
             src.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup; // SFX 볼륨 설정 그대로
-            src.volume = sfxSource.volume;
+            src.volume = sfxSource.volume * volume;
             src.pitch = pitch;
             src.clip = clip;
             src.Play();
-            Destroy(src.gameObject, clip.length / pitch + 0.1f);
+            Destroy(src.gameObject, clip.length / Mathf.Max(0.1f, pitch) + 0.1f);
+            return src;
         }
 
         // 같은 BGM이 이미 재생 중이면 다시 시작하지 않아 끊기지 않는다

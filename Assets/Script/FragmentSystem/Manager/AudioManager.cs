@@ -50,10 +50,11 @@ public class AudioManager : Singleton<AudioManager>
         if (_audioCaster != null) _audioCaster.PlayAudio(audioName);
     }
 
-    public void PlaySFX(string audioName, float pitch = 1f)
+    // volume이 1보다 크면 겹쳐서 더 크게. 반환값은 중간에 끊고 싶을 때만 씀 (AudioCaster.PlayAudio 참고)
+    public AudioSource PlaySFX(string audioName, float pitch = 1f, float volume = 1f)
     {
         EnsureCaster();
-        if (_audioCaster != null) _audioCaster.PlayAudio(audioName, pitch);
+        return _audioCaster != null ? _audioCaster.PlayAudio(audioName, pitch, volume) : null;
     }
 
     public AudioCaster GetAudioCaster()

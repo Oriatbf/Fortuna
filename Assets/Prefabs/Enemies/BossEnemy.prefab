@@ -4893,7 +4893,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7bc59bd426a1184e987779a9027db00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  enemyMaxHealth: 10
+  enemyMaxHealth: 1000
   destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &6808407508677318742
@@ -4920,7 +4920,7 @@ MonoBehaviour:
   ringWaves: 4
   ringInterval: 0.6
   ringColor: {r: 1, g: 0.9, b: 0.2, a: 1}
-  ringClip: {fileID: 8300000, guid: 1a11a49f215867e4e9930030d9b687e6, type: 3}
+  ringSfx: BossSpiralAttack_Heavy
   ringVolume: 0.7
   spiralWindup: 1
   spiralDuration: 4
@@ -4928,7 +4928,7 @@ MonoBehaviour:
   spiralAngleStep: 17
   spiralArms: 2
   spiralColor: {r: 0.3, g: 0.9, b: 1, a: 1}
-  spiralShotClip: {fileID: 8300000, guid: 3ae5d24d3a0b5ae428b1ebfe44bc1fbf, type: 3}
+  spiralShotSfx: BossRingAttack
   spiralShotVolume: 0.4
   spiralSoundsPerSecond: 5
   spiralPitchJitter: 0.07
@@ -4946,9 +4946,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1024
   summonColor: {r: 0.33962253, g: 0, b: 0.509434, a: 1}
-  summonChargeClip: {fileID: 8300000, guid: 005519916ed61d94c9af192cca06ea30, type: 3}
+  summonChargeSfx: BossSummonCharge
   summonChargeVolume: 0.6
-  summonCastClip: {fileID: 8300000, guid: db85694d8f44d804c8b83de27aa25225, type: 3}
+  summonCastSfx: BossSummonCast
   summonCastVolume: 0.9
   bloodGlobPrefab: {fileID: 8005823681164500524, guid: d9fc6265e70ce7a4eafa753482d00af8, type: 3}
   bloodWindup: 1
@@ -4982,15 +4982,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossDeath
   freezeTime: 1
   firstParticles: {fileID: 5250813677023987387}
-  firstSound: {fileID: 8300000, guid: d0db16668fb54754cbda22adf70df83e, type: 3}
+  firstSound: BossDeath_Pabak
   firstDuration: 1.2
   pauseBetween: 0.6
   secondParticles: {fileID: 5250813677023987387}
-  secondSound: {fileID: 8300000, guid: d0db16668fb54754cbda22adf70df83e, type: 3}
+  secondSound: BossDeath_Pabak
   secondDuration: 0.8
   pauseBetween2: 0.6
   thirdParticles: {fileID: 2696883771806891094}
-  thirdSound: {fileID: 8300000, guid: be3965ee25614c64c931ad679a7b7727, type: 3}
+  thirdSound: BossDeath_Shatter
   thirdDuration: 1.5
   flashInterval: 0.15
   animator: {fileID: 0}
@@ -4999,6 +4999,7 @@ MonoBehaviour:
   fallbackDeadColor: {r: 0.55, g: 0.3, b: 0.65, a: 1}
   corpseHold: 2
   fadeDuration: 1
+  focusCamera: 1
   soundVolume: 1
 --- !u!114 &3199029875702127791
 MonoBehaviour:
@@ -5014,8 +5015,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossBeatSound
   animator: {fileID: 0}
   beatStateName: HeartMonsterBeat
-  lubClip: {fileID: 8300000, guid: 7dde86a0ca7308f47b14eb7d85e838ff, type: 3}
-  dubClip: {fileID: 8300000, guid: 49d059bad5dfb26408cacfac51ae0fc7, type: 3}
+  lubSfx: BossHeartbeat_Lub
+  dubSfx: BossHeartbeat_Dub
   volume: 1
   lubPhase: 0.1
   dubPhase: 0.45
@@ -5097,7 +5098,7 @@ MonoBehaviour:
   wakeStateName: HeartBossWake
   delayBeforeWake: 0.8
   wakeAnimTime: 0.7
-  wakeClip: {fileID: 8300000, guid: 013be5ed39a81654880daebbe9b38438, type: 3}
+  wakeSfx: BossWake
   wakeVolume: 1
   pinSeconds: 0
   logMoves: 1

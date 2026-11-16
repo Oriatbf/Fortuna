@@ -11,7 +11,7 @@ public class BossDeath : MonoBehaviour
 
     [Header("1차 파티클")]
     [SerializeField] private ParticleSystem firstParticles;      // 보스의 자식으로 둔 Particle System (평소엔 꺼 둠)
-    [SerializeField] private AudioClip firstSound;
+    [SerializeField] private string firstSound = "BossDeath_Pabak";   // AudioLoader 이름
     [SerializeField] private float firstDuration = 0.9f;         // 1차 파티클이 나오는 시간(초, 멈춘 시간과 무관한 실제 시간)
 
     [Header("잠시 대기")]
@@ -19,7 +19,7 @@ public class BossDeath : MonoBehaviour
 
     [Header("2차 파티클")]
     [SerializeField] private ParticleSystem secondParticles;     // 1차와 같은 것을 써도 되고, 더 크게 만든 다른 것을 써도 됨
-    [SerializeField] private AudioClip secondSound;
+    [SerializeField] private string secondSound = "BossDeath_Pabak";  // AudioLoader 이름
     [SerializeField] private float secondDuration = 0.8f;
 
     [Header("잠시 대기 2")]
@@ -27,7 +27,7 @@ public class BossDeath : MonoBehaviour
 
     [Header("3차 파티클 (보스가 죽는 순간. 더 크게 터지게 하면 좋음)")]
     [SerializeField] private ParticleSystem thirdParticles;      // 비워두면 3차는 없이 2차 뒤에 바로 죽음
-    [SerializeField] private AudioClip thirdSound;
+    [SerializeField] private string thirdSound = "BossDeath_Shatter"; // AudioLoader 이름
     [SerializeField] private float thirdDuration = 1.0f;         // 3차 파티클과 반짝임이 이어지는 시간(초). 죽는 모션과 동시에 진행됨
 
     [Header("파티클이 나오는 동안의 반짝임")]
@@ -131,7 +131,7 @@ public class BossDeath : MonoBehaviour
         yield return Stage(secondParticles, secondSound, secondDuration);
 
         // ---- 3-2. 잠시 대기 후 3차 (있을 때만) ----
-        bool hasThird = thirdParticles != null || thirdSound != null;
+        bool hasThird = thirdParticles != null || !string.IsNullOrEmpty(thirdSound);
         if (hasThird) yield return new WaitForSecondsRealtime(pauseBetween2);
 
         // ---- 4. 시간이 다시 흐르고 죽는 모션 (3차 파티클과 동시에 시작) ----
@@ -168,7 +168,7 @@ public class BossDeath : MonoBehaviour
     }
 
     // 파티클 한 번: 파티클과 효과음을 시작하고, 정해진 시간 동안 보스를 반짝이게 함 (실제 시간 기준)
-    private IEnumerator Stage(ParticleSystem ps, AudioClip sound, float duration)
+    private IEnumerator Stage(ParticleSystem ps, string sound, float duration)
     {
         if (ps != null)
         {
@@ -199,16 +199,10 @@ public class BossDeath : MonoBehaviour
     }
 
     // 볼륨이 1을 넘으면 같은 소리를 여러 겹 겹쳐서 재생 (예: 2.5 -> 1, 1, 0.5)
-    private void PlaySound(AudioClip clip)
+    private void PlaySound(string sfx)
     {
-        if (clip == null || soundVolume <= 0f) return;
-
-        float remaining = soundVolume;
-        while (remaining > 0.001f)
-        {
-            AudioSource.PlayClipAtPoint(clip, transform.position, Mathf.Min(1f, remaining));
-            remaining -= 1f;
-        }
+        if (string.IsNullOrEmpty(sfx) || soundVolume <= 0f) return;
+        AudioManager.Inst.PlaySFX(sfx, 1f, soundVolume);
     }
 
     private void ResumeTime()
