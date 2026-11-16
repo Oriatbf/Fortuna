@@ -12,9 +12,9 @@ public class FieldFragment : MonoBehaviour
     private bool picked; // 플레이어 콜라이더가 여러 개여도 한 번만 먹게
 
     // 이름표 (월드 단위)
-    private const float LabelOffset = 0.65f;   // 조각 중심에서 아래로
-    private const float LabelPadding = 0.08f;  // 글자와 배경 테두리 사이 여백
-    private const float LabelTextSize = 0.03f; // TextMesh.characterSize
+    private const float LabelOffset = 0.7f;    // 조각 중심에서 아래로
+    private const float LabelPadding = 0.1f;   // 글자와 배경 테두리 사이 여백
+    private const float LabelTextSize = 0.04f; // TextMesh.characterSize
     private static readonly Color LabelBackColor = new(0f, 0f, 0f, 0.6f);
 
     private MeshRenderer labelText;
@@ -26,21 +26,24 @@ public class FieldFragment : MonoBehaviour
     private static Sprite Square => _square != null ? _square
         : _square = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
 
-    private Collider2D hoverArea; // 먹기 트리거를 마우스 오버 판정에도 같이 씀
+    private CircleCollider2D hoverArea; // 먹기 트리거 범위를 마우스 오버 판정에도 같이 씀
 
     private void Start()
     {
         CreateLabel();
-        hoverArea = GetComponent<Collider2D>();
+        hoverArea = GetComponent<CircleCollider2D>();
     }
 
-    // Ignore Raycast 레이어라 OnMouseEnter가 안 와서, 마우스가 콜라이더 안에 있는지 직접 확인
+    // Ignore Raycast 레이어라 OnMouseEnter가 안 와서 직접 확인.
+    // OverlapPoint는 꺼진 콜라이더(날아가는 중, 상점 진열 조각)에선 항상 false라 반지름으로 직접 잼
     private void Update()
     {
         var cam = Camera.main;
         if (cam == null || hoverArea == null) return;
         Vector2 mouse = cam.ScreenToWorldPoint(Input.mousePosition);
-        if (hoverArea.OverlapPoint(mouse)) FragmentTooltip.Show(this, data);
+        Vector2 center = transform.TransformPoint(hoverArea.offset);
+        float r = hoverArea.radius * transform.lossyScale.x;
+        if ((mouse - center).sqrMagnitude <= r * r) FragmentTooltip.Show(this, data);
         else FragmentTooltip.Hide(this);
     }
 

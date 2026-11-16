@@ -105,7 +105,7 @@ public class PlayerShooter : MonoBehaviour
         Vector2 dir = ((Vector2)mouseWorld - (Vector2)transform.position).normalized;
         if (dir == Vector2.zero) return;
 
-        Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
+        Vector2 spawnPos = (Vector2)transform.position + new Vector2(0,0.5f) + dir * spawnOffset;
         Ball ball = Instantiate(ballPrefab, spawnPos, Quaternion.identity);
         var ctx = new BallContext(bounceCount,ball); // 콤보 0에서 시작 (데미지 = 콤보, 최소 1)
         if (inventory != null) ctx.armed = inventory.TakeArmed(); // Shift로 장전한 조각을 이 공에 부여

@@ -10,14 +10,13 @@ GameObject:
   m_Component:
   - component: {fileID: 6249246825151558653}
   - component: {fileID: 7097060845700708391}
-  - component: {fileID: 6464026820999326837}
   - component: {fileID: 6353437723418605840}
   - component: {fileID: 8184257779963914709}
   - component: {fileID: 4312825399576306571}
   - component: {fileID: 1394097726070468737}
   - component: {fileID: 752905675131107846}
   - component: {fileID: 2112399527229626266}
-  - component: {fileID: 3324753975845654229}
+  - component: {fileID: 5853116823058681030}
   m_Layer: 0
   m_Name: ChargingEnemy
   m_TagString: Untagged
@@ -35,8 +34,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -13.3, y: 4.73, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -100,42 +99,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!58 &6464026820999326837
-CircleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2187413465987240959}
-  m_Enabled: 0
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 0.5
 --- !u!50 &6353437723418605840
 Rigidbody2D:
   serializedVersion: 5
@@ -253,8 +216,8 @@ MonoBehaviour:
   spriteRenderer: {fileID: 0}
   spriteFacesRight: 1
   turnDeadZone: 0.05
---- !u!70 &3324753975845654229
-CapsuleCollider2D:
+--- !u!61 &5853116823058681030
+BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -287,6 +250,15 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.2}
-  m_Size: {x: 0.9, y: 1.2}
-  m_Direction: 0
+  m_Offset: {x: -0.009694971, y: -0.23510534}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.875, y: 1.3125}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.39024675, y: 0.8422893}
+  m_EdgeRadius: 0

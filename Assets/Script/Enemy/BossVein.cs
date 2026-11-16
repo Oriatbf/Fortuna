@@ -9,7 +9,7 @@ public class BossVein : MonoBehaviour
     [Header("끊어지는 연출")]
     [SerializeField] private Sprite[] cutFrames;       // Vein_Cut_Sheet를 자른 스프라이트 4장 (비워도 됨)
     [SerializeField] private float cutFps = 14f;
-    [SerializeField] private AudioClip cutClip;        // 끊어지는 소리 (BossVeinCut.wav)
+    [SerializeField] private string cutSfx = "BossVeinCut"; // 끊어지는 소리 (AudioLoader 이름)
     [SerializeField, Range(0f, 4f)] private float cutVolume = 0.9f;
 
     // 끊어졌을 때 보스(BossVeinSleep)가 받아서 셈
@@ -41,13 +41,7 @@ public class BossVein : MonoBehaviour
 
     private void PlaySound()
     {
-        if (cutClip == null) return;
-        float remain = cutVolume;
-        while (remain > 0.001f)
-        {
-            float v = Mathf.Min(1f, remain);
-            remain -= v;
-            AudioSource.PlayClipAtPoint(cutClip, transform.position, v);
-        }
+        if (string.IsNullOrEmpty(cutSfx) || cutVolume <= 0f) return;
+        AudioManager.Inst.PlaySFX(cutSfx, 1f, cutVolume); // 볼륨 1 초과는 겹쳐 재생
     }
 }

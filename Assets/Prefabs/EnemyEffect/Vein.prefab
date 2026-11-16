@@ -182,7 +182,7 @@ MonoBehaviour:
   - {fileID: 7268087226659819383, guid: 9de50881f1c15d4429880b155bbadd79, type: 3}
   - {fileID: -1788522578636094771, guid: 9de50881f1c15d4429880b155bbadd79, type: 3}
   cutFps: 14
-  cutClip: {fileID: 8300000, guid: 08c33d23cfffc504bbb06b19645bc33c, type: 3}
+  cutSfx: BossVeinCut
   cutVolume: 0.9
 --- !u!50 &1521900914923205632
 Rigidbody2D:
