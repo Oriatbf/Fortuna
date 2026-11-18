@@ -165,6 +165,7 @@ public class Ball : MonoBehaviour
 
    [Tooltip("조각 모양 공에서 한 칸의 월드 크기")]
    [SerializeField] private float shapeCellSize = 0.1875f;
+   public float ShapeCellSize => shapeCellSize; // 차징 연출(ChargeAssembly)이 같은 크기로 모양을 맞춤
 
    private void CreateHalo()
    {
@@ -173,7 +174,7 @@ public class Ball : MonoBehaviour
    }
 
    // 같은 스프라이트를 크게 뒤에 깔아서 빛이 퍼지는 것처럼 보이게
-   private void AddHalo(SpriteRenderer body)
+   public void AddHalo(SpriteRenderer body) // 차징 연출(ChargeAssembly)이 프리팹에서 불러 같은 후광을 씀
    {
       if (haloMaterial == null) return;
       var halo = new GameObject("GlowHalo").AddComponent<SpriteRenderer>();
@@ -203,22 +204,53 @@ public class Ball : MonoBehaviour
       var root = new GameObject("Shape").transform;
       root.SetParent(transform, false);
       root.localScale = Vector3.one * (shapeCellSize / transform.lossyScale.x); // 칸 스프라이트 1유닛 → shapeCellSize
+      BuildPieces(shape, root, body.sortingLayerID, body.sortingOrder, AddHalo);
 
       float reach = 0f; // 중심에서 가장 먼 칸 모서리까지 (칸 단위)
-      var cellPrefab = InventoryManager.Inst.CellPrefab;
-      foreach (var (c, data) in shape)
-      {
-         Vector2 offset = new(c.x - center.x, -(c.y - center.y)); // 격자판 y는 아래로 증가
-         var cell = Instantiate(cellPrefab, root);
-         cell.transform.localPosition = offset;
-         cell.transform.localScale = Vector3.one;
-         cell.color = data.color;
-         cell.sortingLayerID = body.sortingLayerID;
-         cell.sortingOrder = body.sortingOrder;
-         AddHalo(cell);
-         reach = Mathf.Max(reach, offset.magnitude + 0.7071f); // 칸 반 대각선
-      }
+      foreach (var c in shape.Keys)
+         reach = Mathf.Max(reach, new Vector2(c.x - center.x, c.y - center.y).magnitude + 0.7071f); // 칸 반 대각선
       radius = reach * shapeCellSize;
+   }
+
+   /// <summary>
+   /// 붙인 칸 모양을 조각별 묶음(BallPiece)으로 만들어 parent 아래에 둠. 칸 1개 = 1유닛 (parent 스케일로 실제 크기 조절).
+   /// 모양을 감싸는 사각형 가운데가 (0,0), 격자판 y는 아래로 증가. 묶음 위치는 그 조각 칸들의 가운데
+   /// (부서질 때 조각 하나가 제자리를 축으로 돌며 날아가게). 공(BuildShape)과 차징 연출(ChargeAssembly)이 같이 씀
+   /// </summary>
+   public static List<BallPiece> BuildPieces(IReadOnlyDictionary<Vector2Int, FragmentData> shape, Transform parent,
+      int sortingLayer, int sortingOrder, Action<SpriteRenderer> decorate)
+   {
+      Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+      foreach (var c in shape.Keys) { min = Vector2.Min(min, c); max = Vector2.Max(max, c); }
+      Vector2 center = (min + max) * 0.5f;
+      Vector2 Offset(Vector2Int c) => new(c.x - center.x, -(c.y - center.y));
+
+      var cellPrefab = InventoryManager.Inst.CellPrefab;
+      var pieces = new List<BallPiece>();
+      foreach (var group in shape.GroupBy(kv => kv.Value))
+      {
+         Vector2 mid = Vector2.zero;
+         foreach (var kv in group) mid += Offset(kv.Key);
+         mid /= group.Count();
+
+         var piece = new GameObject(group.Key.displayName).AddComponent<BallPiece>();
+         piece.data = group.Key;
+         piece.enabled = false; // 공에 붙어 있는 동안은 가만히
+         piece.transform.SetParent(parent, false);
+         piece.transform.localPosition = mid;
+         foreach (var kv in group)
+         {
+            var cell = Instantiate(cellPrefab, piece.transform);
+            cell.transform.localPosition = Offset(kv.Key) - mid;
+            cell.transform.localScale = Vector3.one;
+            cell.color = group.Key.color;
+            cell.sortingLayerID = sortingLayer;
+            cell.sortingOrder = sortingOrder;
+            decorate?.Invoke(cell);
+         }
+         pieces.Add(piece);
+      }
+      return pieces;
    }
 
    // launchSpeed를 주면 프리팹의 speed 대신 사용 (PlayerShooter 차징 속도)
@@ -603,7 +635,27 @@ public class Ball : MonoBehaviour
    private void Die()
    {
       Fire(BallEventType.BallDestroyed);
+      Shatter();
       Destroy(gameObject);
+   }
+
+   // 공 모양이 조각 단위로 분리돼 통째로 흩어짐 (바닥에 남았다가 다음 차징 때 ChargeAssembly가 주워 감)
+   // 조각을 안 붙인 기본 공은 남길 조각이 없어서 반짝이고 사라짐
+   private void Shatter()
+   {
+      Vector2 center = transform.position;
+      var pieces = GetComponentsInChildren<BallPiece>(true);
+      if (pieces.Length == 0)
+      {
+         HitEffect.Spawn(center, -dir, Color.white, null, null, strong: false);
+         return;
+      }
+      foreach (var piece in pieces)
+      {
+         Vector2 away = (Vector2)piece.transform.position - center;
+         away = away.sqrMagnitude > 1e-6f ? away.normalized : UnityEngine.Random.insideUnitCircle.normalized; // 조각 하나뿐이면 아무 쪽으로
+         piece.Release(away * UnityEngine.Random.Range(3f, 5f) + dir * 2f, UnityEngine.Random.Range(-360f, 360f)); // 가던 방향으로 조금 더
+      }
    }
 
 }

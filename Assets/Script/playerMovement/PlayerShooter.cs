@@ -45,7 +45,31 @@ public class PlayerShooter : MonoBehaviour
         // Inst는 없으면 에러 로그를 남겨서 직접 찾음 (조각 시스템이 없는 씬에서도 발사는 되게)
         inventory = FindAnyObjectByType<InventoryManager>();
         AimCursor.Create(this); // 마우스 커서 대신 차징이 차오르는 조준점
+        assembly = gameObject.AddComponent<ChargeAssembly>();
     }
+
+    private ChargeAssembly assembly; // 차징하는 동안 조각이 발사 지점으로 날아와 붙는 연출
+
+    // 차징이 쌓이는 동안만 조각을 모음 (공이 날아가는 중엔 안 모음). 그만두면 모이던 조각은 다시 떨어짐
+    private void UpdateAssembly(Mouse mouse)
+    {
+        if (!isCharging || !CanFire)
+        {
+            if (assembly.Active) assembly.Cancel();
+            return;
+        }
+        Vector2 at = FirePoint(AimDir(mouse.position.ReadValue()));
+        if (!assembly.Active) assembly.Begin(ballPrefab, inventory != null ? inventory.PlacedCells : null, at);
+        assembly.Tick(ChargeRatio, at);
+    }
+
+    private Vector2 AimDir(Vector2 screenPos)
+    {
+        Vector3 mouseWorld = cam.ScreenToWorldPoint(screenPos); // 마우스 화면 좌표 -> 월드 좌표
+        return ((Vector2)mouseWorld - (Vector2)transform.position).normalized; // 플레이어에서 마우스 방향
+    }
+
+    private Vector2 FirePoint(Vector2 dir) => (Vector2)transform.position + new Vector2(0, 0.5f) + dir * spawnOffset;
 
     private void Update()
     {
@@ -54,6 +78,7 @@ public class PlayerShooter : MonoBehaviour
         if (InventoryManager.BlocksPlayerInput)
         {
             isCharging = false; // 차징 중에 인벤토리를 열면 취소 (닫은 뒤 버튼을 떼도 발사 안 됨)
+            UpdateAssembly(mouse); // 모으던 조각도 내려놓음
             return;              // 인벤토리 클릭(조각 설치)이 발사로 이어지지 않게
         }
 
@@ -84,6 +109,8 @@ public class PlayerShooter : MonoBehaviour
             if (ChargeRatio >= minChargeToFire && CanFire) FireCharged(mouse);
             isCharging = false;
         }
+
+        UpdateAssembly(mouse);
     }
 
     // 지금 차징량에 비례한 속도로 마우스 방향 발사
@@ -96,17 +123,12 @@ public class PlayerShooter : MonoBehaviour
     private void Shoot(Vector2 screenPos, float speed)
     {
         AudioManager.Inst.PlaySFX("Shoot");
-        
-        // 마우스 화면 좌표 -> 월드 좌표
-        Vector3 mouseWorld = cam.ScreenToWorldPoint(screenPos);
-        mouseWorld.z = 0f;
 
-        // 플레이어에서 마우스 방향
-        Vector2 dir = ((Vector2)mouseWorld - (Vector2)transform.position).normalized;
+        Vector2 dir = AimDir(screenPos);
         if (dir == Vector2.zero) return;
 
-        Vector2 spawnPos = (Vector2)transform.position + new Vector2(0,0.5f) + dir * spawnOffset;
-        Ball ball = Instantiate(ballPrefab, spawnPos, Quaternion.identity);
+        assembly.Clear(); // 모여 있던 조각 자리에 진짜 공이 생김
+        Ball ball = Instantiate(ballPrefab, FirePoint(dir), Quaternion.identity);
         var ctx = new BallContext(bounceCount,ball); // 콤보 0에서 시작 (데미지 = 콤보, 최소 1)
         if (inventory != null) ctx.armed = inventory.TakeArmed(); // Shift로 장전한 조각을 이 공에 부여
         ball.Init(ctx, dir, inventory != null ? inventory.PlacedFragments : null, speed, inventory != null ? inventory.PlacedCells : null);
