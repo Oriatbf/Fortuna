@@ -2,10 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // 창자 보스: 녹색 액체 광선 공격
-//   준비 동작(기 모으기) -> 광선 3초 이상 분사(플레이어 방향으로 천천히 따라 돎) -> 마무리 동작
-// - 보스 그림(대기/공격 애니메이션)은 이 스크립트가 코드로 바꿈 (Visual의 Animator는 자동으로 꺼짐)
-// - 광선 그림(시작/몸통/끝)도 코드로 만들어 재생함 (프리팹에 따로 오브젝트를 만들 필요 없음)
-// - 플레이어가 광선에 닿아 있는 동안 damageInterval 마다 damage 만큼 피해
+// 준비 동작 -> 광선 3초 이상 분사 -> 마무리 동작
 public class IntestineBeamAttack : MonoBehaviour
 {
     [Header("보스 그림 (스프라이트 시트에서 조각을 순서대로 끌어 넣기)")]
@@ -32,6 +29,10 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private float sprayDuration = 3.5f;     // 분사 시간(초). 3초 미만으로는 내려가지 않음
     [SerializeField] private float extendTime = 0.3f;        // 광선이 뻗어 나가는 시간
     [SerializeField] private float retractTime = 0.25f;      // 광선이 줄어드는 시간
+    [Tooltip("끄면 플레이어를 겨냥하지 않고, 구멍에서 나온 방향 그대로 반대편 벽을 향해 일직선으로 쏨")]
+    [SerializeField] private bool aimAtPlayer = false;
+    [Tooltip("끄면 광선이 발사되는 순간의 방향으로 일직선으로만 나감 (분사 중 따라오지 않음)")]
+    [SerializeField] private bool trackPlayer = false;
     [SerializeField] private float trackSpeed = 25f;         // 분사 중 플레이어를 따라 도는 속도 (도/초). 0이면 고정
     [SerializeField] private LayerMask wallMask;             // 광선을 막는 벽 레이어
 
@@ -61,6 +62,31 @@ public class IntestineBeamAttack : MonoBehaviour
 
     public bool IsAttacking => attacking;
     public bool AutoAttack { get => autoAttack; set => autoAttack = value; }
+
+    // 방 범위를 알려주면 광선이 그 범위의 끝(반대편 벽)까지 닿음. (벽 충돌 마스크가 없어도 방 밖으로 나가지 않음)
+    private bool hasBounds;
+    private bool warnedNoBounds;
+    private Rect bounds;
+    public void SetRoomBounds(Rect room) { hasBounds = true; bounds = room; }
+
+    // 광선이 갈 수 있는 최대 거리: 방 범위를 알면 방 끝까지, 모르면 Max Length
+    private float BeamReach(Vector2 origin, Vector2 dir)
+    {
+        if (!hasBounds)
+        {
+            if (!warnedNoBounds) { warnedNoBounds = true; Debug.LogWarning("[IntestineBeamAttack] 방 범위를 모릅니다 (Director가 SetRoomBounds를 못 불렀음). Max Length로 제한됩니다. IntestineBossDirector.cs를 최신으로 교체했는지 확인하세요.", this); }
+            return maxLength;
+        }
+        float tx = float.PositiveInfinity, ty = float.PositiveInfinity;
+        if (dir.x > 0.0001f) tx = (bounds.xMax - origin.x) / dir.x;
+        else if (dir.x < -0.0001f) tx = (bounds.xMin - origin.x) / dir.x;
+        if (dir.y > 0.0001f) ty = (bounds.yMax - origin.y) / dir.y;
+        else if (dir.y < -0.0001f) ty = (bounds.yMin - origin.y) / dir.y;
+        float d = Mathf.Min(tx, ty);
+        // 방 범위를 아는데 계산이 안 되는 경우(입이 범위 밖 등)에도 짧게 잘리지 않도록 넉넉히
+        if (float.IsInfinity(d) || d < 0f) return Mathf.Max(maxLength, 60f);
+        return d;
+    }
 
     private bool facingLocked;
     private bool lockedFacingRight;
@@ -192,7 +218,7 @@ public class IntestineBeamAttack : MonoBehaviour
         {
             SetAttackFrame(windup + (int)(t * attackFps) % loop);   // 분사 루프 동작
 
-            if (trackSpeed > 0f)
+            if (trackPlayer && trackSpeed > 0f)
                 aim = Mathf.MoveTowardsAngle(aim, AngleToPlayer(), trackSpeed * Time.deltaTime);
 
             float extend = extendTime > 0f ? Mathf.SmoothStep(0f, 1f, t / extendTime) : 1f;
@@ -240,23 +266,31 @@ public class IntestineBeamAttack : MonoBehaviour
         // 그림이 뒤집혀 있으면 입도 반대쪽
         bool flipped = artFacesLeft ? sr.flipX : !sr.flipX;
         if (flipped) off.x = -off.x;
-        return (Vector2)sr.transform.position + off;
+        // 보스를 키우면 입 위치도 같이 커짐
+        Vector3 ls = sr.transform.lossyScale;
+        off = new Vector2(off.x * Mathf.Abs(ls.x), off.y * Mathf.Abs(ls.y));
+        // 위/아래 벽에서 나올 때는 몸이 돌아가 있으므로 입 위치도 같이 돌림
+        return (Vector2)sr.transform.position + (Vector2)(sr.transform.rotation * (Vector3)off);
     }
 
     private float AngleToPlayer()
     {
+        // 방향이 고정된 상태(구멍에서 나온 보스)에서 겨냥을 끄면, 몸이 향한 방향(반대편 벽)으로 일직선
+        if (facingLocked && !aimAtPlayer)
+            return (lockedFacingRight ? 0f : 180f) + sr.transform.eulerAngles.z;
+
         Vector2 from = MouthPosition();
         if (player == null)
         {
             // 플레이어가 없으면 그림이 보는 쪽
             bool right = artFacesLeft ? sr.flipX : !sr.flipX;
-            return right ? 0f : 180f;
+            return (right ? 0f : 180f) + sr.transform.eulerAngles.z;
         }
         Vector2 d = (Vector2)player.position - from;
         float raw = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
         if (facingLocked)
         {
-            float baseAngle = lockedFacingRight ? 0f : 180f;
+            float baseAngle = (lockedFacingRight ? 0f : 180f) + sr.transform.eulerAngles.z;   // 몸이 돌아가 있으면 그 각도만큼 기준도 돌림
             raw = baseAngle + Mathf.Clamp(Mathf.DeltaAngle(baseAngle, raw), -maxAimAngle, maxAimAngle);
         }
         return raw;
@@ -269,9 +303,10 @@ public class IntestineBeamAttack : MonoBehaviour
         Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
 
         // 벽에 닿으면 거기까지만
-        float full = maxLength;
+        float reach = BeamReach(origin, dir);
+        float full = reach;
         bool hitWall = false;
-        RaycastHit2D hit = Physics2D.Raycast(origin, dir, maxLength, wallMask);
+        RaycastHit2D hit = Physics2D.Raycast(origin, dir, reach, wallMask);
         if (hit.collider != null) { full = hit.distance; hitWall = true; }
         float length = full * extend;
 
@@ -296,7 +331,10 @@ public class IntestineBeamAttack : MonoBehaviour
         if (beamBody.enabled)
         {
             SetFrame(beamBody, beamBodyFrames, fi);
-            beamBody.size = new Vector2(bodyLen, beamWidth);   // 그림을 바꾼 뒤에 크기를 지정해야 유지됨
+            // Tiled는 크기가 그림보다 커지면 '반복'해서 두 줄로 갈라져 보이므로, 세로 두께는 크기 대신 배율로 키움
+            float spriteH = beamBody.sprite != null ? beamBody.sprite.bounds.size.y : 0.875f;
+            beamBody.size = new Vector2(bodyLen, spriteH);     // 그림을 바꾼 뒤에 크기를 지정해야 유지됨
+            beamBody.transform.localScale = new Vector3(1f, beamWidth / Mathf.Max(0.01f, spriteH), 1f);
             // 시트의 Pivot이 Center여도 Left여도 몸통의 '왼쪽 끝'이 항상 입에서 시작하도록 위치를 보정
             float pivotX = 0.5f;
             if (beamBody.sprite != null) pivotX = beamBody.sprite.pivot.x / beamBody.sprite.rect.width;
@@ -339,8 +377,9 @@ public class IntestineBeamAttack : MonoBehaviour
     {
         Vector2 origin = MouthPosition();
         Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
-        float len = maxLength;
-        RaycastHit2D hit = Physics2D.Raycast(origin, dir, maxLength, wallMask);
+        float reach = BeamReach(origin, dir);
+        float len = reach;
+        RaycastHit2D hit = Physics2D.Raycast(origin, dir, reach, wallMask);
         if (hit.collider != null) len = hit.distance;
         telegraph.enabled = true;
         telegraph.SetPosition(0, origin);
@@ -431,6 +470,7 @@ public class IntestineBeamAttack : MonoBehaviour
         Vector2 m = MouthPosition();
         Gizmos.DrawWireSphere(m, 0.15f);
         bool right = artFacesLeft ? sr.flipX : !sr.flipX;
-        Gizmos.DrawLine(m, m + (right ? Vector2.right : Vector2.left) * maxLength);
+        Vector2 fwd = sr.transform.rotation * (right ? Vector3.right : Vector3.left);
+        Gizmos.DrawLine(m, m + fwd * maxLength);
     }
 }

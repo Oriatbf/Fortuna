@@ -3,16 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 창자 보스 전체를 지휘하는 스크립트 (보스 프리팹의 루트에 붙임)
-//   - 구멍 6개 중 하나에서 보스가, 나머지 중 하나에서 꼬리가 나와서 한동안 있다가 들어감 -> 반복
-//   - 보스는 나온 동안 광선을 쏨. 꼬리의 보석을 전부 부수면 보스가 죽음 (체력바 없음)
-//   - 루트에는 EnemyHealth(최대 체력 1)와 StatusHolder가 필요함 (방 클리어 판정용). 공에 맞지는 않음.
+// 루트에는 EnemyHealth(최대 체력 1)와 StatusHolder가 필요함 (방 클리어 판정용). 공에 맞지는 않음.
 [RequireComponent(typeof(EnemyHealth))]
 public class IntestineBossDirector : MonoBehaviour
 {
-    [Header("구멍 (비워 두면 아래 설정으로 자동 생성: 왼쪽 벽 3 + 오른쪽 벽 3)")]
+    [Header("구멍 (Holes를 비워 두면 자동 생성: 좌우 벽 각 Hole Y 개수 + 위아래 벽 각 Hole X 개수)")]
     [SerializeField] private BossHole holePrefab;             // BossHole 프리팹
     [SerializeField] private Vector2 roomInnerSize = new Vector2(28f, 16f);   // 방 바닥 영역 크기(유닛). 벽 안쪽 경계선까지의 가로세로
-    [SerializeField] private float[] holeY = { -4f, 0f, 4f }; // 각 벽에서 구멍의 높이 (방 중심 기준). 개수만큼 양쪽 벽에 생김
+    [SerializeField] private float[] holeY = { 4.5f, -4.5f }; // 왼쪽/오른쪽 벽 구멍의 높이 (방 중심 기준). 개수만큼 양쪽 벽에 생김
+    [SerializeField] private float[] holeX = { -8f, 8f };     // 위쪽/아래쪽 벽 구멍의 가로 위치 (방 중심 기준). 개수만큼 위·아래 벽에 생김 (비우면 위아래 구멍 없음)
     [SerializeField] private BossHole[] holes;                // 직접 배치한 구멍을 쓰려면 여기에 넣음 (그러면 자동 생성 안 함)
 
     [Header("구성 요소")]
@@ -32,6 +31,10 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private float retractTime = 0.8f;        // 구멍으로 들어가는 시간
     [SerializeField] private float hiddenTime = 1.6f;         // 모두 숨어 있는 시간
 
+    [Header("크기 (1 = 원래 크기. 키우면 위치 보정값도 자동으로 같이 커짐)")]
+    [Min(0.1f)][SerializeField] private float bodyScale = 1f;   // 보스 머리·꼬리(보석 포함) 크기 배율
+    [Min(0.1f)][SerializeField] private float holeScale = 1f;   // 구멍 크기 배율 (자동 생성되는 구멍에 적용)
+
     [Header("위치 (그림 크기 기준 기본값, 어긋나면 조절)")]
     [SerializeField] private float extendedOffset = 3.1f;     // 완전히 나왔을 때 그림 중심이 몸 시작 위치에서 떨어진 거리
     [SerializeField] private float retractedOffset = -3.0f;   // 완전히 숨었을 때 (벽 안)
@@ -44,6 +47,9 @@ public class IntestineBossDirector : MonoBehaviour
 
     [Header("사망 연출")]
     [SerializeField] private float deathDuration = 2.2f;
+
+    [Header("연출 (흙 튀김 + 화면 떨림 + 흙가루. 비우면 자동으로 붙음)")]
+    [SerializeField] private IntestineBossEffects effects;
 
     [Header("소리 (비워 두면 무음)")]
     [SerializeField] private AudioClip emergeClip;
@@ -65,6 +71,9 @@ public class IntestineBossDirector : MonoBehaviour
         health = GetComponent<EnemyHealth>();
         health.Invulnerable = true;   // 이 보스는 보석으로만 죽음
 
+        if (effects == null) effects = GetComponent<IntestineBossEffects>();
+        if (effects == null) effects = gameObject.AddComponent<IntestineBossEffects>();
+
         // Boss/Tail 칸에 Project의 프리팹 '원본'이 들어가 있으면 씬의 보스가 아니라 원본을 움직이게 됨
         if ((boss != null && !boss.gameObject.scene.IsValid()) || (tail != null && !tail.gameObject.scene.IsValid()))
         {
@@ -76,7 +85,12 @@ public class IntestineBossDirector : MonoBehaviour
         {
             bossAttack = boss.GetComponentInChildren<IntestineBeamAttack>(true);
             bossSr = EnemyHitFlash.FindBodySprite(boss.gameObject);
-            if (bossAttack != null) bossAttack.AutoAttack = false;   // 공격 시점은 이 스크립트가 정함
+            if (bossAttack != null)
+            {
+                bossAttack.AutoAttack = false;   // 공격 시점은 이 스크립트가 정함
+                // 광선이 방의 반대편 벽까지 닿도록 방 범위를 알려줌
+                bossAttack.SetRoomBounds(new Rect((Vector2)transform.position - roomInnerSize * 0.5f, roomInnerSize));
+            }
             boss.gameObject.SetActive(false);
         }
         if (tail != null)
@@ -92,18 +106,23 @@ public class IntestineBossDirector : MonoBehaviour
     // 구멍(양쪽 벽)과 방 바닥 마스크를 코드로 만듦
     private void BuildHolesAndMask()
     {
-        if ((holes == null || holes.Length == 0) && holePrefab != null && holeY != null)
+        if ((holes == null || holes.Length == 0) && holePrefab != null)
         {
             var list = new List<BossHole>();
             float wx = roomInnerSize.x * 0.5f;
-            foreach (float y in holeY)
-            {
-                BossHole l = Instantiate(holePrefab, transform.position + new Vector3(-wx, y, 0f), Quaternion.identity, transform);
-                l.Configure(true);    // 왼쪽 벽: 오른쪽으로 나옴
-                BossHole r = Instantiate(holePrefab, transform.position + new Vector3(wx, y, 0f), Quaternion.identity, transform);
-                r.Configure(false);   // 오른쪽 벽: 왼쪽으로 나옴
-                list.Add(l); list.Add(r);
-            }
+            float wy = roomInnerSize.y * 0.5f;
+            if (holeY != null)
+                foreach (float y in holeY)
+                {
+                    list.Add(MakeHole(new Vector3(-wx, y, 0f), Vector2.right));   // 왼쪽 벽: 오른쪽으로 나옴
+                    list.Add(MakeHole(new Vector3(wx, y, 0f), Vector2.left));     // 오른쪽 벽: 왼쪽으로 나옴
+                }
+            if (holeX != null)
+                foreach (float x in holeX)
+                {
+                    list.Add(MakeHole(new Vector3(x, wy, 0f), Vector2.down));     // 위쪽 벽: 아래로 나옴
+                    list.Add(MakeHole(new Vector3(x, -wy, 0f), Vector2.up));      // 아래쪽 벽: 위로 나옴
+                }
             holes = list.ToArray();
         }
 
@@ -119,19 +138,33 @@ public class IntestineBossDirector : MonoBehaviour
         }
     }
 
+    private BossHole MakeHole(Vector3 localPos, Vector2 inward)
+    {
+        BossHole h = Instantiate(holePrefab, transform.position + localPos, Quaternion.identity, transform);
+        h.transform.localScale = holePrefab.transform.localScale * holeScale;
+        h.Configure(inward);
+        return h;
+    }
+
     private void OnDrawGizmosSelected()
     {
         // 씬 화면에서 방 영역(하늘색)과 구멍 위치(초록)를 미리 확인하는 용도
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireCube(transform.position, new Vector3(roomInnerSize.x, roomInnerSize.y, 0f));
-        if (holeY == null) return;
         Gizmos.color = Color.green;
-        float wx = roomInnerSize.x * 0.5f;
-        foreach (float y in holeY)
-        {
-            Gizmos.DrawWireSphere(transform.position + new Vector3(-wx, y, 0f), 0.4f);
-            Gizmos.DrawWireSphere(transform.position + new Vector3(wx, y, 0f), 0.4f);
-        }
+        float wx = roomInnerSize.x * 0.5f, wy = roomInnerSize.y * 0.5f;
+        if (holeY != null)
+            foreach (float y in holeY)
+            {
+                Gizmos.DrawWireSphere(transform.position + new Vector3(-wx, y, 0f), 0.4f);
+                Gizmos.DrawWireSphere(transform.position + new Vector3(wx, y, 0f), 0.4f);
+            }
+        if (holeX != null)
+            foreach (float x in holeX)
+            {
+                Gizmos.DrawWireSphere(transform.position + new Vector3(x, wy, 0f), 0.4f);
+                Gizmos.DrawWireSphere(transform.position + new Vector3(x, -wy, 0f), 0.4f);
+            }
     }
 
     private void OnEnable()
@@ -175,6 +208,7 @@ public class IntestineBossDirector : MonoBehaviour
             bossAttack.LockFacing(bossHole.FacingRight);
 
             Play(emergeClip);
+            if (effects != null) effects.Play(emergeTime, bodyScale, bossHole, tailHole);
             Debug.Log($"[IntestineBossDirector] 보스 켜짐={boss.gameObject.activeInHierarchy} 위치={boss.position} 꼬리 켜짐={tail.gameObject.activeInHierarchy} 위치={tail.transform.position} bossSr={(bossSr != null)} 정렬={(bossSr != null ? bossSr.sortingOrder : -1)}", this);
             yield return Move(bossHole, tailHole, 0f, 1f, emergeTime);
             Debug.Log("[IntestineBossDirector] 나오기 완료 → 공격", this);
@@ -183,6 +217,8 @@ public class IntestineBossDirector : MonoBehaviour
             yield return new WaitForSeconds(holdBeforeAttack);
             for (int i = 0; i < Mathf.Max(1, attacksPerAppearance) && !dying; i++)
             {
+                // 매번 현재 위치 기준으로 방 범위를 다시 알려줌 (Director가 소환 후 옮겨져도 정확하게)
+                bossAttack.SetRoomBounds(new Rect((Vector2)transform.position - roomInnerSize * 0.5f, roomInnerSize));
                 bossAttack.StartAttack();
                 yield return null;
                 float guard = 0f;
@@ -194,6 +230,7 @@ public class IntestineBossDirector : MonoBehaviour
             Debug.Log("[IntestineBossDirector] 공격 끝 → 들어가기", this);
             tail.SetExposed(false);
             Play(retractClip);
+            if (effects != null) effects.Play(retractTime, bodyScale, bossHole, tailHole);
             yield return Move(bossHole, tailHole, 1f, 0f, retractTime);
             boss.gameObject.SetActive(false);
             tail.gameObject.SetActive(false);
@@ -227,10 +264,15 @@ public class IntestineBossDirector : MonoBehaviour
 
     private void SetPose(Transform body, BossHole hole, float e, float yOffset)
     {
-        float off = Mathf.Lerp(retractedOffset, extendedOffset, e);
-        off += (body == boss) ? bossSideOffset : tailSideOffset;
+        float s = bodyScale;
+        float off = (Mathf.Lerp(retractedOffset, extendedOffset, e) + ((body == boss) ? bossSideOffset : tailSideOffset)) * s;
         Vector2 p = hole.AnchorPosition + hole.Direction * off;
-        body.position = new Vector3(p.x, p.y + yOffset, body.position.z);
+        // 위/아래 벽 구멍이면 몸을 눕히고, '높이 보정'도 몸 기준(옆으로)으로 적용
+        Quaternion rot = Quaternion.Euler(0f, 0f, hole.BodyRotation);
+        Vector2 lateral = rot * new Vector3(0f, yOffset * s, 0f);
+        body.rotation = rot;
+        body.localScale = new Vector3(s, s, 1f);
+        body.position = new Vector3(p.x + lateral.x, p.y + lateral.y, body.position.z);
     }
 
     // 보스와 꼬리를 함께 e: from -> to 로 이동 (부드럽게)
@@ -277,6 +319,7 @@ public class IntestineBossDirector : MonoBehaviour
         float t = 0f;
         float time = Mathf.Max(0.5f, deathDuration - 0.4f);
         BossHole bh = lastBossHole, th = lastTailHole;
+        if (effects != null) effects.Play(time, bodyScale * 1.2f, bh, th);   // 죽을 때도 구멍으로 사라지며 흙이 튀고 화면이 흔들림
         // 현재 위치에서 구멍 안쪽으로 천천히 후퇴
         Vector3 b0 = boss != null ? boss.position : Vector3.zero;
         Vector3 t0 = tail != null ? tail.transform.position : Vector3.zero;
@@ -284,9 +327,9 @@ public class IntestineBossDirector : MonoBehaviour
         {
             float k = Mathf.SmoothStep(0f, 1f, t / time);
             if (boss != null && boss.gameObject.activeSelf && bh != null)
-                boss.position = b0 + (Vector3)(-bh.Direction) * (extendedOffset - retractedOffset) * k;
+                boss.position = b0 + (Vector3)(-bh.Direction) * (extendedOffset - retractedOffset) * bodyScale * k;
             if (tail != null && tail.gameObject.activeSelf && th != null)
-                tail.transform.position = t0 + (Vector3)(-th.Direction) * (extendedOffset - retractedOffset) * k;
+                tail.transform.position = t0 + (Vector3)(-th.Direction) * (extendedOffset - retractedOffset) * bodyScale * k;
             t += Time.deltaTime;
             yield return null;
         }

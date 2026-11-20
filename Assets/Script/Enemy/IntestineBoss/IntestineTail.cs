@@ -5,8 +5,6 @@ using UnityEngine;
 
 // 창자 보스의 꼬리. 보석이 박혀 있고, 보석을 전부 부수면 보스가 죽음.
 // 프리팹 구성: 루트(이 스크립트) + 자식 'Visual'(SpriteRenderer)
-// 보석은 gemPrefab을 gemCount 개 만들어 꼬리 양 옆면(위/아래)에 번갈아 자동으로 붙임 (Gem Count를 바꾸면 개수가 바뀜)
-// 보석 그림은 '위로 솟은 모양'이고 Pivot은 Bottom이어야 함 (꼬리 표면에 박히고 바깥쪽으로 솟도록 회전됨)
 public class IntestineTail : MonoBehaviour
 {
     [Header("꼬리 그림")]
@@ -16,7 +14,7 @@ public class IntestineTail : MonoBehaviour
 
     [Header("보석")]
     [SerializeField] private GameObject gemPrefab;           // TailGem이 붙은 프리팹
-    [Min(1)][SerializeField] private int gemCount = 4;       // ★ 보석 개수 (여기서 조절)
+    [Min(1)][SerializeField] private int gemCount = 4;       // 보석 개수 (여기서 조절)
     [Range(0f, 1f)][SerializeField] private float gemStart = 0.3f;    // 꼬리 뿌리 쪽 첫 보석 위치 (0=뿌리, 1=끝)
     [Range(0f, 1f)][SerializeField] private float gemEnd = 0.92f;     // 꼬리 끝 쪽 마지막 보석 위치
     [SerializeField] private int gemOrderOffset = 1;
@@ -127,6 +125,8 @@ public class IntestineTail : MonoBehaviour
         float side = flipped ? -1f : 1f;
         Vector3 origin = sr.transform.position;
         float sx = Mathf.Abs(sr.transform.lossyScale.x), sy = Mathf.Abs(sr.transform.lossyScale.y);
+        Quaternion bodyRot = sr.transform.rotation;           // 위/아래 벽에서는 꼬리가 90도 돌아가 있음
+        float bodyAngle = bodyRot.eulerAngles.z;
 
         for (int i = 0; i < gems.Count; i++)
         {
@@ -143,8 +143,8 @@ public class IntestineTail : MonoBehaviour
             float ang = Mathf.LerpAngle(an[a], an[b], k);          // 보석이 가리키는 방향 (도, 오른쪽 0 / 위 90)
             if (flipped) ang = 180f - ang;                          // 좌우 반전이면 방향도 거울상
 
-            gems[i].transform.position = origin + new Vector3(px * side / PPU * sx, py / PPU * sy, 0f);
-            gems[i].transform.rotation = Quaternion.Euler(0f, 0f, ang - 90f);   // 그림은 위(90도)를 향해 있음
+            gems[i].transform.position = origin + bodyRot * new Vector3(px * side / PPU * sx, py / PPU * sy, 0f);
+            gems[i].transform.rotation = Quaternion.Euler(0f, 0f, ang - 90f + bodyAngle);   // 그림은 위(90도)를 향해 있음
         }
     }
 
