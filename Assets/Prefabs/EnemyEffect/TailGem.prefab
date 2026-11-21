@@ -32,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 33.02545, y: -18.7904, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -86,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2795319942392536389, guid: fe95a5be50a4a174db36dfd199b5d4e6, type: 3}
+  m_Sprite: {fileID: -3285397688255581633, guid: 33caac3896688de49b58445ce1a93319, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -159,7 +159,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0.5}
-  m_Radius: 0.3
+  m_Radius: 0.4
 --- !u!114 &4800589035478127073
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -203,17 +203,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TailGem
   idleFrames:
-  - {fileID: 2795319942392536389, guid: fe95a5be50a4a174db36dfd199b5d4e6, type: 3}
-  - {fileID: 641782895739809197, guid: fe95a5be50a4a174db36dfd199b5d4e6, type: 3}
-  - {fileID: -6671790879062140462, guid: fe95a5be50a4a174db36dfd199b5d4e6, type: 3}
-  - {fileID: -8414942235869658369, guid: fe95a5be50a4a174db36dfd199b5d4e6, type: 3}
+  - {fileID: -3285397688255581633, guid: 33caac3896688de49b58445ce1a93319, type: 3}
+  - {fileID: -5622492186085711252, guid: 33caac3896688de49b58445ce1a93319, type: 3}
+  - {fileID: -6864015924679852948, guid: 33caac3896688de49b58445ce1a93319, type: 3}
+  - {fileID: -5027810077597952176, guid: 33caac3896688de49b58445ce1a93319, type: 3}
   breakFrames:
-  - {fileID: -7587877505038079498, guid: 292838859142502458ec80e581db0354, type: 3}
-  - {fileID: -1514460809333578774, guid: 292838859142502458ec80e581db0354, type: 3}
-  - {fileID: 4371063136632115060, guid: 292838859142502458ec80e581db0354, type: 3}
-  - {fileID: -952422414805830067, guid: 292838859142502458ec80e581db0354, type: 3}
-  - {fileID: -6642289354836419449, guid: 292838859142502458ec80e581db0354, type: 3}
-  - {fileID: -4820126676087958283, guid: 292838859142502458ec80e581db0354, type: 3}
+  - {fileID: -5594118711860543248, guid: 498f62bf9b889ce478d6dd8de46328ca, type: 3}
+  - {fileID: -5662873858650228693, guid: 498f62bf9b889ce478d6dd8de46328ca, type: 3}
+  - {fileID: -2994973370460678234, guid: 498f62bf9b889ce478d6dd8de46328ca, type: 3}
+  - {fileID: 2832664821466268754, guid: 498f62bf9b889ce478d6dd8de46328ca, type: 3}
+  - {fileID: 2404956877911640343, guid: 498f62bf9b889ce478d6dd8de46328ca, type: 3}
+  - {fileID: 6811868831042614289, guid: 498f62bf9b889ce478d6dd8de46328ca, type: 3}
   idleFps: 6
   breakFps: 14
   breakClip: {fileID: 0}

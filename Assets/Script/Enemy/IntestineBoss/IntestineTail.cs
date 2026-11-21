@@ -5,6 +5,8 @@ using UnityEngine;
 
 // 창자 보스의 꼬리. 보석이 박혀 있고, 보석을 전부 부수면 보스가 죽음.
 // 프리팹 구성: 루트(이 스크립트) + 자식 'Visual'(SpriteRenderer)
+// 보석은 gemPrefab을 gemCount 개 만들어 꼬리 양 옆면(위/아래)에 번갈아 자동으로 붙임 (Gem Count를 바꾸면 개수가 바뀜)
+// 보석 그림은 '위로 솟은 모양'이고 Pivot은 Bottom이어야 함 (꼬리 표면에 박히고 바깥쪽으로 솟도록 회전됨)
 public class IntestineTail : MonoBehaviour
 {
     [Header("꼬리 그림")]
@@ -14,7 +16,7 @@ public class IntestineTail : MonoBehaviour
 
     [Header("보석")]
     [SerializeField] private GameObject gemPrefab;           // TailGem이 붙은 프리팹
-    [Min(1)][SerializeField] private int gemCount = 4;       // 보석 개수 (여기서 조절)
+    [Min(1)][SerializeField] private int gemCount = 4;       // ★ 보석 개수 (여기서 조절)
     [Range(0f, 1f)][SerializeField] private float gemStart = 0.3f;    // 꼬리 뿌리 쪽 첫 보석 위치 (0=뿌리, 1=끝)
     [Range(0f, 1f)][SerializeField] private float gemEnd = 0.92f;     // 꼬리 끝 쪽 마지막 보석 위치
     [SerializeField] private int gemOrderOffset = 1;
@@ -24,7 +26,7 @@ public class IntestineTail : MonoBehaviour
     public int GemCount => gemCount;
     public SpriteRenderer Body => sr;
 
-    private const float PPU = 32f;
+    private const float PPU = 64f;   // 꼬리 시트의 Pixels Per Unit (선화 꼬리 = 64)
     private SpriteRenderer sr;
     private readonly List<TailGem> gems = new List<TailGem>();
     private readonly List<float> gemT = new List<float>();

@@ -86,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3219194150997821500, guid: 3209b4f175829114ea7e92b3a6e5357b, type: 3}
+  m_Sprite: {fileID: 7323148782322744600, guid: a0dc403856587304db39fddd76d04685, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -132,7 +132,7 @@ CapsuleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Size: {x: 1.5, y: 0.5}
+  m_Size: {x: 1.7, y: 0.4}
   m_Direction: 1
 --- !u!114 &936232220089632028
 MonoBehaviour:
@@ -177,10 +177,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossVein
   cutFrames:
-  - {fileID: 7400079665625140762, guid: 9de50881f1c15d4429880b155bbadd79, type: 3}
-  - {fileID: -3842208016086985275, guid: 9de50881f1c15d4429880b155bbadd79, type: 3}
-  - {fileID: 7268087226659819383, guid: 9de50881f1c15d4429880b155bbadd79, type: 3}
-  - {fileID: -1788522578636094771, guid: 9de50881f1c15d4429880b155bbadd79, type: 3}
+  - {fileID: 4373221219835841417, guid: 08972498dcf5756439454b59779ac79e, type: 3}
+  - {fileID: 859524523353527261, guid: 08972498dcf5756439454b59779ac79e, type: 3}
+  - {fileID: 1147535527513147252, guid: 08972498dcf5756439454b59779ac79e, type: 3}
+  - {fileID: -2597584413305115576, guid: 08972498dcf5756439454b59779ac79e, type: 3}
   cutFps: 14
   cutSfx: BossVeinCut
   cutVolume: 0.9
