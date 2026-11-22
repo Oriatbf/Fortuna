@@ -77,6 +77,7 @@ GameObject:
   - component: {fileID: 7322774761047901309}
   - component: {fileID: 8292131163938415153}
   - component: {fileID: 569033182038760306}
+  - component: {fileID: 4155492840984717058}
   m_Layer: 0
   m_Name: IntestineBossDirector
   m_TagString: Untagged
@@ -159,6 +160,7 @@ MonoBehaviour:
   emergeTime: 0.9
   holdBeforeAttack: 0.3
   attacksPerAppearance: 1
+  fanAttackChance: 0.5
   attackGap: 0.8
   holdAfterAttack: 1.2
   retractTime: 0.8
@@ -176,6 +178,9 @@ MonoBehaviour:
   emergeClip: {fileID: 0}
   retractClip: {fileID: 0}
   sfxVolume: 0.8
+  useSludgeZone: 1
+  sludgeZone: {fileID: 0}
+  blockTailOnBossSide: 1
 --- !u!114 &569033182038760306
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -212,6 +217,53 @@ MonoBehaviour:
   dustLife: {x: 0.8, y: 1.5}
   dustColor: {r: 0.55, g: 0.42, b: 0.3, a: 0.9}
   sortingOrder: 40
+--- !u!114 &4155492840984717058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4554764875466971097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f53c285c5f4065e41aa0947651693124, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntestineSludgeZone
+  sludgeTexture: {fileID: 2800000, guid: badeb6e2f30239347b9a37cacbc6e575, type: 3}
+  tileWorldSize: 8
+  sludgeTint: {r: 1, g: 1, b: 1, a: 1}
+  bubbleFrames:
+  - {fileID: -6285023969547493144, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
+  - {fileID: 5441453258440743640, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
+  - {fileID: -3079113550253557184, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
+  - {fileID: -7003985589532964344, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
+  - {fileID: -1776833672867070273, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
+  - {fileID: 550187717408938880, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
+  - {fileID: -1690263500100603035, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
+  - {fileID: -6075835357885482297, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
+  bubbleFps: 8
+  bubbleInterval: {x: 0.5, y: 1.4}
+  maxBubbles: 4
+  inkColor: {r: 0.05, g: 0.13, b: 0.09, a: 1}
+  edgeLightColor: {r: 0.55, g: 0.85, b: 0.45, a: 0.85}
+  showInkLine: 1
+  showEdgeLight: 0
+  inkWidth: 0.1
+  edgeLightWidth: 0.2
+  sortingOrder: 2
+  warningTile: {fileID: 21300000, guid: a5b0466275c1ef24c86663a945d1a4f4, type: 3}
+  warningColor: {r: 0.75, g: 1, b: 0.25, a: 0.55}
+  borderColor: {r: 0.55, g: 1, b: 0.35, a: 1}
+  borderWidth: 0.14
+  warningFadeOut: 0.25
+  edgeWobble: 0.35
+  frontRoughness: 0.4
+  warningTime: 1.2
+  spreadTime: 3
+  fadeOutTime: 0.5
+  damage: 1
+  damageInterval: 0.6
+  enterGrace: 0.2
 --- !u!1001 &4564660488971377458
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -225,6 +277,14 @@ PrefabInstance:
       value: 1.8
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: aimAtPlayer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: trackPlayer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: mouthOffset.x
       value: -2.25
       objectReference: {fileID: 0}
@@ -232,6 +292,14 @@ PrefabInstance:
       propertyPath: mouthOffset.y
       value: -0.2
       objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: sprayDuration
+      value: 3.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: fanProjectilePrefab
+      value: 
+      objectReference: {fileID: 7026145728520591228, guid: 35e69f95ed004444b896982c74ad3fe8, type: 3}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: idleFrames.Array.size
       value: 24

@@ -2,7 +2,10 @@ using System.Collections;
 using UnityEngine;
 
 // 창자 보스: 녹색 액체 광선 공격
-// 준비 동작 -> 광선 3초 이상 분사 -> 마무리 동작
+//   준비 동작(기 모으기) -> 광선 3초 이상 분사(플레이어 방향으로 천천히 따라 돎) -> 마무리 동작
+// - 보스 그림(대기/공격 애니메이션)은 이 스크립트가 코드로 바꿈 (Visual의 Animator는 자동으로 꺼짐)
+// - 광선 그림(시작/몸통/끝)도 코드로 만들어 재생함 (프리팹에 따로 오브젝트를 만들 필요 없음)
+// - 플레이어가 광선에 닿아 있는 동안 damageInterval 마다 damage 만큼 피해
 public class IntestineBeamAttack : MonoBehaviour
 {
     [Header("보스 그림 (스프라이트 시트에서 조각을 순서대로 끌어 넣기)")]
@@ -33,6 +36,8 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private bool aimAtPlayer = false;
     [Tooltip("끄면 광선이 발사되는 순간의 방향으로 일직선으로만 나감 (분사 중 따라오지 않음)")]
     [SerializeField] private bool trackPlayer = false;
+    [Tooltip("분사를 시작하고 이 시간(초)이 지난 뒤부터 플레이어를 따라 돎. 그 전에는 처음 방향(일직선)으로 나감. Track Player가 켜져 있을 때만 쓰임")]
+    [SerializeField] private float trackDelay = 1.5f;
     [SerializeField] private float trackSpeed = 25f;         // 분사 중 플레이어를 따라 도는 속도 (도/초). 0이면 고정
     [SerializeField] private LayerMask wallMask;             // 광선을 막는 벽 레이어
 
@@ -42,6 +47,22 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private float hitWidthScale = 0.7f;     // 판정 폭 = 그림 폭 x 이 값 (너무 억울하지 않게 조금 좁게)
     [SerializeField] private bool showTelegraph = true;      // 발사 직전에 가는 예고선 표시
     [SerializeField] private Color telegraphColor = new Color(0.4f, 1f, 0.4f, 0.35f);
+
+    [Header("부채꼴 투사체 공격 (광선 대신 쓰는 두 번째 패턴)")]
+    [Tooltip("RangedEnemyProjectile + Rigidbody2D + Collider2D가 붙은 프리팹. 비워 두면 이 패턴은 쓰이지 않음")]
+    [SerializeField] private GameObject fanProjectilePrefab;
+    [Min(1)][SerializeField] private int fanCount = 7;            // 한 번에 쏘는 투사체 수
+    [SerializeField] private float fanAngle = 80f;                // 부채꼴 전체 각도(도)
+    [Min(1)][SerializeField] private int fanVolleys = 3;          // 연속 발사 횟수
+    [SerializeField] private float fanVolleyGap = 0.5f;           // 발사 사이 간격(초)
+    [SerializeField] private float fanSpeed = 7f;                 // 투사체 속도
+    [SerializeField] private int fanDamage = 1;                   // 투사체 피해 (체력 1 = 하트 반 칸)
+    [Tooltip("켜면 발사 순간의 플레이어 방향이 부채꼴 중심, 끄면 몸이 향한 방향(반대편 벽)이 중심")]
+    [SerializeField] private bool fanAimAtPlayer = true;
+    [Tooltip("켜면 홀수 번째 발사는 한 발 적게, 앞 발사의 빈틈 사이로 나감 (피할 틈이 생김)")]
+    [SerializeField] private bool fanAlternate = true;
+    [SerializeField] private AudioClip fanShootClip;
+    [SerializeField, Range(0f, 2f)] private float fanShootVolume = 0.7f;
 
     [Header("자동 공격")]
     [SerializeField] private bool autoAttack = true;
@@ -61,6 +82,7 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private float maxAimAngle = 80f;        // 방향을 고정한 경우, 정면에서 이 각도 안으로만 겨냥 (벽 쪽으로 쏘지 않게)
 
     public bool IsAttacking => attacking;
+    public bool HasFanAttack => fanProjectilePrefab != null;
     public bool AutoAttack { get => autoAttack; set => autoAttack = value; }
 
     // 방 범위를 알려주면 광선이 그 범위의 끝(반대편 벽)까지 닿음. (벽 충돌 마스크가 없어도 방 밖으로 나가지 않음)
@@ -218,8 +240,8 @@ public class IntestineBeamAttack : MonoBehaviour
         {
             SetAttackFrame(windup + (int)(t * attackFps) % loop);   // 분사 루프 동작
 
-            if (trackPlayer && trackSpeed > 0f)
-                aim = Mathf.MoveTowardsAngle(aim, AngleToPlayer(), trackSpeed * Time.deltaTime);
+            if (trackPlayer && trackSpeed > 0f && t >= trackDelay)   // 처음 Track Delay 초는 처음 방향 그대로, 그 뒤부터 플레이어를 따라 돎
+                aim = Mathf.MoveTowardsAngle(aim, AngleToPlayer(true), trackSpeed * Time.deltaTime);
 
             float extend = extendTime > 0f ? Mathf.SmoothStep(0f, 1f, t / extendTime) : 1f;
             UpdateBeam(aim, extend, t, ref nextDamage);
@@ -253,6 +275,94 @@ public class IntestineBeamAttack : MonoBehaviour
         nextAttackTime = Time.time + Random.Range(cooldownRange.x, cooldownRange.y);
     }
 
+
+    // ---------------- 부채꼴 투사체 공격 ----------------
+    // Director(패턴 선택)에서 부름. 준비 동작 -> 부채꼴 연속 발사 -> 마무리 동작
+    public void StartFanAttack()
+    {
+        if (attacking || !isActiveAndEnabled) return;
+        if (fanProjectilePrefab == null) { Debug.LogWarning("[IntestineBeamAttack] Fan Projectile Prefab이 비어 있어 부채꼴 공격을 못 합니다.", this); return; }
+        StartCoroutine(FanRoutine());
+    }
+
+    private IEnumerator FanRoutine()
+    {
+        attacking = true;
+        FindPlayer();
+        if (!facingLocked)
+        {
+            bool playerOnRight = player != null && player.position.x > transform.position.x;
+            sr.flipX = artFacesLeft ? playerOnRight : !playerOnRight;
+        }
+
+        int windup = Mathf.Clamp(windupCount, 1, attackFrames != null ? attackFrames.Length : 1);
+        int loop = Mathf.Max(1, loopCount);
+
+        // 1) 준비 동작 (광선과 같은 기 모으기)
+        if (windupClip != null) AudioSource.PlayClipAtPoint(windupClip, transform.position, windupVolume);
+        for (int i = 0; i < windup; i++)
+        {
+            SetAttackFrame(i);
+            yield return new WaitForSeconds(1f / attackFps);
+        }
+
+        // 2) 부채꼴 연속 발사
+        for (int v = 0; v < Mathf.Max(1, fanVolleys); v++)
+        {
+            SetAttackFrame(windup + v % loop);
+            FireFan(v);
+            yield return new WaitForSeconds(Mathf.Max(0.05f, fanVolleyGap));
+        }
+
+        // 3) 마무리 동작
+        for (int i = windup + loop; attackFrames != null && i < attackFrames.Length; i++)
+        {
+            SetAttackFrame(i);
+            yield return new WaitForSeconds(1f / attackFps);
+        }
+
+        attacking = false;
+        nextAttackTime = Time.time + Random.Range(cooldownRange.x, cooldownRange.y);
+    }
+
+    // 부채꼴 한 번 발사. 홀수 번째(Alternate)는 한 발 적게 빈틈 사이로 쏨
+    private void FireFan(int volleyIndex)
+    {
+        Vector2 origin = MouthPosition();
+        float center = FanCenterAngle(origin);
+        int count = Mathf.Max(1, fanCount);
+        bool shifted = fanAlternate && volleyIndex % 2 == 1 && count > 1;
+        int shots = shifted ? count - 1 : count;
+
+        for (int i = 0; i < shots; i++)
+        {
+            float t;   // -0.5 ~ +0.5
+            if (shots == 1) t = 0f;
+            else if (shifted) t = (i + 0.5f) / (count - 1) - 0.5f;
+            else t = i / (float)(count - 1) - 0.5f;
+            float ang = center + t * fanAngle;
+            Vector2 dir = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad));
+
+            GameObject go = Instantiate(fanProjectilePrefab, origin, Quaternion.Euler(0f, 0f, ang));
+            RangedEnemyProjectile ep = go.GetComponent<RangedEnemyProjectile>();
+            if (ep != null) ep.Launch(dir, fanSpeed, fanDamage);
+            else Debug.LogWarning("[IntestineBeamAttack] Fan Projectile Prefab에 RangedEnemyProjectile 스크립트가 없습니다.", go);
+        }
+        if (fanShootClip != null) AudioSource.PlayClipAtPoint(fanShootClip, transform.position, fanShootVolume);
+    }
+
+    // 부채꼴의 중심 각도: 몸이 향한 방향 또는 플레이어 방향(구멍에서 나온 경우 정면 기준 ±Max Aim Angle 안으로 제한)
+    private float FanCenterAngle(Vector2 from)
+    {
+        bool right = facingLocked ? lockedFacingRight : (artFacesLeft ? sr.flipX : !sr.flipX);
+        float straight = (right ? 0f : 180f) + sr.transform.eulerAngles.z;
+        if (!fanAimAtPlayer || player == null) return straight;
+        Vector2 d = (Vector2)player.position - from;
+        float raw = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+        if (facingLocked) raw = straight + Mathf.Clamp(Mathf.DeltaAngle(straight, raw), -maxAimAngle, maxAimAngle);
+        return raw;
+    }
+
     private void SetAttackFrame(int i)
     {
         if (attackFrames == null || attackFrames.Length == 0) return;
@@ -273,10 +383,10 @@ public class IntestineBeamAttack : MonoBehaviour
         return (Vector2)sr.transform.position + (Vector2)(sr.transform.rotation * (Vector3)off);
     }
 
-    private float AngleToPlayer()
+    private float AngleToPlayer(bool forceAim = false)
     {
-        // 방향이 고정된 상태(구멍에서 나온 보스)에서 겨냥을 끄면, 몸이 향한 방향(반대편 벽)으로 일직선
-        if (facingLocked && !aimAtPlayer)
+        // 방향이 고정된 상태(구멍에서 나온 보스)에서 겨냥을 끄면, 몸이 향한 방향(반대편 벽)으로 일직선 (forceAim이면 항상 플레이어 쪽)
+        if (facingLocked && !aimAtPlayer && !forceAim)
             return (lockedFacingRight ? 0f : 180f) + sr.transform.eulerAngles.z;
 
         Vector2 from = MouthPosition();

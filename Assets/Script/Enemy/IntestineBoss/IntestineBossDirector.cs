@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 창자 보스 전체를 지휘하는 스크립트 (보스 프리팹의 루트에 붙임)
-// 루트에는 EnemyHealth(최대 체력 1)와 StatusHolder가 필요함 (방 클리어 판정용). 공에 맞지는 않음.
+//   - 구멍 6개 중 하나에서 보스가, 나머지 중 하나에서 꼬리가 나와서 한동안 있다가 들어감 -> 반복
+//   - 보스는 나온 동안 광선을 쏨. 꼬리의 보석을 전부 부수면 보스가 죽음 (체력바 없음)
+//   - 루트에는 EnemyHealth(최대 체력 1)와 StatusHolder가 필요함 (방 클리어 판정용). 공에 맞지는 않음.
 [RequireComponent(typeof(EnemyHealth))]
 public class IntestineBossDirector : MonoBehaviour
 {
@@ -26,6 +28,7 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private float emergeTime = 0.9f;         // 구멍에서 나오는 시간
     [SerializeField] private float holdBeforeAttack = 0.3f;   // 나온 뒤 공격 시작까지
     [SerializeField] private int attacksPerAppearance = 1;    // 한 번 나왔을 때 광선 횟수
+    [SerializeField, Range(0f, 1f)] private float fanAttackChance = 0.5f;   // 공격할 때 부채꼴 투사체를 쓸 확률 (0 = 광선만, 1 = 투사체만). 투사체 프리팹이 비어 있으면 항상 광선
     [SerializeField] private float attackGap = 0.8f;          // 광선 사이 간격 (횟수가 2 이상일 때)
     [SerializeField] private float holdAfterAttack = 1.2f;    // 공격이 끝난 뒤 머무는 시간 (이때 꼬리 보석을 때릴 수 있음)
     [SerializeField] private float retractTime = 0.8f;        // 구멍으로 들어가는 시간
@@ -62,6 +65,10 @@ public class IntestineBossDirector : MonoBehaviour
     private IntestineBeamAttack bossAttack;
     private SpriteRenderer bossSr;
     private BossHole lastBossHole, lastTailHole;
+    [Header("오물 바다 (빔 공격 중 반대편 절반이 데미지 구역이 됨)")]
+    [SerializeField] private bool useSludgeZone = true;
+    [SerializeField] private IntestineSludgeZone sludgeZone;   // 비우면 이 오브젝트에서 찾고, 없으면 자동으로 붙임
+
     private bool dying;
     private Coroutine loop;
     private bool useMask;
@@ -73,6 +80,8 @@ public class IntestineBossDirector : MonoBehaviour
 
         if (effects == null) effects = GetComponent<IntestineBossEffects>();
         if (effects == null) effects = gameObject.AddComponent<IntestineBossEffects>();
+        if (useSludgeZone && sludgeZone == null) sludgeZone = GetComponent<IntestineSludgeZone>();
+        if (useSludgeZone && sludgeZone == null) sludgeZone = gameObject.AddComponent<IntestineSludgeZone>();
 
         // Boss/Tail 칸에 Project의 프리팹 '원본'이 들어가 있으면 씬의 보스가 아니라 원본을 움직이게 됨
         if ((boss != null && !boss.gameObject.scene.IsValid()) || (tail != null && !tail.gameObject.scene.IsValid()))
@@ -176,6 +185,7 @@ public class IntestineBossDirector : MonoBehaviour
     // 잠들었다 깨어나는 경우에 대비해, 꺼질 때 반복을 끊음 (죽는 연출은 따로 돌아감)
     private void OnDisable()
     {
+        if (sludgeZone != null) sludgeZone.HideNow();
         if (dying) return;
         if (loop != null) { StopCoroutine(loop); loop = null; }
         if (boss != null) boss.gameObject.SetActive(false);
@@ -183,6 +193,8 @@ public class IntestineBossDirector : MonoBehaviour
     }
 
     // ---------------- 반복: 구멍 고르기 -> 나오기 -> 공격 -> 들어가기 ----------------
+    private bool lastFan; private int sameCount;
+
     private IEnumerator Loop()
     {
         Debug.Log("[IntestineBossDirector] Loop 시작, 대기 중...", this);
@@ -193,9 +205,30 @@ public class IntestineBossDirector : MonoBehaviour
         {
             if (holes == null || holes.Length < 2) yield break;
 
-            // 보스 구멍과 꼬리 구멍(서로 다른 구멍)을 무작위로 고름. 가능하면 직전과 다른 구멍.
-            BossHole bossHole = PickHole(null, lastBossHole);
-            BossHole tailHole = PickHole(bossHole, lastTailHole);
+            // 1) 이번에 쓸 공격 패턴을 먼저 정함: 부채꼴 투사체 / 광선 (같은 패턴이 3번 연속 나오지 않게 함)
+            bool useFan = false;
+            if (bossAttack.HasFanAttack)
+            {
+                useFan = Random.value < fanAttackChance;
+                if (fanAttackChance > 0f && fanAttackChance < 1f && sameCount >= 2) useFan = !lastFan;
+            }
+            sameCount = (useFan == lastFan) ? sameCount + 1 : 1; lastFan = useFan;
+
+            // 2) 보스 구멍: 광선은 머리가 왼쪽/오른쪽 벽 구멍에서만 나올 수 있음 (부채꼴은 어디서든 가능)
+            BossHole bossHole = PickHole(h => useFan || IsSideWall(h), lastBossHole);
+            if (bossHole == null)
+            {
+                Debug.LogWarning("[IntestineBossDirector] 광선을 쏠 수 있는 좌우 벽 구멍이 없어 아무 구멍이나 씁니다.", this);
+                bossHole = PickHole(h => true, lastBossHole);
+                if (bossAttack.HasFanAttack) useFan = true;   // 광선은 못 쏘니 부채꼴로 대체
+            }
+            // 3) 꼬리 구멍: 머리와 겹치지 않는 규칙을 지킴
+            BossHole tailHole = PickHole(h => h != bossHole && !SamePlace(h, bossHole) && TailAllowed(bossHole, h), lastTailHole);
+            if (tailHole == null)
+            {
+                Debug.LogWarning("[IntestineBossDirector] 꼬리 배치 규칙을 만족하는 구멍이 없어 규칙을 무시하고 고릅니다.", this);
+                tailHole = PickHole(h => h != bossHole && !SamePlace(h, bossHole), lastTailHole);
+            }
             lastBossHole = bossHole; lastTailHole = tailHole;
             Debug.Log($"[IntestineBossDirector] 보스 구멍: {bossHole.name} {bossHole.transform.position} / 꼬리 구멍: {tailHole.name} {tailHole.transform.position} / 구멍 총 {holes.Length}개", this);
 
@@ -219,10 +252,21 @@ public class IntestineBossDirector : MonoBehaviour
             {
                 // 매번 현재 위치 기준으로 방 범위를 다시 알려줌 (Director가 소환 후 옮겨져도 정확하게)
                 bossAttack.SetRoomBounds(new Rect((Vector2)transform.position - roomInnerSize * 0.5f, roomInnerSize));
-                bossAttack.StartAttack();
+                bool zoneOn = !useFan && sludgeZone != null;
+                if (zoneOn)
+                {
+                    // 경고 표시 -> 오물 바다 생성(피해 시작) -> 빔 공격
+                    bool bossUpper = bossHole.transform.position.y >= transform.position.y;
+                    yield return sludgeZone.Warn(SludgeRect(bossHole), bossHole.SortingLayerId, !bossUpper);   // 구역이 위 절반이면 아래쪽 변이 가운데 선
+                    if (dying) break;
+                    bool fromRight = bossHole.transform.position.x > transform.position.x;   // 보스가 있는 쪽 벽에서 반대쪽으로 퍼짐
+                    yield return sludgeZone.Activate(fromRight, SludgeOriginY(bossHole));
+                }
+                if (useFan) bossAttack.StartFanAttack(); else bossAttack.StartAttack();
                 yield return null;
                 float guard = 0f;
                 while (bossAttack.IsAttacking && guard < 20f) { guard += Time.deltaTime; yield return null; }   // 광선이 끝날 때까지
+                if (zoneOn) yield return sludgeZone.Deactivate();   // 빔이 끝나면 오물 바다가 사라짐
                 if (i < attacksPerAppearance - 1) yield return new WaitForSeconds(attackGap);
             }
             yield return new WaitForSeconds(holdAfterAttack);
@@ -239,18 +283,88 @@ public class IntestineBossDirector : MonoBehaviour
         }
     }
 
-    private BossHole PickHole(BossHole exclude, BossHole avoid)
+    // 오물이 쏟아져 나오는 구멍의 높이: 보스와 같은 쪽 벽에서, 오물 구역(반대쪽 절반)에 있는 구멍. 없으면 구역의 한가운데
+    private float SludgeOriginY(BossHole bossHole)
+    {
+        Vector2 c = transform.position;
+        bool bossUpper = bossHole.transform.position.y >= c.y;
+        bool bossRight = bossHole.transform.position.x >= c.x;
+        foreach (BossHole h in holes)
+        {
+            if (h == null || !IsSideWall(h)) continue;
+            bool right = h.transform.position.x >= c.x, upper = h.transform.position.y >= c.y;
+            if (right == bossRight && upper != bossUpper) return h.transform.position.y;
+        }
+        return c.y + (bossUpper ? -1f : 1f) * roomInnerSize.y * 0.25f;
+    }
+
+    // 보스 머리가 나온 반대쪽 절반 (방 가운데 가로선 기준)
+    private Rect SludgeRect(BossHole bossHole)
+    {
+        Vector2 c = transform.position;
+        Vector2 half = roomInnerSize * 0.5f;
+        bool bossUpper = bossHole.transform.position.y >= c.y;
+        float h = roomInnerSize.y * 0.5f;
+        float yMin = bossUpper ? c.y - half.y : c.y;      // 보스가 위쪽이면 아래 절반, 아래쪽이면 위 절반
+        return new Rect(c.x - half.x, yMin, roomInnerSize.x, h);
+    }
+
+    private BossHole PickHole(System.Predicate<BossHole> allowed, BossHole avoid)
     {
         var pool = new List<BossHole>();
         foreach (BossHole h in holes)
-        {
-            if (h == null || h == exclude) continue;
-            // 같은 자리에 겹쳐 놓인 구멍도 같은 구멍으로 취급
-            if (exclude != null && Vector2.Distance(h.transform.position, exclude.transform.position) < 0.5f) continue;
-            pool.Add(h);
-        }
-        if (pool.Count > 1 && avoid != null) pool.Remove(avoid);
+            if (h != null && allowed(h)) pool.Add(h);
+        if (pool.Count == 0) return null;
+        if (pool.Count > 1 && avoid != null) pool.Remove(avoid);   // 가능하면 직전과 다른 구멍
         return pool[Random.Range(0, pool.Count)];
+    }
+
+    // ---------------- 구멍 위치 규칙 ----------------
+    // 같은 자리에 겹쳐 놓인 구멍도 같은 구멍으로 취급
+    private static bool SamePlace(BossHole a, BossHole b)
+    {
+        return Vector2.Distance(a.transform.position, b.transform.position) < 0.5f;
+    }
+
+    // 좌우 벽 구멍인가 (나오는 방향이 가로)
+    private static bool IsSideWall(BossHole h) { return Mathf.Abs(h.Direction.x) > Mathf.Abs(h.Direction.y); }
+    private static bool IsLeftWall(BossHole h) { return IsSideWall(h) && h.Direction.x > 0f; }     // 왼쪽 벽 (오른쪽으로 나옴)
+    private static bool IsRightWall(BossHole h) { return IsSideWall(h) && h.Direction.x < 0f; }    // 오른쪽 벽
+    private static bool IsTopWall(BossHole h) { return !IsSideWall(h) && h.Direction.y < 0f; }     // 위쪽 벽 (아래로 나옴)
+    private static bool IsBottomWall(BossHole h) { return !IsSideWall(h) && h.Direction.y > 0f; }  // 아래쪽 벽
+
+    [Header("꼬리 배치 규칙")]
+    [Tooltip("켜면 보스가 좌우 벽 구멍에서 나올 때, 꼬리는 같은 쪽(위/아래)의 위·아래 벽에서 나올 수 없음. 꼬리가 길게 뻗어 보스 몸이나 광선과 겹치는 것을 막음")]
+    [SerializeField] private bool blockTailOnBossSide = true;
+
+    private const float SameLine = 0.5f;   // 이 거리 안이면 같은 행/열로 봄
+
+    // 머리와 꼬리가 겹치지 않도록 하는 규칙. 꼬리가 이 구멍에서 나와도 되면 true
+    private bool TailAllowed(BossHole boss, BossHole tailH)
+    {
+        Vector2 bp = (Vector2)boss.transform.position - (Vector2)transform.position;
+        Vector2 tp = (Vector2)tailH.transform.position - (Vector2)transform.position;
+        bool sameColumn = Mathf.Abs(bp.x - tp.x) < SameLine;
+        bool sameRow = Mathf.Abs(bp.y - tp.y) < SameLine;
+
+        if (IsTopWall(boss))
+        {
+            if (IsBottomWall(tailH) && sameColumn) return false;      // 위에서 나오면 같은 열 아래쪽 면 금지
+        }
+        else if (IsBottomWall(boss))
+        {
+            if (IsTopWall(tailH) && sameColumn) return false;         // 아래에서 나오면 같은 열 위쪽 면 금지
+        }
+        if (IsTopWall(boss) || IsBottomWall(boss))
+        {
+            if (bp.x < 0f && IsLeftWall(tailH)) return false;         // 위/아래 면의 왼쪽 절반이면 왼쪽 면 금지
+            if (bp.x > 0f && IsRightWall(tailH)) return false;        // 위/아래 면의 오른쪽 절반이면 오른쪽 면 금지
+        }
+        // 보스가 좌우 벽에서 나오면(광선 줄이 지나감) 같은 쪽의 위/아래 벽 꼬리는 그 줄을 가로막으므로 금지
+        if (blockTailOnBossSide && IsSideWall(boss) && (IsTopWall(tailH) || IsBottomWall(tailH)) && bp.y * tp.y > 0f) return false;
+        if (IsLeftWall(boss) && IsRightWall(tailH) && sameRow) return false;    // 왼쪽 면이면 같은 행 오른쪽 면 금지
+        if (IsRightWall(boss) && IsLeftWall(tailH) && sameRow) return false;    // 오른쪽 면이면 같은 행 왼쪽 면 금지
+        return true;
     }
 
     // 몸을 숨은 위치에 놓고 켬
@@ -301,6 +415,7 @@ public class IntestineBossDirector : MonoBehaviour
     {
         if (dying && deathStarted) return;
         dying = true;
+        if (sludgeZone != null) sludgeZone.HideNow();
         deathStarted = true;
         if (loop != null) { StopCoroutine(loop); loop = null; }
         StopAllCoroutines();
