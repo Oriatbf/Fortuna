@@ -18,7 +18,7 @@ public class AudioManager : Singleton<AudioManager>
         PlayBGM("BGM");
     }
 
-    // 모든 UI 버튼 클릭에 공통 효과음("Button") 재생. 각 버튼에 따로 달지 않고
+    // 모든 UI 버튼 클릭에 공통 효과음("UIClick") 재생. 각 버튼에 따로 달지 않고
     // 클릭 시 EventSystem 레이캐스트로 버튼을 감지 → 동적 생성/풀링 버튼까지 모두 포함.
     private void Update()
     {
@@ -36,7 +36,7 @@ public class AudioManager : Singleton<AudioManager>
             var btn = hit.gameObject.GetComponentInParent<Button>();
             if (btn != null && btn.interactable && btn.isActiveAndEnabled)
             {
-                PlaySFX("Button");
+                PlaySFX("UIClick");
                 return; // 최상단 버튼 하나만
             }
         }
