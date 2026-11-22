@@ -17,9 +17,6 @@ public static class InventoryCanvasBuilder
     private const string SpriteDir = "Assets/Art/UI/Inventory";
     private const string CellSpriteGuid = "01c41f83501cc1940b437b1a2f563474"; // 월드 칸(Celll.prefab)과 같은 그림
 
-    private static readonly Color BoardColor = new(0.07f, 0.08f, 0.11f, 0.6f);
-    private static readonly Color PanelColor = new(0.07f, 0.08f, 0.11f, 0.88f);
-    private static readonly Color EdgeColor = new(1f, 1f, 1f, 0.15f);
     private static readonly Color HintColor = new(1f, 1f, 1f, 0.35f);
     private static readonly Color TitleColor = new(1f, 1f, 1f, 0.85f);
     private static readonly Color DimText = new(1f, 1f, 1f, 0.55f);
@@ -81,7 +78,7 @@ public static class InventoryCanvasBuilder
         // 조각판과 창을 화면 왼쪽 위에 가로로 나란히 (조각판 크기가 바뀌면 창이 알아서 밀림)
         var layout = Rect("Layout", root, new Vector2(34f, -34f), Vector2.zero);
         var row = layout.gameObject.AddComponent<HorizontalLayoutGroup>();
-        row.spacing = 20f;
+        row.spacing = 8f;
         row.childAlignment = TextAnchor.UpperLeft;
         row.childControlWidth = row.childControlHeight = true;
         row.childForceExpandWidth = row.childForceExpandHeight = false;
@@ -89,22 +86,26 @@ public static class InventoryCanvasBuilder
         fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         // ── 조각판 ──
-        var board = Panel("Board", layout, fill, ring, BoardColor);
+        var board = Img("Board", layout, LoadArt("InventoryFrame"), Color.white, false).rectTransform; // 액자 그림
+        board.anchorMin = board.anchorMax = board.pivot = new Vector2(0f, 1f);
         view.board = board.gameObject.AddComponent<LayoutElement>();
         view.viewport = Rect("Viewport", board, Vector2.zero, new Vector2(100f, 100f));
         view.viewport.gameObject.AddComponent<RectMask2D>();
         view.content = Rect("Content", view.viewport, Vector2.zero, Vector2.zero);
-        view.boardTitle = Label("Title", board, "조각판", 20, TitleColor, TextAnchor.UpperLeft);
-        Stretch(view.boardTitle.rectTransform, top: true, 24f, 10f, 28f);
-        view.boardFooter = Label("Footer", board, "공 속도 100% · 튕김 5회", 16, Color.white, TextAnchor.LowerLeft);
-        Stretch(view.boardFooter.rectTransform, top: false, 24f, 8f, 24f);
+        view.boardTitle = Label("Title", board, "조각판", 20, TitleColor, TextAnchor.MiddleLeft);
+        InFrame(view.boardTitle.rectTransform, view, 92f, 92f, 290f, 148f); // 액자 윗칸 왼쪽
+        view.boardFooter = Label("Footer", board, "공 속도 100% · 튕김 5회", 16, Color.white, TextAnchor.MiddleCenter);
+        InFrame(view.boardFooter.rectTransform, view, 215f, 655f, 470f, 697f); // 아래 명판
 
         // ── 인벤토리 창 ──
-        var tray = Panel("Tray", layout, fill, ring, PanelColor);
+        var trayBack = Img("Tray", layout, LoadArt("InventoryPanel"), Color.white, true); // 액자에서 장식을 뺀 9-slice
+        trayBack.pixelsPerUnitMultiplier = 1.3333f; // 액자 테두리를 0.75배로
+        var tray = trayBack.rectTransform;
+        tray.anchorMin = tray.anchorMax = tray.pivot = new Vector2(0f, 1f);
         view.tray = tray.gameObject;
         var col = tray.gameObject.AddComponent<VerticalLayoutGroup>();
-        col.padding = new RectOffset(24, 24, 14, 16);
-        col.spacing = 12f;
+        col.padding = new RectOffset(62, 62, 64, 82); // 액자 테두리를 피해서
+        col.spacing = 22f;
         col.childAlignment = TextAnchor.UpperLeft;
         col.childControlWidth = col.childControlHeight = true;
         col.childForceExpandWidth = true;
@@ -113,6 +114,7 @@ public static class InventoryCanvasBuilder
         var header = Rect("Header", tray, Vector2.zero, Vector2.zero);
         var headerRow = header.gameObject.AddComponent<HorizontalLayoutGroup>();
         headerRow.spacing = 24f;
+        headerRow.padding = new RectOffset(0, 0, 10, 10); // 액자 윗칸 높이에 맞춤
         headerRow.childAlignment = TextAnchor.MiddleLeft;
         headerRow.childControlWidth = headerRow.childControlHeight = true;
         headerRow.childForceExpandWidth = headerRow.childForceExpandHeight = false;
@@ -140,7 +142,7 @@ public static class InventoryCanvasBuilder
         view.hintTemplate = Img("Hint", templates, ring, HintColor, true); // 붙일 수 있는 칸 테두리
         view.hintTemplate.pixelsPerUnitMultiplier = 2.5f;                  // 칸이 작아서 모서리를 작게
 
-        var slotBack = Img("Slot", templates, fill, new Color(0.16f, 0.17f, 0.22f, 1f), true);
+        var slotBack = Img("Slot", templates, fill, new Color(0.11f, 0.08f, 0.12f, 1f), true);
         slotBack.rectTransform.sizeDelta = SlotSize;
         var slot = slotBack.gameObject.AddComponent<InventorySlotView>();
         slot.background = slotBack;
@@ -186,16 +188,16 @@ public static class InventoryCanvasBuilder
         rt.sizeDelta = new Vector2(-side * 2f, height);
     }
 
-    // 둥근 배경 + 테두리 (테두리는 레이아웃에서 빠짐)
-    private static RectTransform Panel(string name, Transform parent, Sprite fill, Sprite ring, Color color)
+    // 액자 그림의 픽셀 영역(왼쪽 위 기준)에 맞춤. 액자 크기가 바뀌어도 같은 자리
+    private static void InFrame(RectTransform rt, InventoryCanvas view, float x0, float y0, float x1, float y1)
     {
-        var back = Img(name, parent, fill, color, true);
-        back.rectTransform.anchorMin = back.rectTransform.anchorMax = back.rectTransform.pivot = new Vector2(0f, 1f);
-        var edge = Img("Edge", back.transform, ring, EdgeColor, true);
-        Fill(edge.rectTransform);
-        edge.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-        return back.rectTransform;
+        Vector2 size = view.frameSize;
+        rt.anchorMin = new Vector2(x0 / size.x, 1f - y1 / size.y);
+        rt.anchorMax = new Vector2(x1 / size.x, 1f - y0 / size.y);
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
+
+    private static Sprite LoadArt(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteDir}/{name}.png");
 
     private static Image Img(string name, Transform parent, Sprite sprite, Color color, bool sliced)
     {

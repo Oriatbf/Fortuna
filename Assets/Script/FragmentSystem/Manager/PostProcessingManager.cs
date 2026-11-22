@@ -3,6 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 public class PostProcessingManager : Singleton<PostProcessingManager>
 {
@@ -10,6 +11,15 @@ public class PostProcessingManager : Singleton<PostProcessingManager>
     // 하이어라키에 없어도 게임 시작 시 자동으로 인스턴스를 만든다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void CreateInstance()
+    {
+        EnsureInstance();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded; // 이 시점은 게임 시작 때 한 번뿐이라, 씬이 바뀌면 새 씬에도 만들어 줌
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => EnsureInstance();
+
+    private static void EnsureInstance()
     {
         if (FindObjectOfType<PostProcessingManager>() != null) return;
         new GameObject(nameof(PostProcessingManager)).AddComponent<PostProcessingManager>();
@@ -32,6 +42,7 @@ public class PostProcessingManager : Singleton<PostProcessingManager>
         
         
         volume = FindObjectOfType<Volume>();
+        if (volume == null) return; // 타이틀처럼 볼륨이 없는 씬
         volume.profile.TryGet(out bloom);
         volume.profile.TryGet(out chromaticAberration);
         volume.profile.TryGet(out colorAdjustments);

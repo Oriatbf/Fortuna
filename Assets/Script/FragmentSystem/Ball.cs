@@ -109,7 +109,7 @@ public class Ball : MonoBehaviour
 
    private void LateUpdate()
    {
-      transform.localScale = baseScale * (visualGrow * SizeMultiplier); // 콤보(보이기만) × 크기 능력(판정 포함)
+      transform.localScale = baseScale * (visualGrow * splitLook * SizeMultiplier); // 콤보, 분열(보이기만) × 크기 능력(판정 포함)
       EmitFlame();
    }
 
@@ -133,7 +133,7 @@ public class Ball : MonoBehaviour
       if (_flameAcc < 0f) { _flameAcc = 0f; _flameFrom = to; }
 
       float t = Mathf.Clamp01((combo - flameStartCombo) / (float)Mathf.Max(1, flameFullCombo - flameStartCombo));
-      float r = CurrentRadius * visualGrow;
+      float r = CurrentRadius * visualGrow * splitLook; // 분열 공은 불꽃도 작게
       float step = r * Mathf.Lerp(0.9f, 0.35f, t); // 콤보가 높을수록 촘촘하게
       _flameAcc += Vector2.Distance(_flameFrom, to);
       int n = Mathf.Min((int)(_flameAcc / step), 40);
@@ -285,14 +285,28 @@ public class Ball : MonoBehaviour
 
    // 인벤토리 미리보기도 이걸 씀 (프리팹에서 호출해도 됨)
    // 판정 원은 모양의 가장 먼 칸까지 덮어서, 칸 수가 아니라 가로/세로 중 긴 변으로 판단
-   public int ShapeBounces(IEnumerable<Vector2Int> cells, int bounces)
+   public int ShapeBounces(IEnumerable<Vector2Int> cells, int bounces) => SideBounces(ShapeSide(cells), bounces);
+
+   // 긴 변이 side인 모양의 튕김
+   public int SideBounces(int side, int bounces)
    {
-      var list = cells.ToList();
-      if (list.Count == 0) return bounces;
-      int side = Mathf.Max(list.Max(c => c.x) - list.Min(c => c.x), list.Max(c => c.y) - list.Min(c => c.y)) + 1;
-      int lost = Mathf.Max(0, Mathf.CeilToInt((side - freeShapeSize) / (float)sizePerLostBounce)); // 4 이하 0, 5 → 1, 6 → 2, 7 → 3
+      int lost = LostBounces(side);
       return lost == 0 ? bounces : Mathf.Max(minBounces, bounces - lost);
    }
+
+   // 모양의 긴 변 (칸 수). 빈 모양은 0
+   public static int ShapeSide(IEnumerable<Vector2Int> cells)
+   {
+      var list = cells.ToList();
+      if (list.Count == 0) return 0;
+      return Mathf.Max(list.Max(c => c.x) - list.Min(c => c.x), list.Max(c => c.y) - list.Min(c => c.y)) + 1;
+   }
+
+   // 긴 변이 side일 때 줄어드는 튕김 수 = 크기 구간: 4 이하 0, 5 → 1, 6 → 2, 7 → 3
+   public int LostBounces(int side) => Mathf.Max(0, Mathf.CeilToInt((side - freeShapeSize) / (float)sizePerLostBounce));
+
+   // 구간 lost의 가장 큰 크기 (0 → 4, 1 → 5 ...). 인벤토리 격자판에 이 크기 테두리를 그림
+   public int TierSize(int lost) => freeShapeSize + lost * sizePerLostBounce;
 
    // 모든 조각의 조건을 먼저 판정하고 그다음 효과 적용
    // (점화가 이번에 건 화상 때문에 화염증폭 조건이 같은 타격에서 맞아버리지 않게)
@@ -487,7 +501,7 @@ public class Ball : MonoBehaviour
    // 플레이어 시전(CastOrigin.Player)은 InventoryManager가 처리
    private void CheckKeyCasts()
    {
-      if (T_DebugConsole.IsOpen || _ballContext == null) return; // anyKeyDown은 Shift 같은 보조키만 누르면 안 켜질 수 있어서 안 씀
+      if (T_DebugConsole.IsOpen || SettingUI.IsOpen || _ballContext == null) return; // anyKeyDown은 Shift 같은 보조키만 누르면 안 켜질 수 있어서 안 씀
       _firedKeys.Clear();
       foreach (var f in _fragments)
       {
@@ -509,6 +523,12 @@ public class Ball : MonoBehaviour
 
    [Tooltip("분열된 공이 벽과 최소 이 각도(도)는 떨어져서 날아감. 벽 쪽으로 파고들지 않게")]
    [SerializeField] private float splitMinWallAngle = 10f;
+   [Tooltip("분열로 생긴 공의 데미지 = 부모 공 데미지 × 이 값 (또 분열하면 또 곱함). 콤보는 모든 공이 같이 올림")]
+   [SerializeField, Range(0f, 1f)] private float splitDamageScale = 0.5f;
+   [Tooltip("분열로 생긴 공은 메인 공과 구분되게 보이는 크기와 투명도에 이 값을 곱함 (판정은 그대로)")]
+   [SerializeField] private float splitLookScale = 0.75f;
+   [SerializeField, Range(0f, 1f)] private float splitAlpha = 0.55f;
+   [SerializeField, HideInInspector] private float splitLook = 1f; // 분열로 작아진 배율 (보이는 크기만). 복제본도 물려받게 직렬화
 
    // 반사 방향(dir)을 가운데 두고 부채꼴로 분열. 원래 공은 가운데 방향, 나머지는 복제해서 발사
    private void Split(Vector2 pos, Vector2 normal)
@@ -525,9 +545,24 @@ public class Ball : MonoBehaviour
          if (i == keep) continue;
          Ball clone = Instantiate(this, pos, Quaternion.identity);
          clone._lastHitEnemy = _lastHitEnemy; // 적을 맞히고 분열하면 복제본이 그 적과 겹친 채 태어나서 같은 적을 또 때리지 않게
-         clone.InitSplit(_ballContext.CloneForSplit(clone), dirs[i], _fragments, speed, _path);
+         var ctx = _ballContext.CloneForSplit(clone);
+         ctx.damageScale *= splitDamageScale;
+         clone.InitSplit(ctx, dirs[i], _fragments, speed, _path);
+         clone.LookSplit();
       }
       dir = dirs[keep];
+   }
+
+   // 분열 공: 메인 공보다 작고 흐리게. 부모 모습에 곱하니 분열을 거듭할수록 더 작고 흐려짐 (꺼진 조각(BallPiece)은 그대로)
+   private void LookSplit()
+   {
+      splitLook *= splitLookScale;
+      foreach (var r in GetComponentsInChildren<SpriteRenderer>())
+      {
+         Color c = r.color;
+         c.a *= splitAlpha;
+         r.color = c;
+      }
    }
 
    // 분열/추가 발사로 생긴 공: 발사(Launch) 이벤트 없이 상태만 넘겨받음. path는 부메랑이 되짚을 길 (복사해서 따로 씀)
@@ -549,13 +584,25 @@ public class Ball : MonoBehaviour
    private float SizeMultiplier => 1f + (_ballContext?.sizeBonus ?? 0f);
    private float CurrentRadius => radius * SizeMultiplier; // GrowEffect로 커지면 판정도 같이
 
-   // 발사 때 ExtraShotEffect가 요청한 각도로 공을 하나씩 더 날림 (데미지/튕김/조각은 분열처럼 물려받음)
+   // 발사 때 ExtraShotEffect가 요청한 공을 분열 공으로 날림 (1개여도 분열 판정). 같은 각도가 여러 개면 그 방향을 가운데로 부채꼴
+   // 메인 공은 세대가 그대로라 첫 튕김의 분열 조각이 계속 발동함
    private void FireExtraShots()
    {
-      foreach (float angle in _ballContext.extraShotAngles)
+      if (_ballContext.extraShotAngles.Count == 0) return;
+      Fire(BallEventType.BallSplit); // 복제 전에 불러야 분열 탄성의 튕김 +1을 추가 공도 물려받음
+
+      foreach (var group in _ballContext.extraShotAngles.GroupBy(a => a))
       {
-         Ball clone = Instantiate(this, transform.position, Quaternion.identity);
-         clone.InitSplit(_ballContext.CloneForSplit(clone), Rotate(dir, angle), _fragments, speed, _path);
+         Vector2 center = Rotate(dir, group.Key);
+         foreach (Vector2 d in SplitDirections(center, center, group.Count(), _ballContext.splitSpread, splitMinWallAngle))
+         {
+            Ball clone = Instantiate(this, transform.position, Quaternion.identity);
+            var ctx = _ballContext.CloneForSplit(clone);
+            ctx.damageScale *= splitDamageScale;
+            ctx.splitGeneration += 1;
+            clone.InitSplit(ctx, d, _fragments, speed, _path);
+            clone.LookSplit();
+         }
       }
       _ballContext.extraShotAngles.Clear();
    }

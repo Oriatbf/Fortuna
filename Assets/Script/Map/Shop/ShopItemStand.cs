@@ -81,7 +81,7 @@ public class ShopItemStand : MonoBehaviour
 
     private void Update()
     {
-        if (isPlayerInRange && Input.GetKeyDown(KeyCode.E))
+        if (isPlayerInRange && !SettingUI.IsOpen && Input.GetKeyDown(KeyCode.E))
         {
             if (itemCollider != null && !itemCollider.enabled)
             {

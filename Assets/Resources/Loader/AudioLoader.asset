@@ -67,3 +67,9 @@ MonoBehaviour:
   - audioName: BossWake
     clip: {fileID: 8300000, guid: 013be5ed39a81654880daebbe9b38438, type: 3}
     audioType: 1
+  - audioName: UIClick
+    clip: {fileID: 8300000, guid: 69169b63716e24d44a1fd6374629b3a3, type: 3}
+    audioType: 1
+  - audioName: ChestOpen
+    clip: {fileID: 8300000, guid: 24b6445dbd59da94db95cd89b49db346, type: 3}
+    audioType: 1

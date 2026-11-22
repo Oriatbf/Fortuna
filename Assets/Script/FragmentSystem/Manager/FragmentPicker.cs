@@ -105,7 +105,7 @@ public class FragmentPicker : MonoBehaviour
             back.color = hover ? HoverColor : CardColor;
             if (hover) FragmentTooltip.Show(back, data);
             else FragmentTooltip.Hide(back);
-            if (hover && Input.GetMouseButtonUp(0)) { Pick(data); return; } // cards가 바뀌니 바로 빠져나감
+            if (hover && Input.GetMouseButtonUp(0)) { AudioManager.Inst.PlaySFX("UIClick"); Pick(data); return; } // cards가 바뀌니 바로 빠져나감
         }
     }
 

@@ -43,6 +43,7 @@ public class EnemyChase : MonoBehaviour
 
     private Rigidbody2D rb;
     private Transform target;   // 쫓아갈 대상 (플레이어)
+    private StatusHolder status; // 둔화 등 상태이상의 이동속도 배율
     private readonly List<Vector2> path = new List<Vector2>();   // 따라갈 경유 지점들
     private int pathIndex;
     private float nextPathTime;
@@ -75,6 +76,7 @@ public class EnemyChase : MonoBehaviour
         // PlayerMovement 스크립트가 붙은 오브젝트를 찾아서 목표로 삼음
         PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
         if (player != null) target = player.transform;
+        TryGetComponent(out status); // EnemyHealth.Awake가 붙여 줄 수 있어서 Start에서 찾음
     }
 
     private void FixedUpdate()
@@ -86,6 +88,7 @@ public class EnemyChase : MonoBehaviour
             return;
         }
 
+        float speed = moveSpeed * (status != null ? status.SpeedMultiplier : 1f);
         Vector2 pos = rb.position;
         Vector2 targetPos = target.position;
         float distance = Vector2.Distance(pos, targetPos);
@@ -123,7 +126,7 @@ public class EnemyChase : MonoBehaviour
             // 자리에 거의 도착했으면 멈춤 (밀려나는 힘만 적용)
             if (Vector2.Distance(pos, moveTarget) < 0.15f)
             {
-                rb.linearVelocity = Vector2.ClampMagnitude(GetSeparation(pos) * separationStrength, moveSpeed);
+                rb.linearVelocity = Vector2.ClampMagnitude(GetSeparation(pos) * separationStrength, speed);
                 return;
             }
         }
@@ -152,11 +155,11 @@ public class EnemyChase : MonoBehaviour
             moveTarget = path[pathIndex];
         }
         Vector2 dir = moveTarget - pos;
-        Vector2 velocity = dir.sqrMagnitude < 0.0001f ? Vector2.zero : dir.normalized * moveSpeed;
+        Vector2 velocity = dir.sqrMagnitude < 0.0001f ? Vector2.zero : dir.normalized * speed;
 
         // 가까이 있는 다른 적에게서 멀어지는 방향의 힘을 더함
         velocity += GetSeparation(pos) * separationStrength;
-        rb.linearVelocity = Vector2.ClampMagnitude(velocity, moveSpeed * 1.3f);
+        rb.linearVelocity = Vector2.ClampMagnitude(velocity, speed * 1.3f);
     }
 
     // 주변 적들이 나를 밀어내는 방향 (가까울수록 강함)

@@ -108,6 +108,28 @@ public class FragmentGrid : MonoBehaviour
         RefreshBoard();
     }
 
+    private Image frame; // 모양이 넘어선 크기 구간 경계 (InventoryManager가 정함)
+
+    /// <summary>칸 영역(area, 칸 좌표) 둘레에 테두리. 모양이 넘어선 크기 구간(4x4, 5x5 ...) 표시용. null이면 숨김</summary>
+    public void SetFrame(RectInt? area, Color color)
+    {
+        if (frame == null)
+        {
+            frame = Instantiate(View.hintTemplate, View.content);
+            frame.name = "SizeFrame";
+            frame.pixelsPerUnitMultiplier = 1.5f; // 칸 테두리보다 굵게
+        }
+        frame.gameObject.SetActive(area.HasValue);
+        if (area is not RectInt a) return;
+        frame.transform.SetAsLastSibling(); // 칸 위에 (튀어나온 칸을 가로지르는 선이 보이게)
+        float pad = View.spacing;
+        var min = new Vector2(a.xMin * Step - pad, -(a.yMax * Step - View.spacing) - pad); // 왼쪽 아래 (y는 위가 +)
+        var max = new Vector2(a.xMax * Step - View.spacing + pad, -a.yMin * Step + pad);  // 오른쪽 위
+        frame.rectTransform.anchoredPosition = (min + max) * 0.5f;
+        frame.rectTransform.sizeDelta = max - min;
+        frame.color = color;
+    }
+
     /// <summary>판 아래 글 (공 속도/튕김). null이면 제목과 같이 숨김 = 인벤토리 닫힘 (작은 판으로)</summary>
     public void SetFooter(string text, Color color)
     {
@@ -118,8 +140,9 @@ public class FragmentGrid : MonoBehaviour
         RefreshBoard();
     }
 
-    // 닫힘: 칸 + 붙일 수 있는 칸에 딱 맞는 작은 판 (배율 1)
-    // 열림: openBoardSize로 고정된 큰 판, 모양 가운데를 판 가운데에 두고 zoom배. 판 밖은 RectMask2D가 자름
+    // 판 = 액자 그림(비율 유지), 칸은 액자 안쪽(frameInner)에 모양 가운데를 맞춰 그림. 안쪽 밖은 RectMask2D가 자름
+    // 닫힘: 모양이 안쪽에 딱 들어가는 작은 액자 (칸 배율 1)
+    // 열림: openFrameWidth로 고정된 큰 액자, 칸은 zoom배
     private void RefreshBoard()
     {
         var v = View;
@@ -131,27 +154,21 @@ public class FragmentGrid : MonoBehaviour
         float minX = keys.Min(k => k.x) * Step, maxX = (keys.Max(k => k.x) + 1) * Step - v.spacing;
         float minY = -((keys.Max(k => k.y) + 1) * Step - v.spacing), maxY = -keys.Min(k => k.y) * Step;
 
-        Vector2 viewSize;
-        if (Open)
-        {
-            viewSize = v.openBoardSize;
-            v.viewport.anchoredPosition = new Vector2(0f, -v.headHeight);
-            var shapeCenter = new Vector2((minX + maxX) * 0.5f, (minY + maxY) * 0.5f);
-            v.content.localScale = Vector3.one * zoom;
-            v.content.anchoredPosition = new Vector2(viewSize.x * 0.5f, -viewSize.y * 0.5f) - shapeCenter * zoom;
-            v.board.preferredWidth = viewSize.x;
-            v.board.preferredHeight = v.headHeight + viewSize.y + v.footHeight;
-        }
-        else
-        {
-            viewSize = new Vector2(maxX - minX + v.boardPad * 2f, maxY - minY + v.boardPad * 2f);
-            v.viewport.anchoredPosition = Vector2.zero;
-            v.content.localScale = Vector3.one;
-            v.content.anchoredPosition = new Vector2(v.boardPad - minX, -v.boardPad - maxY); // 모양 왼쪽 위 = 여백 자리
-            v.board.preferredWidth = viewSize.x;
-            v.board.preferredHeight = viewSize.y;
-        }
+        Rect inner = v.frameInner;
+        float pad = v.boardPad * 2f;
+        float frameScale = Open // 그림 1픽셀이 캔버스 몇 픽셀인지
+            ? v.openFrameWidth / v.frameSize.x
+            : Mathf.Max((maxX - minX + pad) / inner.width, (maxY - minY + pad) / inner.height, v.closedMinScale);
+        float cellScale = Open ? zoom : 1f;
+
+        Vector2 viewSize = inner.size * frameScale;
+        var shapeCenter = new Vector2((minX + maxX) * 0.5f, (minY + maxY) * 0.5f);
+        v.viewport.anchoredPosition = new Vector2(inner.x, -inner.y) * frameScale;
         v.viewport.sizeDelta = viewSize;
+        v.content.localScale = Vector3.one * cellScale;
+        v.content.anchoredPosition = new Vector2(viewSize.x * 0.5f, -viewSize.y * 0.5f) - shapeCenter * cellScale;
+        v.board.preferredWidth = v.frameSize.x * frameScale;
+        v.board.preferredHeight = v.frameSize.y * frameScale;
     }
 
     // ───────────────────────── 좌표 ─────────────────────────

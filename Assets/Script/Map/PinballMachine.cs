@@ -42,7 +42,7 @@ public class PinballMachine : MonoBehaviour
         bool near = !PinballUI.IsOpen && Time.frameCount != PinballUI.ToggledFrame && player != null
                     && Vector2.Distance(player.transform.position, Front) <= interactRange;
         prompt.SetActive(near);
-        if (near && Input.GetKeyDown(KeyCode.E)) PinballUI.Open(uiPrefab, Front);
+        if (near && !SettingUI.IsOpen && Input.GetKeyDown(KeyCode.E)) PinballUI.Open(uiPrefab, Front);
     }
 
     private SpriteRenderer Box(string boxName, Vector2 boxSize, Color color, int order)

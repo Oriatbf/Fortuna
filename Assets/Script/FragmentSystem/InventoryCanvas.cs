@@ -13,11 +13,16 @@ public class InventoryCanvas : MonoBehaviour
     public float cellSize = 20f;
     public float spacing = 3f;
     [Tooltip("닫혀 있을 때 칸 둘레 여백")]
-    public float boardPad = 24f;
-    [Tooltip("열었을 때 칸이 보이는 영역 (제목/아래 글 제외)")]
-    public Vector2 openBoardSize = new(810f, 810f);
-    public float headHeight = 40f;
-    public float footHeight = 37f;
+    public float boardPad = 8f;
+
+    [Header("조각판 액자 (Board의 그림 InventoryFrame, 그림 픽셀 기준)")]
+    public Vector2 frameSize = new(686f, 722f);
+    [Tooltip("액자에서 칸이 보이는 안쪽 영역 (x, y = 그림 왼쪽 위에서)")]
+    public Rect frameInner = new(70f, 170f, 548f, 458f);
+    [Tooltip("열었을 때 액자 너비 (캔버스 픽셀). 높이는 그림 비율대로")]
+    public float openFrameWidth = 750f;
+    [Tooltip("닫혀 있을 때 액자의 최소 배율 (조각이 적어도 너무 작아지지 않게)")]
+    public float closedMinScale = 0.2f;
 
     [Header("확대/축소 (열었을 때 마우스 휠)")]
     public float minZoom = 0.3f;
@@ -34,7 +39,7 @@ public class InventoryCanvas : MonoBehaviour
 
     [Header("참조")]
     public Canvas canvas;
-    public LayoutElement board;   // 크기는 FragmentGrid가 정함 (닫힘: 모양에 맞게, 열림: openBoardSize)
+    public LayoutElement board;   // 크기는 FragmentGrid가 정함 (닫힘: 모양에 맞게, 열림: openFrameWidth)
     public RectTransform viewport; // 칸이 보이는 영역 (RectMask2D로 밖은 잘림)
     public RectTransform content;  // 칸들의 부모. 확대/이동
     public RectTransform ghost;    // 들고 있는 조각 (맨 위)

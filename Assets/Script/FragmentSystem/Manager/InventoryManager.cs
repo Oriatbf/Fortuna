@@ -34,10 +34,11 @@ public class InventoryManager : Singleton<InventoryManager>
 
 
     public bool IsOpen { get; private set; }
+    public int ItemCount => items.Count; // 아직 설치하지 않은 조각 수
 
     // 플레이어 조작(이동/발사)을 막아야 하는지: 인벤토리나 디버그 콘솔이 열려 있을 때
     // static이라 씬에 인벤토리가 없어도 Inst 에러 없이 바로 확인 가능
-    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen || FragmentPicker.IsOpen || PinballUI.IsOpen;
+    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen || FragmentPicker.IsOpen || PinballUI.IsOpen || SettingUI.IsOpen;
     private static bool isAnyOpen;
 
     public FragmentData[] PlacedFragments => placed.Values.Distinct().ToArray(); // 격자판에 설치된 조각 (능력 발동 대상)
@@ -120,7 +121,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
     void Update()
     {
-        if (T_DebugConsole.IsOpen || FragmentPicker.IsOpen || PinballUI.IsOpen) return; // 명령어에 i를 쳐도 / 조각 고르는 중 / 핀볼 중엔 인벤토리가 안 열리게
+        if (T_DebugConsole.IsOpen || FragmentPicker.IsOpen || PinballUI.IsOpen || SettingUI.IsOpen) return; // 명령어에 i를 쳐도 / 조각 고르는 중 / 핀볼 중 / 설정 중엔 인벤토리가 안 열리게
         if (Input.GetKeyDown(KeyCode.I)) SetOpen(!IsOpen);
         if (!IsOpen)
         {
@@ -132,8 +133,17 @@ public class InventoryManager : Singleton<InventoryManager>
         bool onBoard = grid.ViewContains(mouse); // 확대해서 판 밖으로 나간(안 보이는) 칸은 건드리지 않게
         if (onBoard && Input.mouseScrollDelta.y != 0f) grid.Zoom(Input.mouseScrollDelta.y);
         if (selected >= 0) DragSelected(mouse, onBoard);
-        else if (Input.GetMouseButtonDown(0)) Select(PickTrayItem(mouse));
-        else if (Input.GetMouseButtonDown(1) && onBoard && placed.TryGetValue(grid.ScreenToCell(mouse), out var data)) Remove(data);
+        else if (Input.GetMouseButtonDown(0))
+        {
+            int pick = PickTrayItem(mouse);
+            if (pick >= 0) PlayClick(); // 빈 곳 클릭은 소리 없음
+            Select(pick);
+        }
+        else if (Input.GetMouseButtonDown(1) && onBoard && placed.TryGetValue(grid.ScreenToCell(mouse), out var data))
+        {
+            PlayClick();
+            Remove(data);
+        }
 
         UpdateTooltip(mouse);
     }
@@ -227,6 +237,8 @@ public class InventoryManager : Singleton<InventoryManager>
         return SpeedMultiplier < 1f ? s + $"\n<color=#FF7366>지금: 이동/차징 {Mathf.RoundToInt(SpeedMultiplier * 100f)}%</color>" : s;
     }
 
+    public void Close() => SetOpen(false); // 설정 창의 ESC가 인벤토리부터 닫을 때
+
     void SetOpen(bool open)
     {
         IsOpen = open; // 격자판은 항상 보이고, 조각 목록과 설치만 열렸을 때 동작
@@ -237,17 +249,43 @@ public class InventoryManager : Singleton<InventoryManager>
         if (!open)
         {
             grid.SetHints(null);
+            grid.SetFrame(null, default);
             grid.SetFooter(null, Color.white);
         }
     }
 
     private PlayerShooter shooter; // 계산은 공 프리팹 값으로
 
-    // cells 모양일 때 공 속도/튕김을 조각판 아래에 표시. preview면 노랗게 (조각을 붙일 자리에 올렸을 때)
+    static readonly Color LimitColor = new(1f, 1f, 1f, 0.6f); // 넘어선 크기 구간 경계
+    static readonly Color WarnColor = new(1f, 0.45f, 0.35f);  // 붙이면 다음 구간으로 넘어갈 때
+
+    // cells 모양일 때 크기 구간/튕김을 조각판 아래에 표시하고 넘어선 구간의 경계(4x4, 5x5 ...)를 그림
+    // preview: 조각을 붙일 자리에 올렸을 때 노랗게, 붙이면 다음 구간으로 넘어가 튕김이 줄면 빨갛게 알림
     void ShowStats(IEnumerable<Vector2Int> cells, bool preview)
     {
         if (shooter == null) shooter = FindAnyObjectByType<PlayerShooter>();
-        grid.SetFooter(shooter != null ? shooter.ShapePreview(cells) : "", preview ? Color.yellow : Color.white);
+        if (shooter == null) { grid.SetFooter("", Color.white); return; }
+        Ball ball = shooter.BallPrefab;
+        var list = cells.ToList();
+        int tier = ball.LostBounces(Ball.ShapeSide(list));
+        int size = ball.TierSize(tier);
+        int bounces = ball.ShapeBounces(list, shooter.BaseBounces);
+        int before = ball.ShapeBounces(placed.Keys, shooter.BaseBounces);
+        bool grew = preview && bounces < before;
+
+        string text = grew ? $"{size}x{size} 구간 진입! 튕김 {before} → {bounces}회" : $"크기 {size}x{size} 이내 · 튕김 {bounces}회";
+        grid.SetFooter(text, grew ? WarnColor : preview ? Color.yellow : Color.white);
+
+        // 넘어선 구간의 경계 하나만: 4x4를 넘으면 4x4, 5x5를 넘으면 5x5 (4x4 이내면 없음). 모양 가운데에 맞춰서 튀어나온 칸이 보이게
+        RectInt? frame = null;
+        if (tier > 0)
+        {
+            int n = ball.TierSize(tier - 1);
+            int minX = list.Min(c => c.x), minY = list.Min(c => c.y);
+            int w = list.Max(c => c.x) - minX + 1, h = list.Max(c => c.y) - minY + 1;
+            frame = new RectInt(minX - (n - w) / 2, minY - (n - h) / 2, n, n);
+        }
+        grid.SetFrame(frame, grew ? WarnColor : LimitColor);
     }
 
     // 조각 칸이 닿을 수 있는 빈 칸 (빈 판이면 시작 칸)
@@ -257,6 +295,9 @@ public class InventoryManager : Singleton<InventoryManager>
         Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
         return placed.Keys.SelectMany(c => dirs.Select(d => c + d)).Where(c => !placed.ContainsKey(c)).Distinct().ToList();
     }
+
+    // 조각판/창은 Button이 아니라 직접 클릭을 판정해서 소리도 직접 냄
+    static void PlayClick() => AudioManager.Inst.PlaySFX("UIClick");
 
     void Select(int index)
     {
@@ -296,8 +337,16 @@ public class InventoryManager : Singleton<InventoryManager>
         if (sameKey != null) grid.SetFooter($"{sameKey.KeyName} 스킬은 하나만 설치할 수 있어요", Color.red);
         else ShowStats(canPlace ? placed.Keys.Concat(data.cells.Select(c => c + offset)) : placed.Keys, canPlace); // 붙이면 어떻게 되는지 미리
 
-        if (Input.GetMouseButtonDown(1)) Select(-1);
-        else if (Input.GetMouseButtonDown(0) && canPlace) Place(data, offset);
+        if (Input.GetMouseButtonDown(1))
+        {
+            PlayClick();
+            Select(-1);
+        }
+        else if (Input.GetMouseButtonDown(0) && canPlace)
+        {
+            PlayClick();
+            Place(data, offset);
+        }
     }
 
     // 키 스킬은 키마다 하나만: data의 키를 이미 설치된 다른 조각이 쓰고 있으면 그 키 조건 (없으면 null)

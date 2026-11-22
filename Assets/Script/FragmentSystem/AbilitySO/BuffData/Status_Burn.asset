@@ -17,7 +17,7 @@ MonoBehaviour:
   color: {r: 1, g: 0.5, b: 0, a: 1}
   duration: 3
   tickInterval: 1
-  maxStacks: 5
-  unlimitedStacks: 1
+  maxStacks: 20
+  unlimitedStacks: 0
   stackIsDuration: 0
   damagePerStack: 1

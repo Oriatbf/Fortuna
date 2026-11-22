@@ -33,6 +33,8 @@ public class EnemyCharge : MonoBehaviour
     private float windupStartTime;
     private float nextDashTime;        // 이 시각이 지나야 다음 돌진을 시작할 수 있음
     private Vector2 dashStartPos;
+    private Vector2 dashDir;
+    private StatusHolder status;       // 둔화 등 상태이상의 이동속도 배율
     private bool hasHit;               // 이번 돌진에서 이미 플레이어를 맞혔는지
 
     private void Awake()
@@ -54,7 +56,10 @@ public class EnemyCharge : MonoBehaviour
     private void Start()
     {
         target = FindAnyObjectByType<PlayerHealth>();
+        TryGetComponent(out status); // EnemyHealth.Awake가 붙여 줄 수 있어서 Start에서 찾음
     }
+
+    private Vector2 DashVelocity => dashDir * (dashSpeed * (status != null ? status.SpeedMultiplier : 1f));
 
     private void FixedUpdate()
     {
@@ -83,6 +88,8 @@ public class EnemyCharge : MonoBehaviour
                 // 정해진 거리만큼 갔거나 시간이 다 되면 돌진 끝 (어딘가 끼어서 못 가는 경우 대비)
                 if (Vector2.Distance(dashStartPos, rb.position) >= dashDistance || Time.time >= stateEndTime)
                     EndDash();
+                else
+                    rb.linearVelocity = DashVelocity; // 돌진 중에 둔화가 걸려도 바로 느려짐
                 break;
 
             case State.Recover:
@@ -120,7 +127,8 @@ public class EnemyCharge : MonoBehaviour
         hasHit = false;
         dashStartPos = rb.position;
         stateEndTime = Time.time + dashDistance / dashSpeed + 0.2f;
-        rb.linearVelocity = dir * dashSpeed;
+        dashDir = dir;
+        rb.linearVelocity = DashVelocity;
     }
 
     private void EndDash()

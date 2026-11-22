@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class TimeManager : Singleton<TimeManager>
 {
@@ -8,6 +9,15 @@ public class TimeManager : Singleton<TimeManager>
     // 하이어라키에 없어도 게임 시작 시 자동으로 인스턴스를 만든다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void CreateInstance()
+    {
+        EnsureInstance();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded; // 이 시점은 게임 시작 때 한 번뿐이라, 씬이 바뀌면 새 씬에도 만들어 줌
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => EnsureInstance();
+
+    private static void EnsureInstance()
     {
         if (FindObjectOfType<TimeManager>() != null) return;
         new GameObject(nameof(TimeManager)).AddComponent<TimeManager>();

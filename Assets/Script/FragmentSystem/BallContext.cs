@@ -18,7 +18,8 @@ public class BallContext
     public int combo { get => sharedCombo.value; set => sharedCombo.value = value; }
     private class Counter { public int value; }
     private Counter sharedCombo = new();
-    public int Damage => Mathf.Max(1, combo); //데미지 = 콤보 (최소 1)
+    public int Damage => Mathf.Max(1, Mathf.CeilToInt(combo * damageScale)); //데미지 = 콤보 × 배율 (최소 1)
+    public float damageScale = 1f; //분열로 생긴 공은 부모의 Ball.splitDamageScale배 (콤보는 같이 오르고 데미지만 약함). 공마다 따로
 
     public EnemyHealth target; //이번에 맞은 적 없으면 NULL , 후에 튕길 수 있는 오브젝트 클래스로 받을 예정
 

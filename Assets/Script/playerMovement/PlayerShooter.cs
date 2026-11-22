@@ -31,9 +31,9 @@ public class PlayerShooter : MonoBehaviour
     // 날아가는 공(분열/추가 발사 포함)이 다 사라져야 다음 발사. 그동안은 차징도 안 쌓임 (미리 장전 불가)
     public bool CanFire => Ball.Alive == 0;
 
-    // 인벤토리 미리보기: cells 모양으로 쏘면 튕김이 몇 번인지
-    public string ShapePreview(System.Collections.Generic.IEnumerable<Vector2Int> cells) =>
-        $"튕김 {ballPrefab.ShapeBounces(cells, bounceCount)}회";
+    // 인벤토리 미리보기: 모양 크기 구간/튕김 계산은 공 프리팹 값으로
+    public Ball BallPrefab => ballPrefab;
+    public int BaseBounces => bounceCount;
 
     private void Awake()
     {

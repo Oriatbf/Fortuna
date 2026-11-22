@@ -33,13 +33,14 @@ public class Chest : MonoBehaviour
                     && Vector3.Distance(player.transform.position, transform.position) <= detectRange;
         prompt.SetActive(near); // 가까이 있고 아직 안 열었을 때만 보임
 
-        if (near && Input.GetKeyDown(KeyCode.E))
+        if (near && !SettingUI.IsOpen && Input.GetKeyDown(KeyCode.E))
             OpenChest();
     }
 
     private void OpenChest()
     {
         isOpen = true;
+        AudioManager.Inst.PlaySFX("ChestOpen");
         FragmentSpawnManager.Inst.SpawnRandomFragment(transform.position,true);
         prompt.SetActive(false);
         animator.SetTrigger(open);
