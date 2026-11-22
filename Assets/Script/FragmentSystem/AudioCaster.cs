@@ -15,6 +15,10 @@ namespace _Project.Script.Caster
 
         [SerializeField] private AudioSource bgmSource,sfxSource;
         [SerializeField] private AudioMixer audioMixer;
+        private const string BgmVolumeKey = "Volume_BGM", SfxVolumeKey = "Volume_SFX"; // PlayerPrefs (0~1)
+        public float BGMVolume => PlayerPrefs.GetFloat(BgmVolumeKey, 1f);
+        public float SFXVolume => PlayerPrefs.GetFloat(SfxVolumeKey, 1f);
+
         AudioLoader _audioLoader;
         List<AudioLoader.AudioData> _audioDatas = new List<AudioLoader.AudioData>();
 
@@ -45,6 +49,13 @@ namespace _Project.Script.Caster
         }
         */
 
+        private IEnumerator Start()
+        {
+            yield return null; // AudioMixer가 완전히 초기화될 때까지 1프레임 대기
+            ApplyToMixer("BGM", BGMVolume);
+            ApplyToMixer("SFX", SFXVolume);
+        }
+
         private void ApplyToMixer(string param, float linear)
         {
             float db = linear == 0f ? -80f : Mathf.Log10(linear) * 20f;
@@ -59,7 +70,7 @@ namespace _Project.Script.Caster
         // 반환: 음 높이나 볼륨을 바꿔서 따로 만든 재생기 (중간에 끊으려면 Destroy). 기본값으로 재생하면 null
         public AudioSource PlayAudio(string audioName, float pitch = 1f, float volume = 1f)
         {
-            var targetData = _audioDatas.Find(a => a.audioName == audioName);
+            var targetData = FindData(audioName);
             if (targetData == null || targetData.clip == null)
             {
                 Debug.LogWarning($"[AudioCaster] audio '{audioName}' not found");
@@ -87,7 +98,11 @@ namespace _Project.Script.Caster
         }
 
         // 이름으로 클립 찾기 (길이가 필요할 때: 보스 소환 기 모으기 소리를 예고 시간에 맞춰 늘이기 등)
-        public AudioClip GetClip(string audioName) => _audioDatas.Find(a => a.audioName == audioName)?.clip;
+        public AudioClip GetClip(string audioName) => FindData(audioName)?.clip;
+
+        // 이름의 대소문자가 달라도 찾음 (UIClick / UICLick)
+        private AudioLoader.AudioData FindData(string audioName) =>
+            _audioDatas.Find(a => string.Equals(a.audioName, audioName, StringComparison.OrdinalIgnoreCase));
 
         // 음높이/볼륨이 다른 효과음은 잠깐 쓰는 AudioSource로 따로 재생 (sfxSource.pitch를 바꾸면 이미 나는 소리까지 바뀜)
         private AudioSource PlayTemp(AudioClip clip, float pitch, float volume)
@@ -106,7 +121,7 @@ namespace _Project.Script.Caster
         // 같은 BGM이 이미 재생 중이면 다시 시작하지 않아 끊기지 않는다
         private void PlayBGM(string audioName)
         {
-            var targetData = _audioDatas.Find(a => a.audioName == audioName);
+            var targetData = FindData(audioName);
             if (targetData == null || targetData.clip == null)
             {
                 Debug.LogWarning($"[AudioCaster] BGM '{audioName}' not found");
@@ -136,11 +151,13 @@ namespace _Project.Script.Caster
         public void ChangeBGMVolume(float value)
         {
            
+            PlayerPrefs.SetFloat(BgmVolumeKey, value);
             ApplyToMixer("BGM", value);
         }
 
         public void ChangeSFXVolume(float value)
         {
+            PlayerPrefs.SetFloat(SfxVolumeKey, value);
             ApplyToMixer("SFX", value);
         }
     }
