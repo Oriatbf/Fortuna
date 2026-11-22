@@ -15,7 +15,7 @@ public class BossVeinSleep : MonoBehaviour
     [SerializeField] private string wakeStateName = "HeartBossWake";    // Animator에서 눈 뜨는 상태의 이름 (Trigger로 안 넘어갈 때 직접 재생하는 데 사용)
     [SerializeField] private float delayBeforeWake = 0.8f;     // 마지막 혈관이 끊긴 뒤, 눈 뜨기 시작하기까지 잠깐 정적(초)
     [SerializeField] private float wakeAnimTime = 0.7f;        // 눈 뜨는 애니메이션 길이(초). 이 시간이 지나면 패턴 시작 (8프레임 ÷ Samples 12 ≈ 0.67)
-    [SerializeField] private AudioClip wakeClip;               // 깨어날 때 소리 (BossWake.wav)
+    [SerializeField] private string wakeSfx = "BossWake";      // 깨어날 때 소리 (AudioLoader 이름)
     [SerializeField, Range(0f, 4f)] private float wakeVolume = 1f;
 
     [Header("혈관이 끊길 때 보스가 밀려나는 것 방지")]
@@ -173,13 +173,7 @@ public class BossVeinSleep : MonoBehaviour
 
     private void PlayWakeSound()
     {
-        if (wakeClip == null) return;
-        float remain = wakeVolume;
-        while (remain > 0.001f)
-        {
-            float v = Mathf.Min(1f, remain);
-            remain -= v;
-            AudioSource.PlayClipAtPoint(wakeClip, transform.position, v);
-        }
+        if (string.IsNullOrEmpty(wakeSfx) || wakeVolume <= 0f) return;
+        AudioManager.Inst.PlaySFX(wakeSfx, 1f, wakeVolume); // 볼륨 1 초과는 겹쳐 재생
     }
 }

@@ -9,8 +9,9 @@ public class FragmentTooltip : MonoBehaviour
 {
     private static FragmentTooltip inst;
 
-    private static readonly Vector3 MouseOffset = new(0.25f, -0.25f, 0f); // 마우스 오른쪽 아래
-    private const float Padding = 0.1f;
+    private static readonly Vector3 MouseOffset = new(0.3f, -0.3f, 0f); // 마우스 오른쪽 아래
+    private const float TextSize = 0.045f; // TextMesh.characterSize (월드 단위 글자 크기)
+    private const float Padding = 0.15f;
     private static readonly Color BackColor = new(0f, 0f, 0f, 0.75f);
 
     private TextMesh text;
@@ -21,12 +22,15 @@ public class FragmentTooltip : MonoBehaviour
     public static Sprite Square => _square != null ? _square
         : _square = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
 
-    public static void Show(Object owner, FragmentData data)
+    public static void Show(Object owner, FragmentData data) => Show(owner, Describe(data));
+
+    /// <summary>조각이 아닌 설명 (예: 인벤토리 무게 제한). 리치 텍스트 사용 가능</summary>
+    public static void Show(Object owner, string description)
     {
         if (inst == null) inst = new GameObject("FragmentTooltip").AddComponent<FragmentTooltip>();
         if (inst.owner == owner && inst.gameObject.activeSelf) return; // 이미 띄우는 중
         inst.owner = owner;
-        inst.text.text = Describe(data);
+        inst.text.text = description;
         inst.gameObject.SetActive(true);
     }
 
@@ -86,7 +90,7 @@ public class FragmentTooltip : MonoBehaviour
         text = EnemyHealth.CreateText("Text", transform.position, Color.white);
         text.anchor = TextAnchor.UpperLeft;  // 마우스 기준 왼쪽 위에서 시작
         text.alignment = TextAlignment.Left;
-        text.characterSize = 0.03f;
+        text.characterSize = TextSize;
         text.GetComponent<MeshRenderer>().sortingOrder = 201;
         text.transform.SetParent(transform, false);
         text.transform.localPosition = new Vector3(Padding, -Padding, 0f);
@@ -104,8 +108,16 @@ public class FragmentTooltip : MonoBehaviour
         mouse.z = 0f;
         transform.position = mouse + MouseOffset;
 
-        Bounds b = text.GetComponent<MeshRenderer>().bounds;
+        var textRenderer = text.GetComponent<MeshRenderer>();
+        Bounds b = textRenderer.bounds;
         if (b.size.x <= 0f) { back.enabled = false; return; } // 글자 메시가 아직 안 잡힘
+
+        // 화면 오른쪽/아래로 넘치면 마우스 반대쪽(왼쪽/위)으로 넘김 (직교 카메라 기준)
+        Vector3 c = cam.transform.position;
+        Vector3 shift = Vector3.zero;
+        if (b.max.x + Padding > c.x + cam.orthographicSize * cam.aspect) shift.x = -(b.size.x + Padding * 2f + MouseOffset.x * 2f);
+        if (b.min.y - Padding < c.y - cam.orthographicSize) shift.y = b.size.y + Padding * 2f - MouseOffset.y * 2f;
+        if (shift != Vector3.zero) { transform.position += shift; b = textRenderer.bounds; }
         back.enabled = true;
         back.transform.position = b.center;
         back.transform.localScale = new Vector3(b.size.x + Padding * 2f, b.size.y + Padding * 2f, 1f);

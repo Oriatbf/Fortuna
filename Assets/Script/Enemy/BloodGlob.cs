@@ -8,9 +8,9 @@ public class BloodGlob : MonoBehaviour
     [SerializeField] private float arcHeight = 1.5f;         // 날아갈 때 위로 솟는 높이 (포물선)
 
     [Header("소리")]
-    [SerializeField] private AudioClip launchClip;                     // 뿜어낼 때 나는 소리 (BloodSpit.wav)
+    [SerializeField] private string launchSfx = "BloodSpit";           // 뿜어낼 때 나는 소리 (AudioLoader 이름)
     [SerializeField, Range(0f, 1f)] private float launchVolume = 0.7f;
-    [SerializeField] private AudioClip landClip;                       // 바닥에 떨어질 때 나는 소리 (BloodSplat_Heavy.wav 등)
+    [SerializeField] private string landSfx = "BloodSplat";            // 바닥에 떨어질 때 나는 소리 (AudioLoader 이름)
     [SerializeField, Range(0f, 1f)] private float landVolume = 0.8f;
     [SerializeField] private float pitchVariation = 0.08f;             // 소리 높낮이를 조금씩 다르게 (여러 개를 연달아 뿜어도 단조롭지 않게)
 
@@ -32,7 +32,7 @@ public class BloodGlob : MonoBehaviour
         launched = true;
 
         CreateMarker();
-        PlaySound(launchClip, launchVolume);   // 뿜어내는 소리
+        PlaySound(launchSfx, launchVolume);   // 뿜어내는 소리
     }
 
     private void CreateMarker()
@@ -83,7 +83,7 @@ public class BloodGlob : MonoBehaviour
 
     private void Land()
     {
-        PlaySound(landClip, landVolume);   // 떨어지는 소리
+        PlaySound(landSfx, landVolume);   // 떨어지는 소리
 
         if (puddlePrefab != null)
             Instantiate(puddlePrefab, new Vector3(target.x, target.y, 0f), Quaternion.identity);
@@ -92,19 +92,11 @@ public class BloodGlob : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // 이 오브젝트는 곧 사라질 수 있으므로, 소리만 따로 잠깐 존재하는 오브젝트에서 재생
-    private void PlaySound(AudioClip clip, float volume)
+    // AudioManager가 자기 쪽에서 재생하니 이 오브젝트가 곧 사라져도 소리는 끝까지 남
+    private void PlaySound(string sfx, float volume)
     {
-        if (clip == null) return;
-
-        GameObject go = new GameObject("BloodGlobSound");
-        AudioSource src = go.AddComponent<AudioSource>();
-        src.clip = clip;
-        src.volume = volume;
-        src.spatialBlend = 0f;   // 2D 소리
-        src.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
-        src.Play();
-        Destroy(go, clip.length / Mathf.Max(0.5f, src.pitch) + 0.1f);
+        if (string.IsNullOrEmpty(sfx) || volume <= 0f) return;
+        AudioManager.Inst.PlaySFX(sfx, 1f + Random.Range(-pitchVariation, pitchVariation), volume);
     }
 
     private void OnDestroy()

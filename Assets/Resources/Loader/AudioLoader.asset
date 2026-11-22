@@ -22,3 +22,48 @@ MonoBehaviour:
   - audioName: Bounce
     clip: {fileID: 8300000, guid: 1adc0746126814548943465f012f368d, type: 3}
     audioType: 1
+  - audioName: Hurt
+    clip: {fileID: 8300000, guid: a8a3695dc293de040856587c81e54a67, type: 3}
+    audioType: 1
+  - audioName: BloodSpit
+    clip: {fileID: 8300000, guid: e304e2ac005a35e4a88bec3b846cc9b2, type: 3}
+    audioType: 1
+  - audioName: BloodSplat
+    clip: {fileID: 8300000, guid: 6b81eb1381598d04c863d31a1f347f48, type: 3}
+    audioType: 1
+  - audioName: BossDeath_Pabak
+    clip: {fileID: 8300000, guid: d0db16668fb54754cbda22adf70df83e, type: 3}
+    audioType: 1
+  - audioName: BossDeath_Shatter
+    clip: {fileID: 8300000, guid: be3965ee25614c64c931ad679a7b7727, type: 3}
+    audioType: 1
+  - audioName: BossHeartbeat
+    clip: {fileID: 8300000, guid: f5387be67e50eb843aa14653c742ec59, type: 3}
+    audioType: 1
+  - audioName: BossHeartbeat_Dub
+    clip: {fileID: 8300000, guid: 49d059bad5dfb26408cacfac51ae0fc7, type: 3}
+    audioType: 1
+  - audioName: BossHeartbeat_Lub
+    clip: {fileID: 8300000, guid: 7dde86a0ca7308f47b14eb7d85e838ff, type: 3}
+    audioType: 1
+  - audioName: BossRingAttack
+    clip: {fileID: 8300000, guid: 3ae5d24d3a0b5ae428b1ebfe44bc1fbf, type: 3}
+    audioType: 1
+  - audioName: BossSpiralAttack
+    clip: {fileID: 8300000, guid: 500ca6fe621936f47b6a8646f2ebf73c, type: 3}
+    audioType: 1
+  - audioName: BossSpiralAttack_Heavy
+    clip: {fileID: 8300000, guid: 1a11a49f215867e4e9930030d9b687e6, type: 3}
+    audioType: 1
+  - audioName: BossSummonCast
+    clip: {fileID: 8300000, guid: db85694d8f44d804c8b83de27aa25225, type: 3}
+    audioType: 1
+  - audioName: BossSummonCharge
+    clip: {fileID: 8300000, guid: 005519916ed61d94c9af192cca06ea30, type: 3}
+    audioType: 1
+  - audioName: BossVeinCut
+    clip: {fileID: 8300000, guid: 08c33d23cfffc504bbb06b19645bc33c, type: 3}
+    audioType: 1
+  - audioName: BossWake
+    clip: {fileID: 8300000, guid: 013be5ed39a81654880daebbe9b38438, type: 3}
+    audioType: 1

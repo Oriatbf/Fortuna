@@ -107,8 +107,8 @@ GameObject:
   - component: {fileID: 194973977587899710}
   - component: {fileID: 2363147569339286469}
   - component: {fileID: 1643815566576542949}
-  - component: {fileID: 8190700509956482317}
   - component: {fileID: 4577355819745634010}
+  - component: {fileID: 4306723710202410720}
   m_Layer: 0
   m_Name: CommonEnemy
   m_TagString: Untagged
@@ -126,8 +126,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 7.62, y: -0.07, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4128776663423929029}
   m_Father: {fileID: 0}
@@ -246,8 +246,27 @@ MonoBehaviour:
   spriteRenderer: {fileID: 0}
   spriteFacesRight: 1
   turnDeadZone: 0.05
---- !u!70 &8190700509956482317
-CapsuleCollider2D:
+--- !u!114 &4577355819745634010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8134416583086006255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d78e70ca81e5744a8672abbd998d973, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyWalkBob
+  visual: {fileID: 0}
+  stepsPerSecond: 3
+  bobHeight: 0.08
+  wobbleAngle: 5
+  squashAmount: 0.06
+  moveThreshold: 0.1
+  blendSpeed: 12
+--- !u!61 &4306723710202410720
+BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -280,25 +299,15 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.2}
-  m_Size: {x: 0.9, y: 1.2}
-  m_Direction: 0
---- !u!114 &4577355819745634010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8134416583086006255}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d78e70ca81e5744a8672abbd998d973, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyWalkBob
-  visual: {fileID: 0}
-  stepsPerSecond: 3
-  bobHeight: 0.08
-  wobbleAngle: 5
-  squashAmount: 0.06
-  moveThreshold: 0.1
-  blendSpeed: 12
+  m_Offset: {x: 0.031085312, y: -0.22577642}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.4077456, y: 0.816761}
+  m_EdgeRadius: 0

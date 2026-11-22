@@ -240,8 +240,8 @@ public class Ball : MonoBehaviour
    [Header("모양 무게")]
    [Tooltip("모양의 긴 변이 이 칸 수까지는 페널티 없음")]
    [SerializeField] private int freeShapeSize = 4;
-   [Tooltip("긴 변이 이 칸 수만큼 더 넘어갈 때마다 튕김 -1 더 (4x4 넘으면 -1, 6x6 넘으면 -2, 8x8 넘으면 -3)")]
-   [SerializeField, Min(1)] private int sizePerLostBounce = 2;
+   [Tooltip("긴 변이 이 칸 수만큼 더 넘어갈 때마다 튕김 -1 더 (1이면 5x5 -1, 6x6 -2, 7x7 -3)")]
+   [SerializeField, Min(1)] private int sizePerLostBounce = 1;
    [SerializeField] private int minBounces = 1;
 
    // 모양이 클수록(판정이 넓어 맞히기 쉬울수록) 덜 튕김. 분열 복제본은 깎인 값을 그대로 물려받음
@@ -258,7 +258,7 @@ public class Ball : MonoBehaviour
       var list = cells.ToList();
       if (list.Count == 0) return bounces;
       int side = Mathf.Max(list.Max(c => c.x) - list.Min(c => c.x), list.Max(c => c.y) - list.Min(c => c.y)) + 1;
-      int lost = Mathf.Max(0, Mathf.CeilToInt((side - freeShapeSize) / (float)sizePerLostBounce)); // 5~6 → 1, 7~8 → 2
+      int lost = Mathf.Max(0, Mathf.CeilToInt((side - freeShapeSize) / (float)sizePerLostBounce)); // 4 이하 0, 5 → 1, 6 → 2, 7 → 3
       return lost == 0 ? bounces : Mathf.Max(minBounces, bounces - lost);
    }
 
@@ -314,6 +314,7 @@ public class Ball : MonoBehaviour
          // 이번에 부딪힌 적 (벽이면 null). 튕김/소멸 이벤트보다 먼저 정해야 그 조각들이 이전에 맞은 적을 건드리지 않음
          // 화면 가장자리는 콜라이더가 없어서 transform이 null (= 벽)
          _ballContext.target = hit.transform != null ? hit.transform.GetComponent<EnemyHealth>() : null;
+         _lastHitEnemy = _ballContext.target;
          var special = _ballContext.target == null && hit.transform != null ? hit.transform.GetComponent<SpecialObject>() : null;
 
          // 튕기는 순간 발동하는 조각(감전 등)이 ctx.ball 위치를 읽으니, 이벤트 전에 실제 튕긴 자리로 옮겨 둠
@@ -353,6 +354,8 @@ public class Ball : MonoBehaviour
       transform.position = pos;
    }
 
+   private EnemyHealth _lastHitEnemy; // 마지막으로 튕긴 적 (벽이면 null). 겹친 채로 또 맞지 않게 (TryCast)
+
    // 이동 방향으로 가장 가까운 "진짜" 충돌만 찾음.
    // 그냥 CircleCast를 쓰면, 튕긴 뒤 적이 계속 다가와 공과 겹쳤을 때 거리 0으로 또 맞은 걸로 잡혀서
    // 한 적을 여러 번 때림 (한 프레임에 최대 maxBouncesPerFrame번)
@@ -366,10 +369,18 @@ public class Ball : MonoBehaviour
       for (int i = 0; i < count; i++)
       {
          RaycastHit2D h = _hits[i];
-         if (Vector2.Dot(dir, h.normal) >= 0f) continue; // 이미 그 면에서 멀어지는 중
-         // 이미 겹쳐 있는 적은 무시하고 빠져나가게 둠 (방금 맞힌 적이 공 쪽으로 파고든 경우)
-         // 벽은 겹쳐도 튕겨야 벽을 뚫고 나가지 않아서 적만
-         if (h.distance <= 0f && h.transform.GetComponent<EnemyHealth>() != null) continue;
+         var overlapped = h.distance <= 0f ? h.transform.GetComponent<EnemyHealth>() : null;
+         if (overlapped != null)
+         {
+            // 이미 겹쳐 있는 적: 방금 튕긴 적이면 빠져나가게 둠 (그 적이 공 쪽으로 파고들어 또 맞는 것 방지)
+            // 처음 겹친 적(공 쪽으로 걸어 들어온 적, 붙은 채 발사)은 맞은 걸로 침. 무시하면 그대로 뚫고 지나감
+            if (overlapped == _lastHitEnemy) continue;
+            Vector2 away = origin - (Vector2)h.collider.ClosestPoint(origin);
+            if (away.sqrMagnitude < 1e-6f) away = origin - (Vector2)h.collider.bounds.center; // 공 중심이 적 안에 들어가 있으면
+            if (away.sqrMagnitude < 1e-6f || Vector2.Dot(dir, away) >= 0f) continue; // 이미 그 적에게서 멀어지는 중
+            h.normal = away.normalized; // 겹친 채 잡힌 충돌은 normal이 이동 반대 방향이라, 적 바깥쪽으로 튕기게 다시 계산
+         }
+         else if (Vector2.Dot(dir, h.normal) >= 0f) continue; // 이미 그 면에서 멀어지는 중 (벽은 겹쳐도 튕겨야 안 뚫음)
          if (h.distance < bestDistance)
          {
             best = h;
@@ -481,6 +492,7 @@ public class Ball : MonoBehaviour
       {
          if (i == keep) continue;
          Ball clone = Instantiate(this, pos, Quaternion.identity);
+         clone._lastHitEnemy = _lastHitEnemy; // 적을 맞히고 분열하면 복제본이 그 적과 겹친 채 태어나서 같은 적을 또 때리지 않게
          clone.InitSplit(_ballContext.CloneForSplit(clone), dirs[i], _fragments, speed, _path);
       }
       dir = dirs[keep];
