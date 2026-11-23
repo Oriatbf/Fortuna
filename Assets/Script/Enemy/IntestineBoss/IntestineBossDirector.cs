@@ -48,6 +48,12 @@ public class IntestineBossDirector : MonoBehaviour
     [Tooltip("꼬리를 구멍 방향(방 안쪽 +, 벽 쪽 -)으로 미세 이동. 가로 어긋남 보정")]
     [SerializeField] private float tailSideOffset = 0f;       // 꼬리 몸이 구멍 높이에 맞도록 보정
 
+    [Header("2페이즈 (보석이 이 비율 이하로 남으면 진입)")]
+    [Range(0.1f, 0.9f)][SerializeField] private float phase2Ratio = 0.5f;   // 0.5 = 절반 이하. 투사체 수 / 광선 추적 / 벌레 수는 각 스크립트의 2페이즈 항목에서 조절
+    [SerializeField] private AudioClip phase2Clip;           // 2페이즈 진입 소리 (비워 두면 무음)
+    private IntestineBugSpawner bugSpawner;
+    public bool InPhase2 { get; private set; }
+
     [Header("사망 연출")]
     [SerializeField] private float deathDuration = 2.2f;
 
@@ -60,6 +66,9 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField, Range(0f, 2f)] private float sfxVolume = 0.8f;
 
     public float DeathDuration => deathDuration;
+    // 벌레 소환 스크립트 등이 구멍 목록과 사망 여부를 읽을 수 있게 공개
+    public IReadOnlyList<BossHole> Holes => holes;
+    public bool IsDying => dying;
 
     private EnemyHealth health;
     private IntestineBeamAttack bossAttack;
@@ -80,6 +89,7 @@ public class IntestineBossDirector : MonoBehaviour
 
         if (effects == null) effects = GetComponent<IntestineBossEffects>();
         if (effects == null) effects = gameObject.AddComponent<IntestineBossEffects>();
+        bugSpawner = GetComponent<IntestineBugSpawner>();
         if (useSludgeZone && sludgeZone == null) sludgeZone = GetComponent<IntestineSludgeZone>();
         if (useSludgeZone && sludgeZone == null) sludgeZone = gameObject.AddComponent<IntestineSludgeZone>();
 
@@ -94,6 +104,7 @@ public class IntestineBossDirector : MonoBehaviour
         {
             bossAttack = boss.GetComponentInChildren<IntestineBeamAttack>(true);
             bossSr = EnemyHitFlash.FindBodySprite(boss.gameObject);
+            EnsureHeadCollider();
             if (bossAttack != null)
             {
                 bossAttack.AutoAttack = false;   // 공격 시점은 이 스크립트가 정함
@@ -105,11 +116,35 @@ public class IntestineBossDirector : MonoBehaviour
         if (tail != null)
         {
             tail.AllGemsBroken += OnAllGemsBroken;
+            tail.GemsChanged += OnGemsChanged;
             tail.gameObject.SetActive(false);
         }
         BuildHolesAndMask();
         if (holes == null || holes.Length < 2)
             Debug.LogWarning("[IntestineBossDirector] 구멍이 2개 이상 필요합니다 (보스 1 + 꼬리 1).", this);
+    }
+
+    // 보스 머리에 (트리거가 아닌) 콜라이더가 없으면 자동으로 붙여서, 공이 통과하지 않고 튕기게 함
+    private void EnsureHeadCollider()
+    {
+        if (bossSr == null) return;
+        bool has = false;
+        foreach (Collider2D c in boss.GetComponentsInChildren<Collider2D>(true))
+            if (!c.isTrigger) { has = true; break; }
+        if (!has)
+        {
+            GameObject go = bossSr.gameObject;
+            Vector2 size = bossSr.sprite != null ? (Vector2)bossSr.sprite.bounds.size * 0.8f : new Vector2(4f, 1.6f);
+            var cap = go.AddComponent<CapsuleCollider2D>();
+            cap.direction = CapsuleDirection2D.Horizontal;
+            cap.size = size;
+        }
+        // 움직이는 콜라이더는 Rigidbody2D(Kinematic)가 있어야 안정적으로 충돌함
+        if (boss.GetComponentInParent<Rigidbody2D>() == null && boss.GetComponentInChildren<Rigidbody2D>(true) == null)
+        {
+            var rb = bossSr.gameObject.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Kinematic;
+        }
     }
 
     // 구멍(양쪽 벽)과 방 바닥 마스크를 코드로 만듦
@@ -404,6 +439,23 @@ public class IntestineBossDirector : MonoBehaviour
     }
 
     // ---------------- 죽음 ----------------
+    // 보석이 깨질 때마다: 남은 보석이 절반 이하가 되면 2페이즈 진입 (한 번만)
+    private void OnGemsChanged(int remaining, int total)
+    {
+        if (InPhase2 || dying || total <= 0) return;
+        if (remaining <= 0) return;                       // 전부 깨졌으면 사망 처리가 맡음
+        if (remaining <= total * phase2Ratio) EnterPhase2();
+    }
+
+    private void EnterPhase2()
+    {
+        InPhase2 = true;
+        if (bossAttack != null) bossAttack.SetPhase2(true);
+        if (bugSpawner != null) bugSpawner.SetPhase2(true);
+        Play(phase2Clip);
+        Debug.Log("[IntestineBossDirector] 2페이즈 진입", this);
+    }
+
     private void OnAllGemsBroken()
     {
         if (dying) return;

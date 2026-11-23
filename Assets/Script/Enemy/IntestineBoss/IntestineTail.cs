@@ -22,6 +22,7 @@ public class IntestineTail : MonoBehaviour
     [SerializeField] private int gemOrderOffset = 1;
 
     public event Action AllGemsBroken;
+    public event Action<int, int> GemsChanged;   // (남은 보석 수, 전체 보석 수) - 보석이 하나 깨질 때마다
     public int RemainingGems => gems.Count;
     public int GemCount => gemCount;
     public SpriteRenderer Body => sr;
@@ -95,6 +96,7 @@ public class IntestineTail : MonoBehaviour
         if (i >= 0) { gems.RemoveAt(i); gemT.RemoveAt(i); gemTop.RemoveAt(i); }
         if (flinch != null) StopCoroutine(flinch);
         flinch = StartCoroutine(Flinch());
+        GemsChanged?.Invoke(gems.Count, gemCount);
         if (gems.Count == 0) AllGemsBroken?.Invoke();
     }
 

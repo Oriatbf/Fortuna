@@ -1,0 +1,642 @@
+fileFormatVersion: 2
+guid: 14b51f1edddd9084292ee5f2b5c181fd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6033291159283246890
+    second: Gut_Line_Fan_Sheet_0
+  - first:
+      213: 3852701191416555311
+    second: Gut_Line_Fan_Sheet_1
+  - first:
+      213: -4726313448890895297
+    second: Gut_Line_Fan_Sheet_2
+  - first:
+      213: 4046165410808875593
+    second: Gut_Line_Fan_Sheet_3
+  - first:
+      213: -6338682928057263016
+    second: Gut_Line_Fan_Sheet_4
+  - first:
+      213: 5857968609391881914
+    second: Gut_Line_Fan_Sheet_5
+  - first:
+      213: 6997269065941489759
+    second: Gut_Line_Fan_Sheet_6
+  - first:
+      213: 2495306574138372223
+    second: Gut_Line_Fan_Sheet_7
+  - first:
+      213: -7857529511759164128
+    second: Gut_Line_Fan_Sheet_8
+  - first:
+      213: -5056236903017448104
+    second: Gut_Line_Fan_Sheet_9
+  - first:
+      213: 4984886428338272460
+    second: Gut_Line_Fan_Sheet_10
+  - first:
+      213: 3140332888916103341
+    second: Gut_Line_Fan_Sheet_11
+  - first:
+      213: 1234321047805020080
+    second: Gut_Line_Fan_Sheet_12
+  - first:
+      213: 8179526521156457791
+    second: Gut_Line_Fan_Sheet_13
+  - first:
+      213: -7880713918295477258
+    second: Gut_Line_Fan_Sheet_14
+  - first:
+      213: 8776002524636568765
+    second: Gut_Line_Fan_Sheet_15
+  - first:
+      213: 482708288116763814
+    second: Gut_Line_Fan_Sheet_16
+  - first:
+      213: -893033760648535834
+    second: Gut_Line_Fan_Sheet_17
+  - first:
+      213: -7839280226893173733
+    second: Gut_Line_Fan_Sheet_18
+  - first:
+      213: 1862309685054366776
+    second: Gut_Line_Fan_Sheet_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a272597f75e8ab350800000000000000
+      internalID: 6033291159283246890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f27ab14325b877530800000000000000
+      internalID: 3852701191416555311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f34f4b595f2c86eb0800000000000000
+      internalID: -4726313448890895297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94a4cbde00ed62830800000000000000
+      internalID: 4046165410808875593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85c5051f5797808a0800000000000000
+      internalID: -6338682928057263016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 2080
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abe2134d96fab4150800000000000000
+      internalID: 5857968609391881914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f589541742b4b1160800000000000000
+      internalID: 6997269065941489759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f70f635cb1c11a220800000000000000
+      internalID: 2495306574138372223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02d427f3a8274f290800000000000000
+      internalID: -7857529511759164128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85d7c676353a4d9b0800000000000000
+      internalID: -5056236903017448104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc8b4c6abcfdd2540800000000000000
+      internalID: 4984886428338272460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 2080
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da01250df14b49b20800000000000000
+      internalID: 3140332888916103341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b7c4390470312110800000000000000
+      internalID: 1234321047805020080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f35da64b804838170800000000000000
+      internalID: 8179526521156457791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f37583f17412a290800000000000000
+      internalID: -7880713918295477258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbcd4e48ccf9ac970800000000000000
+      internalID: 8776002524636568765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_16
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ac265b61ace2b600800000000000000
+      internalID: 482708288116763814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 2080
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e0ec14b68e4b93f0800000000000000
+      internalID: -893033760648535834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1ce94dfa28453390800000000000000
+      internalID: -7839280226893173733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Fan_Sheet_19
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 0
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8346f67aac048d910800000000000000
+      internalID: 1862309685054366776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 35f5f1caa6ad7ce48809ad17b4dabfd2
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":416.0,"y":208.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Gut_Line_Fan_Sheet_0: 6033291159283246890
+      Gut_Line_Fan_Sheet_1: 3852701191416555311
+      Gut_Line_Fan_Sheet_10: 4984886428338272460
+      Gut_Line_Fan_Sheet_11: 3140332888916103341
+      Gut_Line_Fan_Sheet_12: 1234321047805020080
+      Gut_Line_Fan_Sheet_13: 8179526521156457791
+      Gut_Line_Fan_Sheet_14: -7880713918295477258
+      Gut_Line_Fan_Sheet_15: 8776002524636568765
+      Gut_Line_Fan_Sheet_16: 482708288116763814
+      Gut_Line_Fan_Sheet_17: -893033760648535834
+      Gut_Line_Fan_Sheet_18: -7839280226893173733
+      Gut_Line_Fan_Sheet_19: 1862309685054366776
+      Gut_Line_Fan_Sheet_2: -4726313448890895297
+      Gut_Line_Fan_Sheet_3: 4046165410808875593
+      Gut_Line_Fan_Sheet_4: -6338682928057263016
+      Gut_Line_Fan_Sheet_5: 5857968609391881914
+      Gut_Line_Fan_Sheet_6: 6997269065941489759
+      Gut_Line_Fan_Sheet_7: 2495306574138372223
+      Gut_Line_Fan_Sheet_8: -7857529511759164128
+      Gut_Line_Fan_Sheet_9: -5056236903017448104
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

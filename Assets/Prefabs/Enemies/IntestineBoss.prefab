@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8577317115688369243}
   - component: {fileID: 3720765570473673585}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -206,6 +206,9 @@ MonoBehaviour:
   sprayDuration: 3.5
   extendTime: 0.3
   retractTime: 0.25
+  aimAtPlayer: 0
+  trackPlayer: 0
+  trackDelay: 1.5
   trackSpeed: 25
   wallMask:
     serializedVersion: 2
@@ -215,6 +218,40 @@ MonoBehaviour:
   hitWidthScale: 0.7
   showTelegraph: 1
   telegraphColor: {r: 0.4, g: 1, b: 0.4, a: 0.35}
+  phase2FanMultiplier: 2
+  phase2TrackPlayer: 1
+  phase2TrackDelay: 1.5
+  fanProjectilePrefab: {fileID: 0}
+  fanCount: 7
+  fanAngle: 80
+  fanVolleys: 3
+  fanVolleyGap: 0.7
+  fanSpeed: 7
+  fanDamage: 1
+  fanAimAtPlayer: 1
+  fanAlternate: 1
+  fanFrames: []
+  fanWindupCount: 6
+  fanCycleCount: 8
+  fanFireFrame: 4
+  fanFps: 12
+  fanShootClip: {fileID: 0}
+  fanShootVolume: 0.7
+  recoilDistance: 0.6
+  recoilKickTime: 0.12
+  recoilTremble: 0.05
+  recoilTrembleSpeed: 38
+  splashEnabled: 1
+  splashRate: 55
+  splashContactBurst: 16
+  splashSpeed: {x: 2.5, y: 7}
+  splashSpread: 75
+  splashSize: {x: 0.1, y: 0.26}
+  splashLife: {x: 0.35, y: 0.8}
+  splashColors:
+  - {r: 0.34, g: 0.69, b: 0.37, a: 1}
+  - {r: 0.2, g: 0.47, b: 0.27, a: 1}
+  - {r: 0.58, g: 0.82, b: 0.5, a: 1}
   autoAttack: 0
   firstDelay: 2
   cooldownRange: {x: 4, y: 7}
