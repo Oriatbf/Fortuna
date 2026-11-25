@@ -175,8 +175,8 @@ MonoBehaviour:
   size: {x: 1.2, y: 0.18}
   padding: 0.03
   backColor: {r: 0, g: 0, b: 0, a: 0.7}
-  lowColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  fullColor: {r: 1, g: 0, b: 0, a: 1}
+  lowColor: {r: 1, g: 0.83, b: 0.42, a: 1}
+  fullColor: {r: 0.86, g: 0.17, b: 0.27, a: 1}
   blockedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
 --- !u!114 &4852308986434124936
 MonoBehaviour:

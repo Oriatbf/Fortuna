@@ -31,7 +31,7 @@ public class ShiftSkillUI : MonoBehaviour
         icon.color = data.color;
         bool armed = inventory.IsArmed(data); // 다음 공에 부여하는 스킬: 장전됨 표시
         nameText.text = armed ? $"{data.displayName}  다음 발사 시" : data.displayName;
-        nameText.color = armed ? Color.yellow : Color.white;
+        nameText.color = armed ? UITheme.Gold : UITheme.Text;
         float left = skill.RemainingCooldown(data);
         cooldownCover.fillAmount = skill.cooldown > 0f ? left / skill.cooldown : 0f;
         timeText.text = left <= 0f ? "" : left < 1f ? left.ToString("0.0") : Mathf.CeilToInt(left).ToString();

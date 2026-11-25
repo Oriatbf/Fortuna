@@ -59,7 +59,7 @@ public class MinimapManager : MonoBehaviour
         // 아이콘 위치 및 색상 세팅
         RectTransform rect = iconObj.GetComponent<RectTransform>();
         rect.anchoredPosition = new Vector2(gridPos.x * iconSpacing, gridPos.y * iconSpacing);
-        img.color = new Color(0.3f, 0.3f, 0.3f, 1f); 
+        img.color = new Color(0.3f, 0.24f, 0.32f, 1f); // 안 가 본 방 
         
         icons.Add(gridPos, img);
         
@@ -70,11 +70,11 @@ public class MinimapManager : MonoBehaviour
     public void EnterRoom(Vector2Int gridPos)
     {
         if (icons.ContainsKey(currentPos)) 
-            icons[currentPos].color = Color.white;
+            icons[currentPos].color = new Color(0.75f, 0.68f, 0.72f); // 가 본 방
 
         if (icons.ContainsKey(gridPos)) 
         {
-            icons[gridPos].color = new Color(0.8f, 1f, 0.8f);
+            icons[gridPos].color = UITheme.Crimson; // 지금 방
             currentPos = gridPos;
             
             Vector2 targetPos = new Vector2(gridPos.x * iconSpacing, gridPos.y * iconSpacing);

@@ -15,9 +15,9 @@ public class FragmentPicker : MonoBehaviour
     // 화면 높이 10 기준 단위 (카메라 orthographicSize에 맞춰 전체를 키우고 줄임)
     private const float CardGap = 3.6f;
     private static readonly Vector3 CardSize = new(3f, 3.8f, 1f);
-    private static readonly Color DimColor = new(0f, 0f, 0f, 0.6f);
-    private static readonly Color CardColor = new(0.15f, 0.15f, 0.2f, 0.9f);
-    private static readonly Color HoverColor = new(0.35f, 0.35f, 0.5f, 0.95f);
+    private static readonly Color DimColor = UITheme.Backdrop;
+    private static readonly Color CardColor = new(0.8f, 0.78f, 0.82f, 1f); // 패널 그림에 곱함 (평소엔 살짝 어둡게)
+    private static readonly Color HoverColor = Color.white;
     private const int Order = 150; // 툴팁(200)보다 아래, 게임 화면보다 위
 
     private Func<FragmentData[]> roll;
@@ -45,7 +45,7 @@ public class FragmentPicker : MonoBehaviour
         var dim = NewSprite("Dim", transform, DimColor, Order);
         dim.transform.localScale = Vector3.one * 100f; // 화면 전체 덮기
 
-        title = EnemyHealth.CreateText("Title", Vector3.zero, Color.white);
+        title = EnemyHealth.CreateText("Title", Vector3.zero, UITheme.Gold);
         title.characterSize = 0.08f;
         title.GetComponent<MeshRenderer>().sortingOrder = Order + 3;
         title.transform.SetParent(transform, false);
@@ -73,7 +73,8 @@ public class FragmentPicker : MonoBehaviour
             card.localPosition = new Vector3((i - (choices.Length - 1) * 0.5f) * CardGap, 0f, 0f);
 
             var back = NewSprite("Back", card, CardColor, Order + 1);
-            back.transform.localScale = CardSize;
+            UITheme.MakePanel(back, CardColor);
+            back.size = CardSize; // 9-slice: 크기는 size로 (테두리 두께 유지)
 
             var shape = new GameObject(choices[i].displayName).transform;
             shape.SetParent(card, false);
@@ -82,7 +83,7 @@ public class FragmentPicker : MonoBehaviour
             FragmentSpawnManager.Inst.BuildFragment(shape.gameObject, choices[i]);
             foreach (var r in shape.GetComponentsInChildren<SpriteRenderer>()) r.sortingOrder = Order + 2;
 
-            var label = EnemyHealth.CreateText("Name", Vector3.zero, Color.white);
+            var label = EnemyHealth.CreateText("Name", Vector3.zero, UITheme.Text);
             label.text = choices[i].displayName;
             label.characterSize = 0.04f;
             label.GetComponent<MeshRenderer>().sortingOrder = Order + 3;
@@ -103,6 +104,7 @@ public class FragmentPicker : MonoBehaviour
         {
             bool hover = back.bounds.Contains(new Vector3(mouse.x, mouse.y, back.bounds.center.z));
             back.color = hover ? HoverColor : CardColor;
+            back.transform.localScale = Vector3.one * (hover ? 1.04f : 1f);
             if (hover) FragmentTooltip.Show(back, data);
             else FragmentTooltip.Hide(back);
             if (hover && Input.GetMouseButtonUp(0)) { AudioManager.Inst.PlaySFX("UIClick"); Pick(data); return; } // cards가 바뀌니 바로 빠져나감

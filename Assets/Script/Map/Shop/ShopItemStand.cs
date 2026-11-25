@@ -51,7 +51,7 @@ public class ShopItemStand : MonoBehaviour
         priceUI.text = $"{price}G";
         priceUI.fontSize = 36;
         priceUI.alignment = TextAlignmentOptions.Center;
-        priceUI.color = Color.yellow;
+        priceUI.color = UITheme.Gold;
      
         canvasObj.SetActive(false); 
     }

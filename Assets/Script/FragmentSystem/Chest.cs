@@ -58,13 +58,12 @@ public class Chest : MonoBehaviour
         root.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f);
 
         var bg = new GameObject("Background").AddComponent<SpriteRenderer>();
-        bg.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f); // 1x1 흰 네모
-        bg.color = new Color(0f, 0f, 0f, 0.7f);
+        UITheme.MakePanel(bg, Color.white); // 열쇠 모양 작은 패널
         bg.sortingOrder = 100;
         bg.transform.SetParent(root.transform, false);
-        bg.transform.localScale = Vector3.one * promptSize;
+        bg.size = Vector2.one * promptSize;
 
-        var text = EnemyHealth.CreateText("Key", root.transform.position, Color.white);
+        var text = EnemyHealth.CreateText("Key", root.transform.position, UITheme.Gold);
         text.text = "E";
         text.characterSize = promptSize * 0.12f;
         text.GetComponent<MeshRenderer>().sortingOrder = 101; // 네모 위

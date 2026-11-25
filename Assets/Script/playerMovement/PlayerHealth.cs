@@ -40,6 +40,7 @@ public class PlayerHealth : MonoBehaviour
     private void Die()
     {
         Debug.Log("플레이어 사망");
+        GameOverUI.Show();
         Destroy(gameObject);
     }
 }

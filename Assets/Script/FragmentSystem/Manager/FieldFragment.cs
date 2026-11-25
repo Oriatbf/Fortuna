@@ -15,7 +15,7 @@ public class FieldFragment : MonoBehaviour
     private const float LabelOffset = 0.7f;    // 조각 중심에서 아래로
     private const float LabelPadding = 0.1f;   // 글자와 배경 테두리 사이 여백
     private const float LabelTextSize = 0.04f; // TextMesh.characterSize
-    private static readonly Color LabelBackColor = new(0f, 0f, 0f, 0.6f);
+    private static readonly Color LabelBackColor = UITheme.LabelBack;
 
     private MeshRenderer labelText;
     private Transform labelBack;
@@ -62,7 +62,7 @@ public class FieldFragment : MonoBehaviour
         back.transform.SetParent(transform, true); // 조각이 먹히면 같이 사라지게 자식으로
         labelBack = back.transform;
 
-        var text = EnemyHealth.CreateText("LabelText", pos, Color.white);
+        var text = EnemyHealth.CreateText("LabelText", pos, UITheme.Text);
         text.text = data != null ? data.displayName : "";
         text.characterSize = LabelTextSize;
         labelText = text.GetComponent<MeshRenderer>();

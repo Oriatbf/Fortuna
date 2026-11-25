@@ -29,8 +29,8 @@ public class ComboDisplay : MonoBehaviour
     public static Color ColorFor(int combo)
     {
         float t = Mathf.Clamp01((float)combo / MaxColorCombo);
-        return t < 0.5f ? Color.Lerp(Color.white, Color.yellow, t * 2f)
-                        : Color.Lerp(Color.yellow, Color.red, (t - 0.5f) * 2f);
+        return t < 0.5f ? Color.Lerp(UITheme.Text, UITheme.Gold, t * 2f)
+                        : Color.Lerp(UITheme.Gold, UITheme.Crimson, (t - 0.5f) * 2f);
     }
 
     /// <summary>공이 튕길 때 호출. 지금 최고 기록 이상이면 숫자 갱신 + 튀기</summary>

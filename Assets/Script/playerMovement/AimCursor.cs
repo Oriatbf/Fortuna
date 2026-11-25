@@ -12,9 +12,9 @@ public class AimCursor : MonoBehaviour
 {
     private const float RingSize = 44f;  // 1920x1080 기준 px
     private const float DotSize = 8f;
-    private static readonly Color TrackColor = new(1f, 1f, 1f, 0.35f);   // 차오르기 전 링
+    private static readonly Color TrackColor = new(0.93f, 0.89f, 0.85f, 0.35f);   // 차오르기 전 링
     private static readonly Color BlockedColor = new(0.55f, 0.55f, 0.55f, 0.9f);
-    private static readonly Color LowColor = Color.yellow, FullColor = Color.red;
+    private static readonly Color LowColor = UITheme.Gold, FullColor = UITheme.Crimson;
 
     private PlayerShooter shooter;
     private RectTransform canvasRect, root;

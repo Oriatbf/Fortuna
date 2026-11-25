@@ -12,7 +12,7 @@ public class FragmentTooltip : MonoBehaviour
     private static readonly Vector3 MouseOffset = new(0.3f, -0.3f, 0f); // 마우스 오른쪽 아래
     private const float TextSize = 0.045f; // TextMesh.characterSize (월드 단위 글자 크기)
     private const float Padding = 0.15f;
-    private static readonly Color BackColor = new(0f, 0f, 0f, 0.75f);
+    private static readonly Color BackColor = new(1f, 1f, 1f, 0.96f); // 패널 그림에 곱함
 
     private TextMesh text;
     private SpriteRenderer back;
@@ -82,12 +82,11 @@ public class FragmentTooltip : MonoBehaviour
     private void Awake()
     {
         back = new GameObject("Back").AddComponent<SpriteRenderer>();
-        back.sprite = Square;
-        back.color = BackColor;
+        UITheme.MakePanel(back, BackColor);
         back.sortingOrder = 200; // 이름표(100)보다 위
         back.transform.SetParent(transform, false);
 
-        text = EnemyHealth.CreateText("Text", transform.position, Color.white);
+        text = EnemyHealth.CreateText("Text", transform.position, UITheme.Text);
         text.anchor = TextAnchor.UpperLeft;  // 마우스 기준 왼쪽 위에서 시작
         text.alignment = TextAlignment.Left;
         text.characterSize = TextSize;
@@ -120,6 +119,6 @@ public class FragmentTooltip : MonoBehaviour
         if (shift != Vector3.zero) { transform.position += shift; b = textRenderer.bounds; }
         back.enabled = true;
         back.transform.position = b.center;
-        back.transform.localScale = new Vector3(b.size.x + Padding * 2f, b.size.y + Padding * 2f, 1f);
+        back.size = new Vector2(b.size.x + Padding * 2f, b.size.y + Padding * 2f);
     }
 }

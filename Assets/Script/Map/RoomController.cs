@@ -156,6 +156,6 @@ public class RoomController : MonoBehaviour
         if (gold <= 0) return;
         GoldManager.Inst.AddGold(gold);
         Vector3 at = player != null ? player.position + Vector3.up * 1.5f : transform.position;
-        EnemyHealth.Popup($"MAX COMBO {combo}  +{gold}G", at, Color.yellow, 0.06f);
+        EnemyHealth.Popup($"MAX COMBO {combo}  +{gold}G", at, UITheme.Gold, 0.06f);
     }
 }

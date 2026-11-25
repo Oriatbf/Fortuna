@@ -121,7 +121,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
     void Update()
     {
-        if (T_DebugConsole.IsOpen || FragmentPicker.IsOpen || PinballUI.IsOpen || SettingUI.IsOpen) return; // 명령어에 i를 쳐도 / 조각 고르는 중 / 핀볼 중 / 설정 중엔 인벤토리가 안 열리게
+        if (T_DebugConsole.IsOpen || FragmentPicker.IsOpen || PinballUI.IsOpen || SettingUI.IsOpen || GameOverUI.IsOpen) return; // 명령어에 i를 쳐도 / 조각 고르는 중 / 핀볼 중 / 설정 중 / 게임 오버엔 인벤토리가 안 열리게
         if (Input.GetKeyDown(KeyCode.I)) SetOpen(!IsOpen);
         if (!IsOpen)
         {

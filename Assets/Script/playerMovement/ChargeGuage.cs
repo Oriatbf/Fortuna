@@ -11,8 +11,8 @@ public class ChargeGauge : MonoBehaviour
 
     [Header("색상")]
     [SerializeField] private Color backColor = new Color(0f, 0f, 0f, 0.7f);
-    [SerializeField] private Color lowColor = Color.yellow;   // 차징이 적을 때 색
-    [SerializeField] private Color fullColor = Color.red;     // 가득 찼을 때 색
+    [SerializeField] private Color lowColor = new Color(1f, 0.83f, 0.42f);   // 차징이 적을 때 색
+    [SerializeField] private Color fullColor = new Color(0.86f, 0.17f, 0.27f);     // 가득 찼을 때 색
     [SerializeField] private Color blockedColor = new Color(0.5f, 0.5f, 0.5f); // 공이 아직 날아가서 못 쏠 때 색
 
     private PlayerShooter shooter;
