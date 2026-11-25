@@ -84,6 +84,22 @@ public class BossHealthBar : MonoBehaviour
                     hideTime = -1f;
                     SetVisible(true);
                 }
+                else if (found == null)
+                {
+                    // 하트 보스가 없으면 슬라임 보스를 찾음 (분신 말고 원본의 체력을 보여줌)
+                    foreach (SlimeBossController sl in FindObjectsByType<SlimeBossController>(FindObjectsSortMode.None))
+                    {
+                        if (sl.IsClone) continue;
+                        EnemySleep ss = sl.GetComponent<EnemySleep>();
+                        if (ss != null && ss.IsAsleep) continue;
+                        boss = sl.GetComponent<EnemyHealth>();
+                        bossWasFound = true;
+                        shown = 1f;
+                        hideTime = -1f;
+                        SetVisible(true);
+                        break;
+                    }
+                }
             }
             return;
         }
@@ -123,18 +139,38 @@ public class BossHealthBar : MonoBehaviour
         blinkRoutine = StartCoroutine(BlinkRoutine());
     }
 
+    //private System.Collections.IEnumerator BlinkRoutine()
+    //{
+
+    //    float elapsed = 0f;
+    //    while (elapsed < blinkDuration)
+    //    {
+    //        fillImage.enabled = !fillImage.enabled;   // 껐다 켰다를 번갈아 함
+    //        yield return new WaitForSeconds(blinkInterval);
+    //        elapsed += blinkInterval;
+    //    }
+
+    //    fillImage.enabled = true;   // 끝나면 반드시 켜진 상태로
+    //    blinkRoutine = null;
+    //}
+
     private System.Collections.IEnumerator BlinkRoutine()
     {
+        Sprite normal = fillImage.sprite;
+        Sprite white = EnemyHitFlash.GetWhiteSprite(normal);   // 같은 모양의 흰색 그림
+        if (white == null) white = normal;
 
         float elapsed = 0f;
+        bool showWhite = true;
         while (elapsed < blinkDuration)
         {
-            fillImage.enabled = !fillImage.enabled;   // 껐다 켰다를 번갈아 함
+            fillImage.sprite = showWhite ? white : normal;   // 흰색 <-> 원래 빨간색을 번갈아 보여줌
+            showWhite = !showWhite;
             yield return new WaitForSeconds(blinkInterval);
             elapsed += blinkInterval;
         }
 
-        fillImage.enabled = true;   // 끝나면 반드시 켜진 상태로
+        fillImage.sprite = normal;   // 끝나면 반드시 원래 색으로
         blinkRoutine = null;
     }
 

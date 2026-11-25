@@ -146,7 +146,7 @@ MonoBehaviour:
   slotSpread: 180
   obstacleMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 1792
   agentRadius: 0.45
   cellSize: 0.5
   pathRefreshInterval: 0.3

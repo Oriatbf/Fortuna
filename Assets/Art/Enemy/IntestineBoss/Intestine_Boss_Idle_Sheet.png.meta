@@ -1,0 +1,746 @@
+fileFormatVersion: 2
+guid: e913fe2dd3c21bb4ebe75596290fac93
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6794399594563594566
+    second: Intestine_Boss_Idle_Sheet_0
+  - first:
+      213: -5723755488695093231
+    second: Intestine_Boss_Idle_Sheet_1
+  - first:
+      213: 2109644123434881482
+    second: Intestine_Boss_Idle_Sheet_2
+  - first:
+      213: 4650916745753748900
+    second: Intestine_Boss_Idle_Sheet_3
+  - first:
+      213: 5258692360284967132
+    second: Intestine_Boss_Idle_Sheet_4
+  - first:
+      213: 7789339867544487282
+    second: Intestine_Boss_Idle_Sheet_5
+  - first:
+      213: -6033869206465579728
+    second: Intestine_Boss_Idle_Sheet_6
+  - first:
+      213: 1697001307793624516
+    second: Intestine_Boss_Idle_Sheet_7
+  - first:
+      213: 1935787848179263435
+    second: Intestine_Boss_Idle_Sheet_8
+  - first:
+      213: 2698133597786656432
+    second: Intestine_Boss_Idle_Sheet_9
+  - first:
+      213: -1037265231055796848
+    second: Intestine_Boss_Idle_Sheet_10
+  - first:
+      213: -6252066377191622096
+    second: Intestine_Boss_Idle_Sheet_11
+  - first:
+      213: -5759642096278766109
+    second: Intestine_Boss_Idle_Sheet_12
+  - first:
+      213: 1269850281735545017
+    second: Intestine_Boss_Idle_Sheet_13
+  - first:
+      213: -2285887322979919315
+    second: Intestine_Boss_Idle_Sheet_14
+  - first:
+      213: 9161067112044773993
+    second: Intestine_Boss_Idle_Sheet_15
+  - first:
+      213: 5654017089091150775
+    second: Intestine_Boss_Idle_Sheet_16
+  - first:
+      213: -783545583178811918
+    second: Intestine_Boss_Idle_Sheet_17
+  - first:
+      213: 2676561801342156234
+    second: Intestine_Boss_Idle_Sheet_18
+  - first:
+      213: -9147727540469613909
+    second: Intestine_Boss_Idle_Sheet_19
+  - first:
+      213: 5092700701272294436
+    second: Intestine_Boss_Idle_Sheet_20
+  - first:
+      213: -6659308957489213110
+    second: Intestine_Boss_Idle_Sheet_21
+  - first:
+      213: -7002429737614418507
+    second: Intestine_Boss_Idle_Sheet_22
+  - first:
+      213: -8995929432209197253
+    second: Intestine_Boss_Idle_Sheet_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 420
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab69af7219175b1a0800000000000000
+      internalID: -6794399594563594566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 420
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 118f22375b22190b0800000000000000
+      internalID: -5723755488695093231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 420
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac193d32726f64d10800000000000000
+      internalID: 2109644123434881482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 420
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a5619e73206b8040800000000000000
+      internalID: 4650916745753748900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 420
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd098d507d0aaf840800000000000000
+      internalID: 5258692360284967132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 420
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27507cff65b491c60800000000000000
+      internalID: 7789339867544487282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 280
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 035737fece3634ca0800000000000000
+      internalID: -6033869206465579728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 280
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cd8966c2b5fc8710800000000000000
+      internalID: 1697001307793624516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 280
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc72e3baacc4dda10800000000000000
+      internalID: 1935787848179263435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 280
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bece9c3632b17520800000000000000
+      internalID: 2698133597786656432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 280
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0954e0d94c4ea91f0800000000000000
+      internalID: -1037265231055796848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 280
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03a745b31c23c39a0800000000000000
+      internalID: -6252066377191622096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 140
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3edfae18704a110b0800000000000000
+      internalID: -5759642096278766109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 140
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b0e6c07a1a6f9110800000000000000
+      internalID: 1269850281735545017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 140
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2a96354795e640e0800000000000000
+      internalID: -2285887322979919315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 140
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96241f04006a22f70800000000000000
+      internalID: 9161067112044773993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_16
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 140
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b32445169a177e40800000000000000
+      internalID: 5654017089091150775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 140
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f5fc4981794025f0800000000000000
+      internalID: -783545583178811918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acdf06cf6ce052520800000000000000
+      internalID: 2676561801342156234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_19
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 0
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: baa3048c44ebc0180800000000000000
+      internalID: -9147727540469613909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_20
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 0
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 424c7b63e48eca640800000000000000
+      internalID: 5092700701272294436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_21
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 0
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a41574329c16593a0800000000000000
+      internalID: -6659308957489213110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_22
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 0
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bd5cdc014f52de90800000000000000
+      internalID: -7002429737614418507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Intestine_Boss_Idle_Sheet_23
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 0
+        width: 200
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3770b808d9082380800000000000000
+      internalID: -8995929432209197253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c574a82ec03f2b84eb6c92b716b5deed
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":200.0,"y":140.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Intestine_Boss_Idle_Sheet_0: -6794399594563594566
+      Intestine_Boss_Idle_Sheet_1: -5723755488695093231
+      Intestine_Boss_Idle_Sheet_10: -1037265231055796848
+      Intestine_Boss_Idle_Sheet_11: -6252066377191622096
+      Intestine_Boss_Idle_Sheet_12: -5759642096278766109
+      Intestine_Boss_Idle_Sheet_13: 1269850281735545017
+      Intestine_Boss_Idle_Sheet_14: -2285887322979919315
+      Intestine_Boss_Idle_Sheet_15: 9161067112044773993
+      Intestine_Boss_Idle_Sheet_16: 5654017089091150775
+      Intestine_Boss_Idle_Sheet_17: -783545583178811918
+      Intestine_Boss_Idle_Sheet_18: 2676561801342156234
+      Intestine_Boss_Idle_Sheet_19: -9147727540469613909
+      Intestine_Boss_Idle_Sheet_2: 2109644123434881482
+      Intestine_Boss_Idle_Sheet_20: 5092700701272294436
+      Intestine_Boss_Idle_Sheet_21: -6659308957489213110
+      Intestine_Boss_Idle_Sheet_22: -7002429737614418507
+      Intestine_Boss_Idle_Sheet_23: -8995929432209197253
+      Intestine_Boss_Idle_Sheet_3: 4650916745753748900
+      Intestine_Boss_Idle_Sheet_4: 5258692360284967132
+      Intestine_Boss_Idle_Sheet_5: 7789339867544487282
+      Intestine_Boss_Idle_Sheet_6: -6033869206465579728
+      Intestine_Boss_Idle_Sheet_7: 1697001307793624516
+      Intestine_Boss_Idle_Sheet_8: 1935787848179263435
+      Intestine_Boss_Idle_Sheet_9: 2698133597786656432
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

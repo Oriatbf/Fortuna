@@ -1,0 +1,756 @@
+using System.Collections;
+using UnityEngine;
+
+// 창자 보스: 녹색 액체 광선 공격
+//   준비 동작(기 모으기) -> 광선 3초 이상 분사(플레이어 방향으로 천천히 따라 돎) -> 마무리 동작
+// - 보스 그림(대기/공격 애니메이션)은 이 스크립트가 코드로 바꿈 (Visual의 Animator는 자동으로 꺼짐)
+// - 광선 그림(시작/몸통/끝)도 코드로 만들어 재생함 (프리팹에 따로 오브젝트를 만들 필요 없음)
+// - 플레이어가 광선에 닿아 있는 동안 damageInterval 마다 damage 만큼 피해
+public class IntestineBeamAttack : MonoBehaviour
+{
+    [Header("보스 그림 (스프라이트 시트에서 조각을 순서대로 끌어 넣기)")]
+    [SerializeField] private Sprite[] idleFrames;            // Idle 시트 24장 (꿈틀 + 눈 깜빡임)
+    [SerializeField] private Sprite[] attackFrames;          // Spray 시트 18장 (준비 7 + 분사 루프 4 + 마무리 7)
+    [SerializeField] private int windupCount = 7;            // attackFrames 앞쪽 '준비 동작' 장수
+    [SerializeField] private int loopCount = 4;              // 그 다음 '분사 루프' 장수 (나머지는 마무리 동작)
+    [SerializeField] private float idleFps = 12f;
+    [SerializeField] private float attackFps = 12f;
+    [SerializeField] private bool artFacesLeft = true;       // 그림이 왼쪽을 보고 있음 (플레이어가 오른쪽이면 자동으로 뒤집음)
+
+    [Header("광선 그림")]
+    [SerializeField] private Sprite[] beamStartFrames;       // GreenBeam_Start 6장 (비워 두면 시작 부분 없이 몸통만)
+    [SerializeField] private Sprite[] beamBodyFrames;        // GreenBeam_Body 8장 (Mesh Type: Full Rect)
+    [SerializeField] private Sprite[] beamEndFrames;         // GreenBeam_End 6장 (비워 두면 끝 부분 없이 몸통만)
+    [SerializeField] private float beamFps = 14f;
+    [SerializeField] private float beamWidth = 0.875f;       // 몸통 그림 높이(28px / PPU 32)
+    [SerializeField] private float startOverlap = 1f;        // 시작 그림과 몸통이 겹치는 위치(유닛). 시작 그림 폭 40px 기준 1.0
+    [SerializeField] private int sortingOrderOffset = 1;     // 보스 그림보다 앞에 그림
+
+    [Header("광선 설정")]
+    [SerializeField] private Vector2 mouthOffset = new Vector2(-1.97f, -0.16f);   // 보스 그림 중심에서 입까지 (왼쪽을 볼 때 기준)
+    [SerializeField] private float maxLength = 12f;          // 광선 최대 길이
+    [SerializeField] private float sprayDuration = 3.5f;     // 분사 시간(초). 3초 미만으로는 내려가지 않음
+    [SerializeField] private float extendTime = 0.3f;        // 광선이 뻗어 나가는 시간
+    [SerializeField] private float retractTime = 0.25f;      // 광선이 줄어드는 시간
+    [Tooltip("끄면 플레이어를 겨냥하지 않고, 구멍에서 나온 방향 그대로 반대편 벽을 향해 일직선으로 쏨")]
+    [SerializeField] private bool aimAtPlayer = false;
+    [Tooltip("끄면 광선이 발사되는 순간의 방향으로 일직선으로만 나감 (분사 중 따라오지 않음)")]
+    [SerializeField] private bool trackPlayer = false;
+    [Tooltip("분사를 시작하고 이 시간(초)이 지난 뒤부터 플레이어를 따라 돎. 그 전에는 처음 방향(일직선)으로 나감. Track Player가 켜져 있을 때만 쓰임")]
+    [SerializeField] private float trackDelay = 1.5f;
+    [SerializeField] private float trackSpeed = 25f;         // 분사 중 플레이어를 따라 도는 속도 (도/초). 0이면 고정
+    [SerializeField] private LayerMask wallMask;             // 광선을 막는 벽 레이어
+
+    [Header("피해")]
+    [SerializeField] private int damage = 1;                 // 한 번에 주는 피해 (체력 1 = 하트 반 칸)
+    [SerializeField] private float damageInterval = 0.5f;    // 닿아 있는 동안 피해를 주는 간격(초)
+    [SerializeField] private float hitWidthScale = 0.7f;     // 판정 폭 = 그림 폭 x 이 값 (너무 억울하지 않게 조금 좁게)
+    [SerializeField] private bool showTelegraph = true;      // 발사 직전에 가는 예고선 표시
+    [SerializeField] private Color telegraphColor = new Color(0.4f, 1f, 0.4f, 0.35f);
+
+    [Header("2페이즈 (보석이 절반 이하가 되면 Director가 켬)")]
+    [Min(1)][SerializeField] private int phase2FanMultiplier = 2;      // 2페이즈에서 부채꼴 투사체 수 배율
+    [SerializeField] private bool phase2TrackPlayer = true;            // 2페이즈에서는 Track Player가 꺼져 있어도 광선이 플레이어를 따라옴
+    [Tooltip("2페이즈에서 광선이 일직선으로 나가다가 이 시간(초) 뒤부터 플레이어를 따라 돎 (1페이즈의 Track Delay와 별개)")]
+    [SerializeField] private float phase2TrackDelay = 1.5f;
+    public bool Phase2 { get; private set; }
+    public void SetPhase2(bool on) { Phase2 = on; }
+
+    [Header("부채꼴 투사체 공격 (광선 대신 쓰는 두 번째 패턴)")]
+    [Tooltip("RangedEnemyProjectile + Rigidbody2D + Collider2D가 붙은 프리팹. 비워 두면 이 패턴은 쓰이지 않음")]
+    [SerializeField] private GameObject fanProjectilePrefab;
+    [Min(1)][SerializeField] private int fanCount = 7;            // 한 번에 쏘는 투사체 수
+    [SerializeField] private float fanAngle = 80f;                // 부채꼴 전체 각도(도)
+    [Min(1)][SerializeField] private int fanVolleys = 3;          // 연속 발사 횟수
+    [SerializeField] private float fanVolleyGap = 0.7f;           // 한 발 시작부터 다음 발 시작까지 최소 간격(초). 전용 그림(8장/12fps)은 약 0.67초
+    [SerializeField] private float fanSpeed = 7f;                 // 투사체 속도
+    [SerializeField] private int fanDamage = 1;                   // 투사체 피해 (체력 1 = 하트 반 칸)
+    [Tooltip("켜면 발사 순간의 플레이어 방향이 부채꼴 중심, 끄면 몸이 향한 방향(반대편 벽)이 중심")]
+    [SerializeField] private bool fanAimAtPlayer = true;
+    [Tooltip("켜면 홀수 번째 발사는 한 발 적게, 앞 발사의 빈틈 사이로 나감 (피할 틈이 생김)")]
+    [SerializeField] private bool fanAlternate = true;
+    [Header("투사체 공격 그림 (비우면 위 Spray 그림 18장을 대신 씀)")]
+    [Tooltip("Gut_Line_Fan_Sheet 20장: 준비 6 + 한 발 사이클 8 + 마무리 6")]
+    [SerializeField] private Sprite[] fanFrames;
+    [SerializeField] private int fanWindupCount = 6;
+    [SerializeField] private int fanCycleCount = 8;
+    [Tooltip("한 발 사이클 8장 중 몇 번째(0부터)에서 투사체가 나가는지. 입을 크게 벌리고 앞으로 뻗는 장")]
+    [SerializeField] private int fanFireFrame = 4;
+    [SerializeField] private float fanFps = 12f;
+    [SerializeField] private AudioClip fanShootClip;
+    [SerializeField, Range(0f, 2f)] private float fanShootVolume = 0.7f;
+
+    [Header("반동 (빔을 쏠 때 뒤로 밀려남)")]
+    [SerializeField] private float recoilDistance = 0.6f;     // 빔 반대 방향으로 밀려나는 거리(유닛). 0이면 반동 없음
+    [SerializeField] private float recoilKickTime = 0.12f;    // 밀려나는 데 걸리는 시간 (짧을수록 퍽! 하고 밀림)
+    [SerializeField] private float recoilTremble = 0.05f;     // 분사하는 동안 부들부들 떠는 크기
+    [SerializeField] private float recoilTrembleSpeed = 38f;
+
+    [Header("빔 끝 물 튀김 (벽에 맞는 곳)")]
+    [SerializeField] private bool splashEnabled = true;
+    [SerializeField] private float splashRate = 55f;                           // 1초에 튀는 물방울 수
+    [SerializeField] private int splashContactBurst = 16;                      // 벽에 처음 닿을 때 한 번에 튀는 수
+    [SerializeField] private Vector2 splashSpeed = new Vector2(2.5f, 7f);      // 튀는 속도 (최소, 최대)
+    [SerializeField] private float splashSpread = 75f;                         // 빔이 온 방향으로 되튀는 퍼짐 각도(도)
+    [SerializeField] private Vector2 splashSize = new Vector2(0.1f, 0.26f);    // 물방울 크기 (월드 단위)
+    [SerializeField] private Vector2 splashLife = new Vector2(0.35f, 0.8f);
+    [SerializeField] private Color[] splashColors = { new Color(0.34f, 0.69f, 0.37f), new Color(0.2f, 0.47f, 0.27f), new Color(0.58f, 0.82f, 0.5f) };
+
+    [Header("자동 공격")]
+    [SerializeField] private bool autoAttack = true;
+    [SerializeField] private float firstDelay = 2f;          // 깨어난 뒤 첫 공격까지
+    [SerializeField] private Vector2 cooldownRange = new Vector2(4f, 7f);   // 공격 사이 쉬는 시간
+    [SerializeField] private float attackRange = 14f;        // 이 거리 안에 플레이어가 있을 때만 공격
+
+    [Header("소리 (비워 두면 무음)")]
+    [SerializeField] private AudioClip windupClip;
+    [SerializeField, Range(0f, 2f)] private float windupVolume = 0.8f;
+    [SerializeField] private AudioClip sprayLoopClip;        // 분사하는 동안 반복 재생
+    [SerializeField, Range(0f, 2f)] private float sprayVolume = 0.7f;
+    [SerializeField] private AudioClip endClip;
+    [SerializeField, Range(0f, 2f)] private float endVolume = 0.7f;
+
+    [Header("벽 구멍에서 나올 때")]
+    [SerializeField] private float maxAimAngle = 80f;        // 방향을 고정한 경우, 정면에서 이 각도 안으로만 겨냥 (벽 쪽으로 쏘지 않게)
+
+    public bool IsAttacking => attacking;
+    public bool HasFanAttack => fanProjectilePrefab != null;
+    public bool AutoAttack { get => autoAttack; set => autoAttack = value; }
+
+    // 방 범위를 알려주면 광선이 그 범위의 끝(반대편 벽)까지 닿음. (벽 충돌 마스크가 없어도 방 밖으로 나가지 않음)
+    private bool hasBounds;
+    private bool warnedNoBounds;
+    private Rect bounds;
+    public void SetRoomBounds(Rect room) { hasBounds = true; bounds = room; }
+
+    // 광선이 갈 수 있는 최대 거리: 방 범위를 알면 방 끝까지, 모르면 Max Length
+    private float BeamReach(Vector2 origin, Vector2 dir)
+    {
+        if (!hasBounds)
+        {
+            if (!warnedNoBounds) { warnedNoBounds = true; Debug.LogWarning("[IntestineBeamAttack] 방 범위를 모릅니다 (Director가 SetRoomBounds를 못 불렀음). Max Length로 제한됩니다. IntestineBossDirector.cs를 최신으로 교체했는지 확인하세요.", this); }
+            return maxLength;
+        }
+        float tx = float.PositiveInfinity, ty = float.PositiveInfinity;
+        if (dir.x > 0.0001f) tx = (bounds.xMax - origin.x) / dir.x;
+        else if (dir.x < -0.0001f) tx = (bounds.xMin - origin.x) / dir.x;
+        if (dir.y > 0.0001f) ty = (bounds.yMax - origin.y) / dir.y;
+        else if (dir.y < -0.0001f) ty = (bounds.yMin - origin.y) / dir.y;
+        float d = Mathf.Min(tx, ty);
+        // 방 범위를 아는데 계산이 안 되는 경우(입이 범위 밖 등)에도 짧게 잘리지 않도록 넉넉히
+        if (float.IsInfinity(d) || d < 0f) return Mathf.Max(maxLength, 60f);
+        return d;
+    }
+
+    private bool facingLocked;
+    private bool lockedFacingRight;
+
+    // 구멍에서 나올 때는 항상 벽 반대쪽을 보도록 방향을 고정함 (플레이어 쪽으로 몸을 돌리지 않음)
+    public void LockFacing(bool facingRight)
+    {
+        facingLocked = true;
+        lockedFacingRight = facingRight;
+        if (sr != null) sr.flipX = artFacesLeft ? facingRight : !facingRight;
+    }
+
+    public void UnlockFacing() { facingLocked = false; }
+
+    private SpriteRenderer sr;
+    private Transform player;
+    private PlayerHealth playerHealth;
+
+    private bool attacking;
+    private float idleTime;
+    private float nextAttackTime;
+
+    // 광선 오브젝트 (처음 쓸 때 만들어짐)
+    private Transform beamRoot;
+    private SpriteRenderer beamStart, beamBody, beamEnd;
+    private LineRenderer telegraph;
+    private AudioSource loopSource;
+
+    private void Awake()
+    {
+        sr = EnemyHitFlash.FindBodySprite(gameObject);
+        if (sr == null) { Debug.LogError("[IntestineBeamAttack] SpriteRenderer를 찾지 못했습니다.", this); enabled = false; return; }
+        foreach (Animator a in GetComponentsInChildren<Animator>()) a.enabled = false;   // 그림은 코드로 바꿈
+    }
+
+    private void Start()
+    {
+        if (idleFrames != null && idleFrames.Length > 0) sr.sprite = idleFrames[0];
+    }
+
+    private Vector3 recoilBase;
+    private bool recoilActive, splashContact;
+    private ParticleSystem splashPs;
+    private float splashAccum;
+    private static Texture2D dropTex;
+
+    private void OnEnable()
+    {
+        nextAttackTime = Time.time + firstDelay;   // 깨어난 뒤 잠깐 있다가 공격
+    }
+
+    private void OnDisable()
+    {
+        // 죽거나 잠들면 공격을 끊고 광선을 숨김
+        StopAllCoroutines();
+        attacking = false;
+        RestoreRecoil();
+        HideBeam();
+    }
+
+    private void OnDestroy()
+    {
+        if (beamRoot != null) Destroy(beamRoot.gameObject);
+        if (telegraphObject != null) Destroy(telegraphObject);
+    }
+
+    private void Update()
+    {
+        if (attacking) return;
+
+        // 대기 애니메이션 (꿈틀 + 눈 깜빡임)
+        if (idleFrames != null && idleFrames.Length > 0)
+        {
+            idleTime += Time.deltaTime * idleFps;
+            sr.sprite = idleFrames[(int)idleTime % idleFrames.Length];
+        }
+
+        if (autoAttack && Time.time >= nextAttackTime && PlayerInRange())
+            StartAttack();
+    }
+
+    // 다른 스크립트(패턴 선택 등)에서 직접 부를 수도 있음
+    public void StartAttack()
+    {
+        if (attacking || !isActiveAndEnabled) return;
+        StartCoroutine(AttackRoutine());
+    }
+
+    private bool PlayerInRange()
+    {
+        FindPlayer();
+        return player != null && Vector2.Distance(player.position, transform.position) <= attackRange;
+    }
+
+    private void FindPlayer()
+    {
+        if (player != null) return;
+        playerHealth = FindAnyObjectByType<PlayerHealth>();
+        if (playerHealth != null) player = playerHealth.transform;
+    }
+
+    // ---------------- 공격 전체 흐름 ----------------
+    private IEnumerator AttackRoutine()
+    {
+        attacking = true;
+        FindPlayer();
+        EnsureBeamObjects();
+
+        // 플레이어가 있는 쪽으로 몸을 돌림 (그림이 왼쪽을 본다면, 오른쪽에 있을 때 뒤집음)
+        if (!facingLocked)
+        {
+            bool playerOnRight = player != null && player.position.x > transform.position.x;
+            sr.flipX = artFacesLeft ? playerOnRight : !playerOnRight;
+        }
+
+        float aim = AngleToPlayer();
+        int windup = Mathf.Clamp(windupCount, 1, attackFrames != null ? attackFrames.Length : 1);
+        int loop = Mathf.Max(1, loopCount);
+
+        // ---- 1) 준비 동작 ----
+        if (windupClip != null) AudioSource.PlayClipAtPoint(windupClip, transform.position, windupVolume);
+        for (int i = 0; i < windup; i++)
+        {
+            SetAttackFrame(i);
+            aim = AngleToPlayer();                                 // 준비 중에는 계속 플레이어를 겨냥
+            if (showTelegraph && i >= windup - 3) ShowTelegraph(aim);
+            yield return new WaitForSeconds(1f / attackFps);
+        }
+        HideTelegraph();
+
+        // ---- 2) 광선 분사 (3초 이상) ----
+        float duration = Mathf.Max(3f, sprayDuration);
+        float t = 0f, nextDamage = 0f;
+        StartLoopSound();
+        recoilBase = sr.transform.position; recoilActive = true; splashContact = false;
+        while (t < duration)
+        {
+            SetAttackFrame(windup + (int)(t * attackFps) % loop);   // 분사 루프 동작
+
+            if ((trackPlayer || (Phase2 && phase2TrackPlayer)) && trackSpeed > 0f && t >= (Phase2 ? phase2TrackDelay : trackDelay))   // 처음 Track Delay 초는 처음 방향 그대로, 그 뒤부터 플레이어를 따라 돎
+                aim = Mathf.MoveTowardsAngle(aim, AngleToPlayer(true), trackSpeed * Time.deltaTime);
+
+            ApplyRecoil(aim, t, 1f);                                 // 반동으로 뒤로 밀림
+            float extend = extendTime > 0f ? Mathf.SmoothStep(0f, 1f, t / extendTime) : 1f;
+            UpdateBeam(aim, extend, t, ref nextDamage);
+
+            t += Time.deltaTime;
+            yield return null;
+        }
+
+        // ---- 3) 광선이 줄어들며 사라짐 ----
+        float r = 0f;
+        while (r < retractTime)
+        {
+            float k = 1f - Mathf.SmoothStep(0f, 1f, r / retractTime);
+            float dummy = float.MaxValue;   // 줄어드는 동안은 피해 없음
+            ApplyRecoil(aim, t, k);                                  // 줄어드는 만큼 제자리로 돌아옴
+            UpdateBeam(aim, k, t + r, ref dummy);
+            r += Time.deltaTime;
+            yield return null;
+        }
+        RestoreRecoil();
+        HideBeam();
+        StopLoopSound();
+        if (endClip != null) AudioSource.PlayClipAtPoint(endClip, transform.position, endVolume);
+
+        // ---- 4) 마무리 동작 ----
+        for (int i = windup + loop; attackFrames != null && i < attackFrames.Length; i++)
+        {
+            SetAttackFrame(i);
+            yield return new WaitForSeconds(1f / attackFps);
+        }
+
+        attacking = false;
+        nextAttackTime = Time.time + Random.Range(cooldownRange.x, cooldownRange.y);
+    }
+
+
+    // ---------------- 부채꼴 투사체 공격 ----------------
+    // Director(패턴 선택)에서 부름. 준비 동작 -> 부채꼴 연속 발사 -> 마무리 동작
+    public void StartFanAttack()
+    {
+        if (attacking || !isActiveAndEnabled) return;
+        if (fanProjectilePrefab == null) { Debug.LogWarning("[IntestineBeamAttack] Fan Projectile Prefab이 비어 있어 부채꼴 공격을 못 합니다.", this); return; }
+        StartCoroutine(FanRoutine());
+    }
+
+    private IEnumerator FanRoutine()
+    {
+        attacking = true;
+        FindPlayer();
+        if (!facingLocked)
+        {
+            bool playerOnRight = player != null && player.position.x > transform.position.x;
+            sr.flipX = artFacesLeft ? playerOnRight : !playerOnRight;
+        }
+
+        bool useFanArt = fanFrames != null && fanFrames.Length >= fanWindupCount + fanCycleCount + 1;
+        int windup = useFanArt ? fanWindupCount : Mathf.Clamp(windupCount, 1, attackFrames != null ? attackFrames.Length : 1);
+        int loop = Mathf.Max(1, loopCount);
+        float fps = useFanArt ? fanFps : attackFps;
+
+        // 1) 준비 동작 (몸을 움츠리며 기 모으기)
+        if (windupClip != null) AudioSource.PlayClipAtPoint(windupClip, transform.position, windupVolume);
+        for (int i = 0; i < windup; i++)
+        {
+            if (useFanArt) SetFanFrame(i); else SetAttackFrame(i);
+            yield return new WaitForSeconds(1f / fps);
+        }
+
+        // 2) 부채꼴 연속 발사: 한 발마다 수축 -> 앞으로 뻗으며 토함 -> 복귀
+        for (int v = 0; v < Mathf.Max(1, fanVolleys); v++)
+        {
+            if (useFanArt)
+            {
+                float start = Time.time;
+                for (int c = 0; c < fanCycleCount; c++)
+                {
+                    SetFanFrame(windup + c);
+                    if (c == fanFireFrame) FireFan(v);
+                    yield return new WaitForSeconds(1f / fps);
+                }
+                float rest = fanVolleyGap - (Time.time - start);          // 사이클이 간격보다 짧으면 마지막 자세로 기다림
+                if (rest > 0f) yield return new WaitForSeconds(rest);
+            }
+            else
+            {
+                SetAttackFrame(windup + v % loop);
+                FireFan(v);
+                yield return new WaitForSeconds(Mathf.Max(0.05f, fanVolleyGap));
+            }
+        }
+
+        // 3) 마무리 동작
+        if (useFanArt)
+        {
+            for (int i = windup + fanCycleCount; i < fanFrames.Length; i++) { SetFanFrame(i); yield return new WaitForSeconds(1f / fps); }
+        }
+        else
+        {
+            for (int i = windup + loop; attackFrames != null && i < attackFrames.Length; i++) { SetAttackFrame(i); yield return new WaitForSeconds(1f / attackFps); }
+        }
+
+        attacking = false;
+        nextAttackTime = Time.time + Random.Range(cooldownRange.x, cooldownRange.y);
+    }
+
+    private void SetFanFrame(int i)
+    {
+        if (fanFrames == null || fanFrames.Length == 0) return;
+        sr.sprite = fanFrames[Mathf.Clamp(i, 0, fanFrames.Length - 1)];
+    }
+
+    // 부채꼴 한 번 발사. 홀수 번째(Alternate)는 한 발 적게 빈틈 사이로 쏨
+    private void FireFan(int volleyIndex)
+    {
+        Vector2 origin = MouthPosition();
+        float center = FanCenterAngle(origin);
+        int count = Mathf.Max(1, fanCount * (Phase2 ? phase2FanMultiplier : 1));
+        bool shifted = fanAlternate && volleyIndex % 2 == 1 && count > 1;
+        int shots = shifted ? count - 1 : count;
+
+        for (int i = 0; i < shots; i++)
+        {
+            float t;   // -0.5 ~ +0.5
+            if (shots == 1) t = 0f;
+            else if (shifted) t = (i + 0.5f) / (count - 1) - 0.5f;
+            else t = i / (float)(count - 1) - 0.5f;
+            float ang = center + t * fanAngle;
+            Vector2 dir = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad));
+
+            GameObject go = Instantiate(fanProjectilePrefab, origin, Quaternion.Euler(0f, 0f, ang));
+            RangedEnemyProjectile ep = go.GetComponent<RangedEnemyProjectile>();
+            if (ep != null) ep.Launch(dir, fanSpeed, fanDamage);
+            else Debug.LogWarning("[IntestineBeamAttack] Fan Projectile Prefab에 RangedEnemyProjectile 스크립트가 없습니다.", go);
+        }
+        if (fanShootClip != null) AudioSource.PlayClipAtPoint(fanShootClip, transform.position, fanShootVolume);
+    }
+
+    // 부채꼴의 중심 각도: 몸이 향한 방향 또는 플레이어 방향(구멍에서 나온 경우 정면 기준 ±Max Aim Angle 안으로 제한)
+    private float FanCenterAngle(Vector2 from)
+    {
+        bool right = facingLocked ? lockedFacingRight : (artFacesLeft ? sr.flipX : !sr.flipX);
+        float straight = (right ? 0f : 180f) + sr.transform.eulerAngles.z;
+        if (!fanAimAtPlayer || player == null) return straight;
+        Vector2 d = (Vector2)player.position - from;
+        float raw = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+        if (facingLocked) raw = straight + Mathf.Clamp(Mathf.DeltaAngle(straight, raw), -maxAimAngle, maxAimAngle);
+        return raw;
+    }
+
+    private void SetAttackFrame(int i)
+    {
+        if (attackFrames == null || attackFrames.Length == 0) return;
+        sr.sprite = attackFrames[Mathf.Clamp(i, 0, attackFrames.Length - 1)];
+    }
+
+    // ---------------- 광선 ----------------
+    private Vector2 MouthPosition()
+    {
+        Vector2 off = mouthOffset;
+        // 그림이 뒤집혀 있으면 입도 반대쪽
+        bool flipped = artFacesLeft ? sr.flipX : !sr.flipX;
+        if (flipped) off.x = -off.x;
+        // 보스를 키우면 입 위치도 같이 커짐
+        Vector3 ls = sr.transform.lossyScale;
+        off = new Vector2(off.x * Mathf.Abs(ls.x), off.y * Mathf.Abs(ls.y));
+        // 위/아래 벽에서 나올 때는 몸이 돌아가 있으므로 입 위치도 같이 돌림
+        return (Vector2)sr.transform.position + (Vector2)(sr.transform.rotation * (Vector3)off);
+    }
+
+    private float AngleToPlayer(bool forceAim = false)
+    {
+        // 방향이 고정된 상태(구멍에서 나온 보스)에서 겨냥을 끄면, 몸이 향한 방향(반대편 벽)으로 일직선 (forceAim이면 항상 플레이어 쪽)
+        if (facingLocked && !aimAtPlayer && !forceAim)
+            return (lockedFacingRight ? 0f : 180f) + sr.transform.eulerAngles.z;
+
+        Vector2 from = MouthPosition();
+        if (player == null)
+        {
+            // 플레이어가 없으면 그림이 보는 쪽
+            bool right = artFacesLeft ? sr.flipX : !sr.flipX;
+            return (right ? 0f : 180f) + sr.transform.eulerAngles.z;
+        }
+        Vector2 d = (Vector2)player.position - from;
+        float raw = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+        if (facingLocked)
+        {
+            float baseAngle = (lockedFacingRight ? 0f : 180f) + sr.transform.eulerAngles.z;   // 몸이 돌아가 있으면 그 각도만큼 기준도 돌림
+            raw = baseAngle + Mathf.Clamp(Mathf.DeltaAngle(baseAngle, raw), -maxAimAngle, maxAimAngle);
+        }
+        return raw;
+    }
+
+    // 광선 한 프레임 갱신: 위치/방향/길이/그림/피해
+    private void UpdateBeam(float angle, float extend, float animTime, ref float nextDamage)
+    {
+        Vector2 origin = MouthPosition();
+        Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+
+        // 벽에 닿으면 거기까지만
+        float reach = BeamReach(origin, dir);
+        float full = reach;
+        bool hitWall = false;
+        RaycastHit2D hit = Physics2D.Raycast(origin, dir, reach, wallMask);
+        if (hit.collider != null) { full = hit.distance; hitWall = true; }
+        float length = full * extend;
+
+        beamRoot.gameObject.SetActive(true);
+        beamRoot.position = origin;
+        beamRoot.rotation = Quaternion.Euler(0f, 0f, angle);
+        // 왼쪽으로 쏠 때 위아래(빛 방향)가 뒤집히지 않도록 세로를 반전
+        bool leftward = Mathf.Abs(Mathf.DeltaAngle(angle, 0f)) > 90f;
+        beamRoot.localScale = new Vector3(1f, leftward ? -1f : 1f, 1f);
+
+        int fi = (int)(animTime * beamFps);
+
+        // 시작(입에서 터지는 부분): 그림을 안 넣었으면 없이 진행
+        bool hasStart = beamStartFrames != null && beamStartFrames.Length > 0;
+        float overlap = hasStart ? startOverlap : 0f;
+        beamStart.enabled = hasStart && length > 0.05f;
+        if (hasStart) SetFrame(beamStart, beamStartFrames, fi);
+
+        // 몸통 (Tiled: 폭만 늘리면 반복해서 이어 붙음)
+        float bodyLen = length - overlap;
+        beamBody.enabled = bodyLen > 0.05f;
+        if (beamBody.enabled)
+        {
+            SetFrame(beamBody, beamBodyFrames, fi);
+            // Tiled는 크기가 그림보다 커지면 '반복'해서 두 줄로 갈라져 보이므로, 세로 두께는 크기 대신 배율로 키움
+            float spriteH = beamBody.sprite != null ? beamBody.sprite.bounds.size.y : 0.875f;
+            beamBody.size = new Vector2(bodyLen, spriteH);     // 그림을 바꾼 뒤에 크기를 지정해야 유지됨
+            beamBody.transform.localScale = new Vector3(1f, beamWidth / Mathf.Max(0.01f, spriteH), 1f);
+            // 시트의 Pivot이 Center여도 Left여도 몸통의 '왼쪽 끝'이 항상 입에서 시작하도록 위치를 보정
+            float pivotX = 0.5f;
+            if (beamBody.sprite != null) pivotX = beamBody.sprite.pivot.x / beamBody.sprite.rect.width;
+            beamBody.transform.localPosition = new Vector3(overlap + pivotX * bodyLen, 0f, 0f);
+        }
+
+        // 끝 (벽에 맞아 튀는 부분): 그림을 안 넣었으면 없이 진행. 있으면 벽에 닿았을 때만
+        bool hasEnd = beamEndFrames != null && beamEndFrames.Length > 0;
+        beamEnd.enabled = hasEnd && hitWall && length > full - 0.05f && extend > 0.95f;
+        if (beamEnd.enabled)
+        {
+            beamEnd.transform.localPosition = new Vector3(length, 0f, 0f);
+            SetFrame(beamEnd, beamEndFrames, fi);
+        }
+
+        // 벽에 맞는 곳에서 물이 튐
+        if (hitWall && extend > 0.95f && length > full - 0.05f) EmitSplash(origin + dir * length, dir);
+        else splashContact = false;
+
+        // 피해 판정: 광선 모양의 상자 안에 플레이어가 있으면 일정 간격으로 피해
+        if (length > 0.3f && Time.time >= nextDamage)
+        {
+            Vector2 center = origin + dir * (length * 0.5f);
+            Vector2 size = new Vector2(length, beamWidth * hitWidthScale);
+            Collider2D[] cols = Physics2D.OverlapBoxAll(center, size, angle);
+            foreach (Collider2D c in cols)
+            {
+                PlayerHealth ph = c.GetComponentInParent<PlayerHealth>();
+                if (ph == null) continue;
+                ph.TakeDamage(damage);
+                nextDamage = Time.time + damageInterval;
+                break;
+            }
+        }
+    }
+
+    private static void SetFrame(SpriteRenderer r, Sprite[] frames, int index)
+    {
+        if (frames == null || frames.Length == 0) return;
+        r.sprite = frames[index % frames.Length];
+    }
+
+    private void ShowTelegraph(float angle)
+    {
+        Vector2 origin = MouthPosition();
+        Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+        float reach = BeamReach(origin, dir);
+        float len = reach;
+        RaycastHit2D hit = Physics2D.Raycast(origin, dir, reach, wallMask);
+        if (hit.collider != null) len = hit.distance;
+        telegraph.enabled = true;
+        telegraph.SetPosition(0, origin);
+        telegraph.SetPosition(1, origin + dir * len);
+    }
+
+    private void HideTelegraph()
+    {
+        if (telegraph != null) telegraph.enabled = false;
+    }
+
+
+    // ---------------- 반동 ----------------
+    // 빔 반대 방향으로 퍽 밀려났다가, 분사 동안 부들부들 떨고, 줄어들 때 제자리로 돌아옴. scale = 1 -> 0
+    private void ApplyRecoil(float aimAngle, float time, float scale)
+    {
+        if (!recoilActive || recoilDistance <= 0f) return;
+        float kick = recoilKickTime > 0f ? Mathf.SmoothStep(0f, 1f, time / recoilKickTime) : 1f;
+        Vector2 back = -new Vector2(Mathf.Cos(aimAngle * Mathf.Deg2Rad), Mathf.Sin(aimAngle * Mathf.Deg2Rad));
+        Vector2 off = back * (recoilDistance * kick * scale);
+        float n = time * recoilTrembleSpeed;
+        off += new Vector2(Mathf.PerlinNoise(n, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, n) - 0.5f) * (2f * recoilTremble * kick * scale);
+        sr.transform.position = recoilBase + (Vector3)off;
+    }
+
+    private void RestoreRecoil()
+    {
+        if (!recoilActive) return;
+        if (sr != null) sr.transform.position = recoilBase;
+        recoilActive = false;
+    }
+
+    // ---------------- 빔 끝 물 튀김 ----------------
+    private void EmitSplash(Vector2 point, Vector2 dir)
+    {
+        if (!splashEnabled) return;
+        if (splashPs == null) MakeSplash();
+
+        if (!splashContact)
+        {
+            splashContact = true;                                    // 벽에 처음 닿는 순간 한 번 크게 튐
+            for (int i = 0; i < splashContactBurst; i++) EmitDrop(point, dir, 1.3f);
+        }
+        splashAccum += splashRate * Time.deltaTime;
+        int n = (int)splashAccum; splashAccum -= n;
+        for (int i = 0; i < n; i++) EmitDrop(point, dir, 1f);
+    }
+
+    private void EmitDrop(Vector2 point, Vector2 dir, float k)
+    {
+        float a = Random.Range(-splashSpread, splashSpread) * Mathf.Deg2Rad;
+        Vector2 back = -dir;
+        Vector2 v = new Vector2(back.x * Mathf.Cos(a) - back.y * Mathf.Sin(a), back.x * Mathf.Sin(a) + back.y * Mathf.Cos(a));
+        Vector2 perp = new Vector2(-dir.y, dir.x) * Random.Range(-beamWidth * 0.45f, beamWidth * 0.45f);
+
+        var ep = new ParticleSystem.EmitParams();
+        ep.position = point + perp - dir * 0.12f;
+        ep.velocity = v * (Random.Range(splashSpeed.x, splashSpeed.y) * k);
+        ep.startSize = Random.Range(splashSize.x, splashSize.y) * k;
+        ep.startLifetime = Random.Range(splashLife.x, splashLife.y);
+        ep.startColor = splashColors != null && splashColors.Length > 0 ? splashColors[Random.Range(0, splashColors.Length)] : Color.green;
+        splashPs.Emit(ep, 1);
+    }
+
+    private void MakeSplash()
+    {
+        GameObject go = new GameObject("BeamSplashFX");
+        go.transform.SetParent(transform, false);
+        splashPs = go.AddComponent<ParticleSystem>();
+        splashPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = splashPs.main;
+        main.loop = true; main.playOnAwake = false;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 600;
+        main.startLifetime = 0.6f; main.startSpeed = 0f; main.startSize = 0.15f;
+        var em = splashPs.emission; em.enabled = false;
+        var sh = splashPs.shape; sh.enabled = false;
+        var col = splashPs.colorOverLifetime; col.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                  new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        col.color = g;
+        var size = splashPs.sizeOverLifetime; size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.35f));
+        var lv = splashPs.limitVelocityOverLifetime; lv.enabled = true;     // 튀어나간 물방울이 점점 느려짐
+        lv.limit = 0.25f; lv.dampen = 0.12f;
+
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Billboard;
+        if (dropTex == null)
+        {
+            dropTex = new Texture2D(16, 16); dropTex.filterMode = FilterMode.Bilinear;
+            for (int y = 0; y < 16; y++)
+                for (int x = 0; x < 16; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(8f, 8f)) / 7.5f;   // 둥근 물방울
+                    dropTex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * 4f)));
+                }
+            dropTex.Apply();
+        }
+        var mat = new Material(Shader.Find("Sprites/Default")); mat.mainTexture = dropTex;
+        r.material = mat;
+        SpriteRenderer refSr = beamEnd != null ? beamEnd : sr;
+        r.sortingLayerID = refSr.sortingLayerID;
+        r.sortingOrder = refSr.sortingOrder + 1;
+        splashPs.Play();
+    }
+
+    private void HideBeam()
+    {
+        HideTelegraph();
+        StopLoopSound();
+        if (beamRoot != null) beamRoot.gameObject.SetActive(false);
+    }
+
+    // 광선에 쓰는 오브젝트를 처음 한 번만 만듦
+    private void EnsureBeamObjects()
+    {
+        if (beamRoot != null) return;
+
+        GameObject root = new GameObject(name + "_Beam");
+        beamRoot = root.transform;
+
+        beamStart = MakeRenderer("Start", false);
+        beamBody = MakeRenderer("Body", true);
+        beamEnd = MakeRenderer("End", false);
+
+        // 예고선: 광선 회전/뒤집기의 영향을 받지 않도록 따로 만듦
+        telegraphObject = new GameObject(name + "_Telegraph");
+        telegraph = telegraphObject.AddComponent<LineRenderer>();
+        telegraph.positionCount = 2;
+        telegraph.startWidth = telegraph.endWidth = 0.12f;
+        telegraph.material = new Material(Shader.Find("Sprites/Default"));
+        telegraph.startColor = telegraph.endColor = telegraphColor;
+        telegraph.sortingLayerID = sr.sortingLayerID;
+        telegraph.sortingOrder = sr.sortingOrder;
+        telegraph.enabled = false;
+
+        if (sprayLoopClip != null)
+        {
+            loopSource = root.AddComponent<AudioSource>();
+            loopSource.clip = sprayLoopClip;
+            loopSource.loop = true;
+            loopSource.volume = sprayVolume;
+            loopSource.spatialBlend = 0f;
+            loopSource.playOnAwake = false;
+        }
+        root.SetActive(false);
+    }
+
+    private GameObject telegraphObject;
+
+    private SpriteRenderer MakeRenderer(string objName, bool tiled)
+    {
+        GameObject go = new GameObject(objName);
+        go.transform.SetParent(beamRoot, false);
+        SpriteRenderer r = go.AddComponent<SpriteRenderer>();
+        r.sortingLayerID = sr.sortingLayerID;
+        r.sortingOrder = sr.sortingOrder + sortingOrderOffset;
+        if (tiled)
+        {
+            r.drawMode = SpriteDrawMode.Tiled;
+            r.tileMode = SpriteTileMode.Continuous;
+        }
+        r.enabled = false;
+        return r;
+    }
+
+    private void StartLoopSound()
+    {
+        if (loopSource != null && !loopSource.isPlaying) loopSource.Play();
+    }
+
+    private void StopLoopSound()
+    {
+        if (loopSource != null && loopSource.isPlaying) loopSource.Stop();
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        // 씬 화면에서 입 위치와 광선 최대 길이를 확인하는 용도
+        if (sr == null) sr = EnemyHitFlash.FindBodySprite(gameObject);
+        if (sr == null) return;
+        Gizmos.color = Color.green;
+        Vector2 m = MouthPosition();
+        Gizmos.DrawWireSphere(m, 0.15f);
+        bool right = artFacesLeft ? sr.flipX : !sr.flipX;
+        Vector2 fwd = sr.transform.rotation * (right ? Vector3.right : Vector3.left);
+        Gizmos.DrawLine(m, m + fwd * maxLength);
+    }
+}

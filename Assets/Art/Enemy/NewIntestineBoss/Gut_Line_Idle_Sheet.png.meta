@@ -1,0 +1,746 @@
+fileFormatVersion: 2
+guid: adf6d2b292d988d46a250b91075b28e9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6353008934125003662
+    second: Gut_Line_Idle_Sheet_0
+  - first:
+      213: 676018109792591710
+    second: Gut_Line_Idle_Sheet_1
+  - first:
+      213: 8401012021740583346
+    second: Gut_Line_Idle_Sheet_2
+  - first:
+      213: 903812255676916883
+    second: Gut_Line_Idle_Sheet_3
+  - first:
+      213: -6542264202304554226
+    second: Gut_Line_Idle_Sheet_4
+  - first:
+      213: -1991417572565353237
+    second: Gut_Line_Idle_Sheet_5
+  - first:
+      213: -2282189883268285569
+    second: Gut_Line_Idle_Sheet_6
+  - first:
+      213: 1962761656633874906
+    second: Gut_Line_Idle_Sheet_7
+  - first:
+      213: 7016613303068274542
+    second: Gut_Line_Idle_Sheet_8
+  - first:
+      213: 4958708198434456167
+    second: Gut_Line_Idle_Sheet_9
+  - first:
+      213: 5848847321319903497
+    second: Gut_Line_Idle_Sheet_10
+  - first:
+      213: 2679432183246560789
+    second: Gut_Line_Idle_Sheet_11
+  - first:
+      213: -1626218264101375784
+    second: Gut_Line_Idle_Sheet_12
+  - first:
+      213: -2417565847746379756
+    second: Gut_Line_Idle_Sheet_13
+  - first:
+      213: -6994451163416661921
+    second: Gut_Line_Idle_Sheet_14
+  - first:
+      213: -4412040652096830955
+    second: Gut_Line_Idle_Sheet_15
+  - first:
+      213: 4489733947042135444
+    second: Gut_Line_Idle_Sheet_16
+  - first:
+      213: 9151528917700091514
+    second: Gut_Line_Idle_Sheet_17
+  - first:
+      213: -3105972128201665067
+    second: Gut_Line_Idle_Sheet_18
+  - first:
+      213: 5831071647280170541
+    second: Gut_Line_Idle_Sheet_19
+  - first:
+      213: 4693051039251913891
+    second: Gut_Line_Idle_Sheet_20
+  - first:
+      213: -7874517536251482332
+    second: Gut_Line_Idle_Sheet_21
+  - first:
+      213: -8312349175522799024
+    second: Gut_Line_Idle_Sheet_22
+  - first:
+      213: -4882720127913204716
+    second: Gut_Line_Idle_Sheet_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27c989ab80495d7a0800000000000000
+      internalID: -6353008934125003662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5f1bef93e2b16900800000000000000
+      internalID: 676018109792591710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b932ad5ce3669470800000000000000
+      internalID: 8401012021740583346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 394644b357cfa8c00800000000000000
+      internalID: 903812255676916883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0bf1e2de553535a0800000000000000
+      internalID: -6542264202304554226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 2080
+        y: 624
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bec75cbc4401d54e0800000000000000
+      internalID: -1991417572565353237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7bbdc984680450e0800000000000000
+      internalID: -2282189883268285569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad95b6ad3512d3b10800000000000000
+      internalID: 1962761656633874906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6f2aaf9f94006160800000000000000
+      internalID: 7016613303068274542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 762c08885ded0d440800000000000000
+      internalID: 4958708198434456167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90194c476a74b2150800000000000000
+      internalID: 5848847321319903497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 2080
+        y: 416
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51e192adf514f2520800000000000000
+      internalID: 2679432183246560789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d03cf8da138e69e0800000000000000
+      internalID: -1626218264101375784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41006f79ba4137ed0800000000000000
+      internalID: -2417565847746379756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f507bbd99b7beee90800000000000000
+      internalID: -6994451163416661921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5128f25276845c2c0800000000000000
+      internalID: -4412040652096830955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_16
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49d7579bc3dbe4e30800000000000000
+      internalID: 4489733947042135444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 2080
+        y: 208
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7e9a335013c00f70800000000000000
+      internalID: 9151528917700091514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d596483ece55e4d0800000000000000
+      internalID: -3105972128201665067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_19
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 0
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d268cf3d4c02ce050800000000000000
+      internalID: 5831071647280170541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_20
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 0
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ac536b2e01112140800000000000000
+      internalID: 4693051039251913891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_21
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 0
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42f6522950818b290800000000000000
+      internalID: -7874517536251482332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_22
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 0
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 052d3ff277a94ac80800000000000000
+      internalID: -8312349175522799024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_Idle_Sheet_23
+      rect:
+        serializedVersion: 2
+        x: 2080
+        y: 0
+        width: 416
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4146516d9e71d3cb0800000000000000
+      internalID: -4882720127913204716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 32d48eca4e8d8fe4d81f19b27bc2c430
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":416.0,"y":208.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Gut_Line_Idle_Sheet_0: -6353008934125003662
+      Gut_Line_Idle_Sheet_1: 676018109792591710
+      Gut_Line_Idle_Sheet_10: 5848847321319903497
+      Gut_Line_Idle_Sheet_11: 2679432183246560789
+      Gut_Line_Idle_Sheet_12: -1626218264101375784
+      Gut_Line_Idle_Sheet_13: -2417565847746379756
+      Gut_Line_Idle_Sheet_14: -6994451163416661921
+      Gut_Line_Idle_Sheet_15: -4412040652096830955
+      Gut_Line_Idle_Sheet_16: 4489733947042135444
+      Gut_Line_Idle_Sheet_17: 9151528917700091514
+      Gut_Line_Idle_Sheet_18: -3105972128201665067
+      Gut_Line_Idle_Sheet_19: 5831071647280170541
+      Gut_Line_Idle_Sheet_2: 8401012021740583346
+      Gut_Line_Idle_Sheet_20: 4693051039251913891
+      Gut_Line_Idle_Sheet_21: -7874517536251482332
+      Gut_Line_Idle_Sheet_22: -8312349175522799024
+      Gut_Line_Idle_Sheet_23: -4882720127913204716
+      Gut_Line_Idle_Sheet_3: 903812255676916883
+      Gut_Line_Idle_Sheet_4: -6542264202304554226
+      Gut_Line_Idle_Sheet_5: -1991417572565353237
+      Gut_Line_Idle_Sheet_6: -2282189883268285569
+      Gut_Line_Idle_Sheet_7: 1962761656633874906
+      Gut_Line_Idle_Sheet_8: 7016613303068274542
+      Gut_Line_Idle_Sheet_9: 4958708198434456167
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
