@@ -2,8 +2,8 @@ using DG.Tweening;
 using UnityEngine;
 
 /// <summary>
-/// 종: 공이 튕기면 꼭대기 고리를 축으로 좌우로 흔들리고, 바닥에서 파동이 퍼져 주변 적에게 데미지.
-/// 흔들리는 건 그림만이라 충돌 판정(바닥 콜라이더)은 그대로.
+/// 종 (3D 씬): 공이 튕기면 꼭대기를 축으로 좌우로 흔들리고, 바닥에서 파동이 퍼져 주변 적에게 데미지.
+/// 흔들리는 건 메시(그림)만이라 충돌 판정(루트의 캡슐)은 그대로. 거리 계산은 바닥 좌표 (x, z)
 /// </summary>
 public class Bell : SpecialObject
 {
@@ -19,13 +19,8 @@ public class Bell : SpecialObject
     [SerializeField] private float swingTime = 1f;
 
     private Transform swingPivot;
-    private Collider2D body;
 
-    private void Awake()
-    {
-        body = GetComponent<Collider2D>();
-        swingPivot = CreateSwingVisual();
-    }
+    private void Awake() => swingPivot = CreateSwingVisual();
 
     public override void OnBallHit(BallContext ctx)
     {
@@ -34,7 +29,7 @@ public class Bell : SpecialObject
         Wave();
     }
 
-    // 왼쪽에서 맞으면 아래쪽이 오른쪽으로 밀려남 (꼭대기 축 기준 반시계 = +각도)
+    // 왼쪽에서 맞으면 아래쪽이 오른쪽으로 밀려남 (꼭대기 축, 앞뒤(z) 축 기준 반시계 = +각도 → 화면에서 좌우로 흔들림)
     private void Swing(bool fromLeft)
     {
         if (swingPivot == null) return;
@@ -45,46 +40,45 @@ public class Bell : SpecialObject
 
     private void Wave()
     {
-        Vector2 origin = body != null ? (Vector2)body.bounds.center : (Vector2)transform.position; // 종 바닥(땅)에서 퍼짐
+        Vector2 origin = Ground3D.ToGround(transform.position); // 종이 선 바닥에서 퍼짐
         foreach (var enemy in FindObjectsByType<EnemyHealth>())
-            if (Vector2.Distance(origin, enemy.transform.position) <= waveRadius)
+            if (Vector2.Distance(origin, Ground3D.ToGround(enemy.transform.position)) <= waveRadius)
                 enemy.TakeDamage(waveDamage, waveColor);
         SpawnRing(origin);
         CameraFollowing.Shake(0.3f);
     }
 
-    // 퍼지면서 흐려지는 고리
+    // 퍼지면서 흐려지는 고리 (바닥에 눕힘)
     private void SpawnRing(Vector2 origin)
     {
         var sr = new GameObject("BellWave").AddComponent<SpriteRenderer>();
         sr.sprite = Ring;
         sr.color = waveColor;
-        sr.sortingOrder = 2; // 종(3) 뒤, 바닥 위
-        sr.transform.position = origin;
+        sr.sortingOrder = 2;
+        sr.transform.SetParent(Ground3D.Root, false);
+        sr.transform.localPosition = new Vector3(origin.x, origin.y, Ground3D.Height - 0.03f); // Root의 local +z = 아래: 바닥 바로 위
         sr.transform.localScale = Vector3.one * 0.5f;
         sr.transform.DOScale(waveRadius * 2f, waveTime).SetEase(Ease.OutCubic).SetLink(sr.gameObject);
         sr.DOFade(0f, waveTime).SetEase(Ease.InQuad).SetLink(sr.gameObject);
         Destroy(sr.gameObject, waveTime);
     }
 
-    // 원래 그림을 끄고, 꼭대기(고리)를 축으로 도는 자식에 같은 그림을 다시 그림
+    // 원래 메시를 끄고, 꼭대기를 축으로 도는 자식에 같은 메시를 다시 그림 (콜라이더는 루트에 남아 안 흔들림)
     private Transform CreateSwingVisual()
     {
-        if (!TryGetComponent(out SpriteRenderer original) || original.sprite == null) return null;
-        Bounds b = original.sprite.bounds; // 종 로컬 단위
+        if (!TryGetComponent(out MeshFilter filter) || !TryGetComponent(out MeshRenderer original) || filter.sharedMesh == null) return null;
+        Bounds b = filter.sharedMesh.bounds; // 종 로컬 단위
         var pivot = new GameObject("SwingPivot").transform;
         pivot.SetParent(transform, false);
-        pivot.localPosition = new Vector3(b.center.x, b.max.y, 0f);
+        pivot.localPosition = new Vector3(b.center.x, b.max.y, b.center.z);
 
-        var visual = new GameObject("Visual").AddComponent<SpriteRenderer>();
+        var visual = new GameObject("Visual") { layer = gameObject.layer };
         visual.transform.SetParent(pivot, false);
-        visual.transform.localPosition = -pivot.localPosition; // 그림 자리는 원래 그대로
-        visual.sprite = original.sprite;
-        visual.color = original.color;
-        visual.sharedMaterial = original.sharedMaterial;
-        visual.sortingLayerID = original.sortingLayerID;
-        visual.sortingOrder = original.sortingOrder;
-        visual.flipX = original.flipX;
+        visual.transform.localPosition = -pivot.localPosition; // 메시 자리는 원래 그대로
+        visual.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+        var r = visual.AddComponent<MeshRenderer>();
+        r.sharedMaterials = original.sharedMaterials;
+        r.shadowCastingMode = original.shadowCastingMode;
         original.enabled = false;
         return pivot;
     }

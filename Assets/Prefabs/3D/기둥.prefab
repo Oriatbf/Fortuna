@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 1580472221778100721}
   - component: {fileID: 2435112217730766429}
   - component: {fileID: 7258139690774772152}
+  - component: {fileID: 4147808841180291816}
+  - component: {fileID: 1106534143653562646}
   m_Layer: 10
   m_Name: "\uAE30\uB465"
   m_TagString: Untagged
@@ -90,3 +92,42 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!136 &4147808841180291816
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6975424851237339564}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.8697656
+  m_Height: 3.0149996
+  m_Direction: 1
+  m_Center: {x: 0, y: 1.5074998, z: 0}
+--- !u!114 &1106534143653562646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6975424851237339564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 379b2754f0fd482eabcb6b05b76652f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpecialObject
+  comboGain: 2
+  sfx: Bounce
+  sfxPitch: 0.7
+  punch: 0.15

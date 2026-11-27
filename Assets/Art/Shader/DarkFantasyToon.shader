@@ -24,6 +24,8 @@ Shader "Fortuna/Dark Fantasy Toon"
         _TexWhite ("Texture White Point", Range(0, 1)) = 0.7
         _TexWeight ("Texture Pattern vs Light", Range(0, 1)) = 0.55
         _TileVariation ("Per Object Tone Variation", Range(0, 0.5)) = 0.12
+        _PaletteMix ("Palette Recolor (0 = keep texture colors)", Range(0, 1)) = 1
+        _TexShadow ("Texture Mode Shadow Darkness", Range(0, 1)) = 0.55
 
         [Header(Cel Light)]
         _ShadowStep ("Shadow Step (N dot L)", Range(-1, 1)) = 0.1
@@ -73,7 +75,7 @@ Shader "Fortuna/Dark Fantasy Toon"
             half4 _BaseColor;
             half _Cutoff;
             half4 _PaletteDark, _PaletteShadow, _PaletteBase, _PaletteLight;
-            half _Bands, _TexBlack, _TexWhite, _TexWeight, _TileVariation;
+            half _Bands, _TexBlack, _TexWhite, _TexWeight, _TileVariation, _PaletteMix, _TexShadow;
             half _ShadowStep, _AOStrength, _AdditionalLights;
             float4 _BoxCenter, _BoxHalfSize;
             half _SeamWidth, _BevelWidth;
@@ -244,6 +246,12 @@ Shader "Fortuna/Dark Fantasy Toon"
                     t -= (1.0 - ao.indirectAmbientOcclusion) * _AOStrength;
                 #endif
                 half3 col = Palette(saturate(t));
+                // 텍스처 색 유지 (원화를 잘라 쓴 깔개 등): 색은 그대로, 셀 명암(+SSAO)만 두 단계로
+                half texLight = lerp(_TexShadow, 1.0, cel);
+                #if defined(_SCREEN_SPACE_OCCLUSION)
+                    texLight *= lerp(1.0, ao.indirectAmbientOcclusion, _AOStrength);
+                #endif
+                col = lerp(tex * texLight, col, _PaletteMix);
 
                 // 블록 모서리: 지금 면 위에서 가장 가까운 모서리까지 거리 (면까지 거리 3개 중 두 번째로 작은 값)
                 float3 q = _BoxHalfSize.xyz - abs(i.positionOS - _BoxCenter.xyz);
