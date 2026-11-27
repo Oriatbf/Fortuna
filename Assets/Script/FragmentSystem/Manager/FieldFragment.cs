@@ -40,7 +40,7 @@ public class FieldFragment : MonoBehaviour
     {
         var cam = Camera.main;
         if (cam == null || hoverArea == null) return;
-        Vector2 mouse = cam.ScreenToWorldPoint(Input.mousePosition);
+        Vector2 mouse = View25D.GroundPoint(cam, Input.mousePosition);
         Vector2 center = transform.TransformPoint(hoverArea.offset);
         float r = hoverArea.radius * transform.lossyScale.x;
         if ((mouse - center).sqrMagnitude <= r * r) FragmentTooltip.Show(this, data);

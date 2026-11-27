@@ -171,9 +171,7 @@ public class IntestineBossEffects : MonoBehaviour
             if (cam == null) yield break;
 
             // 화면 위쪽 가장자리를 따라 흙가루가 떨어짐
-            float halfH = cam.orthographicSize;
-            float halfW = halfH * cam.aspect;
-            Vector3 c = cam.transform.position;
+            Rect view = View25D.GroundRect(cam); // 화면에 보이는 바닥 범위 (기울인 원근 카메라여도 맞음)
 
             carry += dustPerSecond * Mathf.Lerp(1f, k, 0.5f) * Time.deltaTime;
             int n = Mathf.FloorToInt(carry);
@@ -181,7 +179,7 @@ public class IntestineBossEffects : MonoBehaviour
             for (int i = 0; i < n; i++)
             {
                 var ep = new ParticleSystem.EmitParams();
-                ep.position = new Vector3(c.x + Random.Range(-halfW, halfW), c.y + halfH + Random.Range(0f, 0.6f), 0f);
+                ep.position = new Vector3(Random.Range(view.xMin, view.xMax), view.yMax + Random.Range(0f, 0.6f), 0f);
                 ep.velocity = new Vector3(Random.Range(-0.3f, 0.3f), -Random.Range(dustFallSpeed.x, dustFallSpeed.y), 0f);
                 ep.startSize = Random.Range(dustSize.x, dustSize.y);
                 ep.startLifetime = Random.Range(dustLife.x, dustLife.y);

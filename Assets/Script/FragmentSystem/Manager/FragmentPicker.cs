@@ -99,10 +99,10 @@ public class FragmentPicker : MonoBehaviour
     {
         var cam = Camera.main;
         if (cam == null) return;
-        Vector2 mouse = cam.ScreenToWorldPoint(Input.mousePosition);
+        Vector3 mouse = View25D.UiPoint(cam, Input.mousePosition); // 창이 놓인 평면 위의 마우스
         foreach (var (back, data) in cards)
         {
-            bool hover = back.bounds.Contains(new Vector3(mouse.x, mouse.y, back.bounds.center.z));
+            bool hover = back.localBounds.Contains((Vector2)back.transform.InverseTransformPoint(mouse)); // 카드 기준 좌표로 (창이 기울어 있어도 맞게)
             back.color = hover ? HoverColor : CardColor;
             back.transform.localScale = Vector3.one * (hover ? 1.04f : 1f);
             if (hover) FragmentTooltip.Show(back, data);
@@ -111,13 +111,13 @@ public class FragmentPicker : MonoBehaviour
         }
     }
 
-    // 카메라를 따라다니고, 화면 크기에 맞춰 키움
+    // 화면 가운데에 카메라를 마주 보게 붙이고, 화면 크기에 맞춰 키움 (2D 카메라면 예전처럼 바닥 위 카메라 아래)
     private void LateUpdate()
     {
         var cam = Camera.main;
         if (cam == null) return;
-        transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
-        transform.localScale = Vector3.one * (cam.orthographicSize / 5f);
+        transform.SetPositionAndRotation(cam.transform.position + cam.transform.forward * View25D.UiDepth(cam), cam.transform.rotation);
+        transform.localScale = Vector3.one * (View25D.UiHalfHeight(cam) / 5f);
     }
 
     private void Pick(FragmentData data)

@@ -100,8 +100,10 @@ public class CameraFollowing : MonoBehaviour
             goal2D = focus + offset + LookAhead();
         }
 
-        // 카메라의 z값(깊이)은 그대로 두고 x, y만 목표 위치로 이동
-        Vector3 goal = new Vector3(goal2D.x, goal2D.y, smoothPos.z);
+        // 카메라의 z값(깊이)은 그대로 두고, 화면 가운데가 바닥의 goal2D를 보는 위치로 이동
+        // (안 기운 2D 카메라면 x, y = goal2D 그대로. 기울인 2.5D 카메라면 보는 방향 반대로 물러남)
+        Vector3 fwd = transform.forward;
+        Vector3 goal = new Vector3(goal2D.x, goal2D.y, 0f) + fwd * (smoothPos.z / fwd.z);
 
         // unscaledDeltaTime: 시간이 느려져도(산데비스탄) 플레이어는 원래 속도로 움직이니 카메라도 원래 속도로 따라감
         smoothPos = Vector3.SmoothDamp(smoothPos, goal, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
