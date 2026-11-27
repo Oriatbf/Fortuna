@@ -97,28 +97,31 @@ public class FragmentTooltip : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    // 마우스를 따라다니고, 배경을 글자 크기에 맞춤
+    // 마우스를 따라다니고, 배경을 글자 크기에 맞춤. 계산은 툴팁 기준 좌표(카메라를 마주 봄)라 카메라가 기울어도 같음
     private void LateUpdate()
     {
         if (owner == null) { gameObject.SetActive(false); return; } // 띄운 조각이 먹혀서 사라짐
         var cam = Camera.main;
         if (cam == null) return;
-        Vector3 mouse = cam.ScreenToWorldPoint(Input.mousePosition);
-        mouse.z = 0f;
-        transform.position = mouse + MouseOffset;
+        // ponytail: 원근 카메라면 2D MainScene의 orthographicSize(8)일 때와 같은 화면 크기로 맞춤
+        float scale = cam.orthographic ? 1f : View25D.UiHalfHeight(cam) / 8f;
+        transform.SetPositionAndRotation(View25D.UiPoint(cam, Input.mousePosition), cam.transform.rotation);
+        transform.localScale = Vector3.one * scale;
+        transform.position += transform.TransformVector(MouseOffset);
 
         var textRenderer = text.GetComponent<MeshRenderer>();
-        Bounds b = textRenderer.bounds;
+        Bounds b = textRenderer.localBounds; // 글자 기준 좌표 (글자는 회전/크기 없이 툴팁 자식)
         if (b.size.x <= 0f) { back.enabled = false; return; } // 글자 메시가 아직 안 잡힘
+        b.center += text.transform.localPosition;
 
-        // 화면 오른쪽/아래로 넘치면 마우스 반대쪽(왼쪽/위)으로 넘김 (직교 카메라 기준)
-        Vector3 c = cam.transform.position;
+        // 화면 오른쪽/아래로 넘치면 마우스 반대쪽(왼쪽/위)으로 넘김
+        Vector3 corner = cam.WorldToScreenPoint(transform.TransformPoint(new Vector3(b.max.x + Padding, b.min.y - Padding, 0f)));
         Vector3 shift = Vector3.zero;
-        if (b.max.x + Padding > c.x + cam.orthographicSize * cam.aspect) shift.x = -(b.size.x + Padding * 2f + MouseOffset.x * 2f);
-        if (b.min.y - Padding < c.y - cam.orthographicSize) shift.y = b.size.y + Padding * 2f - MouseOffset.y * 2f;
-        if (shift != Vector3.zero) { transform.position += shift; b = textRenderer.bounds; }
+        if (corner.x > cam.pixelRect.xMax) shift.x = -(b.size.x + Padding * 2f + MouseOffset.x * 2f);
+        if (corner.y < cam.pixelRect.yMin) shift.y = b.size.y + Padding * 2f - MouseOffset.y * 2f;
+        transform.position += transform.TransformVector(shift);
         back.enabled = true;
-        back.transform.position = b.center;
+        back.transform.localPosition = new Vector3(b.center.x, b.center.y, 0f);
         back.size = new Vector2(b.size.x + Padding * 2f, b.size.y + Padding * 2f);
     }
 }

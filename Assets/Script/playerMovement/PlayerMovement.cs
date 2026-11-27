@@ -50,7 +50,7 @@ public class PlayerMovement : MonoBehaviour
         if (mouse == null) return;
         if (cam == null) cam = Camera.main;
         if (cam == null) return;
-        float dx = cam.ScreenToWorldPoint(mouse.position.ReadValue()).x - transform.position.x;
+        float dx = View25D.GroundPoint(cam, mouse.position.ReadValue()).x - transform.position.x;
         if (Mathf.Abs(dx) < 0.05f) return; // 거의 바로 위/아래면 그대로 (좌우로 떨리지 않게)
         transform.localScale = new Vector3(dx < 0f ? -scale : scale, scale, 1f);
     }

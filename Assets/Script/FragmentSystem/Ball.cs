@@ -447,16 +447,17 @@ public class Ball : MonoBehaviour
    }
 
    // 이동 방향으로 공이 화면 가장자리에 닿을 때까지 거리. 이미 밖이면 0 (카메라가 움직여 공이 밖에 남아도 바로 안으로 튕김)
-   // ponytail: orthographic 카메라만. 원근 카메라면 화면 벽 없음
+   // 화면 가장자리 = 화면에 보이는 바닥 범위 (기울인 원근 카메라면 사다리꼴 안쪽 직사각형)
    private bool TryCameraEdge(Vector2 origin, out float distance, out Vector2 normal)
    {
       distance = float.MaxValue;
       normal = Vector2.zero;
       Camera cam = Camera.main;
-      if (cam == null || !cam.orthographic) return false;
+      if (cam == null) return false;
 
-      Vector2 center = cam.transform.position;
-      Vector2 half = Vector2.Max(Vector2.zero, new Vector2(cam.orthographicSize * cam.aspect, cam.orthographicSize) - Vector2.one * CurrentRadius);
+      Rect view = View25D.GroundRect(cam);
+      Vector2 center = view.center;
+      Vector2 half = Vector2.Max(Vector2.zero, view.size * 0.5f - Vector2.one * CurrentRadius);
       for (int axis = 0; axis < 2; axis++)
       {
          if (dir[axis] == 0f) continue;

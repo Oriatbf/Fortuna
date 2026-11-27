@@ -65,8 +65,8 @@ public class PlayerShooter : MonoBehaviour
 
     private Vector2 AimDir(Vector2 screenPos)
     {
-        Vector3 mouseWorld = cam.ScreenToWorldPoint(screenPos); // 마우스 화면 좌표 -> 월드 좌표
-        return ((Vector2)mouseWorld - (Vector2)transform.position).normalized; // 플레이어에서 마우스 방향
+        Vector2 mouseWorld = View25D.GroundPoint(cam, screenPos); // 마우스 화면 좌표 -> 바닥 위 월드 좌표
+        return (mouseWorld - (Vector2)transform.position).normalized; // 플레이어에서 마우스 방향
     }
 
     private Vector2 FirePoint(Vector2 dir) => (Vector2)transform.position + new Vector2(0, 0.5f) + dir * spawnOffset;
