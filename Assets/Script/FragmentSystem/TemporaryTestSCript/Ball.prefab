@@ -10,9 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8984255534575891542}
   - component: {fileID: 8339526929965749687}
-  - component: {fileID: 5777778129640082895}
   - component: {fileID: 8952157446825805273}
-  - component: {fileID: -5572985757178057263}
   m_Layer: 7
   m_Name: Ball
   m_TagString: Untagged
@@ -95,42 +93,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!58 &5777778129640082895
-CircleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6556847558634292936}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 0.5
 --- !u!114 &8952157446825805273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -154,49 +116,26 @@ MonoBehaviour:
   maxBouncesPerFrame: 4
   growPerBounce: 0.06
   maxGrow: 1.6
-  pitchPerBounce: 0.06
   maxPitch: 2
-  comboForMaxColor: 10
-  popScale: 1.8
-  popDuration: 0.15
   wallHitShake: 0.05
   enemyHitShake: 0.25
+  shakePerCombo: 0.03
+  maxComboShake: 0.5
   baseScale: {x: 0, y: 0, z: 0}
   visualGrow: 1
+  flameStartCombo: 3
+  flameFullCombo: 12
+  flameLowColor: {r: 1, g: 0.55, b: 0.1, a: 1}
+  flameHighColor: {r: 0.9, g: 0.1, b: 0.05, a: 1}
   spinSpeed: 540
   haloMaterial: {fileID: 2100000, guid: d9e9457a46e64d87aedb27206f0e443d, type: 2}
   haloScale: 1.6
   shapeCellSize: 0.1875
-  freeShapeCells: 5
-  slowPerExtraCell: 0.03
-  minShapeSpeed: 0.4
-  extraCellsPerLostBounce: 5
+  freeShapeSize: 4
+  sizePerLostBounce: 1
   minBounces: 1
   splitMinWallAngle: 10
---- !u!50 &-5572985757178057263
-Rigidbody2D:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6556847558634292936}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_GravityScale: 0
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 0
-  m_Constraints: 0
+  splitDamageScale: 0.5
+  splitLookScale: 0.75
+  splitAlpha: 0.55
+  splitLook: 1

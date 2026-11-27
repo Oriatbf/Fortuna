@@ -26,9 +26,12 @@ public class BallPiece : MonoBehaviour
     private static void ResetStatics() => Lying.Clear(); // Domain Reload를 꺼도 플레이마다 비움
 
     /// <summary>공(또는 모이던 자리)에서 떼어 내 vel로 튀어 나가게 함. 이후 바닥에 남음</summary>
+    // velocity는 바닥 좌표. 조각은 Ground3D.Root(공 높이) 아래에서 움직이고, 바닥(y ≈ 0)까지 내려앉음
     public void Release(Vector2 velocity, float spinSpeed)
     {
-        transform.SetParent(null, true); // 공이 사라져도 남게 (월드 크기/각도 유지)
+        transform.SetParent(Ground3D.Root, true); // 공이 사라져도 남게 (월드 크기/각도 유지)
+        Vector3 p = transform.localPosition;
+        transform.localPosition = new Vector3(p.x, p.y, Ground3D.Height - 0.02f); // Root의 local +z = 아래: 바닥 바로 위
         vel = velocity;
         spin = spinSpeed;
         age = 0f;
@@ -53,7 +56,7 @@ public class BallPiece : MonoBehaviour
         // 공과 같은 시간: 느려져도 원래 속도, 멈췄을 땐(timeScale 0) 같이 멈춤
         float dt = Time.timeScale > 0f ? Time.unscaledDeltaTime : 0f;
         float drag = Mathf.Exp(-Drag * dt);
-        transform.position += (Vector3)(vel * dt);
+        transform.localPosition += (Vector3)(vel * dt);
         transform.Rotate(0f, 0f, spin * dt);
         vel *= drag;
         spin *= drag;

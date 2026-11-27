@@ -19,10 +19,29 @@ public class Ball : MonoBehaviour
    
    private BallContext _ballContext;
 
+   // 공은 Ground3D.Root(바닥 평면) 아래에서 움직임: 위치/방향/경로는 전부 바닥 좌표 (localPosition x, y = 월드 x, z)
    private Vector2 dir;
    private FragmentData[] _fragments = Array.Empty<FragmentData>(); // 발사 시점에 격자판에 설치된 조각
 
-   private readonly RaycastHit2D[] _hits = new RaycastHit2D[8]; // CircleCast 결과 (매 프레임 new 안 하려고 재사용)
+   private readonly RaycastHit[] _hits = new RaycastHit[8]; // CapsuleCast 결과 (매 프레임 new 안 하려고 재사용)
+
+   // 바닥 좌표로 옮긴 충돌. 화면 가장자리는 콜라이더가 없어서 transform이 null
+   private struct Hit
+   {
+      public float distance;
+      public Vector2 point, normal;
+      public Transform transform;
+   }
+
+   // 판정 = 바닥에 세운 기둥(캡슐)을 dir로 밀어 봄 → 높이와 상관없이 바닥 평면에서의 원 판정(2D 때)과 같음
+   private const float CastBottom = 0.05f; // 바닥 콜라이더가 생겨도 안 걸리게 살짝 띄움
+   private const float CastTop = 2f;       // 벽(1.5)보다 높게
+   private int Cast(Vector2 origin, Vector2 direction, float maxDistance, int mask)
+   {
+      float r = CurrentRadius;
+      Vector3 p1 = Ground3D.ToWorld(origin, CastBottom + r), p2 = Ground3D.ToWorld(origin, Mathf.Max(CastBottom + r, CastTop - r));
+      return Physics.CapsuleCastNonAlloc(p1, p2, r, Ground3D.ToWorld(direction, 0f), _hits, maxDistance, mask, QueryTriggerInteraction.Ignore);
+   }
 
    private void Awake()
    {
@@ -53,7 +72,7 @@ public class Ball : MonoBehaviour
    {
       foreach (var ball in FindObjectsByType<Ball>())
       {
-         HitEffect.Spawn(ball.transform.position, Vector2.up, Color.white, null, null, strong: false);
+         HitEffect.Spawn(ball.transform.localPosition, Vector2.up, Color.white, null, null, strong: false);
          Destroy(ball.gameObject);
       }
    }
@@ -99,7 +118,7 @@ public class Ball : MonoBehaviour
    }
 
    // 부딪힌 자리에 빛 + 불꽃. 콤보 색, 적이면 더 크게
-   private void SpawnHitEffect(RaycastHit2D hit)
+   private void SpawnHitEffect(Hit hit)
    {
       Sprite flash = TryGetComponent(out SpriteRenderer body) ? body.sprite : null;
       bool enemy = _ballContext.target != null; // Move에서 이번에 맞은 적으로 정해 둠
@@ -128,7 +147,7 @@ public class Ball : MonoBehaviour
    private void EmitFlame()
    {
       int combo = _ballContext?.combo ?? 0;
-      Vector2 to = transform.position;
+      Vector2 to = transform.localPosition;
       if (combo < flameStartCombo) { _flameAcc = -1f; return; }
       if (_flameAcc < 0f) { _flameAcc = 0f; _flameFrom = to; }
 
@@ -264,7 +283,7 @@ public class Ball : MonoBehaviour
       if (fragments != null) _fragments = fragments;
       if (launchSpeed > 0f) speed = launchSpeed;
       ApplyShapeWeight(shape); // Launch 조각(튕김 증가 등)보다 먼저 깎아야 그 효과가 안 사라짐
-      _path.Add(transform.position); // 부메랑이 돌아올 마지막 자리 = 발사한 자리
+      _path.Add(transform.localPosition); // 부메랑이 돌아올 마지막 자리 = 발사한 자리
       Fire(BallEventType.Launch);
       FireExtraShots();
    }
@@ -342,11 +361,11 @@ public class Ball : MonoBehaviour
 
    private void Move(float distance)
    {
-      Vector2 pos = transform.position;
+      Vector2 pos = transform.localPosition;
 
       for (int i = 0; i < maxBouncesPerFrame && distance > 0f; i++)
       {
-         if (!TryCast(pos, distance + SkinWidth, out RaycastHit2D hit))
+         if (!TryCast(pos, distance + SkinWidth, out Hit hit))
          {
             pos += dir * distance;
             break;
@@ -364,7 +383,7 @@ public class Ball : MonoBehaviour
          var special = _ballContext.target == null && hit.transform != null ? hit.transform.GetComponent<SpecialObject>() : null;
 
          // 튕기는 순간 발동하는 조각(감전 등)이 ctx.ball 위치를 읽으니, 이벤트 전에 실제 튕긴 자리로 옮겨 둠
-         transform.position = pos;
+         transform.localPosition = pos;
          _path.Add(pos);
          Bounce(hit.normal);
          if (_ballContext.target != null)
@@ -391,13 +410,13 @@ public class Ball : MonoBehaviour
          // 이번 튕김에 발동한 조각이 튕김을 늘려 줬으면 계속 감
          if (_ballContext.leftBounceCnt <= 0)
          {
-            transform.position = pos;
+            transform.localPosition = pos;
             if (!StartReturn()) Die(); // 부메랑이면 사라지지 않고 돌아감
             return;
          }
       }
 
-      transform.position = pos;
+      transform.localPosition = pos;
    }
 
    private EnemyHealth _lastHitEnemy; // 마지막으로 튕긴 적 (벽이면 null). 겹친 채로 또 맞지 않게 (TryCast)
@@ -405,31 +424,39 @@ public class Ball : MonoBehaviour
    // 이동 방향으로 가장 가까운 "진짜" 충돌만 찾음.
    // 그냥 CircleCast를 쓰면, 튕긴 뒤 적이 계속 다가와 공과 겹쳤을 때 거리 0으로 또 맞은 걸로 잡혀서
    // 한 적을 여러 번 때림 (한 프레임에 최대 maxBouncesPerFrame번)
-   private bool TryCast(Vector2 origin, float maxDistance, out RaycastHit2D best)
+   private bool TryCast(Vector2 origin, float maxDistance, out Hit best)
    {
-      var filter = new ContactFilter2D { useLayerMask = true, layerMask = wallMask | enemyMask, useTriggers = false }; // 조각 먹기 트리거 등은 무시
-      int count = Physics2D.CircleCast(origin, CurrentRadius, dir, filter, _hits, maxDistance);
+      int count = Cast(origin, dir, maxDistance, wallMask | enemyMask); // 트리거(조각 먹기 등)는 무시
 
       best = default;
       float bestDistance = float.MaxValue;
       for (int i = 0; i < count; i++)
       {
-         RaycastHit2D h = _hits[i];
+         RaycastHit h = _hits[i];
+         Vector2 hitNormal = Ground3D.ToGround(h.normal); // 세로 기둥 판정이라 벽 옆면 법선은 바닥과 평행
+         Vector2 hitPoint = Ground3D.ToGround(h.point);
          var overlapped = h.distance <= 0f ? h.transform.GetComponent<EnemyHealth>() : null;
          if (overlapped != null)
          {
             // 이미 겹쳐 있는 적: 방금 튕긴 적이면 빠져나가게 둠 (그 적이 공 쪽으로 파고들어 또 맞는 것 방지)
             // 처음 겹친 적(공 쪽으로 걸어 들어온 적, 붙은 채 발사)은 맞은 걸로 침. 무시하면 그대로 뚫고 지나감
             if (overlapped == _lastHitEnemy) continue;
-            Vector2 away = origin - (Vector2)h.collider.ClosestPoint(origin);
-            if (away.sqrMagnitude < 1e-6f) away = origin - (Vector2)h.collider.bounds.center; // 공 중심이 적 안에 들어가 있으면
+            Vector2 away = origin - Ground3D.ToGround(h.collider.ClosestPoint(Ground3D.ToWorld(origin, Ground3D.Height)));
+            if (away.sqrMagnitude < 1e-6f) away = origin - Ground3D.ToGround(h.collider.bounds.center); // 공 중심이 적 안에 들어가 있으면
             if (away.sqrMagnitude < 1e-6f || Vector2.Dot(dir, away) >= 0f) continue; // 이미 그 적에게서 멀어지는 중
-            h.normal = away.normalized; // 겹친 채 잡힌 충돌은 normal이 이동 반대 방향이라, 적 바깥쪽으로 튕기게 다시 계산
+            hitNormal = away.normalized; // 겹친 채 잡힌 충돌은 normal이 이동 반대 방향이라, 적 바깥쪽으로 튕기게 다시 계산
+            hitPoint = origin - hitNormal * CurrentRadius;
          }
-         else if (Vector2.Dot(dir, h.normal) >= 0f) continue; // 이미 그 면에서 멀어지는 중 (벽은 겹쳐도 튕겨야 안 뚫음)
+         else
+         {
+            if (hitNormal.sqrMagnitude < 1e-6f) continue; // 윗면/아랫면 (세로 기둥이라 거의 없음)
+            hitNormal.Normalize();
+            if (Vector2.Dot(dir, hitNormal) >= 0f) continue; // 이미 그 면에서 멀어지는 중 (벽은 겹쳐도 튕겨야 안 뚫음)
+            if (h.distance <= 0f) hitPoint = origin - hitNormal * CurrentRadius; // 겹친 채 잡히면 point가 (0,0,0)으로 옴
+         }
          if (h.distance < bestDistance)
          {
-            best = h;
+            best = new Hit { distance = h.distance, point = hitPoint, normal = hitNormal, transform = h.transform };
             bestDistance = h.distance;
          }
       }
@@ -455,7 +482,7 @@ public class Ball : MonoBehaviour
       Camera cam = Camera.main;
       if (cam == null) return false;
 
-      Rect view = View25D.GroundRect(cam);
+      Rect view = Ground3D.ViewRect(cam);
       Vector2 center = view.center;
       Vector2 half = Vector2.Max(Vector2.zero, view.size * 0.5f - Vector2.one * CurrentRadius);
       for (int axis = 0; axis < 2; axis++)
@@ -544,7 +571,8 @@ public class Ball : MonoBehaviour
       for (int i = 0; i < dirs.Length; i++)
       {
          if (i == keep) continue;
-         Ball clone = Instantiate(this, pos, Quaternion.identity);
+         Ball clone = Instantiate(this, transform.parent); // 같은 바닥 평면 아래
+         clone.transform.localPosition = pos;
          clone._lastHitEnemy = _lastHitEnemy; // 적을 맞히고 분열하면 복제본이 그 적과 겹친 채 태어나서 같은 적을 또 때리지 않게
          var ctx = _ballContext.CloneForSplit(clone);
          ctx.damageScale *= splitDamageScale;
@@ -597,7 +625,7 @@ public class Ball : MonoBehaviour
          Vector2 center = Rotate(dir, group.Key);
          foreach (Vector2 d in SplitDirections(center, center, group.Count(), _ballContext.splitSpread, splitMinWallAngle))
          {
-            Ball clone = Instantiate(this, transform.position, Quaternion.identity);
+            Ball clone = Instantiate(this, transform.parent); // 같은 바닥 평면, 같은 자리
             var ctx = _ballContext.CloneForSplit(clone);
             ctx.damageScale *= splitDamageScale;
             ctx.splitGeneration += 1;
@@ -621,7 +649,7 @@ public class Ball : MonoBehaviour
    // 지나온 길을 거꾸로 따라감. 벽은 무시(이미 지나온 길), 길 위의 적은 관통하며 한 번씩 때림. 발사한 자리에 오면 사라짐
    private void ReturnMove(float distance)
    {
-      Vector2 pos = transform.position;
+      Vector2 pos = transform.localPosition;
       while (distance > 0f && _returnIndex >= 0)
       {
          Vector2 to = _path[_returnIndex] - pos;
@@ -636,23 +664,28 @@ public class Ball : MonoBehaviour
          distance -= step;
          if (step >= len) _returnIndex--; // 그 자리 도착 → 다음 자리
       }
-      transform.position = pos;
+      transform.localPosition = pos;
       if (_returnIndex < 0) Die();
    }
 
    private void HitEnemiesAlong(Vector2 from, float distance)
    {
-      var filter = new ContactFilter2D { useLayerMask = true, layerMask = enemyMask, useTriggers = false };
-      int count = Physics2D.CircleCast(from, CurrentRadius, dir, filter, _hits, distance);
+      int count = Cast(from, dir, distance, enemyMask);
       for (int i = 0; i < count; i++)
       {
-         var enemy = _hits[i].transform.GetComponent<EnemyHealth>();
+         RaycastHit h = _hits[i];
+         var enemy = h.transform.GetComponent<EnemyHealth>();
          if (enemy == null || !_returnHits.Add(enemy)) continue;
          _ballContext.target = enemy;
          Fire(BallEventType.HitEnemy);
          StrikeTarget(); // 돌아오는 길의 타격도 콤보 +2, 처치 +3
          ShowCombo();
-         SpawnHitEffect(_hits[i]);
+         Vector2 n = Ground3D.ToGround(h.normal);
+         SpawnHitEffect(new Hit
+         {
+            point = h.distance > 0f ? Ground3D.ToGround(h.point) : from, // 겹친 채 잡히면 point가 (0,0,0)
+            normal = n.sqrMagnitude > 1e-6f ? n.normalized : -dir,
+         });
       }
    }
 
@@ -691,7 +724,7 @@ public class Ball : MonoBehaviour
    // 조각을 안 붙인 기본 공은 남길 조각이 없어서 반짝이고 사라짐
    private void Shatter()
    {
-      Vector2 center = transform.position;
+      Vector2 center = transform.localPosition;
       var pieces = GetComponentsInChildren<BallPiece>(true);
       if (pieces.Length == 0)
       {
@@ -700,7 +733,7 @@ public class Ball : MonoBehaviour
       }
       foreach (var piece in pieces)
       {
-         Vector2 away = (Vector2)piece.transform.position - center;
+         Vector2 away = (Vector2)transform.parent.InverseTransformPoint(piece.transform.position) - center; // 바닥 좌표로
          away = away.sqrMagnitude > 1e-6f ? away.normalized : UnityEngine.Random.insideUnitCircle.normalized; // 조각 하나뿐이면 아무 쪽으로
          piece.Release(away * UnityEngine.Random.Range(3f, 5f) + dir * 2f, UnityEngine.Random.Range(-360f, 360f)); // 가던 방향으로 조금 더
       }

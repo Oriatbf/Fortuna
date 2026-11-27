@@ -190,7 +190,7 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     // 크기는 착지 뒤에만 건드림: 이름표 배경이 첫 프레임 크기로 맞춰져서 날아가는 중에 크기가 바뀌면 이름표가 어긋남
     private void PopOut(Transform t, Collider2D trigger, Vector2 landPos, Color color)
     {
-        HitEffect.Spawn(t.position, Vector2.up, color, null, null, strong: true);
+        HitEffect.Spawn(Ground3D.ToGround(t.position), Vector2.up, color, null, null, strong: true); // HitEffect는 바닥 좌표
         t.DOJump(landPos, popHeight, 1, popDuration).SetLink(t.gameObject).OnComplete(() =>
         {
             trigger.enabled = true;

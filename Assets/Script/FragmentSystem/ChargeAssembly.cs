@@ -39,21 +39,22 @@ public class ChargeAssembly : MonoBehaviour
 
         float size = prefab.ShapeCellSize;
         var lying = new List<BallPiece>(BallPiece.Lying);
-        var built = Ball.BuildPieces(cells, null, body.sortingLayerID, body.sortingOrder, prefab.AddHalo);
+        // 위치/회전은 전부 바닥 좌표 (Ground3D.Root 아래, 공과 같은 평면)
+        var built = Ball.BuildPieces(cells, Ground3D.Root, body.sortingLayerID, body.sortingOrder, prefab.AddHalo);
         for (int i = 0; i < built.Count; i++)
         {
             var b = built[i];
             var p = new Piece
             {
                 t = b.transform, data = b.data, toScale = size,
-                slot = (Vector2)b.transform.localPosition * size, // BuildPieces가 칸 단위로 둔 자리 (부모가 없어서 그대로 읽음)
+                slot = (Vector2)b.transform.localPosition * size, // BuildPieces가 칸 단위로 둔 자리 (Root는 크기 1이라 그대로 읽음)
                 delay = built.Count > 1 ? Stagger * i / (built.Count - 1) : Stagger,
             };
             int k = lying.FindIndex(l => l.data == b.data);
             if (k >= 0) // 바닥에 떨어진 같은 조각 자리에서 출발 (떨어진 건 치우고 새로 만든 걸 그 자리에 둠)
             {
                 Transform l = lying[k].transform;
-                p.from = l.position; p.fromRot = l.rotation; p.fromScale = l.lossyScale.x;
+                p.from = l.localPosition; p.fromRot = l.localRotation; p.fromScale = l.lossyScale.x;
                 Destroy(l.gameObject);
                 lying.RemoveAt(k);
             }
@@ -72,7 +73,7 @@ public class ChargeAssembly : MonoBehaviour
             l.Capture();
             pieces.Add(new Piece
             {
-                t = l.transform, data = l.data, from = l.transform.position, fromRot = l.transform.rotation,
+                t = l.transform, data = l.data, from = l.transform.localPosition, fromRot = l.transform.localRotation,
                 fromScale = l.transform.lossyScale.x, toScale = 0f, delay = Random.Range(0f, Stagger), vanish = true,
             });
         }
@@ -86,8 +87,8 @@ public class ChargeAssembly : MonoBehaviour
         {
             float k = Mathf.Clamp01((ratio - p.delay) / (1f - Stagger));
             float e = k * k * k; // 처음엔 천천히 떠오르다가 붙기 직전에 확 빨려 들어감
-            p.t.position = Vector3.Lerp(p.from, at + p.slot, e);
-            p.t.rotation = Quaternion.Slerp(p.fromRot, Quaternion.identity, e);
+            p.t.localPosition = Vector3.Lerp(p.from, at + p.slot, e); // 바닥에 누운 조각(local z)은 공 높이(z 0)로 떠오르며 날아옴
+            p.t.localRotation = Quaternion.Slerp(p.fromRot, Quaternion.identity, e);
             p.t.localScale = Vector3.one * Mathf.Lerp(p.fromScale, p.toScale, e);
             if (p.vanish) p.t.gameObject.SetActive(k < 1f);
         }

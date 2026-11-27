@@ -19,10 +19,12 @@ public class HitEffect : MonoBehaviour
     private Color color;
     private float size, t;
 
+    // point, normal은 바닥 좌표 (Ground3D.Root 아래에 눕혀서 그림)
     public static void Spawn(Vector2 point, Vector2 normal, Color color, Sprite flashSprite, Material glow, bool strong)
     {
         var fx = new GameObject("HitEffect").AddComponent<HitEffect>();
-        fx.transform.position = point;
+        fx.transform.SetParent(Ground3D.Root, false);
+        fx.transform.localPosition = point;
         fx.color = color;
         float k = strong ? StrongScale : 1f;
         fx.size = FlashSize * k;
@@ -55,7 +57,7 @@ public class HitEffect : MonoBehaviour
         float drag = Mathf.Exp(-6f * Time.deltaTime); // 불꽃이 점점 느려짐
         for (int i = 0; i < sparks.Length; i++)
         {
-            sparks[i].transform.position += (Vector3)(sparkVel[i] * Time.deltaTime);
+            sparks[i].transform.localPosition += (Vector3)(sparkVel[i] * Time.deltaTime);
             sparkVel[i] *= drag;
             sparks[i].color = WithAlpha(Color.Lerp(Color.white, color, k), 1f - k);
         }

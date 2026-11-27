@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 카메라가 목표를 부드럽게 따라다니게 하는 스크립트
+// 카메라가 목표를 부드럽게 따라다니게 하는 스크립트 (3D 씬: Y축이 위, 바닥 XZ. 계산은 바닥 좌표 (x, z))
 // - 데드존: 플레이어가 화면 가운데 근처에서 조금 움직일 땐 카메라가 가만히 있음
 // - 마우스 미리보기: 마우스를 화면 가장자리로 가져갈수록 카메라가 그쪽으로 살짝 밀려서 조준하는 방향이 더 보임
 public class CameraFollowing : MonoBehaviour
@@ -44,11 +44,11 @@ public class CameraFollowing : MonoBehaviour
     private float returnUntil;     // 이 시간까지는 천천히 플레이어에게 돌아옴 (unscaled time)
 
     // 카메라가 worldPos를 비추게 함 (보스 사망 연출 등). 끝나면 ReleaseFocus()로 플레이어에게 돌려보냄. 시간이 멈춰 있어도 움직임
-    public static void FocusOn(Vector2 worldPos)
+    public static void FocusOn(Vector3 worldPos)
     {
         if (inst == null) return;
         inst.focusActive = true;
-        inst.focusPoint = worldPos;
+        inst.focusPoint = Ground3D.ToGround(worldPos);
     }
 
     // FocusOn으로 비추던 것을 끝내고, 카메라를 다시 플레이어에게 부드럽게 돌려보냄
@@ -57,7 +57,7 @@ public class CameraFollowing : MonoBehaviour
         if (inst == null || !inst.focusActive) return;
         inst.focusActive = false;
         inst.returnUntil = Time.unscaledTime + inst.returnTime;
-        if (inst.target != null) inst.focus = inst.target.position;   // 데드존 기준점도 플레이어 쪽으로 맞춤
+        if (inst.target != null) inst.focus = Ground3D.ToGround(inst.target.position);   // 데드존 기준점도 플레이어 쪽으로 맞춤
     }
 
 
@@ -80,7 +80,7 @@ public class CameraFollowing : MonoBehaviour
             PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
             if (player != null) target = player.transform;
         }
-        if (target != null) focus = target.position;
+        if (target != null) focus = Ground3D.ToGround(target.position);
     }
 
     // 플레이어가 먼저 움직인 뒤에 카메라가 따라가도록 LateUpdate를 사용
@@ -96,14 +96,13 @@ public class CameraFollowing : MonoBehaviour
         }
         else
         {
-            UpdateFocus(target.position);
+            UpdateFocus(Ground3D.ToGround(target.position));
             goal2D = focus + offset + LookAhead();
         }
 
-        // 카메라의 z값(깊이)은 그대로 두고, 화면 가운데가 바닥의 goal2D를 보는 위치로 이동
-        // (안 기운 2D 카메라면 x, y = goal2D 그대로. 기울인 2.5D 카메라면 보는 방향 반대로 물러남)
+        // 카메라 높이(y)는 그대로 두고, 화면 가운데가 바닥(y = 0)의 goal2D를 보는 위치로 이동 (보는 방향 반대로 물러남)
         Vector3 fwd = transform.forward;
-        Vector3 goal = new Vector3(goal2D.x, goal2D.y, 0f) + fwd * (smoothPos.z / fwd.z);
+        Vector3 goal = Ground3D.ToWorld(goal2D, 0f) + fwd * (smoothPos.y / fwd.y);
 
         // unscaledDeltaTime: 시간이 느려져도(산데비스탄) 플레이어는 원래 속도로 움직이니 카메라도 원래 속도로 따라감
         smoothPos = Vector3.SmoothDamp(smoothPos, goal, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
@@ -117,7 +116,7 @@ public class CameraFollowing : MonoBehaviour
         trauma = Mathf.Max(0f, trauma - shakeDecay * Time.unscaledDeltaTime);
         float t = Time.unscaledTime * shakeFrequency;
         float s = trauma * trauma * maxShakeOffset;
-        return new Vector3((Mathf.PerlinNoise(t, 0f) - 0.5f) * 2f * s, (Mathf.PerlinNoise(0f, t) - 0.5f) * 2f * s, 0f);
+        return transform.right * ((Mathf.PerlinNoise(t, 0f) - 0.5f) * 2f * s) + transform.up * ((Mathf.PerlinNoise(0f, t) - 0.5f) * 2f * s); // 화면 기준 좌우/위아래
     }
 
     // 플레이어가 기준점에서 deadZone보다 멀어진 만큼만 기준점을 끌고 감 (축마다 따로)

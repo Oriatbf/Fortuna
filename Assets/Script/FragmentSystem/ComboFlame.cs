@@ -14,10 +14,12 @@ public class ComboFlame : MonoBehaviour
     private Color end;
     private float size, life, t;
 
+    // pos, vel은 바닥 좌표 (Ground3D.Root 아래에 눕혀서 그림)
     public static void Spawn(Vector2 pos, Vector2 vel, float size, Color end, float life, int layer, int order)
     {
         var fx = new GameObject("ComboFlame").AddComponent<ComboFlame>();
-        fx.transform.position = pos;
+        fx.transform.SetParent(Ground3D.Root, false);
+        fx.transform.localPosition = pos;
         fx.sr = fx.gameObject.AddComponent<SpriteRenderer>();
         fx.sr.sprite = Soft;
         fx.sr.sortingLayerID = layer;
@@ -33,7 +35,7 @@ public class ComboFlame : MonoBehaviour
     {
         float k = t / life;
         if (k >= 1f) { Destroy(gameObject); return; }
-        transform.position += (Vector3)(vel * Time.deltaTime);
+        transform.localPosition += (Vector3)(vel * Time.deltaTime);
         transform.localScale = Vector3.one * (size * (1f - 0.7f * k)); // 점점 작아짐
         Color c = Color.Lerp(Core, end, Mathf.Min(1f, k * 2f)); // 앞쪽 절반에서 색이 바뀌고
         c.a = 1f - k;                                              // 끝까지 서서히 투명해짐

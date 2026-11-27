@@ -63,13 +63,15 @@ public class PlayerShooter : MonoBehaviour
         assembly.Tick(ChargeRatio, at);
     }
 
+    // 조준/발사 지점은 바닥 좌표 (공은 Ground3D.Root 아래에서 바닥 좌표로 움직임)
     private Vector2 AimDir(Vector2 screenPos)
     {
-        Vector2 mouseWorld = View25D.GroundPoint(cam, screenPos); // 마우스 화면 좌표 -> 바닥 위 월드 좌표
-        return (mouseWorld - (Vector2)transform.position).normalized; // 플레이어에서 마우스 방향
+        Vector2 mouse = Ground3D.ScreenToGround(cam, screenPos); // 마우스가 가리키는 공 높이 평면 위의 점
+        return (mouse - Ground3D.ToGround(transform.position)).normalized; // 플레이어에서 마우스 방향
     }
 
-    private Vector2 FirePoint(Vector2 dir) => (Vector2)transform.position + new Vector2(0, 0.5f) + dir * spawnOffset;
+    // 3D에선 몸이 발끝에 서 있어서 2D 때처럼 위(+0.5)로 올리지 않음. 높이는 Ground3D.Height
+    private Vector2 FirePoint(Vector2 dir) => Ground3D.ToGround(transform.position) + dir * spawnOffset;
 
     private void Update()
     {
@@ -128,7 +130,8 @@ public class PlayerShooter : MonoBehaviour
         if (dir == Vector2.zero) return;
 
         assembly.Clear(); // 모여 있던 조각 자리에 진짜 공이 생김
-        Ball ball = Instantiate(ballPrefab, FirePoint(dir), Quaternion.identity);
+        Ball ball = Instantiate(ballPrefab, Ground3D.Root); // 바닥 평면 아래 (눕혀서 바닥 좌표로 움직임)
+        ball.transform.SetLocalPositionAndRotation(FirePoint(dir), Quaternion.identity);
         var ctx = new BallContext(bounceCount,ball); // 콤보 0에서 시작 (데미지 = 콤보, 최소 1)
         if (inventory != null) ctx.armed = inventory.TakeArmed(); // Shift로 장전한 조각을 이 공에 부여
         ball.Init(ctx, dir, inventory != null ? inventory.PlacedFragments : null, speed, inventory != null ? inventory.PlacedCells : null);
