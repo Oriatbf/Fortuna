@@ -80,6 +80,14 @@ public class EnemyHealth : MonoBehaviour
         if (root.enemyCurrentHealth <= 0) root.Die();
     }
 
+    // 공에 맞아 밀려남 (3D 추적 적만. 보스처럼 EnemyChase3D가 없으면 아무 일 없음)
+    public void Knockback(Vector3 worldDir, float distance)
+    {
+        if (IsDead || Invulnerable || distance <= 0f) return;
+        EnemyChase3D chase = GetComponent<EnemyChase3D>();
+        if (chase != null) chase.Knockback(worldDir, distance);
+    }
+
     // 외부(보스 관리 스크립트 등)에서 즉시 죽일 때 사용
     public void Kill() { Die(); }
 

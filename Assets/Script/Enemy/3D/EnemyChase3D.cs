@@ -65,8 +65,11 @@ public class EnemyChase3D : MonoBehaviour
         if (TryGetComponent(out Collider col))
             col.sharedMaterial = new PhysicsMaterial
             {
-                dynamicFriction = 0f, staticFriction = 0f, bounciness = 0f,
-                frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum
+                dynamicFriction = 0f,
+                staticFriction = 0f,
+                bounciness = 0f,
+                frictionCombine = PhysicsMaterialCombine.Minimum,
+                bounceCombine = PhysicsMaterialCombine.Minimum
             };
 
         slotOffset = Random.Range(-slotSpread, slotSpread);
@@ -88,8 +91,33 @@ public class EnemyChase3D : MonoBehaviour
         TryGetComponent(out status); // EnemyHealth.Awake가 붙여 줄 수 있어서 Start에서 찾음
     }
 
+    // ---- 넉백 (공에 맞았을 때 밀려남) ----
+    [Header("넉백")]
+    [SerializeField] private float knockbackDuration = 0.2f;   // 밀려나는 시간(초). 속도는 점점 줄어들어 멈춤
+    private Vector3 knockDir;
+    private float knockSpeed0, knockStart = -10f;
+
+    // distance(m)만큼 worldDir 방향(바닥 평면)으로 밀려남. 밀려나는 동안은 추적을 잠시 멈춤
+    public void Knockback(Vector3 worldDir, float distance)
+    {
+        worldDir.y = 0f;
+        if (!enabled || worldDir.sqrMagnitude < 1e-6f || distance <= 0f) return;   // 공격 중(스크립트가 꺼진 상태)에는 안 밀림
+        knockDir = worldDir.normalized;
+        knockSpeed0 = 2f * distance / Mathf.Max(0.05f, knockbackDuration);   // 속도가 선형으로 0까지 줄어들 때 총 이동거리 = distance
+        knockStart = Time.time;
+        hasSlot = false;
+        path.Clear();
+    }
+
     private void FixedUpdate()
     {
+        float kt = (Time.time - knockStart) / Mathf.Max(0.05f, knockbackDuration);
+        if (kt < 1f)
+        {
+            rb.linearVelocity = knockDir * (knockSpeed0 * (1f - kt));
+            return;
+        }
+
         // 플레이어가 없으면 멈춤
         if (target == null)
         {
