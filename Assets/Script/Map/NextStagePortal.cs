@@ -2,9 +2,12 @@ using UnityEngine;
 
 public class NextStagePortal : MonoBehaviour
 {
-    private void OnTriggerEnter2D(Collider2D collision)
+    private void OnTriggerEnter(Collider other)
     {
-        if (collision.CompareTag("Player"))
+        if (other.isTrigger) return;
+
+        GameObject playerObj = RoomController.ResolvePlayerObject(other);
+        if (playerObj != null)
         {
             MapGenerator mapGen = FindAnyObjectByType<MapGenerator>();
             if (mapGen != null)

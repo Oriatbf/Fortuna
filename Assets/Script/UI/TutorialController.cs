@@ -55,7 +55,7 @@ public class TutorialController : MonoBehaviour
     {
         var room = Instantiate(roomPrefab, Vector3.zero, Quaternion.identity).GetComponent<RoomController>();
         room.isCombatRoom = false;
-        room.SetupDoors(false, false, false, false); // 이어진 방이 없으니 문 자리를 전부 막음
+        //room.SetupDoors(false, false, false, false); // 이어진 방이 없으니 문 자리를 전부 막음
         player = Instantiate(playerPrefab, Vector3.zero, Quaternion.identity).transform;
         player.name = "Player";
         lastPos = player.position;
