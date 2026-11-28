@@ -188,7 +188,7 @@ public class InventoryManager : Singleton<InventoryManager>
                     player = p.transform;
                 }
                 // 공이 없으니 빈 컨텍스트에 플레이어 위치만 담아서 발동 (효과는 ctx.Position을 씀)
-                var ctx = new BallContext(0, null) { pressedKey = k.key, castOrigin = CastOrigin.Player, castPosition = player.position };
+                var ctx = new BallContext(0, null) { pressedKey = k.key, castOrigin = CastOrigin.Player, castPosition = Ground3D.ToGround(player.position) };
                 if (data.TryActivate(BallEventType.KeyPressed, ctx))
                     Debug.Log($"[Fragment] {data.displayName} 시전 ({k.key})");
                 break; // 한 조각은 한 번만

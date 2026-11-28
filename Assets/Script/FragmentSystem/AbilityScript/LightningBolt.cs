@@ -1,10 +1,10 @@
 using UnityEngine;
 
 /// <summary>
-/// 감전 번개 이펙트. LightningBolt.Spawn(시작, 끝)으로 생성하면
+/// 감전 번개 이펙트 (3D, Y가 위). 위치는 바닥 좌표(x, z)로 받아서 공 높이(Ground3D.Height)에 그림.
 /// 지그재그 번개가 지글지글 떨리다가 Duration 동안 흐려지며 사라진다.
 /// 굵고 흐린 바깥 빛(Glow) + 얇고 밝은 심지(Core) 두 줄로 그림.
-/// Strike(위치): 위에서 그 위치로 내려치는 번개 / Ring(중심, 반지름): 지글거리는 범위 원
+/// Strike(위치): 하늘(+Y)에서 그 위치로 수직으로 내려치는 번개 / Ring(중심, 반지름): 바닥 평면에 눕힌 지글거리는 범위 원
 /// </summary>
 public class LightningBolt : MonoBehaviour
 {
@@ -14,19 +14,20 @@ public class LightningBolt : MonoBehaviour
     private const float Jitter = 0.18f;          // 옆으로 튀는 최대 거리
     private const float GlowWidth = 0.28f;
     private const float CoreWidth = 0.07f;
-    private const float StrikeHeight = 4f;       // 내려치는 번개가 시작하는 높이
-    private const float StrikeSway = 0.6f;       // 시작점이 옆으로 비껴나는 최대 거리 (매번 살짝 비스듬히)
+    private const float StrikeHeight = 4f;       // 내려치는 번개가 시작하는 높이 (맞는 지점 위로)
+    private const float StrikeSway = 0.6f;       // 시작점이 수평으로 비껴나는 최대 거리 (매번 살짝 비스듬히)
 
     private static Material _material; // 모든 번개가 같이 씀
 
-    private Vector2 from, to;
-    private float radius; // 0보다 크면 from을 중심으로 한 원
+    private Vector3 from, to; // 월드 좌표
+    private float radius; // 0보다 크면 from을 중심으로 바닥 평면에 눕힌 원
     private Color color;
     private LineRenderer glow, core;
     private Vector3[] points;
     private float age, nextFlicker;
 
-    public static void Spawn(Vector2 from, Vector2 to, Color color)
+    // from, to: 월드 좌표
+    public static void Spawn(Vector3 from, Vector3 to, Color color)
     {
         var bolt = new GameObject("LightningBolt").AddComponent<LightningBolt>();
         bolt.from = from;
@@ -35,13 +36,19 @@ public class LightningBolt : MonoBehaviour
         bolt.Build();
     }
 
-    public static void Strike(Vector2 at, Color color) =>
-        Spawn(at + new Vector2(Random.Range(-StrikeSway, StrikeSway), StrikeHeight), at, color);
+    // at: 바닥 좌표. 공 높이에서 맞음
+    public static void Strike(Vector2 at, Color color)
+    {
+        Vector3 end = Ground3D.ToWorld(at, Ground3D.Height);
+        Vector2 sway = Random.insideUnitCircle * StrikeSway;
+        Spawn(end + new Vector3(sway.x, StrikeHeight, sway.y), end, color);
+    }
 
+    // center: 바닥 좌표
     public static void Ring(Vector2 center, float radius, Color color)
     {
         var ring = new GameObject("LightningRing").AddComponent<LightningBolt>();
-        ring.from = center;
+        ring.from = Ground3D.ToWorld(center, Ground3D.Height);
         ring.radius = radius;
         ring.color = color;
         ring.Build();
@@ -50,7 +57,7 @@ public class LightningBolt : MonoBehaviour
     private void Build()
     {
         if (_material == null) _material = new Material(Shader.Find("Sprites/Default"));
-        float length = radius > 0f ? 2f * Mathf.PI * radius : Vector2.Distance(from, to);
+        float length = radius > 0f ? 2f * Mathf.PI * radius : Vector3.Distance(from, to);
         int count = Mathf.Max(radius > 0f ? 12 : 2, Mathf.CeilToInt(length / SegmentLength) + 1);
         points = new Vector3[count];
         glow = CreateLine("Glow", GlowWidth, 150);
@@ -80,8 +87,11 @@ public class LightningBolt : MonoBehaviour
     private void Reshape()
     {
         if (radius > 0f) { ReshapeRing(); return; }
-        Vector2 d = to - from;
-        Vector2 side = new Vector2(-d.y, d.x).normalized;
+        Vector3 d = to - from;
+        // 번개와 시선 둘 다에 수직인 방향으로 흔들어야 화면에서 지그재그가 보임 (시선 방향으로 흔들면 안 보임)
+        Camera cam = Camera.main;
+        Vector3 side = Vector3.Cross(d, cam != null ? cam.transform.forward : Vector3.forward).normalized;
+        if (side == Vector3.zero) side = Vector3.right; // ponytail: 번개가 시선과 나란할 때만. 내려다보는 카메라에선 안 생김
         for (int i = 0; i < points.Length; i++)
         {
             float t = i / (float)(points.Length - 1);
@@ -92,13 +102,13 @@ public class LightningBolt : MonoBehaviour
         core.SetPositions(points);
     }
 
-    // 원 둘레에 마디를 찍고 안팎으로 조금씩 튀게
+    // 바닥 평면(XZ) 원 둘레에 마디를 찍고 안팎으로 조금씩 튀게
     private void ReshapeRing()
     {
         for (int i = 0; i < points.Length; i++)
         {
             float a = i * 2f * Mathf.PI / points.Length;
-            points[i] = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (radius + Random.Range(-Jitter, Jitter) * 0.5f);
+            points[i] = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (radius + Random.Range(-Jitter, Jitter) * 0.5f);
         }
         glow.SetPositions(points);
         core.SetPositions(points);

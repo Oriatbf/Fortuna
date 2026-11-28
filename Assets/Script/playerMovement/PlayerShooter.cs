@@ -75,6 +75,7 @@ public class PlayerShooter : MonoBehaviour
             g.rotation * Quaternion.Euler(0f, 0f, angle), new Vector3(right ? -s : s, s, 1f), bodySprite);
         // 캐릭터·공(둘 다 3)과 같은 순서면 거리로 정렬돼서 서 있는 몸에 가려짐 → 한 칸 위로 고정 (휘감는 파편이 몸 앞으로 지나감)
         if (fx != null && bodySprite != null) fx.sortingOrder = bodySprite.sortingOrder + 1;
+        if (fx != null) fx.transform.SetParent(transform, true); // 플레이어 자식으로: 이동하면 같이 따라감 (월드 위치/크기는 그대로)
     }
 
     private ChargeAssembly assembly; // 차징하는 동안 조각이 발사 지점으로 날아와 붙는 연출
