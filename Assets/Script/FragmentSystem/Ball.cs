@@ -123,6 +123,12 @@ public class Ball : MonoBehaviour
         Sprite flash = TryGetComponent(out SpriteRenderer body) ? body.sprite : null;
         bool enemy = _ballContext.target != null; // Move에서 이번에 맞은 적으로 정해 둠
         HitEffect.Spawn(hit.point, hit.normal, ComboDisplay.ColorFor(_ballContext.curBounceCnt), flash, haloMaterial, enemy);
+        /*----------------------불똥 이펙트 추가---------------------*/
+        // 적을 맞혔으면 공이 날아가던 방향(적 뒤쪽)으로 퍼지는 불똥
+        if (enemy)
+            HitSparks.Spawn(Ground3D.ToWorld(hit.point, Ground3D.Height), Ground3D.ToWorld(_strikeDir, 0f), 
+                ComboDisplay.ColorFor(_ballContext.curBounceCnt));
+        /*---------------------------------------------------------*/
         CameraFollowing.Shake(enemy ? enemyHitShake : wallHitShake);
     }
 
