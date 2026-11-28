@@ -131,6 +131,9 @@ MonoBehaviour:
   haloMaterial: {fileID: 2100000, guid: d9e9457a46e64d87aedb27206f0e443d, type: 2}
   haloScale: 1.6
   shapeCellSize: 0.1875
+  lightIntensity: 1.2
+  lightRange: 1.5
+  lightColor: {r: 1, g: 0.6, b: 0.5, a: 1}
   freeShapeSize: 4
   sizePerLostBounce: 1
   minBounces: 1

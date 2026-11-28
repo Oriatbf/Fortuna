@@ -13,12 +13,6 @@ using Random = UnityEngine.Random;
 public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
 {
     [Serializable]
-    public struct RarityRatio
-    {
-        public Rarity rarity;
-        public int ratio;
-    }
-    [Serializable]
     public struct FragmentValueRatio
     {
         public Rarity valueRarity;
@@ -31,7 +25,6 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     private List<FragmentData> fragmentDatas = new List<FragmentData>();
     
     [SerializeField] private List<FragmentValueRatio> fragmentValueRatios = new List<FragmentValueRatio>();
-    [SerializeField] private List<RarityRatio> rarityRatios = new List<RarityRatio>();
     
     [Header("조각 생성 (Space)")]
     [SerializeField] private float fragmentSpawnSpread = 3f;     // 생성 위치 랜덤 반경
@@ -44,7 +37,9 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     [Header("먹기")]
     [SerializeField] private float pickupRadius = 0.5f;          // 트리거 반지름 (월드 단위). 플레이어가 이 안에 닿으면 먹음
 
-    void Start()
+    // 목록/확률표는 Awake에서 준비: 상점(ShopController.Start)이 이 Start보다 먼저 돌면 빈 목록에서 뽑아 "조각이 하나도 없음" 에러가 났음
+    // (Start끼리는 순서가 정해져 있지 않지만, 씬의 Awake는 전부 Start보다 먼저 돎)
+    void Awake()
     {
         if (fragmentValueRatios.Count == 0)
         {
@@ -53,17 +48,12 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
             fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Epic, ratio = 15});
             fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Legendary, ratio = 5});
         }
-
-        if (rarityRatios.Count == 0)
-        {
-            rarityRatios.Add(new RarityRatio() { rarity = Rarity.Common, ratio = 50});
-            rarityRatios.Add(new RarityRatio() { rarity = Rarity.Rare, ratio = 30});
-            rarityRatios.Add(new RarityRatio() { rarity = Rarity.Epic, ratio = 15});
-            rarityRatios.Add(new RarityRatio() { rarity = Rarity.Legendary, ratio = 5});
-            
-        }
         GetAllFragments();
         RelocationRatio();
+    }
+
+    void Start()
+    {
         StartCoroutine(OpenStarterPicker());
     }
 
@@ -86,16 +76,6 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
             fragmentValueRatios[i] = r;
         }
         
-        if(sum != 100)Debug.LogError("확률이 이상함");
-
-        sum = 0;
-        for (int i = 0; i < rarityRatios.Count; i++)
-        {
-            var r = rarityRatios[i];
-            sum += r.ratio;
-            r.ratio = sum;
-            rarityRatios[i] = r;
-        }
         if(sum != 100)Debug.LogError("확률이 이상함");
     }
 
@@ -125,20 +105,18 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         return picked.Select(t => FragmentData.CreateFrom(t)).ToArray();
     }
 
-    // 확률표대로 조각 원본 하나 뽑기. exclude에 있는 건 가능하면 피함
+    // 가치 등급 확률표대로 조각 원본 하나 뽑기. exclude에 있는 건 가능하면 피함
     private FragmentData RollTemplate(List<FragmentData> exclude = null)
     {
-        // 두 등급을 각자 다른 난수로 뽑음 (같은 난수를 쓰면 가치 등급과 효과 등급이 항상 같은 단계로 묶여 나옴)
         Rarity fragmentValueRarity = Roll(fragmentValueRatios.Select(r => (r.valueRarity, r.ratio)));
-        Rarity rarity = Roll(rarityRatios.Select(r => (r.rarity, r.ratio)));
 
         var allowed = exclude == null ? fragmentDatas : fragmentDatas.FindAll(x => !exclude.Contains(x));
         if (allowed.Count == 0) allowed = fragmentDatas; // 조각 종류가 후보 수보다 적으면 겹쳐도 됨
 
-        var targetList = allowed.FindAll(x => x.rarity == rarity && x.fragmentValueRarity == fragmentValueRarity);
+        var targetList = allowed.FindAll(x => x.fragmentValueRarity == fragmentValueRarity);
         if (targetList.Count == 0) // 뽑힌 등급의 조각이 없으면 전체에서 뽑음 (빈 목록에서 꺼내면 에러)
         {
-            if (exclude == null) Debug.LogWarning($"[FragmentSpawn] 가치 {fragmentValueRarity} / 등급 {rarity} 조각이 없어서 전체에서 뽑음");
+            if (exclude == null) Debug.LogWarning($"[FragmentSpawn] 가치 {fragmentValueRarity} 조각이 없어서 전체에서 뽑음");
             targetList = allowed;
         }
         if (targetList.Count == 0)

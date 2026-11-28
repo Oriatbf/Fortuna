@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b6a9631098a98f439ebcca85f33e84b, type: 3}
   m_Name: IncreaseBounce
   m_EditorClassIdentifier: Assembly-CSharp::IncreaseBounce
-  countByRarity: 01000000020000000300000004000000i
+  count: 1

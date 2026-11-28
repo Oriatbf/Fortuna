@@ -13,6 +13,8 @@ public class SettingUI : MonoBehaviour
     public static bool IsOpen { get; private set; }
 
     [SerializeField] private GameObject canvas;
+    [Tooltip("사슬에 매달린 창 (피벗을 위쪽 가운데로 두면 매달린 채 흔들림)")]
+    [SerializeField] private RectTransform window;
     [SerializeField] private Button continueButton, quitButton;
     [SerializeField] private Slider bgmSlider, sfxSlider;
     [SerializeField] private Text bgmValue, sfxValue;
@@ -20,11 +22,15 @@ public class SettingUI : MonoBehaviour
     private const float PreviewInterval = 0.15f; // SFX 슬라이더를 끄는 동안 미리듣기 소리 간격
 
     private float prevTimeScale = 1f;
+    private Vector2 windowRest; // 떨어져서 멈출 자리
     private float nextPreview;
     private InventoryManager inventory;
 
     private void Awake()
     {
+        if (window == null) window = (RectTransform)continueButton.transform.parent; // 비워 두면 버튼이 든 창 (설정 창을 다른 씬에 복사해도 동작)
+        ChainDrop.HangFromTop(window);
+        windowRest = window.anchoredPosition;
         canvas.SetActive(false);
         continueButton.onClick.AddListener(() => SetOpen(false));
         quitButton.onClick.AddListener(Quit);
@@ -58,6 +64,7 @@ public class SettingUI : MonoBehaviour
         {
             prevTimeScale = Time.timeScale;
             Time.timeScale = 0f;
+            ChainDrop.Play(window, windowRest, 2.5f);
             var audio = AudioManager.Inst.GetAudioCaster();
             Show(bgmSlider, bgmValue, audio.BGMVolume);
             Show(sfxSlider, sfxValue, audio.SFXVolume);

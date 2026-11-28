@@ -23,4 +23,3 @@ MonoBehaviour:
   conditions: []
   effects:
   - {fileID: 11400000, guid: eec72fc43d0532746a6a7e7b61b897ac, type: 2}
-  rarity: 0

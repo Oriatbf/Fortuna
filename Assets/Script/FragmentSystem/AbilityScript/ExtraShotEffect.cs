@@ -6,5 +6,5 @@ using UnityEngine;
 public class ExtraShotEffect : FragmentEffect {
     public float angle = 180f;
 
-    public override void Apply(BallContext ctx, Rarity r) => ctx.extraShotAngles.Add(angle);
+    public override void Apply(BallContext ctx) => ctx.extraShotAngles.Add(angle);
 }

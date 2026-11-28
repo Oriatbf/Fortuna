@@ -1,0 +1,213 @@
+fileFormatVersion: 2
+guid: f4d6d23508bd9d9676e9c8092966493d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1000924249242661757
+    second: AttackShardFx_0
+  - first:
+      213: 3334405173143511188
+    second: AttackShardFx_1
+  - first:
+      213: 4503735250737562035
+    second: AttackShardFx_2
+  - first:
+      213: 4582574365528614919
+    second: AttackShardFx_3
+  - first:
+      213: 2420936660262718060
+    second: AttackShardFx_4
+  - first:
+      213: 2212308239434874257
+    second: AttackShardFx_5
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  isReadable: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 350
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: AttackShardFx_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 663
+        height: 567
+      alignment: 9
+      pivot: {x: 0.2609, y: 0.552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99b81a8df6839f26e07ce8e33ffbb9a3
+      internalID: 1000924249242661757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AttackShardFx_1
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 0
+        width: 663
+        height: 567
+      alignment: 9
+      pivot: {x: 0.2609, y: 0.552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 323b507a081458b5a6ad991ab54a68ee
+      internalID: 3334405173143511188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AttackShardFx_2
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 0
+        width: 663
+        height: 567
+      alignment: 9
+      pivot: {x: 0.2609, y: 0.552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddc01dbb812ce9cc617cf994c83f5c0d
+      internalID: 4503735250737562035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AttackShardFx_3
+      rect:
+        serializedVersion: 2
+        x: 1989
+        y: 0
+        width: 663
+        height: 567
+      alignment: 9
+      pivot: {x: 0.2609, y: 0.552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca2e175a2090df0d3a74e73181065007
+      internalID: 4582574365528614919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AttackShardFx_4
+      rect:
+        serializedVersion: 2
+        x: 2652
+        y: 0
+        width: 663
+        height: 567
+      alignment: 9
+      pivot: {x: 0.2609, y: 0.552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccc12fe8382b76f806cde9036f6ca8ff
+      internalID: 2420936660262718060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AttackShardFx_5
+      rect:
+        serializedVersion: 2
+        x: 3315
+        y: 0
+        width: 663
+        height: 567
+      alignment: 9
+      pivot: {x: 0.2609, y: 0.552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeac6997a20c3eb5040d9ea0ee804eee
+      internalID: 2212308239434874257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      AttackShardFx_0: 1000924249242661757
+      AttackShardFx_1: 3334405173143511188
+      AttackShardFx_2: 4503735250737562035
+      AttackShardFx_3: 4582574365528614919
+      AttackShardFx_4: 2420936660262718060
+      AttackShardFx_5: 2212308239434874257
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

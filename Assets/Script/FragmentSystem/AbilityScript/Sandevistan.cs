@@ -6,7 +6,7 @@ public class Sandevistan : FragmentEffect
 {
     [SerializeField] private float duration = 3;
 
-    public override void Apply(BallContext ctx, Rarity rarity)
+    public override void Apply(BallContext ctx)
     {
         TimeManager.Inst.SetTimeScale(0.3f,0.25f);
         PostProcessingManager.Inst.SetChromaticAberration(0.7f,0.25f);

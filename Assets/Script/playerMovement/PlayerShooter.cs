@@ -1,3 +1,4 @@
+using System.Linq;
 using _Project.Pooling;
 using _Project.Script.Caster;
 using UnityEngine;
@@ -20,7 +21,19 @@ public class PlayerShooter : MonoBehaviour
     [Tooltip("켜면 누르고 있는 동안 가득 찰 때마다 자동으로 발사하고 다시 차징")]
     [SerializeField] private bool autoFire = false;
 
+    [Header("공격 이펙트")]
+    [Tooltip("발사할 때 공이 나가는 방향에 터지는 파편(Resources/AttackShardFx, 6프레임) 재생 속도")]
+    [SerializeField] private float attackFxFps = 18f;
+    [Tooltip("이펙트 크기 배율 (1 = 캐릭터 그림과 같은 비율)")]
+    [SerializeField] private float attackFxScale = 1.3f;
+    [Tooltip("섬광 중심을 발사 지점에서 조준 방향으로 얼마나 앞에 둘지 (월드 단위)")]
+    [SerializeField] private float attackFxForward = 0.5f;
+
     private Camera cam;
+    private Sprite[] attackFx;         // 그림의 앞쪽이 왼쪽. 피벗 = 섬광 중심(원래 구슬 자리)
+    private SpriteRenderer bodySprite; // 이펙트 정렬 순서를 캐릭터와 맞춤
+    private Animator animator; // 쏠 때 공격 애니메이션 (PlayerTest_0의 Attack 트리거)
+    private static readonly int AttackTrigger = Animator.StringToHash("Attack");
     private bool isCharging;
     private float chargeTime; // 차징한 시간. 조각이 무거우면 천천히 쌓임
     private InventoryManager inventory; // 씬에 있으면 격자판에 설치된 조각 능력을 공에 넘김
@@ -46,6 +59,22 @@ public class PlayerShooter : MonoBehaviour
         inventory = FindAnyObjectByType<InventoryManager>();
         AimCursor.Create(this); // 마우스 커서 대신 차징이 차오르는 조준점
         assembly = gameObject.AddComponent<ChargeAssembly>();
+        animator = GetComponentInChildren<Animator>();
+        if (animator != null) bodySprite = animator.GetComponent<SpriteRenderer>();
+        attackFx = Resources.LoadAll<Sprite>("AttackShardFx").OrderBy(s => s.name).ToArray(); // _0, _1, _2 순서
+    }
+
+    // 파편 이펙트를 발사 지점 바닥에 눕혀서, 그림의 앞쪽이 공이 날아가는 방향을 보게
+    private void SpawnAttackFx(Vector2 dir)
+    {
+        bool right = dir.x >= 0f; // 오른쪽이면 좌우로 뒤집음 (180° 돌리면 위아래가 거꾸로 됨). 캐릭터 뒤집기와 같음
+        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + (right ? 0f : 180f);
+        float s = Mathf.Abs(transform.lossyScale.x) * attackFxScale; // Attack.png와 같은 PPU라 1이면 캐릭터 그림과 같은 비율
+        Transform g = Ground3D.Root;
+        SpriteRenderer fx = SpriteFrameEffect.Spawn(attackFx, attackFxFps, g.TransformPoint(FirePoint(dir) + dir * attackFxForward),
+            g.rotation * Quaternion.Euler(0f, 0f, angle), new Vector3(right ? -s : s, s, 1f), bodySprite);
+        // 캐릭터·공(둘 다 3)과 같은 순서면 거리로 정렬돼서 서 있는 몸에 가려짐 → 한 칸 위로 고정 (휘감는 파편이 몸 앞으로 지나감)
+        if (fx != null && bodySprite != null) fx.sortingOrder = bodySprite.sortingOrder + 1;
     }
 
     private ChargeAssembly assembly; // 차징하는 동안 조각이 발사 지점으로 날아와 붙는 연출
@@ -125,11 +154,13 @@ public class PlayerShooter : MonoBehaviour
     private void Shoot(Vector2 screenPos, float speed)
     {
         AudioManager.Inst.PlaySFX("Shoot");
+        if (animator != null) animator.SetTrigger(AttackTrigger);
 
         Vector2 dir = AimDir(screenPos);
         if (dir == Vector2.zero) return;
 
         assembly.Clear(); // 모여 있던 조각 자리에 진짜 공이 생김
+        SpawnAttackFx(dir);
         Ball ball = Instantiate(ballPrefab, Ground3D.Root); // 바닥 평면 아래 (눕혀서 바닥 좌표로 움직임)
         ball.transform.SetLocalPositionAndRotation(FirePoint(dir), Quaternion.identity);
         var ctx = new BallContext(bounceCount,ball); // 콤보 0에서 시작 (데미지 = 콤보, 최소 1)

@@ -29,9 +29,13 @@ public class GameOverUI : MonoBehaviour
         Instantiate(Resources.Load<GameOverUI>("GameOverCanvas"));
     }
 
+    private Vector2 windowRest;
+
     private void Awake()
     {
         IsOpen = true;
+        windowRest = window.anchoredPosition;
+        window.anchoredPosition += Vector2.up * 2000f; // 떨어지기 전엔 화면 밖
         group.alpha = 0f;
         group.blocksRaycasts = false; // 뜨기 전엔 클릭을 막지 않음
         retryButton.onClick.AddListener(() => Load(SceneManager.GetActiveScene().name));
@@ -45,8 +49,7 @@ public class GameOverUI : MonoBehaviour
         Time.timeScale = 0f; // 적과 공을 멈춤
         group.blocksRaycasts = true;
         group.DOFade(1f, FadeTime).SetUpdate(true).SetLink(gameObject);
-        window.localScale = Vector3.one * 0.9f;
-        window.DOScale(1f, FadeTime).SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
+        ChainDrop.Play(window, windowRest, 2.5f);
     }
 
     private void OnDestroy() => IsOpen = false;

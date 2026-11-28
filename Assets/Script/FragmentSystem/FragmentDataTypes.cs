@@ -22,6 +22,7 @@ public enum CastOrigin
     NextShot, //키를 누르면 장전 → 다음에 쏘는 공에 부여. 그 공에서 조각의 trigger 때 발동 (InventoryManager가 장전, PlayerShooter가 넘김)
 }
 
+// 조각 가치 등급 (FragmentData.fragmentValueRarity)
 public enum Rarity
 {
     Common,Rare,Epic,Legendary
