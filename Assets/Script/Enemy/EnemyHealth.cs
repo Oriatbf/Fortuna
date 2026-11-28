@@ -103,6 +103,13 @@ public class EnemyHealth : MonoBehaviour
         }
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
             col.enabled = false;
+        if (TryGetComponent(out Rigidbody rb3)) // 3D 적
+        {
+            rb3.linearVelocity = Vector3.zero;
+            rb3.isKinematic = true;
+        }
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+            col.enabled = false;
 
         // 보스 사망 연출(BossDeath)이 있으면 그쪽에 맡기고, 연출이 끝난 뒤에 지움
         BossDeath bossDeath = GetComponent<BossDeath>();

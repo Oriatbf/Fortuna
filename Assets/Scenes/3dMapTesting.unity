@@ -3485,7 +3485,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FragmentSpawnManager
   fragmentValueRatios: []
-  rarityRatios: []
   fragmentSpawnSpread: 3
   fragmentScale: 0.3
   starterPicks: 2

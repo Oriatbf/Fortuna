@@ -92,6 +92,30 @@ TextureImporter:
   - first:
       213: 3920973619831662754
     second: PortraitHit_29
+  - first:
+      213: 808303412803368744
+    second: PortraitHit_30
+  - first:
+      213: 1130720837686043100
+    second: PortraitHit_31
+  - first:
+      213: 2959933704884163316
+    second: PortraitHit_32
+  - first:
+      213: 4368081533486489411
+    second: PortraitHit_33
+  - first:
+      213: 1305512288623247275
+    second: PortraitHit_34
+  - first:
+      213: 4581807168826482385
+    second: PortraitHit_35
+  - first:
+      213: 2200972783170610327
+    second: PortraitHit_36
+  - first:
+      213: 2417555967155051679
+    second: PortraitHit_37
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -135,7 +159,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 948
+        y: 1422
         width: 336
         height: 237
       alignment: 0
@@ -157,7 +181,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 336
-        y: 948
+        y: 1422
         width: 336
         height: 237
       alignment: 0
@@ -179,7 +203,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 672
-        y: 948
+        y: 1422
         width: 336
         height: 237
       alignment: 0
@@ -201,7 +225,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1008
-        y: 948
+        y: 1422
         width: 336
         height: 237
       alignment: 0
@@ -223,7 +247,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1344
-        y: 948
+        y: 1422
         width: 336
         height: 237
       alignment: 0
@@ -245,7 +269,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1680
-        y: 948
+        y: 1422
         width: 336
         height: 237
       alignment: 0
@@ -267,7 +291,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 711
+        y: 1185
         width: 336
         height: 237
       alignment: 0
@@ -289,7 +313,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 336
-        y: 711
+        y: 1185
         width: 336
         height: 237
       alignment: 0
@@ -311,7 +335,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 672
-        y: 711
+        y: 1185
         width: 336
         height: 237
       alignment: 0
@@ -333,7 +357,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1008
-        y: 711
+        y: 1185
         width: 336
         height: 237
       alignment: 0
@@ -355,7 +379,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1344
-        y: 711
+        y: 1185
         width: 336
         height: 237
       alignment: 0
@@ -377,7 +401,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1680
-        y: 711
+        y: 1185
         width: 336
         height: 237
       alignment: 0
@@ -399,7 +423,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 474
+        y: 948
         width: 336
         height: 237
       alignment: 0
@@ -421,7 +445,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 336
-        y: 474
+        y: 948
         width: 336
         height: 237
       alignment: 0
@@ -443,7 +467,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 672
-        y: 474
+        y: 948
         width: 336
         height: 237
       alignment: 0
@@ -465,7 +489,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1008
-        y: 474
+        y: 948
         width: 336
         height: 237
       alignment: 0
@@ -487,7 +511,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1344
-        y: 474
+        y: 948
         width: 336
         height: 237
       alignment: 0
@@ -509,7 +533,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1680
-        y: 474
+        y: 948
         width: 336
         height: 237
       alignment: 0
@@ -531,7 +555,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 237
+        y: 711
         width: 336
         height: 237
       alignment: 0
@@ -553,7 +577,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 336
-        y: 237
+        y: 711
         width: 336
         height: 237
       alignment: 0
@@ -575,7 +599,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 672
-        y: 237
+        y: 711
         width: 336
         height: 237
       alignment: 0
@@ -597,7 +621,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1008
-        y: 237
+        y: 711
         width: 336
         height: 237
       alignment: 0
@@ -619,7 +643,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1344
-        y: 237
+        y: 711
         width: 336
         height: 237
       alignment: 0
@@ -641,7 +665,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1680
-        y: 237
+        y: 711
         width: 336
         height: 237
       alignment: 0
@@ -663,7 +687,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
+        y: 474
         width: 336
         height: 237
       alignment: 0
@@ -685,7 +709,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 336
-        y: 0
+        y: 474
         width: 336
         height: 237
       alignment: 0
@@ -707,7 +731,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 672
-        y: 0
+        y: 474
         width: 336
         height: 237
       alignment: 0
@@ -729,7 +753,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1008
-        y: 0
+        y: 474
         width: 336
         height: 237
       alignment: 0
@@ -751,7 +775,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1344
-        y: 0
+        y: 474
         width: 336
         height: 237
       alignment: 0
@@ -773,7 +797,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1680
-        y: 0
+        y: 474
         width: 336
         height: 237
       alignment: 0
@@ -786,6 +810,182 @@ TextureImporter:
       bones: []
       spriteID: f50fad2dbf574fab9c50acf151875d18
       internalID: 3920973619831662754
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88aa921004664476aa981c3253572f1a
+      internalID: 808303412803368744
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_31
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3631472cf3e5497d81afe320b40e70a2
+      internalID: 1130720837686043100
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_32
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 846e336d118e4dddb23be057167b3bce
+      internalID: 2959933704884163316
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_33
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49cd4f6a8f8f4d599d7b402f58859ed5
+      internalID: 4368081533486489411
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_34
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f871380fbe544a4ae2e868815dc7bdb
+      internalID: 1305512288623247275
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_35
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87b41eaab24a4df1845dd11a0e34e8da
+      internalID: 4581807168826482385
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140f1eea08ee4f39a452a3d4f215785d
+      internalID: 2200972783170610327
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_37
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e699d28af0df41308f705cc962be5ba2
+      internalID: 2417555967155051679
       vertices: []
       indices:
       edges: []
@@ -832,6 +1032,14 @@ TextureImporter:
       PortraitHit_27: 3913022560516529162
       PortraitHit_28: 2456742841462948705
       PortraitHit_29: 3920973619831662754
+      PortraitHit_30: 808303412803368744
+      PortraitHit_31: 1130720837686043100
+      PortraitHit_32: 2959933704884163316
+      PortraitHit_33: 4368081533486489411
+      PortraitHit_34: 1305512288623247275
+      PortraitHit_35: 4581807168826482385
+      PortraitHit_36: 2200972783170610327
+      PortraitHit_37: 2417555967155051679
   userData:
   assetBundleName:
   assetBundleVariant:

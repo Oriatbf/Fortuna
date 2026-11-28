@@ -16,10 +16,13 @@ public static class PortraitUIBuilder
     private const string ObjectName = "Portrait";
 
     private static readonly Vector2 PortraitSize = new(300f, 212f); // 초상화 그림 비율(336:237)과 같게
-    private const float Border = 5f;
     private const float Margin = 24f;                               // 화면 오른쪽 위에서 떨어진 거리
-    private static readonly Color BorderColor = new(0.43f, 0.04f, 0.07f);
-    private static readonly Color BackColor = new(0.2f, 0.02f, 0.04f);
+
+    // 액자: 인벤토리 창과 같은 다크 판타지 테두리(사슬 + 가시 + 붉은 안쪽 선). 9-slice로 늘림
+    private const string FramePath = "Assets/Art/UI/Inventory/InventoryPanel.png";
+    private const float FrameScale = 2.5f;                          // 테두리 두께 축소 비율 (Image.pixelsPerUnitMultiplier)
+    // 그림(236x502)에서 붉은 안쪽 선 안쪽 창까지의 거리(px): 왼, 오, 위, 아래
+    private static readonly Vector4 FrameWindow = new(64f, 64f, 88f, 78f);
 
     [MenuItem("Tools/Fortuna/초상화 UI 만들기")]
     private static void Build()
@@ -39,16 +42,24 @@ public static class PortraitUIBuilder
             var old = root.transform.Find(ObjectName);
             if (old != null) Object.DestroyImmediate(old.gameObject);
 
-            // 테두리 (오른쪽 위 고정)
-            var frame = NewImage(ObjectName, root.transform, BorderColor);
+            // 액자 (오른쪽 위 고정)
+            var frameSprite = AssetDatabase.LoadAssetAtPath<Sprite>(FramePath);
+            var frame = NewImage(ObjectName, root.transform, Color.white);
+            frame.sprite = frameSprite;
+            frame.type = Image.Type.Sliced;
+            frame.pixelsPerUnitMultiplier = FrameScale;
+            var w = FrameWindow / FrameScale;                       // 화면에서의 창 여백
             var rt = frame.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one;
             rt.anchoredPosition = new Vector2(-Margin, -Margin);
-            rt.sizeDelta = PortraitSize + Vector2.one * (Border * 2f);
+            rt.sizeDelta = PortraitSize + new Vector2(w.x + w.y, w.z + w.w);
 
-            // 안쪽 배경
-            var back = NewImage("Back", frame.transform, BackColor);
-            Stretch(back.rectTransform, Border);
+            // 초상화가 들어가는 창 (액자 안쪽 붉은 선 안). 배경은 액자 그림의 어두운 안쪽이 그대로 보임
+            var back = NewImage("Back", frame.transform, Color.clear);
+            var brt = back.rectTransform;
+            brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one;
+            brt.offsetMin = new Vector2(w.x, w.w);
+            brt.offsetMax = new Vector2(-w.y, -w.z);
 
             // 숨쉬는 초상화
             var face = NewImage("Face", back.transform, Color.white);
@@ -93,6 +104,7 @@ public static class PortraitUIBuilder
         back.hasExitTime = true;
         back.exitTime = 1f;               // 맞는 모션을 끝까지 재생한 뒤
         back.duration = 0f;
+        back.offset = 8f / 24f;           // 맞는 모션 끝 8장이 Idle 0~7장과 섞여 있어서 Idle은 8번부터
         AssetDatabase.SaveAssets(); // 상태/전환을 디스크에 저장 (안 하면 에디터를 다시 켜면 빈 컨트롤러)
         return controller;
     }
