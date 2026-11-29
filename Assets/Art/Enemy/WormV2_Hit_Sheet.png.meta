@@ -1,31 +1,49 @@
 fileFormatVersion: 2
-guid: a95cabf7d2950f84c8e31e02ae114a5b
+guid: b440df087adf82d42ac9c5b9a1f89326
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5251167445561689463
-    second: commonEnemy_death_0
+      213: -6158808058157916406
+    second: WormV2_Hit_Sheet_0
   - first:
-      213: 1037328541240400289
-    second: commonEnemy_death_1
+      213: 3328626573221807526
+    second: WormV2_Hit_Sheet_1
   - first:
-      213: 813492779558283137
-    second: commonEnemy_death_2
+      213: 6393365778247876670
+    second: WormV2_Hit_Sheet_2
   - first:
-      213: 7550006346074486530
-    second: commonEnemy_death_3
+      213: 8229596886069175962
+    second: WormV2_Hit_Sheet_3
   - first:
-      213: 1500959818524902174
-    second: commonEnemy_death_4
+      213: 4091360220442919595
+    second: WormV2_Hit_Sheet_4
   - first:
-      213: 3689446239590076219
-    second: commonEnemy_death_5
+      213: 8273404931629571852
+    second: WormV2_Hit_Sheet_5
   - first:
-      213: -3541098280869712959
-    second: commonEnemy_death_6
+      213: 3288917382814015411
+    second: WormV2_Hit_Sheet_6
   - first:
-      213: -3449053538917933450
-    second: commonEnemy_death_7
+      213: -3622827903462486631
+    second: WormV2_Hit_Sheet_7
+  - first:
+      213: 50770565060148691
+    second: WormV2_Hit_Sheet_8
+  - first:
+      213: 8454309507868646668
+    second: WormV2_Hit_Sheet_9
+  - first:
+      213: 2760928728707041097
+    second: WormV2_Hit_Sheet_10
+  - first:
+      213: -636296884419100979
+    second: WormV2_Hit_Sheet_11
+  - first:
+      213: -9157961098217122085
+    second: WormV2_Hit_Sheet_12
+  - first:
+      213: 8671631019539782117
+    second: WormV2_Hit_Sheet_13
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -72,7 +90,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 300
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -95,7 +113,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 0
@@ -123,155 +141,177 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: commonEnemy_death_0
+      name: WormV2_Hit_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 271
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0f1fada3b4878aa0800000000000000
+      internalID: -6158808058157916406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_Hit_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 271
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a5cfc68b38a13e20800000000000000
+      internalID: 3328626573221807526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_Hit_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 271
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e308a934d4cc9b850800000000000000
+      internalID: 6393365778247876670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_Hit_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 271
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9660def3c6653270800000000000000
+      internalID: 8229596886069175962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_Hit_Sheet_4
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 328
-        height: 249
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 775ccc848f4efd840800000000000000
-      internalID: 5251167445561689463
+      spriteID: ba20aab817e67c830800000000000000
+      internalID: 4091360220442919595
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: commonEnemy_death_1
+      name: WormV2_Hit_Sheet_5
       rect:
         serializedVersion: 2
-        x: 328
+        x: 232
         y: 0
-        width: 328
-        height: 249
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1a91200ffc4556e00800000000000000
-      internalID: 1037328541240400289
+      spriteID: c0fdeb073f901d270800000000000000
+      internalID: 8273404931629571852
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: commonEnemy_death_2
+      name: WormV2_Hit_Sheet_6
       rect:
         serializedVersion: 2
-        x: 656
+        x: 464
         y: 0
-        width: 328
-        height: 249
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 187aae87f5b1a4b00800000000000000
-      internalID: 813492779558283137
+      spriteID: 3bf9c3a2fe494ad20800000000000000
+      internalID: 3288917382814015411
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: commonEnemy_death_3
+      name: WormV2_Hit_Sheet_7
       rect:
         serializedVersion: 2
-        x: 984
+        x: 696
         y: 0
-        width: 328
-        height: 249
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 207f6b525c207c860800000000000000
-      internalID: 7550006346074486530
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: commonEnemy_death_4
-      rect:
-        serializedVersion: 2
-        x: 1312
-        y: 0
-        width: 328
-        height: 249
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e13cf45a00b74d410800000000000000
-      internalID: 1500959818524902174
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: commonEnemy_death_5
-      rect:
-        serializedVersion: 2
-        x: 1640
-        y: 0
-        width: 328
-        height: 249
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b3fcaa0becb833330800000000000000
-      internalID: 3689446239590076219
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: commonEnemy_death_6
-      rect:
-        serializedVersion: 2
-        x: 1968
-        y: 0
-        width: 328
-        height: 249
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1cba30600ed7bdec0800000000000000
-      internalID: -3541098280869712959
+      spriteID: 99dceb3673129bdc0800000000000000
+      internalID: -3622827903462486631
       vertices: []
       indices: 
       edges: []
@@ -280,7 +320,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 40931a437f956d24087acf337ef326ac
+    spriteID: 275e35e7ed170fc4381156b83af1f622
     internalID: 0
     vertices: []
     indices: 
@@ -290,15 +330,16 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":7.0,"y":1.0},"gridSpriteSize":{"x":328.0,"y":249.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":232.0,"y":271.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.03700000047683716},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":9,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      commonEnemy_death_0: 5251167445561689463
-      commonEnemy_death_1: 1037328541240400289
-      commonEnemy_death_2: 813492779558283137
-      commonEnemy_death_3: 7550006346074486530
-      commonEnemy_death_4: 1500959818524902174
-      commonEnemy_death_5: 3689446239590076219
-      commonEnemy_death_6: -3541098280869712959
+      WormV2_Hit_Sheet_0: -6158808058157916406
+      WormV2_Hit_Sheet_1: 3328626573221807526
+      WormV2_Hit_Sheet_2: 6393365778247876670
+      WormV2_Hit_Sheet_3: 8229596886069175962
+      WormV2_Hit_Sheet_4: 4091360220442919595
+      WormV2_Hit_Sheet_5: 8273404931629571852
+      WormV2_Hit_Sheet_6: 3288917382814015411
+      WormV2_Hit_Sheet_7: -3622827903462486631
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

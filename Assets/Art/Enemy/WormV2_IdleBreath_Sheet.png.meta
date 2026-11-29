@@ -1,0 +1,538 @@
+fileFormatVersion: 2
+guid: 4fee7ba7813725647ae28dc664e2fe6c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8417374530117790526
+    second: WormV2_IdleBreath_Sheet_0
+  - first:
+      213: -824812705253257929
+    second: WormV2_IdleBreath_Sheet_1
+  - first:
+      213: 8900877611800501339
+    second: WormV2_IdleBreath_Sheet_2
+  - first:
+      213: 1372682034430985484
+    second: WormV2_IdleBreath_Sheet_3
+  - first:
+      213: 7759116721577340484
+    second: WormV2_IdleBreath_Sheet_4
+  - first:
+      213: -306164114139767914
+    second: WormV2_IdleBreath_Sheet_5
+  - first:
+      213: -247891741524406503
+    second: WormV2_IdleBreath_Sheet_6
+  - first:
+      213: 6060324430096268932
+    second: WormV2_IdleBreath_Sheet_7
+  - first:
+      213: -1953639741607037356
+    second: WormV2_IdleBreath_Sheet_8
+  - first:
+      213: -8617345214759877464
+    second: WormV2_IdleBreath_Sheet_9
+  - first:
+      213: -68346684690620524
+    second: WormV2_IdleBreath_Sheet_10
+  - first:
+      213: 8538705995723588318
+    second: WormV2_IdleBreath_Sheet_11
+  - first:
+      213: 2251670235836582065
+    second: WormV2_IdleBreath_Sheet_12
+  - first:
+      213: -4167186024099073204
+    second: WormV2_IdleBreath_Sheet_13
+  - first:
+      213: 6366287369899701090
+    second: WormV2_IdleBreath_Sheet_14
+  - first:
+      213: -5060004817865400493
+    second: WormV2_IdleBreath_Sheet_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 813
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c498e6467a7f2b80800000000000000
+      internalID: -8417374530117790526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 813
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73d8621f63dad84f0800000000000000
+      internalID: -824812705253257929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 813
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5c98907705468b70800000000000000
+      internalID: 8900877611800501339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 813
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c05c1db990fbc0310800000000000000
+      internalID: 1372682034430985484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 542
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44e29687c8bedab60800000000000000
+      internalID: 7759116721577340484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 542
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69b1abd3c5940cbf0800000000000000
+      internalID: -306164114139767914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 542
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91f4fa346cf4f8cf0800000000000000
+      internalID: -247891741524406503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 542
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48e728fc5f89a1450800000000000000
+      internalID: 6060324430096268932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 271
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4563d6e710743e4e0800000000000000
+      internalID: -1953639741607037356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 271
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a4435f0f2a096880800000000000000
+      internalID: -8617345214759877464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 271
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49f90796d0f2d0ff0800000000000000
+      internalID: -68346684690620524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 271
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed24a94fcd39f7670800000000000000
+      internalID: 8538705995723588318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b80c5e462a8f3f10800000000000000
+      internalID: 2251670235836582065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 0
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c433a98c36e2b26c0800000000000000
+      internalID: -4167186024099073204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 0
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2637de402a8995850800000000000000
+      internalID: 6366287369899701090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WormV2_IdleBreath_Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 0
+        width: 232
+        height: 271
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35f1e5d5d6047c9b0800000000000000
+      internalID: -5060004817865400493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1574efa263b44ca4ea273d48dec2e16f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":232.0,"y":271.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.03700000047683716},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":9,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      WormV2_IdleBreath_Sheet_0: -8417374530117790526
+      WormV2_IdleBreath_Sheet_1: -824812705253257929
+      WormV2_IdleBreath_Sheet_10: -68346684690620524
+      WormV2_IdleBreath_Sheet_11: 8538705995723588318
+      WormV2_IdleBreath_Sheet_12: 2251670235836582065
+      WormV2_IdleBreath_Sheet_13: -4167186024099073204
+      WormV2_IdleBreath_Sheet_14: 6366287369899701090
+      WormV2_IdleBreath_Sheet_15: -5060004817865400493
+      WormV2_IdleBreath_Sheet_2: 8900877611800501339
+      WormV2_IdleBreath_Sheet_3: 1372682034430985484
+      WormV2_IdleBreath_Sheet_4: 7759116721577340484
+      WormV2_IdleBreath_Sheet_5: -306164114139767914
+      WormV2_IdleBreath_Sheet_6: -247891741524406503
+      WormV2_IdleBreath_Sheet_7: 6060324430096268932
+      WormV2_IdleBreath_Sheet_8: -1953639741607037356
+      WormV2_IdleBreath_Sheet_9: -8617345214759877464
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
