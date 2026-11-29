@@ -4,114 +4,357 @@ using UnityEngine;
 
 public class RoomController : MonoBehaviour
 {
-    [Header("Room Settings")]
-    // ★ 보스방 프리팹도 이 체크박스가 켜져 있어야 입장 시 문이 닫힙니다.
+    [Header("방 설정")]
     public bool isCombatRoom = true;
 
-    [Header("보스방 설정")]
-    [Tooltip("비워두면 방 자식 오브젝트 중 NextStagePortal을 자동으로 찾습니다.")]
-    public GameObject nextStagePortal;
+    [Tooltip("보스방(스테이지 마지막 방) 여부 - MapGenerator에서 자동 설정됩니다.")]
+    public bool isEndRoom = false;
+
+    [Header("출구 문 및 도착 좌표 설정")]
+    [Tooltip("전투 중 길을 막는 출구 문 오브젝트 (비워두면 위쪽 출구 문을 자동 탐색)")]
+    public GameObject exitDoor;
+
+    [Tooltip("이 방으로 이동했을 때 방 중심(transform.position) 기준 플레이어가 도착할 좌표 오프셋")]
+    public Vector3 entryOffset = new Vector3(0f, 0f, -8f);
+
+    [Header("출구 이동 콜라이더 크기 조절")]
+    [Tooltip("문 중심 기준 출구 센서 위치 오프셋")]
+    public Vector3 exitSensorOffset = new Vector3(0f, 0f, -0.2f);
+
+    [Tooltip("문 오브젝트 크기에 더해질 여백 (X, Y, Z)")]
+    public Vector3 exitSensorPadding = new Vector3(0.2f, 0.5f, 0.6f);
+
+    [Tooltip("출구 센서의 최소 크기 (X, Y, Z)")]
+    public Vector3 minExitSensorSize = new Vector3(1.8f, 2.0f, 1.2f);
 
     [Header("콤보 보상")]
-    [Tooltip("방을 클리어하면 이 방에서 나온 최대 콤보 × 이 값만큼 골드")]
     public int goldPerCombo = 2;
 
-    private GameObject doorUp, doorDown, doorLeft, doorRight;
-    private List<GameObject> activeDoors = new List<GameObject>();
-    private List<GameObject> enemies = new List<GameObject>();
-    
-    private bool isCleared = false; 
+    private RoomController nextRoom;
+    private BoxCollider exitSensorBox;
+    private Vector3 exitWorldCenter;
+    private Vector3 exitWorldHalfExtents;
+    private bool hasExitSensor = false;
+
+    private readonly List<GameObject> enemies = new List<GameObject>();
+    private readonly List<GameObject> roomProps = new List<GameObject>();
+
     private bool isFighting = false;
+    private bool isCleared = false;
+    private bool isTransitioning = false;
     private Vector2Int gridPos;
-    private Transform player; // 콤보 보상 글자 띄울 위치
+    private Transform player;
+
+    private static float lastMoveTime = -10f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        lastMoveTime = -10f;
+    }
+
+    private bool HasExitDestination => nextRoom != null || isEndRoom;
 
     private void Awake()
     {
-        Transform up = transform.Find("Door_Up");
-        if (up != null) doorUp = up.gameObject;
-        Transform down = transform.Find("Door_Down");
-        if (down != null) doorDown = down.gameObject;
-        Transform left = transform.Find("Door_Left");
-        if (left != null) doorLeft = left.gameObject;
-        Transform right = transform.Find("Door_Right");
-        if (right != null) doorRight = right.gameObject;
-
-        // 포탈이 직접 연결되지 않았다면 자식 오브젝트(비활성화 포함)에서 자동 탐색
-        if (nextStagePortal == null)
+        if (exitDoor == null)
         {
-            NextStagePortal portal = GetComponentInChildren<NextStagePortal>(true);
-            if (portal != null) nextStagePortal = portal.gameObject;
-        }
-
-        // 방 생성 시점에는 포탈 숨김 (클리어 후 활성화)
-        if (nextStagePortal != null)
-        {
-            nextStagePortal.SetActive(false);
+            exitDoor = FindDoorObject();
         }
     }
 
-    private void Start()
+    private GameObject FindDoorObject()
     {
-        gridPos = new Vector2Int(
-            Mathf.RoundToInt(transform.position.x / 48f), 
-            Mathf.RoundToInt(transform.position.y / 30f)
+        string[] exactCandidates = { "ExitDoor", "UpDoor", "Door_Up", "TopDoor", "NorthDoor", "Door" };
+        foreach (string candidate in exactCandidates)
+        {
+            Transform found = transform.Find(candidate);
+            if (found != null) return found.gameObject;
+        }
+
+        GameObject bestDoor = null;
+        float highestZ = float.MinValue;
+
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+        {
+            if (child == transform) continue;
+            string lower = child.name.ToLower();
+            if (!lower.Contains("door")) continue;
+            if (lower.Contains("frame") || lower.Contains("down") || lower.Contains("bottom") || lower.Contains("entry")) continue;
+
+            if (child.position.z > highestZ)
+            {
+                highestZ = child.position.z;
+                bestDoor = child.gameObject;
+            }
+        }
+
+        return bestDoor;
+    }
+
+    public void InitRoom(Vector2Int pos, RoomController next)
+    {
+        gridPos = pos;
+        nextRoom = next;
+
+        if (MinimapManager.Inst != null)
+            MinimapManager.Inst.AddRoom(gridPos);
+
+        if (HasExitDestination)
+        {
+            if (exitDoor == null)
+                exitDoor = FindDoorObject();
+
+            if (exitDoor != null)
+                CreateExitSensor();
+            else
+                Debug.LogWarning($"[{gameObject.name}] 출구와 연결되어야 하는데 Exit Door 오브젝트를 찾지 못했습니다!");
+        }
+
+        bool hasAliveEnemies = isCombatRoom && !AreAllEnemiesDead();
+        isCleared = !hasAliveEnemies;
+        SetExitOpen(!hasAliveEnemies && HasExitDestination);
+    }
+
+    public void SetRoomActive(bool active)
+    {
+        gameObject.SetActive(active);
+
+        for (int i = 0; i < enemies.Count; i++)
+        {
+            if (enemies[i] != null)
+                enemies[i].SetActive(active);
+        }
+
+        for (int i = 0; i < roomProps.Count; i++)
+        {
+            if (roomProps[i] != null)
+                roomProps[i].SetActive(active);
+        }
+
+        if (active)
+        {
+            bool hasAliveEnemies = isCombatRoom && !AreAllEnemiesDead();
+            SetExitOpen(!hasAliveEnemies && HasExitDestination);
+        }
+    }
+
+    private void CreateExitSensor()
+    {
+        GetExitSensorBounds(true, out exitWorldCenter, out Vector3 sensorSize);
+
+        exitWorldHalfExtents = sensorSize * 0.5f;
+        hasExitSensor = true;
+
+        GameObject sensorObj = new GameObject("ExitSensor");
+        sensorObj.transform.SetParent(transform, true);
+        sensorObj.transform.position = exitWorldCenter;
+        sensorObj.transform.rotation = Quaternion.identity;
+
+        Vector3 parentScale = transform.lossyScale;
+        sensorObj.transform.localScale = new Vector3(
+            parentScale.x != 0f ? 1f / parentScale.x : 1f,
+            parentScale.y != 0f ? 1f / parentScale.y : 1f,
+            parentScale.z != 0f ? 1f / parentScale.z : 1f
         );
 
-        if (MinimapManager.Inst != null) MinimapManager.Inst.AddRoom(gridPos);
+        exitSensorBox = sensorObj.AddComponent<BoxCollider>();
+        exitSensorBox.isTrigger = true;
+        exitSensorBox.size = sensorSize;
+
+        ExitSensor3D sensor = sensorObj.AddComponent<ExitSensor3D>();
+        sensor.owner = this;
     }
 
-    public void SetupDoors(bool hasUp, bool hasDown, bool hasLeft, bool hasRight)
+    private void GetExitSensorBounds(bool allowTempActivate, out Vector3 center, out Vector3 size)
     {
-        activeDoors.Clear();
-        ConfigureDoor(doorUp, hasUp);
-        ConfigureDoor(doorDown, hasDown);
-        ConfigureDoor(doorLeft, hasLeft);
-        ConfigureDoor(doorRight, hasRight);
+        Bounds doorBounds = GetDoorWorldBounds(allowTempActivate);
+
+        center = doorBounds.center + exitSensorOffset;
+        size = new Vector3(
+            Mathf.Max(doorBounds.size.x + exitSensorPadding.x, minExitSensorSize.x),
+            Mathf.Max(doorBounds.size.y + exitSensorPadding.y, minExitSensorSize.y),
+            Mathf.Max(doorBounds.size.z + exitSensorPadding.z, minExitSensorSize.z)
+        );
     }
 
-    private void ConfigureDoor(GameObject doorObj, bool isConnected)
+    private Bounds GetDoorWorldBounds(bool allowTempActivate)
     {
-        if (doorObj == null) return;
-        if (isConnected) { activeDoors.Add(doorObj); doorObj.SetActive(false); }
-        else doorObj.SetActive(true);  
+        if (exitDoor == null)
+            return new Bounds(transform.position, minExitSensorSize);
+
+        bool wasDoorActive = exitDoor.activeSelf;
+        if (!wasDoorActive && allowTempActivate)
+        {
+            exitDoor.SetActive(true);
+            Physics.SyncTransforms();
+        }
+
+        bool hasValidBounds = false;
+        Bounds combined = new Bounds();
+
+        foreach (Collider col in exitDoor.GetComponentsInChildren<Collider>(true))
+        {
+            if (!col.enabled) continue;
+            if (col.bounds.size == Vector3.zero) continue;
+
+            if (!hasValidBounds)
+            {
+                combined = col.bounds;
+                hasValidBounds = true;
+            }
+            else
+            {
+                combined.Encapsulate(col.bounds);
+            }
+        }
+
+        if (!hasValidBounds)
+        {
+            foreach (Renderer rend in exitDoor.GetComponentsInChildren<Renderer>(true))
+            {
+                if (rend.bounds.size == Vector3.zero) continue;
+
+                if (!hasValidBounds)
+                {
+                    combined = rend.bounds;
+                    hasValidBounds = true;
+                }
+                else
+                {
+                    combined.Encapsulate(rend.bounds);
+                }
+            }
+        }
+
+        if (!wasDoorActive && allowTempActivate)
+        {
+            exitDoor.SetActive(false);
+        }
+
+        if (hasValidBounds) return combined;
+
+        return new Bounds(exitDoor.transform.position, minExitSensorSize);
     }
 
-    public void AddEnemy(GameObject enemy)
+    public bool AreAllEnemiesDead()
     {
-        enemies.Add(enemy);
+        float fallLimitY = transform.position.y - 10f;
 
-        // 보이는 상태로 가만히 서 있다가, 플레이어가 방에 들어오면 움직이기 시작
-        if (enemy.GetComponent<EnemySleep>() == null)
-            enemy.AddComponent<EnemySleep>();
+        for (int i = 0; i < enemies.Count; i++)
+        {
+            GameObject enemy = enemies[i];
+            if (enemy == null || !enemy.activeInHierarchy) continue;
+            if (enemy.transform.position.y < fallLimitY) continue;
+
+            return false;
+        }
+        return true;
     }
 
-    public void CloseDoors()
+    public void SetExitOpen(bool open)
     {
-        foreach (GameObject door in activeDoors) if (door != null) door.SetActive(true);
+        if (!HasExitDestination) open = false;
+
+        if (exitDoor != null)
+            exitDoor.SetActive(!open);
+
+        if (exitSensorBox != null)
+            exitSensorBox.gameObject.SetActive(open);
     }
 
-    public void OpenDoors()
+    public Vector3 GetEntryPosition()
     {
-        foreach (GameObject door in activeDoors) if (door != null) door.SetActive(false);
+        return transform.position + entryOffset;
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    public void MovePlayerToNextRoom(GameObject playerObj)
     {
-        if (!collision.CompareTag("Player")) return;
+        if (!HasExitDestination || playerObj == null || isTransitioning) return;
+        if (!AreAllEnemiesDead()) return;
+        if (ScreenFader.Inst != null && ScreenFader.Inst.IsFading) return;
+        if (Time.unscaledTime - lastMoveTime < 0.4f) return;
 
-        // 1. 미니맵 현재 위치 업데이트
-        if (MinimapManager.Inst != null) MinimapManager.Inst.EnterRoom(gridPos);
+        lastMoveTime = Time.unscaledTime;
+        isTransitioning = true;
 
-        // 2. 안전방이거나 이미 클리어한 방이면 문 안 닫음
-        if (!isCombatRoom || isCleared) return;
+        PlayerMovement movement = playerObj.GetComponentInChildren<PlayerMovement>();
+        if (movement != null) movement.enabled = false;
 
-        // 3. 전투방(보스방 포함)일 경우 문을 닫고 전투 돌입
-        CloseDoors();
+        Rigidbody rb = playerObj.GetComponent<Rigidbody>();
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        if (nextRoom != null)
+        {
+            ScreenFader.Inst.FadeTransition(
+                onBlackout: () =>
+                {
+                    nextRoom.SetRoomActive(true);
+                    Physics.SyncTransforms();
+
+                    MapGenerator.WarpPlayer(playerObj, nextRoom.GetEntryPosition());
+                    nextRoom.OnPlayerEntered(playerObj);
+
+                    SetRoomActive(false);
+                    isTransitioning = false;
+                },
+                onComplete: () =>
+                {
+                    if (movement != null) movement.enabled = true;
+                }
+            );
+        }
+        else if (isEndRoom)
+        {
+            MapGenerator mapGen = FindAnyObjectByType<MapGenerator>();
+            if (mapGen != null && mapGen.currentStage < mapGen.maxStage)
+            {
+                ScreenFader.Inst.FadeTransition(
+                    onBlackout: () =>
+                    {
+                        mapGen.GoToNextStage();
+                        isTransitioning = false;
+                    },
+                    onComplete: () =>
+                    {
+                        if (movement != null) movement.enabled = true;
+                    }
+                );
+            }
+            else
+            {
+                isTransitioning = false;
+                if (movement != null) movement.enabled = true;
+                if (mapGen != null) mapGen.GoToNextStage();
+            }
+        }
+    }
+
+    public void OnPlayerEntered(GameObject playerObj)
+    {
+        if (playerObj == null) return;
+        player = playerObj.transform;
+
+        if (MinimapManager.Inst != null)
+            MinimapManager.Inst.EnterRoom(gridPos);
+
+        if (!isCombatRoom || AreAllEnemiesDead())
+        {
+            isCleared = true;
+            SetExitOpen(HasExitDestination);
+            return;
+        }
+
+        if (isFighting) return;
+
+        SetExitOpen(false);
         isFighting = true;
         Ball.BestCombo = 0;
-        player = collision.transform;
 
-        // 잠들어 있던 적(보스 포함)들을 깨움
         foreach (GameObject enemy in enemies)
         {
             if (enemy == null) continue;
@@ -120,31 +363,58 @@ public class RoomController : MonoBehaviour
         }
     }
 
-    private void Update()
+    public void AddEnemy(GameObject enemy)
     {
-        if (isFighting && !isCleared) CheckEnemiesStatus();
+        enemies.Add(enemy);
+        if (enemy.GetComponent<EnemySleep>() == null)
+            enemy.AddComponent<EnemySleep>();
     }
 
-    private void CheckEnemiesStatus()
+    public void AddProp(GameObject prop)
     {
-        bool allDead = true;
-        foreach (GameObject enemy in enemies)
+        if (prop != null)
+            roomProps.Add(prop);
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.isTrigger) return;
+
+        GameObject playerObj = ResolvePlayerObject(other);
+        if (playerObj != null)
         {
-            if (enemy != null) { allDead = false; break; }
+            OnPlayerEntered(playerObj);
+        }
+    }
+
+    private void Update()
+    {
+        if (isTransitioning) return;
+
+        if (player == null)
+        {
+            GameObject pObj = GameObject.FindWithTag("Player");
+            if (pObj != null) player = pObj.transform;
         }
 
-        if (allDead)
+        if (isFighting && !isCleared && AreAllEnemiesDead())
         {
             isFighting = false;
-            isCleared = true; 
-            OpenDoors();
+            isCleared = true;
+            SetExitOpen(true);
+
             PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
             GiveComboGold();
+        }
 
-            // ★ 보스방 클리어 시 다음 스테이지 포탈 활성화
-            if (nextStagePortal != null)
+        if (HasExitDestination && hasExitSensor && player != null && (!isCombatRoom || isCleared))
+        {
+            Vector3 p = player.position;
+            if (Mathf.Abs(p.x - exitWorldCenter.x) <= exitWorldHalfExtents.x &&
+                Mathf.Abs(p.y - exitWorldCenter.y) <= exitWorldHalfExtents.y &&
+                Mathf.Abs(p.z - exitWorldCenter.z) <= exitWorldHalfExtents.z)
             {
-                nextStagePortal.SetActive(true);
+                MovePlayerToNextRoom(player.gameObject);
             }
         }
     }
@@ -154,8 +424,61 @@ public class RoomController : MonoBehaviour
         int combo = Ball.BestCombo;
         int gold = combo * goldPerCombo;
         if (gold <= 0) return;
+
         GoldManager.Inst.AddGold(gold);
         Vector3 at = player != null ? player.position + Vector3.up * 1.5f : transform.position;
         EnemyHealth.Popup($"MAX COMBO {combo}  +{gold}G", at, UITheme.Gold, 0.06f);
+    }
+
+    public static GameObject ResolvePlayerObject(Collider col)
+    {
+        if (col == null) return null;
+        if (col.attachedRigidbody != null && col.attachedRigidbody.CompareTag("Player"))
+            return col.attachedRigidbody.gameObject;
+        if (col.CompareTag("Player"))
+            return col.gameObject;
+        if (col.transform.root != null && col.transform.root.CompareTag("Player"))
+            return col.transform.root.gameObject;
+        return null;
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (exitDoor != null)
+        {
+            GetExitSensorBounds(false, out Vector3 center, out Vector3 size);
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireCube(center, size);
+        }
+
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireSphere(GetEntryPosition(), 0.6f);
+    }
+
+    private class ExitSensor3D : MonoBehaviour
+    {
+        public RoomController owner;
+
+        private void OnTriggerEnter(Collider other)
+        {
+            TryAdvance(other);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            TryAdvance(other);
+        }
+
+        private void TryAdvance(Collider other)
+        {
+            if (other.isTrigger || owner == null) return;
+            if (!owner.AreAllEnemiesDead()) return;
+
+            GameObject playerObj = ResolvePlayerObject(other);
+            if (playerObj != null)
+            {
+                owner.MovePlayerToNextRoom(playerObj);
+            }
+        }
     }
 }

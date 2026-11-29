@@ -36,7 +36,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 70, y: 70}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1137933083102767836
 CanvasRenderer:
@@ -123,6 +123,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5600013891690184773}
   - component: {fileID: 6499608392851972948}
+  - component: {fileID: 7868151039482739801}
   m_Layer: 0
   m_Name: MapManager
   m_TagString: Untagged
@@ -161,25 +162,20 @@ MonoBehaviour:
   maxStage: 3
   minRooms: 7
   maxRooms: 10
-  gridOffsetX: 48
-  gridOffsetY: 30
+  shopCount: 2
+  roomSpacing: {x: 0, y: 0, z: 40}
   startRoomPrefabs:
-  - {fileID: 7000390168260686314, guid: aa574100da311d740b5bd71773b85a28, type: 3}
+  - {fileID: 4447130413325600153, guid: c3e2bdfe65bacaa46902286168a11e4e, type: 3}
   combatRoomPrefabs:
-  - {fileID: 7000390168260686314, guid: f71ba772b19361146970a8776350cb20, type: 3}
-  - {fileID: 7000390168260686314, guid: b38a44e8aa8f96c43adb697dca35b5ea, type: 3}
+  - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
   shopRoomPrefabs:
-  - {fileID: 7000390168260686314, guid: 3ce25d8cd3c71b04886fb245981704f8, type: 3}
-  eventRoomPrefabs:
-  - {fileID: 7000390168260686314, guid: 99b35f9578fd2cb449387ea5574bef04, type: 3}
+  - {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
   endRoomPrefabs:
-  - {fileID: 7000390168260686314, guid: 262d0a1e4c8b3d9498737a40481c5631, type: 3}
-  horizontalCorridorPrefab: {fileID: 7000390168260686314, guid: 54d9ca43810e79e4eab205b5a853aa6b, type: 3}
-  verticalCorridorPrefab: {fileID: 7000390168260686314, guid: edf3d79575fb22c489db3cd74055aa39, type: 3}
-  playerPrefab: {fileID: 6061998732914273256, guid: a725f16b461f49c4f83092507a0f32c5, type: 3}
+  - {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
+  playerPrefab: {fileID: 6949638344769916638, guid: 564efd0033a869946983d3ffdeebc174, type: 3}
   obstaclePrefabs:
-  - {fileID: 2548818573545074519, guid: 943d225c56338ba42b3f57b53dc41d03, type: 3}
-  - {fileID: 959036300796983242, guid: 7b449c7cd92c879449e4d0438a473bb5, type: 3}
+  - {fileID: 1582711534860037020, guid: 139107c660244144698a1d741845e5b3, type: 3}
+  - {fileID: 6975424851237339564, guid: 9230cfbc515faef459e55ab50468eccf, type: 3}
   bossPrefabs:
   - {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
   stageSettings:
@@ -208,6 +204,21 @@ MonoBehaviour:
     minEnemiesPerRoom: 10
     maxEnemiesPerRoom: 12
   mapParent: {fileID: 6422315807175739429}
+--- !u!114 &7868151039482739801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2288762021207475156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58a3509f9d2d7964eb46699f18f9a6d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScreenFader
+  fadeOutDuration: 0.3
+  blackHoldDuration: 0.01
+  fadeInDuration: 0.3
 --- !u!1 &2379649787288151198
 GameObject:
   m_ObjectHideFlags: 0
@@ -325,7 +336,7 @@ Transform:
   m_GameObject: {fileID: 2416919185243542924}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 19.95554, y: -8.421, z: 0}
+  m_LocalPosition: {x: 4.35876, y: 1.96651, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -369,7 +380,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 150, y: 0}
+  m_AnchoredPosition: {x: 133, y: 0}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &789250503689773966
@@ -429,8 +440,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 28
+  m_fontSizeBase: 28
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -510,7 +521,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 50, y: -50}
+  m_AnchoredPosition: {x: 50, y: -95}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6039652161463387452
