@@ -12,9 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca597dcc14e35b54e92720977c0b8829, type: 3}
   m_Name: PoisonStatus_Big
   m_EditorClassIdentifier: Assembly-CSharp::BurnStatus
-  stacksByRarity:
-  - 3
-  - 4
-  - 5
-  - 6
+  stacks: 3
   effect: {fileID: 11400000, guid: d856d84839df476d99eb325b6f3fd4a6, type: 2}

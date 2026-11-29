@@ -43,13 +43,16 @@ public class Ball : MonoBehaviour
         return Physics.CapsuleCastNonAlloc(p1, p2, r, Ground3D.ToWorld(direction, 0f), _hits, maxDistance, mask, QueryTriggerInteraction.Ignore);
     }
 
+
     private void Awake()
     {
         // 공 자신의 레이어가 판정 마스크에 있으면 CircleCast가 자기 콜라이더에 맞아서 매 프레임 튕기다 바로 사라짐
         if (((wallMask | enemyMask) & (1 << gameObject.layer)) != 0)
             Debug.LogWarning($"[Ball] 공 레이어({LayerMask.LayerToName(gameObject.layer)})가 Wall/Enemy Mask에 들어 있음. 공을 Projectile 레이어로 옮기세요.", this);
 
+
         CreateHalo();
+        CreateLight();
         if (baseScale == Vector3.zero) baseScale = transform.localScale; // 분열 복제본은 원래 공의 값을 물려받음
         Alive++;
     }
@@ -188,9 +191,28 @@ public class Ball : MonoBehaviour
     [SerializeField] private Material haloMaterial;
     [SerializeField] private float haloScale = 1.6f; // 공 이미지보다 몇 배 크게
 
+
     [Tooltip("조각 모양 공에서 한 칸의 월드 크기")]
     [SerializeField] private float shapeCellSize = 0.1875f;
     public float ShapeCellSize => shapeCellSize; // 차징 연출(ChargeAssembly)이 같은 크기로 모양을 맞춤
+
+   [Tooltip("공에 붙는 포인트 라이트 세기. 바닥/벽(DarkFantasyToon)에 빛 웅덩이가 생김. 0이면 빛 없음")]
+   [SerializeField] private float lightIntensity = 2f;
+   [SerializeField] private float lightRange = 3f;
+   [SerializeField] private Color lightColor = new(1f, 0.6f, 0.5f);
+
+   private void CreateLight()
+   {
+      if (lightIntensity <= 0f || transform.Find("BallLight") != null) return; // 분열 복제본은 이미 빛을 갖고 있음
+      var l = new GameObject("BallLight").AddComponent<Light>();
+      l.type = LightType.Point;
+      l.color = lightColor;
+      l.intensity = lightIntensity;
+      l.range = lightRange; // 공 크기(transform 스케일)와 상관없음
+      l.shadows = LightShadows.None;
+      l.transform.SetParent(transform, false);
+   }
+
 
     private void CreateHalo()
     {

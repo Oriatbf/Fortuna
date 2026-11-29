@@ -2,7 +2,7 @@ using UnityEngine;
 
 // 시한 폭탄형 적
 // 플레이어를 쫒다가 범위 안에 들어오면 멈춤, 일정 시간 이후 폭발
-[RequireComponent(typeof(Rigidbody2D))]
+// 2D 씬: Rigidbody2D (XY 평면). 3D 씬(Y축이 위): Rigidbody, 거리는 바닥 좌표 (x, z), 범위 원은 바닥에 눕힘
 public class BombEnemy : MonoBehaviour
 {
     private enum State { Chase, Fuse, Explode }
@@ -24,6 +24,7 @@ public class BombEnemy : MonoBehaviour
     [SerializeField] private float blinkSpeedEnd = 10f;     // 깜빡임 속도 (초당 횟수): 폭발 직전
 
     private Rigidbody2D rb;
+    private Rigidbody rb3;              // 있으면 3D 씬
     private EnemyChase chase;           // 평소 이동을 담당 (폭발 준비 중에는 꺼둠)
     private SpriteRenderer sprite;
     private Color originalColor;
@@ -41,6 +42,7 @@ public class BombEnemy : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        rb3 = GetComponent<Rigidbody>();
         chase = GetComponent<EnemyChase>();
 
         sprite = GetComponentInChildren<SpriteRenderer>();
@@ -73,8 +75,7 @@ public class BombEnemy : MonoBehaviour
         {
             case State.Chase:
                 // 플레이어가 범위 안에 들어오면 폭발 준비
-                if (target != null &&
-                    Vector2.Distance(transform.position, target.transform.position) <= triggerRange)
+                if (target != null && DistanceToTarget() <= triggerRange)
                 {
                     StartFuse();
                 }
@@ -93,7 +94,20 @@ public class BombEnemy : MonoBehaviour
     private void FixedUpdate()
     {
         // 폭발 준비 중에는 플레이어가 밀어도 움직이지 않게 고정
-        if (state == State.Fuse) rb.linearVelocity = Vector2.zero;
+        if (state == State.Fuse) StopMoving();
+    }
+
+    // 플레이어까지 거리 (3D면 바닥 좌표: 높이는 무시)
+    private float DistanceToTarget()
+    {
+        Vector3 a = transform.position, b = target.transform.position;
+        return rb3 != null ? Vector2.Distance(Ground3D.ToGround(a), Ground3D.ToGround(b)) : Vector2.Distance(a, b);
+    }
+
+    private void StopMoving()
+    {
+        if (rb3 != null) rb3.linearVelocity = Vector3.zero;
+        else rb.linearVelocity = Vector2.zero;
     }
 
     private void StartFuse()
@@ -103,11 +117,14 @@ public class BombEnemy : MonoBehaviour
         blinkPhase = 0f;
 
         if (chase != null) chase.enabled = false;   // 평소 이동을 끄고
-        rb.linearVelocity = Vector2.zero;           // 제자리에 멈춤
+        StopMoving();                               // 제자리에 멈춤
 
-        // 폭발 범위를 보여주는 원을 만듦
+        // 폭발 범위를 보여주는 원을 만듦 (3D면 바닥에 눕힘)
         zone = new GameObject("BlastZone");
-        zone.transform.position = transform.position;
+        if (rb3 != null)
+            zone.transform.SetPositionAndRotation(new Vector3(transform.position.x, 0.03f, transform.position.z), Quaternion.Euler(90f, 0f, 0f));
+        else
+            zone.transform.position = transform.position;
         zone.transform.localScale = Vector3.one * explosionRadius * 2f;   // 그림이 1칸짜리라서 지름만큼 키움
 
         zoneRenderer = zone.AddComponent<SpriteRenderer>();
@@ -138,13 +155,20 @@ public class BombEnemy : MonoBehaviour
         stateStartTime = Time.time;
 
         // 폭발 범위 안의 플레이어에게 피해를 줌
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, explosionRadius))
+        if (rb3 != null)
         {
-            PlayerHealth player = col.GetComponentInParent<PlayerHealth>();
-            if (player != null)
+            if (target != null && DistanceToTarget() <= explosionRadius) target.TakeDamage(damage); // 3D: 바닥 거리
+        }
+        else
+        {
+            foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, explosionRadius))
             {
-                player.TakeDamage(damage);
-                break;   // 플레이어는 한 번만 맞음
+                PlayerHealth player = col.GetComponentInParent<PlayerHealth>();
+                if (player != null)
+                {
+                    player.TakeDamage(damage);
+                    break;   // 플레이어는 한 번만 맞음
+                }
             }
         }
 
@@ -153,8 +177,11 @@ public class BombEnemy : MonoBehaviour
             sr.enabled = false;
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
             col.enabled = false;
-        rb.linearVelocity = Vector2.zero;
-        rb.simulated = false;
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+            col.enabled = false;
+        StopMoving();
+        if (rb3 != null) rb3.isKinematic = true;
+        else rb.simulated = false;
 
         zoneRenderer.color = explosionColor;
     }

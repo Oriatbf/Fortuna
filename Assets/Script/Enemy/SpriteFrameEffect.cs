@@ -5,10 +5,10 @@ using UnityEngine;
 // 코드에서 만들어 쓰므로 따로 붙일 필요 없음
 public class SpriteFrameEffect : MonoBehaviour
 {
-    public static void Spawn(Sprite[] frames, float fps, Vector3 position, Quaternion rotation,
+    public static SpriteRenderer Spawn(Sprite[] frames, float fps, Vector3 position, Quaternion rotation,
                              Vector3 scale, SpriteRenderer copySortingFrom)
     {
-        if (frames == null || frames.Length == 0) return;
+        if (frames == null || frames.Length == 0) return null;
 
         GameObject go = new GameObject("SpriteFrameEffect");
         go.transform.SetPositionAndRotation(position, rotation);
@@ -24,6 +24,7 @@ public class SpriteFrameEffect : MonoBehaviour
         }
 
         go.AddComponent<SpriteFrameEffect>().StartCoroutine(Play(go, sr, frames, fps));
+        return sr; // 정렬 순서 등을 따로 바꾸고 싶을 때
     }
 
     private static IEnumerator Play(GameObject go, SpriteRenderer sr, Sprite[] frames, float fps)

@@ -119,6 +119,13 @@ public class EnemyHealth : MonoBehaviour
         }
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
             col.enabled = false;
+        if (TryGetComponent(out Rigidbody rb3)) // 3D 적
+        {
+            rb3.linearVelocity = Vector3.zero;
+            rb3.isKinematic = true;
+        }
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+            col.enabled = false;
 
         // 3D 적: 같은 처리를 3D 물리에도 (2D 적은 이 부분이 아무 일도 안 함)
         Rigidbody rb3 = GetComponent<Rigidbody>();

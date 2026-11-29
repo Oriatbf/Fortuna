@@ -1,0 +1,1045 @@
+fileFormatVersion: 2
+guid: 4a51ac0905c645b287c130dcc87488e2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2571511944507362338
+    second: PortraitHit_0
+  - first:
+      213: 2507107757027948998
+    second: PortraitHit_1
+  - first:
+      213: 1000598798735689689
+    second: PortraitHit_2
+  - first:
+      213: 4415438654095285593
+    second: PortraitHit_3
+  - first:
+      213: 3336383251045382756
+    second: PortraitHit_4
+  - first:
+      213: 1629438396467378107
+    second: PortraitHit_5
+  - first:
+      213: 1723884130566847444
+    second: PortraitHit_6
+  - first:
+      213: 2910683766352339913
+    second: PortraitHit_7
+  - first:
+      213: 2811393455799199423
+    second: PortraitHit_8
+  - first:
+      213: 260903460492627772
+    second: PortraitHit_9
+  - first:
+      213: 3624969760177986471
+    second: PortraitHit_10
+  - first:
+      213: 2207163781306308952
+    second: PortraitHit_11
+  - first:
+      213: 3134876532839215326
+    second: PortraitHit_12
+  - first:
+      213: 2959475596068842236
+    second: PortraitHit_13
+  - first:
+      213: 1121159278067154855
+    second: PortraitHit_14
+  - first:
+      213: 3123576639671999166
+    second: PortraitHit_15
+  - first:
+      213: 3875333978528178262
+    second: PortraitHit_16
+  - first:
+      213: 3174517932268991107
+    second: PortraitHit_17
+  - first:
+      213: 2204108022339623562
+    second: PortraitHit_18
+  - first:
+      213: 456113333169636955
+    second: PortraitHit_19
+  - first:
+      213: 3537264890390406061
+    second: PortraitHit_20
+  - first:
+      213: 733760100993319036
+    second: PortraitHit_21
+  - first:
+      213: 1541110036468380087
+    second: PortraitHit_22
+  - first:
+      213: 3247016580521060331
+    second: PortraitHit_23
+  - first:
+      213: 1367078758094723949
+    second: PortraitHit_24
+  - first:
+      213: 2273914302698472730
+    second: PortraitHit_25
+  - first:
+      213: 2136612144653585477
+    second: PortraitHit_26
+  - first:
+      213: 3913022560516529162
+    second: PortraitHit_27
+  - first:
+      213: 2456742841462948705
+    second: PortraitHit_28
+  - first:
+      213: 3920973619831662754
+    second: PortraitHit_29
+  - first:
+      213: 808303412803368744
+    second: PortraitHit_30
+  - first:
+      213: 1130720837686043100
+    second: PortraitHit_31
+  - first:
+      213: 2959933704884163316
+    second: PortraitHit_32
+  - first:
+      213: 4368081533486489411
+    second: PortraitHit_33
+  - first:
+      213: 1305512288623247275
+    second: PortraitHit_34
+  - first:
+      213: 4581807168826482385
+    second: PortraitHit_35
+  - first:
+      213: 2200972783170610327
+    second: PortraitHit_36
+  - first:
+      213: 2417555967155051679
+    second: PortraitHit_37
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  isReadable: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PortraitHit_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1422
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a67e40c85d7046e5b0988a6a3e4c911d
+      internalID: 2571511944507362338
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_1
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1422
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36702b0795b540b496ba325ca325b92b
+      internalID: 2507107757027948998
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_2
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1422
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0289ae1effb45fb8af1e04904ef58b4
+      internalID: 1000598798735689689
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_3
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1422
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38254f378c4d427b8d1704a6a20a050b
+      internalID: 4415438654095285593
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_4
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1422
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4fc019708574c4a81867f86bfef8e19
+      internalID: 3336383251045382756
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_5
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1422
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5a4abac7069495a8412f8b4bf3e8c77
+      internalID: 1629438396467378107
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1185
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6371bce7af4433e83308b373000b80d
+      internalID: 1723884130566847444
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_7
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1185
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82d17c7873da46ba8435f926df50db42
+      internalID: 2910683766352339913
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_8
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1185
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a979a19d782e43d7aed66438e0ca650b
+      internalID: 2811393455799199423
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_9
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1185
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89b8f6c5fea54ba5be801da8a679b19d
+      internalID: 260903460492627772
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_10
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1185
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2304cdfee4ec40cc9d2e5e9f0e008cb8
+      internalID: 3624969760177986471
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_11
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1185
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 799c065e754c42c890dfaeb65df5159f
+      internalID: 2207163781306308952
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 011e23bf45904f8981eaa85e36aeaff2
+      internalID: 3134876532839215326
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_13
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1081a04b63be42699bf608012f48ec05
+      internalID: 2959475596068842236
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_14
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6d91ce6e00b496d9af5543f1217f514
+      internalID: 1121159278067154855
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_15
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e79bdc5063f4203986655a5b53cc053
+      internalID: 3123576639671999166
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_16
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc6e79c0ceaf41aa9432f95897f2a569
+      internalID: 3875333978528178262
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_17
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bd8c19f5768452aba2dec6fcbc9adf2
+      internalID: 3174517932268991107
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fa5da0bea5c4cb7a1add026e53f1e07
+      internalID: 2204108022339623562
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_19
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46eba5019afd4358ad5e3da540fcd145
+      internalID: 456113333169636955
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_20
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c9f28d194a44f3f9efaff43d0a84e71
+      internalID: 3537264890390406061
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_21
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a74cf39b4b9e4b48b768446213dd0e68
+      internalID: 733760100993319036
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_22
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f65047bfc444eaaaf79eb5795dd0379
+      internalID: 1541110036468380087
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_23
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fef619e8d2734e69afb97b0f6f8337f6
+      internalID: 3247016580521060331
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f919734167d49f7aa51ca61c41c40d3
+      internalID: 1367078758094723949
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_25
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44be3ab9b3004c1bba963a3f66ac03f6
+      internalID: 2273914302698472730
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_26
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2de5ad057104c53966be27c68e3a749
+      internalID: 2136612144653585477
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_27
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25f6c2095c7240a4a359f345e1382809
+      internalID: 3913022560516529162
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_28
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04c9d7414d514a1da92622f09b54f650
+      internalID: 2456742841462948705
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_29
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f50fad2dbf574fab9c50acf151875d18
+      internalID: 3920973619831662754
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88aa921004664476aa981c3253572f1a
+      internalID: 808303412803368744
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_31
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3631472cf3e5497d81afe320b40e70a2
+      internalID: 1130720837686043100
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_32
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 846e336d118e4dddb23be057167b3bce
+      internalID: 2959933704884163316
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_33
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49cd4f6a8f8f4d599d7b402f58859ed5
+      internalID: 4368081533486489411
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_34
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f871380fbe544a4ae2e868815dc7bdb
+      internalID: 1305512288623247275
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_35
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87b41eaab24a4df1845dd11a0e34e8da
+      internalID: 4581807168826482385
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140f1eea08ee4f39a452a3d4f215785d
+      internalID: 2200972783170610327
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitHit_37
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e699d28af0df41308f705cc962be5ba2
+      internalID: 2417555967155051679
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      PortraitHit_0: 2571511944507362338
+      PortraitHit_1: 2507107757027948998
+      PortraitHit_2: 1000598798735689689
+      PortraitHit_3: 4415438654095285593
+      PortraitHit_4: 3336383251045382756
+      PortraitHit_5: 1629438396467378107
+      PortraitHit_6: 1723884130566847444
+      PortraitHit_7: 2910683766352339913
+      PortraitHit_8: 2811393455799199423
+      PortraitHit_9: 260903460492627772
+      PortraitHit_10: 3624969760177986471
+      PortraitHit_11: 2207163781306308952
+      PortraitHit_12: 3134876532839215326
+      PortraitHit_13: 2959475596068842236
+      PortraitHit_14: 1121159278067154855
+      PortraitHit_15: 3123576639671999166
+      PortraitHit_16: 3875333978528178262
+      PortraitHit_17: 3174517932268991107
+      PortraitHit_18: 2204108022339623562
+      PortraitHit_19: 456113333169636955
+      PortraitHit_20: 3537264890390406061
+      PortraitHit_21: 733760100993319036
+      PortraitHit_22: 1541110036468380087
+      PortraitHit_23: 3247016580521060331
+      PortraitHit_24: 1367078758094723949
+      PortraitHit_25: 2273914302698472730
+      PortraitHit_26: 2136612144653585477
+      PortraitHit_27: 3913022560516529162
+      PortraitHit_28: 2456742841462948705
+      PortraitHit_29: 3920973619831662754
+      PortraitHit_30: 808303412803368744
+      PortraitHit_31: 1130720837686043100
+      PortraitHit_32: 2959933704884163316
+      PortraitHit_33: 4368081533486489411
+      PortraitHit_34: 1305512288623247275
+      PortraitHit_35: 4581807168826482385
+      PortraitHit_36: 2200972783170610327
+      PortraitHit_37: 2417555967155051679
+  userData:
+  assetBundleName:
+  assetBundleVariant:

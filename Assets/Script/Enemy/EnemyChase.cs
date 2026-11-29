@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 적이 플레이어를 쫒아가는 스크립트
-[RequireComponent(typeof(Rigidbody2D))]
+// 2D 씬: Rigidbody2D로 XY 평면. 3D 씬(Y축이 위): Rigidbody로 바닥(XZ). 계산은 전부 바닥 2D 좌표 (3D면 (x, z))
+// ponytail: 적이 전부 3D로 넘어가는 동안만 둘 다 지원 (PlayerMovement와 같은 방식)
 public class EnemyChase : MonoBehaviour
 {
     [Header("이동")]
@@ -42,6 +43,7 @@ public class EnemyChase : MonoBehaviour
     private static readonly List<EnemyChase> all = new List<EnemyChase>();
 
     private Rigidbody2D rb;
+    private Rigidbody rb3;      // 있으면 3D 씬
     private Transform target;   // 쫓아갈 대상 (플레이어)
     private StatusHolder status; // 둔화 등 상태이상의 이동속도 배율
     private readonly List<Vector2> path = new List<Vector2>();   // 따라갈 경유 지점들
@@ -54,11 +56,24 @@ public class EnemyChase : MonoBehaviour
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0f;       // 중력 제거
-        rb.freezeRotation = true;   // 회전 방지
-        // 벽에 닿았을 때 마찰 때문에 달라붙지 않도록 마찰을 0으로
-        rb.sharedMaterial = new PhysicsMaterial2D { friction = 0f, bounciness = 0f };
+        rb3 = GetComponent<Rigidbody>();
+        if (rb3 != null)
+        {
+            rb3.useGravity = false;
+            rb3.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionY; // 바닥(y)에 붙어서 넘어지지 않게
+            rb3.interpolation = RigidbodyInterpolation.Interpolate;
+            // 벽에 닿았을 때 마찰 때문에 달라붙지 않도록 마찰을 0으로
+            if (TryGetComponent(out Collider col))
+                col.sharedMaterial = new PhysicsMaterial { dynamicFriction = 0f, staticFriction = 0f, frictionCombine = PhysicsMaterialCombine.Minimum, bounciness = 0f };
+        }
+        else
+        {
+            rb = GetComponent<Rigidbody2D>();
+            rb.gravityScale = 0f;       // 중력 제거
+            rb.freezeRotation = true;   // 회전 방지
+            // 벽에 닿았을 때 마찰 때문에 달라붙지 않도록 마찰을 0으로
+            rb.sharedMaterial = new PhysicsMaterial2D { friction = 0f, bounciness = 0f };
+        }
 
         slotOffset = Random.Range(-slotSpread, slotSpread);
     }
@@ -68,8 +83,23 @@ public class EnemyChase : MonoBehaviour
     private void OnDisable()
     {
         all.Remove(this);
-        if (rb != null) rb.linearVelocity = Vector2.zero;   // 꺼지는 순간(공격 중 등) 미끄러지지 않도록
+        if (rb != null || rb3 != null) SetVelocity(Vector2.zero);   // 꺼지는 순간(공격 중 등) 미끄러지지 않도록
     }
+
+    // ── 2D/3D 차이는 여기만: 바닥 좌표로 읽고 쓰기, 벽 검사 ──
+    private Vector2 Pos => rb3 != null ? Ground3D.ToGround(rb3.position) : rb.position;
+    private Vector2 Ground(Vector3 world) => rb3 != null ? Ground3D.ToGround(world) : (Vector2)world;
+
+    private void SetVelocity(Vector2 v)
+    {
+        if (rb3 != null) rb3.linearVelocity = new Vector3(v.x, 0f, v.y);
+        else rb.linearVelocity = v;
+    }
+
+    // 3D: 바닥에 세운 적 크기의 기둥 (벽 높이 1.5 안쪽)
+    private const float Bottom3D = 0.1f, Top3D = 1.2f;
+    private Vector3 Low(Vector2 p) => Ground3D.ToWorld(p, Bottom3D + agentRadius);
+    private Vector3 High(Vector2 p) => Ground3D.ToWorld(p, Mathf.Max(Bottom3D + agentRadius, Top3D - agentRadius));
 
     private void Start()
     {
@@ -84,20 +114,20 @@ public class EnemyChase : MonoBehaviour
         // 플레이어가 없으면 멈춤
         if (target == null)
         {
-            rb.linearVelocity = Vector2.zero;
+            SetVelocity(Vector2.zero);
             return;
         }
 
         float speed = moveSpeed * (status != null ? status.SpeedMultiplier : 1f);
-        Vector2 pos = rb.position;
-        Vector2 targetPos = target.position;
+        Vector2 pos = Pos;
+        Vector2 targetPos = Ground(target.position);
         float distance = Vector2.Distance(pos, targetPos);
         bool clear = IsClear(pos, targetPos); // 플레이어까지 장애물 없이 직선으로 갈 수 있는가
 
         // 충분히 가깝고 사이에 장애물도 없다면 멈춤
         if (distance <= stopDistance && clear)
         {
-            rb.linearVelocity = Vector2.zero;
+            SetVelocity(Vector2.zero);
             return;
         }
 
@@ -126,7 +156,7 @@ public class EnemyChase : MonoBehaviour
             // 자리에 거의 도착했으면 멈춤 (밀려나는 힘만 적용)
             if (Vector2.Distance(pos, moveTarget) < 0.15f)
             {
-                rb.linearVelocity = Vector2.ClampMagnitude(GetSeparation(pos) * separationStrength, speed);
+                SetVelocity(Vector2.ClampMagnitude(GetSeparation(pos) * separationStrength, speed));
                 return;
             }
         }
@@ -159,7 +189,7 @@ public class EnemyChase : MonoBehaviour
 
         // 가까이 있는 다른 적에게서 멀어지는 방향의 힘을 더함
         velocity += GetSeparation(pos) * separationStrength;
-        rb.linearVelocity = Vector2.ClampMagnitude(velocity, speed * 1.3f);
+        SetVelocity(Vector2.ClampMagnitude(velocity, speed * 1.3f));
     }
 
     // 주변 적들이 나를 밀어내는 방향 (가까울수록 강함)
@@ -172,7 +202,8 @@ public class EnemyChase : MonoBehaviour
         {
             if (other == this) continue;
 
-            Vector2 away = pos - other.rb.position;
+            if ((other.rb3 != null) != (rb3 != null)) continue; // 2D 적과 3D 적은 서로 다른 평면
+            Vector2 away = pos - other.Pos;
             float d = away.magnitude;
             if (d >= separationRadius) continue;
 
@@ -188,6 +219,8 @@ public class EnemyChase : MonoBehaviour
         Vector2 d = to - from;
         float dist = d.magnitude;
         if (dist < 0.01f) return true;
+        if (rb3 != null)
+            return !Physics.CapsuleCast(Low(from), High(from), agentRadius, Ground3D.ToWorld(d / dist, 0f), dist, obstacleMask, QueryTriggerInteraction.Ignore);
         return Physics2D.CircleCast(from, agentRadius, d / dist, dist, obstacleMask).collider == null;
     }
 
@@ -282,7 +315,10 @@ public class EnemyChase : MonoBehaviour
         if (cell == start || cell == goal) return true;
         if (cache.TryGetValue(cell, out bool walkable)) return walkable;
 
-        walkable = Physics2D.OverlapCircle(CellToWorld(cell), agentRadius, obstacleMask) == null;
+        Vector2 c = CellToWorld(cell);
+        walkable = rb3 != null
+            ? !Physics.CheckCapsule(Low(c), High(c), agentRadius, obstacleMask, QueryTriggerInteraction.Ignore)
+            : Physics2D.OverlapCircle(c, agentRadius, obstacleMask) == null;
         cache[cell] = walkable;
         return walkable;
     }
@@ -309,7 +345,8 @@ public class EnemyChase : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.cyan;
+        bool is3D = GetComponent<Rigidbody>() != null;
         for (int i = 0; i < path.Count - 1; i++)
-            Gizmos.DrawLine(path[i], path[i + 1]);
+            Gizmos.DrawLine(is3D ? Ground3D.ToWorld(path[i], 0.05f) : (Vector3)path[i], is3D ? Ground3D.ToWorld(path[i + 1], 0.05f) : (Vector3)path[i + 1]);
     }
 }
