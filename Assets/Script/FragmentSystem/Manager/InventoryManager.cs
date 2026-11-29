@@ -246,12 +246,23 @@ public class InventoryManager : Singleton<InventoryManager>
         Select(-1);
         if (!open && tooltipOwner != null) FragmentTooltip.Hide(tooltipOwner); // 닫으면 설명도 닫기
         if (!open) tooltipOwner = null;
+        if (open) DropLayout();
         if (!open)
         {
             grid.SetHints(null);
             grid.SetFrame(null, default);
             grid.SetFooter(null, Color.white);
         }
+    }
+
+    private Vector2? layoutRest; // 조각판+창 묶음의 원래 자리 (처음 열 때 기억)
+
+    // 사슬에 매달린 조각판이 위에서 떨어져 내려옴. 묶음(Layout)째 움직여야 레이아웃이 자리를 덮어쓰지 않음
+    void DropLayout()
+    {
+        var layout = (RectTransform)grid.View.board.transform.parent;
+        layoutRest ??= layout.anchoredPosition;
+        ChainDrop.Play(layout, layoutRest.Value);
     }
 
     private PlayerShooter shooter; // 계산은 공 프리팹 값으로

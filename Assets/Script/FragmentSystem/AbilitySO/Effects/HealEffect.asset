@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22039e5253e958d4ca34510df6265de2, type: 3}
   m_Name: HealEffect
   m_EditorClassIdentifier: Assembly-CSharp::HealEffect
-  countByRarity: 01000000020000000300000004000000i
+  count: 1
