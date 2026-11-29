@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: -6633627782001154892}
   - component: {fileID: 8504944033239911242}
   - component: {fileID: 397413024795168091}
+  - component: {fileID: 6635681424781397862}
   m_Layer: 0
   m_Name: ChargingEnemy
   m_TagString: Untagged
@@ -266,3 +267,32 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6635681424781397862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2187413465987240959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fea489dcebc647429f6fb6f10baa840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPopDeath
+  freezePose: {fileID: 260947818987130094, guid: e8b7fd42c5c3c194cb92d7b4863c81ee, type: 3}
+  freezeTime: 0.35
+  blinkCount: 4
+  blinkInterval: 0.05
+  popClip: {fileID: 0}
+  popSfxName: 
+  popVolume: 1
+  effectHeight: 0.6
+  popShake: 0
+  smokeCount: 12
+  smokeSize: 1.1
+  smokeColor: {r: 0.82, g: 0.82, b: 0.86, a: 0.9}
+  starCount: 7
+  starSize: 0.38
+  starSpeed: 5
+  starGravity: 1.6
+  starColor: {r: 1, g: 0.92, b: 0.4, a: 1}

@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 3215484034049838932}
   - component: {fileID: 3297451019516054225}
   - component: {fileID: 2000205205996930442}
+  - component: {fileID: 1829240470298032318}
   m_Layer: 0
   m_Name: BombEnemy
   m_TagString: Untagged
@@ -186,6 +187,35 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1829240470298032318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075838198446400707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fea489dcebc647429f6fb6f10baa840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPopDeath
+  freezePose: {fileID: 1877036176190854354, guid: 29c6db94248fec544a7cc68aedc8f657, type: 3}
+  freezeTime: 0.35
+  blinkCount: 4
+  blinkInterval: 0.05
+  popClip: {fileID: 0}
+  popSfxName: 
+  popVolume: 1
+  effectHeight: 0.6
+  popShake: 0
+  smokeCount: 12
+  smokeSize: 1.1
+  smokeColor: {r: 0.82, g: 0.82, b: 0.86, a: 0.9}
+  starCount: 7
+  starSize: 0.38
+  starSpeed: 5
+  starGravity: 1.6
+  starColor: {r: 1, g: 0.92, b: 0.4, a: 1}
 --- !u!1 &3971146988854512277
 GameObject:
   m_ObjectHideFlags: 0

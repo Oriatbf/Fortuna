@@ -105,7 +105,8 @@ public class EnemyHealth : MonoBehaviour
         foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
         {
             if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash ||
-                behaviour is BossDeath || behaviour is SlimeBossController || behaviour is IntestineBossDirector) continue; // 사망모션과 마지막 피격모션은 남겨둠
+                behaviour is BossDeath || behaviour is SlimeBossController || behaviour is IntestineBossDirector ||
+                behaviour is EnemyPopDeath) continue; // 사망모션과 마지막 피격모션은 남겨둠
             behaviour.enabled = false;
         }
 
@@ -153,6 +154,15 @@ public class EnemyHealth : MonoBehaviour
         {
             gut.BeginDeath();
             Destroy(gameObject, gut.DeathDuration);
+            return;
+        }
+
+        // 펑 터지며 죽는 연출(EnemyPopDeath)이 있으면 그쪽에 맡기고, 연출이 끝난 뒤에 지움
+        EnemyPopDeath pop = GetComponent<EnemyPopDeath>();
+        if (pop != null)
+        {
+            pop.Begin();
+            Destroy(gameObject, pop.TotalDuration);
             return;
         }
 
