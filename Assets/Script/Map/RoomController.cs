@@ -7,18 +7,25 @@ public class RoomController : MonoBehaviour
     [Header("방 설정")]
     public bool isCombatRoom = true;
 
-    [Header("출구 문 및 다음 방 스폰 포인트")]
-    [Tooltip("전투 중 길을 막는 문 오브젝트 (비워두면 Door / ExitDoor 이름을 자동으로 찾습니다)")]
+    [Tooltip("보스방(스테이지 마지막 방) 여부 - MapGenerator에서 자동 설정됩니다.")]
+    public bool isEndRoom = false;
+
+    [Header("출구 문 및 도착 좌표 설정")]
+    [Tooltip("전투 중 길을 막는 출구 문 오브젝트 (비워두면 위쪽 출구 문을 자동 탐색)")]
     public GameObject exitDoor;
 
-    [Tooltip("다음 방으로 넘어왔을 때 플레이어가 이동할 지정 스폰 포인트")]
-    public Transform entryPoint;
-
-    [Tooltip("entryPoint가 없을 때 방 중심 기준 기본 이동 오프셋")]
+    [Tooltip("이 방으로 이동했을 때 방 중심(transform.position) 기준 플레이어가 도착할 좌표 오프셋")]
     public Vector3 entryOffset = new Vector3(0f, 0f, -8f);
 
-    [Header("보스방 포탈")]
-    public GameObject nextStagePortal;
+    [Header("출구 이동 콜라이더 크기 조절")]
+    [Tooltip("문 중심 기준 출구 센서 위치 오프셋")]
+    public Vector3 exitSensorOffset = new Vector3(0f, 0f, -0.2f);
+
+    [Tooltip("문 오브젝트 크기에 더해질 여백 (X, Y, Z)")]
+    public Vector3 exitSensorPadding = new Vector3(0.2f, 0.5f, 0.6f);
+
+    [Tooltip("출구 센서의 최소 크기 (X, Y, Z)")]
+    public Vector3 minExitSensorSize = new Vector3(1.8f, 2.0f, 1.2f);
 
     [Header("콤보 보상")]
     public int goldPerCombo = 2;
@@ -30,54 +37,59 @@ public class RoomController : MonoBehaviour
     private bool hasExitSensor = false;
 
     private readonly List<GameObject> enemies = new List<GameObject>();
+    private readonly List<GameObject> roomProps = new List<GameObject>();
 
     private bool isFighting = false;
     private bool isCleared = false;
+    private bool isTransitioning = false;
     private Vector2Int gridPos;
     private Transform player;
 
     private static float lastMoveTime = -10f;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        lastMoveTime = -10f;
+    }
+
+    private bool HasExitDestination => nextRoom != null || isEndRoom;
+
     private void Awake()
     {
-        if (entryPoint == null)
-        {
-            entryPoint = transform.Find("EntryPoint");
-            if (entryPoint == null) entryPoint = transform.Find("PlayerSpawnPoint");
-        }
-
-        // Exit Door가 비어 있으면 흔히 쓰는 이름들로 자동 탐색
         if (exitDoor == null)
         {
             exitDoor = FindDoorObject();
         }
-
-        if (nextStagePortal == null)
-        {
-            NextStagePortal portal = GetComponentInChildren<NextStagePortal>(true);
-            if (portal != null) nextStagePortal = portal.gameObject;
-        }
-
-        if (nextStagePortal != null)
-            nextStagePortal.SetActive(false);
     }
 
     private GameObject FindDoorObject()
     {
-        string[] candidates = { "ExitDoor", "Door", "UpDoor", "Door_Up" };
-        foreach (string name in candidates)
+        string[] exactCandidates = { "ExitDoor", "UpDoor", "Door_Up", "TopDoor", "NorthDoor", "Door" };
+        foreach (string candidate in exactCandidates)
         {
-            Transform found = transform.Find(name);
+            Transform found = transform.Find(candidate);
             if (found != null) return found.gameObject;
         }
 
+        GameObject bestDoor = null;
+        float highestZ = float.MinValue;
+
         foreach (Transform child in GetComponentsInChildren<Transform>(true))
         {
-            if (child != transform && child.name.ToLower().Contains("door"))
-                return child.gameObject;
+            if (child == transform) continue;
+            string lower = child.name.ToLower();
+            if (!lower.Contains("door")) continue;
+            if (lower.Contains("frame") || lower.Contains("down") || lower.Contains("bottom") || lower.Contains("entry")) continue;
+
+            if (child.position.z > highestZ)
+            {
+                highestZ = child.position.z;
+                bestDoor = child.gameObject;
+            }
         }
 
-        return null;
+        return bestDoor;
     }
 
     public void InitRoom(Vector2Int pos, RoomController next)
@@ -88,7 +100,7 @@ public class RoomController : MonoBehaviour
         if (MinimapManager.Inst != null)
             MinimapManager.Inst.AddRoom(gridPos);
 
-        if (nextRoom != null)
+        if (HasExitDestination)
         {
             if (exitDoor == null)
                 exitDoor = FindDoorObject();
@@ -96,24 +108,41 @@ public class RoomController : MonoBehaviour
             if (exitDoor != null)
                 CreateExitSensor();
             else
-                Debug.LogWarning($"[{gameObject.name}] 다음 방과 연결되어야 하는데 Exit Door 오브젝트를 찾지 못했습니다!");
+                Debug.LogWarning($"[{gameObject.name}] 출구와 연결되어야 하는데 Exit Door 오브젝트를 찾지 못했습니다!");
         }
 
         bool hasAliveEnemies = isCombatRoom && !AreAllEnemiesDead();
         isCleared = !hasAliveEnemies;
-        SetExitOpen(!hasAliveEnemies && nextRoom != null);
+        SetExitOpen(!hasAliveEnemies && HasExitDestination);
+    }
+
+    public void SetRoomActive(bool active)
+    {
+        gameObject.SetActive(active);
+
+        for (int i = 0; i < enemies.Count; i++)
+        {
+            if (enemies[i] != null)
+                enemies[i].SetActive(active);
+        }
+
+        for (int i = 0; i < roomProps.Count; i++)
+        {
+            if (roomProps[i] != null)
+                roomProps[i].SetActive(active);
+        }
+
+        if (active)
+        {
+            bool hasAliveEnemies = isCombatRoom && !AreAllEnemiesDead();
+            SetExitOpen(!hasAliveEnemies && HasExitDestination);
+        }
     }
 
     private void CreateExitSensor()
     {
-        Bounds doorBounds = GetDoorWorldBounds();
-        Vector3 sensorSize = new Vector3(
-            Mathf.Max(doorBounds.size.x + 1.5f, 3.5f),
-            Mathf.Max(doorBounds.size.y + 2.0f, 3.5f),
-            Mathf.Max(doorBounds.size.z + 2.0f, 2.5f)
-        );
+        GetExitSensorBounds(true, out exitWorldCenter, out Vector3 sensorSize);
 
-        exitWorldCenter = doorBounds.center;
         exitWorldHalfExtents = sensorSize * 0.5f;
         hasExitSensor = true;
 
@@ -137,18 +166,36 @@ public class RoomController : MonoBehaviour
         sensor.owner = this;
     }
 
-    private Bounds GetDoorWorldBounds()
+    private void GetExitSensorBounds(bool allowTempActivate, out Vector3 center, out Vector3 size)
+    {
+        Bounds doorBounds = GetDoorWorldBounds(allowTempActivate);
+
+        center = doorBounds.center + exitSensorOffset;
+        size = new Vector3(
+            Mathf.Max(doorBounds.size.x + exitSensorPadding.x, minExitSensorSize.x),
+            Mathf.Max(doorBounds.size.y + exitSensorPadding.y, minExitSensorSize.y),
+            Mathf.Max(doorBounds.size.z + exitSensorPadding.z, minExitSensorSize.z)
+        );
+    }
+
+    private Bounds GetDoorWorldBounds(bool allowTempActivate)
     {
         if (exitDoor == null)
-            return new Bounds(transform.position, new Vector3(3.5f, 3.5f, 2.5f));
+            return new Bounds(transform.position, minExitSensorSize);
 
-        // 1. 활성화된 콜라이더 기준 영역 계산
+        bool wasDoorActive = exitDoor.activeSelf;
+        if (!wasDoorActive && allowTempActivate)
+        {
+            exitDoor.SetActive(true);
+            Physics.SyncTransforms();
+        }
+
         bool hasValidBounds = false;
         Bounds combined = new Bounds();
 
         foreach (Collider col in exitDoor.GetComponentsInChildren<Collider>(true))
         {
-            if (!col.enabled || !col.gameObject.activeInHierarchy) continue;
+            if (!col.enabled) continue;
             if (col.bounds.size == Vector3.zero) continue;
 
             if (!hasValidBounds)
@@ -162,27 +209,32 @@ public class RoomController : MonoBehaviour
             }
         }
 
-        if (hasValidBounds) return combined;
-
-        // 2. 콜라이더가 꺼져 있다면 렌더러(메시/스프라이트) 영역으로 계산
-        foreach (Renderer rend in exitDoor.GetComponentsInChildren<Renderer>(true))
+        if (!hasValidBounds)
         {
-            if (rend.bounds.size == Vector3.zero) continue;
+            foreach (Renderer rend in exitDoor.GetComponentsInChildren<Renderer>(true))
+            {
+                if (rend.bounds.size == Vector3.zero) continue;
 
-            if (!hasValidBounds)
-            {
-                combined = rend.bounds;
-                hasValidBounds = true;
+                if (!hasValidBounds)
+                {
+                    combined = rend.bounds;
+                    hasValidBounds = true;
+                }
+                else
+                {
+                    combined.Encapsulate(rend.bounds);
+                }
             }
-            else
-            {
-                combined.Encapsulate(rend.bounds);
-            }
+        }
+
+        if (!wasDoorActive && allowTempActivate)
+        {
+            exitDoor.SetActive(false);
         }
 
         if (hasValidBounds) return combined;
 
-        return new Bounds(exitDoor.transform.position, new Vector3(3.5f, 3.5f, 2.5f));
+        return new Bounds(exitDoor.transform.position, minExitSensorSize);
     }
 
     public bool AreAllEnemiesDead()
@@ -193,8 +245,6 @@ public class RoomController : MonoBehaviour
         {
             GameObject enemy = enemies[i];
             if (enemy == null || !enemy.activeInHierarchy) continue;
-
-            // 바닥 아래로 떨어진 적은 사망 처리하여 문 잠김 방지
             if (enemy.transform.position.y < fallLimitY) continue;
 
             return false;
@@ -204,7 +254,7 @@ public class RoomController : MonoBehaviour
 
     public void SetExitOpen(bool open)
     {
-        if (nextRoom == null) open = false;
+        if (!HasExitDestination) open = false;
 
         if (exitDoor != null)
             exitDoor.SetActive(!open);
@@ -215,25 +265,73 @@ public class RoomController : MonoBehaviour
 
     public Vector3 GetEntryPosition()
     {
-        if (entryPoint != null)
-            return entryPoint.position;
-
         return transform.position + entryOffset;
     }
 
     public void MovePlayerToNextRoom(GameObject playerObj)
     {
-        if (nextRoom == null || playerObj == null) return;
+        if (!HasExitDestination || playerObj == null || isTransitioning) return;
         if (!AreAllEnemiesDead()) return;
-        if (Time.unscaledTime - lastMoveTime < 0.35f) return;
+        if (ScreenFader.Inst != null && ScreenFader.Inst.IsFading) return;
+        if (Time.unscaledTime - lastMoveTime < 0.4f) return;
 
         lastMoveTime = Time.unscaledTime;
+        isTransitioning = true;
 
-        // 1. 다음 방 지정 스폰 포인트로 이동
-        MapGenerator.WarpPlayer(playerObj, nextRoom.GetEntryPosition());
+        PlayerMovement movement = playerObj.GetComponentInChildren<PlayerMovement>();
+        if (movement != null) movement.enabled = false;
 
-        // 2. 다음 방 입장 인식 (미니맵 갱신 + 전투 시작)
-        nextRoom.OnPlayerEntered(playerObj);
+        Rigidbody rb = playerObj.GetComponent<Rigidbody>();
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        if (nextRoom != null)
+        {
+            ScreenFader.Inst.FadeTransition(
+                onBlackout: () =>
+                {
+                    nextRoom.SetRoomActive(true);
+                    Physics.SyncTransforms();
+
+                    MapGenerator.WarpPlayer(playerObj, nextRoom.GetEntryPosition());
+                    nextRoom.OnPlayerEntered(playerObj);
+
+                    SetRoomActive(false);
+                    isTransitioning = false;
+                },
+                onComplete: () =>
+                {
+                    if (movement != null) movement.enabled = true;
+                }
+            );
+        }
+        else if (isEndRoom)
+        {
+            MapGenerator mapGen = FindAnyObjectByType<MapGenerator>();
+            if (mapGen != null && mapGen.currentStage < mapGen.maxStage)
+            {
+                ScreenFader.Inst.FadeTransition(
+                    onBlackout: () =>
+                    {
+                        mapGen.GoToNextStage();
+                        isTransitioning = false;
+                    },
+                    onComplete: () =>
+                    {
+                        if (movement != null) movement.enabled = true;
+                    }
+                );
+            }
+            else
+            {
+                isTransitioning = false;
+                if (movement != null) movement.enabled = true;
+                if (mapGen != null) mapGen.GoToNextStage();
+            }
+        }
     }
 
     public void OnPlayerEntered(GameObject playerObj)
@@ -247,7 +345,7 @@ public class RoomController : MonoBehaviour
         if (!isCombatRoom || AreAllEnemiesDead())
         {
             isCleared = true;
-            SetExitOpen(nextRoom != null);
+            SetExitOpen(HasExitDestination);
             return;
         }
 
@@ -272,6 +370,12 @@ public class RoomController : MonoBehaviour
             enemy.AddComponent<EnemySleep>();
     }
 
+    public void AddProp(GameObject prop)
+    {
+        if (prop != null)
+            roomProps.Add(prop);
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.isTrigger) return;
@@ -285,13 +389,14 @@ public class RoomController : MonoBehaviour
 
     private void Update()
     {
+        if (isTransitioning) return;
+
         if (player == null)
         {
             GameObject pObj = GameObject.FindWithTag("Player");
             if (pObj != null) player = pObj.transform;
         }
 
-        // 1. 전투 중 적 전멸 체크
         if (isFighting && !isCleared && AreAllEnemiesDead())
         {
             isFighting = false;
@@ -300,13 +405,9 @@ public class RoomController : MonoBehaviour
 
             PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
             GiveComboGold();
-
-            if (nextStagePortal != null)
-                nextStagePortal.SetActive(true);
         }
 
-        // 2. 물리 트리거 누락 방지용 직접 위치 체크 (클리어 상태에서 출구 범위 진입 시 즉시 이동)
-        if (nextRoom != null && hasExitSensor && player != null && (!isCombatRoom || isCleared))
+        if (HasExitDestination && hasExitSensor && player != null && (!isCombatRoom || isCleared))
         {
             Vector3 p = player.position;
             if (Mathf.Abs(p.x - exitWorldCenter.x) <= exitWorldHalfExtents.x &&
@@ -345,14 +446,9 @@ public class RoomController : MonoBehaviour
     {
         if (exitDoor != null)
         {
-            Bounds b = GetDoorWorldBounds();
-            Vector3 size = new Vector3(
-                Mathf.Max(b.size.x + 1.5f, 3.5f),
-                Mathf.Max(b.size.y + 2.0f, 3.5f),
-                Mathf.Max(b.size.z + 2.0f, 2.5f)
-            );
+            GetExitSensorBounds(false, out Vector3 center, out Vector3 size);
             Gizmos.color = Color.green;
-            Gizmos.DrawWireCube(b.center, size);
+            Gizmos.DrawWireCube(center, size);
         }
 
         Gizmos.color = Color.cyan;

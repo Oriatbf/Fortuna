@@ -62,16 +62,24 @@ public class MapGenerator : MonoBehaviour
     {
         ClearLeftoverItems();
 
+        // 기존 스테이지 오브젝트는 즉시 비활성화 후 파괴
         foreach (GameObject obj in spawnedObjects)
         {
-            if (obj != null) Destroy(obj);
+            if (obj != null)
+            {
+                obj.SetActive(false);
+                Destroy(obj);
+            }
         }
         spawnedObjects.Clear();
         startRoomController = null;
 
         int totalRooms = Mathf.Max(4, Random.Range(minRooms, maxRooms + 1));
         HashSet<int> shopIndices = PickShopIndices(totalRooms, shopCount);
+
+        List<GameObject> stageRooms = new List<GameObject>();
         List<RoomController> controllers = new List<RoomController>();
+        GameObject playerRoomObj = null;
 
         for (int i = 0; i < totalRooms; i++)
         {
@@ -84,26 +92,37 @@ public class MapGenerator : MonoBehaviour
             GameObject prefab = GetRandomPrefab(type);
 
             if (prefab == null)
-            {
-                controllers.Add(null);
                 continue;
-            }
 
             GameObject roomObj = Instantiate(prefab, spawnPos, Quaternion.identity);
             if (mapParent != null)
             {
                 roomObj.transform.SetParent(mapParent, true);
             }
+
             spawnedObjects.Add(roomObj);
+            stageRooms.Add(roomObj);
 
             RoomController ctrl = roomObj.GetComponent<RoomController>();
-            if (i == 0) startRoomController = ctrl;
             controllers.Add(ctrl);
+
+            if (type == RoomType.Start)
+            {
+                playerRoomObj = roomObj;
+                startRoomController = ctrl;
+            }
 
             SetupRoomContents(type, roomObj, ctrl, spawnPos);
         }
 
-        // 일자형 연결: i번째 방의 출구가 (i + 1)번째 위층 방으로 연결
+        // 시작방 프리팹이 비어 있는 예외 상황일 경우 첫 번째 생성 방을 플레이어 방으로 지정
+        if (playerRoomObj == null && stageRooms.Count > 0)
+        {
+            playerRoomObj = stageRooms[0];
+            startRoomController = controllers[0];
+        }
+        Physics.SyncTransforms();
+        // 일자형 연결
         for (int i = 0; i < controllers.Count; i++)
         {
             if (controllers[i] == null) continue;
@@ -111,7 +130,23 @@ public class MapGenerator : MonoBehaviour
             controllers[i].InitRoom(new Vector2Int(0, i), nextRoom);
         }
 
-        Invoke(nameof(EnterStartRoom), 0.1f);
+        // 플레이어가 존재하는 방만 활성화하고 나머지 방은 전부 비활성화
+        for (int i = 0; i < stageRooms.Count; i++)
+        {
+            GameObject roomObj = stageRooms[i];
+            if (roomObj == null) continue;
+
+            bool isPlayerRoom = (roomObj == playerRoomObj);
+            RoomController ctrl = controllers[i];
+
+            if (ctrl != null)
+                ctrl.SetRoomActive(isPlayerRoom);
+            else
+                roomObj.SetActive(isPlayerRoom);
+        }
+
+        Physics.SyncTransforms();
+        EnterStartRoom();
     }
 
     private HashSet<int> PickShopIndices(int totalRooms, int count)
@@ -154,39 +189,59 @@ public class MapGenerator : MonoBehaviour
     {
         if (type == RoomType.Start)
         {
-            if (ctrl != null) ctrl.isCombatRoom = false;
-
-            if (playerPrefab != null)
+            if (ctrl != null)
             {
-                Vector3 spawnPos = ctrl != null ? ctrl.GetEntryPosition() : centerPos;
-                Transform customPoint = roomObj.transform.Find("PlayerSpawnPoint");
-                if (customPoint != null) spawnPos = customPoint.position;
+                ctrl.isCombatRoom = false;
+                ctrl.isEndRoom = false;
+            }
 
-                if (currentPlayerInstance == null)
-                {
-                    currentPlayerInstance = Instantiate(playerPrefab, spawnPos, Quaternion.identity);
-                    currentPlayerInstance.name = "Player";
-                }
-                else
-                {
-                    WarpPlayer(currentPlayerInstance, spawnPos);
-                }
+            Vector3 spawnPos = ctrl != null ? ctrl.GetEntryPosition() : centerPos;
+            Transform customPoint = roomObj.transform.Find("PlayerSpawnPoint");
+            if (customPoint != null) spawnPos = customPoint.position;
+
+            if (currentPlayerInstance == null)
+            {
+                PlayerMovement existingPlayer = FindAnyObjectByType<PlayerMovement>();
+                if (existingPlayer != null)
+                    currentPlayerInstance = existingPlayer.gameObject;
+            }
+
+            if (currentPlayerInstance == null && playerPrefab != null)
+            {
+                currentPlayerInstance = Instantiate(playerPrefab, spawnPos, Quaternion.identity);
+                currentPlayerInstance.name = "Player";
+            }
+            else if (currentPlayerInstance != null)
+            {
+                WarpPlayer(currentPlayerInstance, spawnPos);
             }
         }
         else if (type == RoomType.Shop)
         {
-            if (ctrl != null) ctrl.isCombatRoom = false;
+            if (ctrl != null)
+            {
+                ctrl.isCombatRoom = false;
+                ctrl.isEndRoom = false;
+            }
         }
         else if (type == RoomType.Combat)
         {
-            if (ctrl != null) ctrl.isCombatRoom = true;
+            if (ctrl != null)
+            {
+                ctrl.isCombatRoom = true;
+                ctrl.isEndRoom = false;
+            }
 
             SpawnEnemies(roomObj, ctrl);
-            SpawnObstacles(roomObj);
+            SpawnObstacles(roomObj, ctrl);
         }
         else if (type == RoomType.End)
         {
-            if (ctrl != null) ctrl.isCombatRoom = true;
+            if (ctrl != null)
+            {
+                ctrl.isCombatRoom = true;
+                ctrl.isEndRoom = true;
+            }
 
             if (bossPrefabs != null && bossPrefabs.Length > 0)
             {
@@ -195,6 +250,7 @@ public class MapGenerator : MonoBehaviour
 
                 GameObject bossPrefab = bossPrefabs[Random.Range(0, bossPrefabs.Length)];
                 GameObject boss = Instantiate(bossPrefab, bossPos, Quaternion.identity);
+                boss.transform.SetParent(roomObj.transform, true);
                 spawnedObjects.Add(boss);
 
                 if (ctrl != null) ctrl.AddEnemy(boss);
@@ -226,13 +282,14 @@ public class MapGenerator : MonoBehaviour
 
             GameObject enemyPrefab = setting.enemyPrefabs[Random.Range(0, setting.enemyPrefabs.Length)];
             GameObject enemy = Instantiate(enemyPrefab, pt.position, Quaternion.identity);
+            enemy.transform.SetParent(roomObj.transform, true);
             spawnedObjects.Add(enemy);
 
             if (ctrl != null) ctrl.AddEnemy(enemy);
         }
     }
 
-    private void SpawnObstacles(GameObject roomObj)
+    private void SpawnObstacles(GameObject roomObj, RoomController ctrl)
     {
         if (obstaclePrefabs == null || obstaclePrefabs.Length == 0) return;
 
@@ -244,7 +301,10 @@ public class MapGenerator : MonoBehaviour
         {
             GameObject obsPrefab = obstaclePrefabs[Random.Range(0, obstaclePrefabs.Length)];
             GameObject obs = Instantiate(obsPrefab, pt.position, Quaternion.identity);
+            obs.transform.SetParent(roomObj.transform, true);
             spawnedObjects.Add(obs);
+
+            if (ctrl != null) ctrl.AddProp(obs);
         }
     }
 
