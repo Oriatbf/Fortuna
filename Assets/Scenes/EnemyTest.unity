@@ -283,6 +283,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ChargingEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6249246825151558653, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.06302
@@ -1276,6 +1280,10 @@ PrefabInstance:
     - target: {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
       propertyPath: m_Name
       value: CommonEnemy
+      objectReference: {fileID: 0}
+    - target: {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
