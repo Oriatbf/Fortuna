@@ -6,6 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// HUD(HeartCanvas 프리팹) 오른쪽 위에 캐릭터 초상화 칸을 만들어 넣음: 테두리 + 배경 + 초상화.
 /// 초상화 애니메이터: 평소 Breath(PortraitBreath.anim, 반복) → Hit 트리거면 Hit(PortraitHit.anim, 한 번) → 끝나면 다시 Breath
+/// Breath 한 바퀴 끝에 Yawn 트리거가 있으면 Yawn(PortraitYawn.anim, 한 번) → 다시 Breath. 하품 확률은 PlayerPortrait
 /// Tools > Fortuna > 초상화 UI 만들기: 이미 있으면 처음 모양으로 다시 만듦 (프리팹에서 고친 위치/크기는 사라짐)
 /// 만든 뒤엔 프리팹을 직접 고치면 됨
 /// </summary>
@@ -29,12 +30,13 @@ public static class PortraitUIBuilder
     {
         var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Dir + "PortraitBreath.anim");
         var hitClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Dir + "PortraitHit.anim");
+        var yawnClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Dir + "PortraitYawn.anim");
         var first = AssetDatabase.LoadAssetAtPath<Sprite>(Dir + "PortraitBreath.png"); // 시트의 첫 스프라이트
         foreach (var o in AssetDatabase.LoadAllAssetsAtPath(Dir + "PortraitBreath.png"))
             if (o is Sprite s && s.name == "PortraitBreath_0") first = s;
-        if (clip == null || hitClip == null || first == null) { Debug.LogError("[PortraitUIBuilder] PortraitBreath.anim / PortraitHit.anim / PortraitBreath.png 를 못 찾음"); return; }
+        if (clip == null || hitClip == null || yawnClip == null || first == null) { Debug.LogError("[PortraitUIBuilder] PortraitBreath/Hit/Yawn.anim, PortraitBreath.png 중 못 찾은 게 있음"); return; }
 
-        var controller = BuildController(Dir + "PortraitBreath.controller", clip, hitClip);
+        var controller = BuildController(Dir + "PortraitBreath.controller", clip, hitClip, yawnClip);
 
         GameObject root = PrefabUtility.LoadPrefabContents(CanvasPrefab);
         try
@@ -81,14 +83,15 @@ public static class PortraitUIBuilder
     }
 
     // 매번 새로 만듦: Breath(기본, 반복) ←→ Hit(아무 상태에서나 Hit 트리거로, 끝나면 Breath로)
-    private static AnimatorController BuildController(string path, AnimationClip breathClip, AnimationClip hitClip)
+    private static AnimatorController BuildController(string path, AnimationClip breathClip, AnimationClip hitClip, AnimationClip yawnClip)
     {
         AssetDatabase.DeleteAsset(path);
         var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
         controller.AddParameter(PlayerPortrait.HitParam, AnimatorControllerParameterType.Trigger);
+        controller.AddParameter(PlayerPortrait.YawnParam, AnimatorControllerParameterType.Trigger);
         var sm = controller.layers[0].stateMachine;
 
-        var breath = sm.AddState("Breath");
+        var breath = sm.AddState(PlayerPortrait.BreathState);
         breath.motion = breathClip;
         sm.defaultState = breath;
         var hit = sm.AddState("Hit");
@@ -105,6 +108,20 @@ public static class PortraitUIBuilder
         back.exitTime = 1f;               // 맞는 모션을 끝까지 재생한 뒤
         back.duration = 0f;
         back.offset = 8f / 24f;           // 맞는 모션 끝 8장이 Idle 0~7장과 섞여 있어서 Idle은 8번부터
+
+        // 하품: 숨쉬기 바퀴 끝에서만 (exitTime < 1이라 매 바퀴 검사). 시작 4장은 Idle 0~3장과, 끝 8장은 Idle 0~7장과 섞여 있음
+        var yawn = sm.AddState("Yawn");
+        yawn.motion = yawnClip;
+        var toYawn = breath.AddTransition(yawn);
+        toYawn.AddCondition(AnimatorConditionMode.If, 0f, PlayerPortrait.YawnParam);
+        toYawn.hasExitTime = true;
+        toYawn.exitTime = 0.98f;
+        toYawn.duration = 0f;
+        var yawnBack = yawn.AddTransition(breath);
+        yawnBack.hasExitTime = true;
+        yawnBack.exitTime = 1f;
+        yawnBack.duration = 0f;
+        yawnBack.offset = 8f / 24f;
         AssetDatabase.SaveAssets(); // 상태/전환을 디스크에 저장 (안 하면 에디터를 다시 켜면 빈 컨트롤러)
         return controller;
     }

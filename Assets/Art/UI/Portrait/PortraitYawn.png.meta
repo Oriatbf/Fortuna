@@ -1,0 +1,837 @@
+fileFormatVersion: 2
+guid: c8745af2aaf04b56b1ab3fa5b203c9e5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3461094303790368112
+    second: PortraitYawn_0
+  - first:
+      213: 2416911004748765634
+    second: PortraitYawn_1
+  - first:
+      213: 1870600967170706287
+    second: PortraitYawn_2
+  - first:
+      213: 2903064633977271406
+    second: PortraitYawn_3
+  - first:
+      213: 2495629200747039535
+    second: PortraitYawn_4
+  - first:
+      213: 3176363086709908064
+    second: PortraitYawn_5
+  - first:
+      213: 236278508417613858
+    second: PortraitYawn_6
+  - first:
+      213: 4188493655296658681
+    second: PortraitYawn_7
+  - first:
+      213: 3236162984946896523
+    second: PortraitYawn_8
+  - first:
+      213: 1943809501256006567
+    second: PortraitYawn_9
+  - first:
+      213: 3105553915299145618
+    second: PortraitYawn_10
+  - first:
+      213: 654828276009732632
+    second: PortraitYawn_11
+  - first:
+      213: 3436465461375297304
+    second: PortraitYawn_12
+  - first:
+      213: 353498984735273260
+    second: PortraitYawn_13
+  - first:
+      213: 2070712489312835888
+    second: PortraitYawn_14
+  - first:
+      213: 1207860359950175036
+    second: PortraitYawn_15
+  - first:
+      213: 2916031181855397061
+    second: PortraitYawn_16
+  - first:
+      213: 1679498167634973571
+    second: PortraitYawn_17
+  - first:
+      213: 1949996849393271124
+    second: PortraitYawn_18
+  - first:
+      213: 1431722319622096868
+    second: PortraitYawn_19
+  - first:
+      213: 3463151293329703575
+    second: PortraitYawn_20
+  - first:
+      213: 2775373425540091524
+    second: PortraitYawn_21
+  - first:
+      213: 2158004264592548769
+    second: PortraitYawn_22
+  - first:
+      213: 1504811080007810303
+    second: PortraitYawn_23
+  - first:
+      213: 2542488738119601576
+    second: PortraitYawn_24
+  - first:
+      213: 4477759409167418648
+    second: PortraitYawn_25
+  - first:
+      213: 343794622132997963
+    second: PortraitYawn_26
+  - first:
+      213: 204420508618186832
+    second: PortraitYawn_27
+  - first:
+      213: 4444729868786390874
+    second: PortraitYawn_28
+  - first:
+      213: 2183597365796615151
+    second: PortraitYawn_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  isReadable: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PortraitYawn_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f49c10ae0ed94678b2563717f7edcfa9
+      internalID: 3461094303790368112
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_1
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6336d8e8d6b483ba2e420aa3352d634
+      internalID: 2416911004748765634
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_2
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f32e8dd596b34358a65d2510b9b90b7d
+      internalID: 1870600967170706287
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_3
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70ba6fedc1a740b190e5e931fe106b52
+      internalID: 2903064633977271406
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_4
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b748b835953d47f4ab544cf56ec9a215
+      internalID: 2495629200747039535
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_5
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43304f6fa5be4a6ab1cfe76a98b6c585
+      internalID: 3176363086709908064
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a99c87a6a2ef497f8fb369949c671675
+      internalID: 236278508417613858
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_7
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a8a74067ca94ce0933da51741ca4fe7
+      internalID: 4188493655296658681
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_8
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9154ead66d04921992fd50544f46a8e
+      internalID: 3236162984946896523
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_9
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4158b50061264145a37594d828a656dd
+      internalID: 1943809501256006567
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_10
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bed110a0e4024233ab3a46fd5ea0f229
+      internalID: 3105553915299145618
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_11
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb101dcc8a54e2ab1b9d9b6ad339519
+      internalID: 654828276009732632
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08b7f8c7c5e34e7aa92871d29531bc6f
+      internalID: 3436465461375297304
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_13
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e336269fd74644b6aadb3b0a6902512c
+      internalID: 353498984735273260
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_14
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 609f514773574aaea413bb9477304933
+      internalID: 2070712489312835888
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_15
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 123ab365a00746c581e501628720129c
+      internalID: 1207860359950175036
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_16
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23ba6dc1423d4598b63946b803784fc0
+      internalID: 2916031181855397061
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_17
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98e744b6d3cd4c3a935c42e3b6e0c16a
+      internalID: 1679498167634973571
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b673546169f4550887df8e4b55c2815
+      internalID: 1949996849393271124
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_19
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0973b9ee78f741bc972b1d23b5d4eea8
+      internalID: 1431722319622096868
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_20
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f79c450097cc43f2a54beaaac766801d
+      internalID: 3463151293329703575
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_21
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e217610dba1e421888d5ed3e1a3d86ce
+      internalID: 2775373425540091524
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_22
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fb05fe271274bd58173264e0c8eb125
+      internalID: 2158004264592548769
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_23
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4e67f676f2c4d6a9098f05cdee4981d
+      internalID: 1504811080007810303
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b500b02598a4629a661f88484fc476a
+      internalID: 2542488738119601576
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_25
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec104bc0054b4bd58ad6375ab7694446
+      internalID: 4477759409167418648
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_26
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff00a58ed06647bda65497604564f49e
+      internalID: 343794622132997963
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_27
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2503e2bc0512442ea43a749d615c45f0
+      internalID: 204420508618186832
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_28
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 164566b4b8a1419a9828ee15771a8f77
+      internalID: 4444729868786390874
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitYawn_29
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2adfbd1541c048ef9db2ff2837a5190c
+      internalID: 2183597365796615151
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      PortraitYawn_0: 3461094303790368112
+      PortraitYawn_1: 2416911004748765634
+      PortraitYawn_2: 1870600967170706287
+      PortraitYawn_3: 2903064633977271406
+      PortraitYawn_4: 2495629200747039535
+      PortraitYawn_5: 3176363086709908064
+      PortraitYawn_6: 236278508417613858
+      PortraitYawn_7: 4188493655296658681
+      PortraitYawn_8: 3236162984946896523
+      PortraitYawn_9: 1943809501256006567
+      PortraitYawn_10: 3105553915299145618
+      PortraitYawn_11: 654828276009732632
+      PortraitYawn_12: 3436465461375297304
+      PortraitYawn_13: 353498984735273260
+      PortraitYawn_14: 2070712489312835888
+      PortraitYawn_15: 1207860359950175036
+      PortraitYawn_16: 2916031181855397061
+      PortraitYawn_17: 1679498167634973571
+      PortraitYawn_18: 1949996849393271124
+      PortraitYawn_19: 1431722319622096868
+      PortraitYawn_20: 3463151293329703575
+      PortraitYawn_21: 2775373425540091524
+      PortraitYawn_22: 2158004264592548769
+      PortraitYawn_23: 1504811080007810303
+      PortraitYawn_24: 2542488738119601576
+      PortraitYawn_25: 4477759409167418648
+      PortraitYawn_26: 343794622132997963
+      PortraitYawn_27: 204420508618186832
+      PortraitYawn_28: 4444729868786390874
+      PortraitYawn_29: 2183597365796615151
+  userData:
+  assetBundleName:
+  assetBundleVariant:
