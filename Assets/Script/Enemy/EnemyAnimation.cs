@@ -11,10 +11,6 @@ public class EnemyAnimation : MonoBehaviour
     // Animator의 Trigger 이름 (Animator 창의 Parameters에 똑같이 만들어야 함)
     private static readonly int AttackTrigger = Animator.StringToHash("Attack");
     private static readonly int DieTrigger = Animator.StringToHash("Die");
-    private static readonly int HitTrigger = Animator.StringToHash("Hit");
-
-    [Header("피격 모션")]
-    [SerializeField] private float hitCooldown = 0.6f;   // 피격 모션을 다시 재생하기까지 최소 간격(초). 피격 클립 길이와 비슷하게
 
     private Animator animator;
 
@@ -23,18 +19,11 @@ public class EnemyAnimation : MonoBehaviour
     private Transform target;
     private bool isDead;
     private float facingLockedUntil;   // 공격 중에는 방향을 바꾸지 않기 위한 시각
-    private float attackingUntil;      // 이 시각까지는 공격 모션 중 (피격 모션이 끼어들지 않게)
-    private float nextHitTime;
-    private bool hasHitParam;          // Animator에 Hit 트리거가 있는지 (없는 적/보스는 피격 모션을 건너뜀)
 
     private void Awake()
     {
-        animator = GetComponentInChildren<Animator>();   // 자신 또는 자식(Visual)에 붙은 Animator
+        animator = GetComponent<Animator>();
         if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-
-        if (animator != null && animator.runtimeAnimatorController != null)
-            foreach (AnimatorControllerParameter p in animator.parameters)
-                if (p.nameHash == HitTrigger) hasHitParam = true;
     }
 
     private void Start()
@@ -60,17 +49,7 @@ public class EnemyAnimation : MonoBehaviour
     public void PlayAttack(float lockFacingTime)
     {
         facingLockedUntil = Time.time + lockFacingTime;
-        attackingUntil = Time.time + lockFacingTime;
         if (animator != null) animator.SetTrigger(AttackTrigger);
-    }
-
-    // 피격 모션 재생. 공격 중이거나, 직전에 이미 재생했거나, Animator에 Hit가 없으면 무시
-    public void PlayHit()
-    {
-        if (isDead || animator == null || !hasHitParam) return;
-        if (Time.time < attackingUntil || Time.time < nextHitTime) return;
-        nextHitTime = Time.time + hitCooldown;
-        animator.SetTrigger(HitTrigger);
     }
 
     // 이름으로 Animator 상태를 바로 재생 (상태 사이에 전환선을 만들지 않아도 됨)

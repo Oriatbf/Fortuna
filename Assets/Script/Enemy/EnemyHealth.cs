@@ -56,7 +56,7 @@ public class EnemyHealth : MonoBehaviour
         if (!TryGetComponent(out Status)) Status = gameObject.AddComponent<StatusHolder>();
     }
 
-    public void TakeDamage(int damage, Color? color = null)
+    public void TakeDamage(int damage,Color? color = null)
     {
         if (IsDead || Invulnerable) return;
         ShowDamageText(damage, color ?? damageTextColor);
@@ -66,26 +66,11 @@ public class EnemyHealth : MonoBehaviour
 
         if (hitFlash != null) hitFlash.Flash();
 
-        // 피격 모션 (죽는 피해면 사망 모션이 나오므로 건너뜀)
-        if (root.enemyCurrentHealth > 0)
-        {
-            EnemyAnimation hitAnim = GetComponent<EnemyAnimation>();
-            if (hitAnim != null) hitAnim.PlayHit();
-        }
-
         // 잠든 상태에서 맞았다면 깨움 (EnemySleep이 있을 때만)
         EnemySleep sleep = GetComponent<EnemySleep>();
         if (sleep != null) sleep.OnDamaged();
 
         if (root.enemyCurrentHealth <= 0) root.Die();
-    }
-
-    // 공에 맞아 밀려남 (3D 추적 적만. 보스처럼 EnemyChase3D가 없으면 아무 일 없음)
-    public void Knockback(Vector3 worldDir, float distance)
-    {
-        if (IsDead || Invulnerable || distance <= 0f) return;
-        EnemyChase3D chase = GetComponent<EnemyChase3D>();
-        if (chase != null) chase.Knockback(worldDir, distance);
     }
 
     // 외부(보스 관리 스크립트 등)에서 즉시 죽일 때 사용
@@ -104,9 +89,8 @@ public class EnemyHealth : MonoBehaviour
         // 이동, 공격 등 다른 스크립트를 모두 끔
         foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
         {
-            if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash ||
-                behaviour is BossDeath || behaviour is SlimeBossController || behaviour is IntestineBossDirector ||
-                behaviour is EnemyPopDeath) continue; // 사망모션과 마지막 피격모션은 남겨둠
+            if (behaviour == this || behaviour is EnemyAnimation || behaviour is EnemyHitFlash || 
+                behaviour is BossDeath || behaviour is SlimeBossController || behaviour is IntestineBossDirector) continue; // 사망모션과 마지막 피격모션은 남겨둠
             behaviour.enabled = false;
         }
 
@@ -119,17 +103,13 @@ public class EnemyHealth : MonoBehaviour
         }
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
             col.enabled = false;
-       
-
-        // 3D 적: 같은 처리를 3D 물리에도 (2D 적은 이 부분이 아무 일도 안 함)
-        Rigidbody rb3 = GetComponent<Rigidbody>();
-        if (rb3 != null)
+        if (TryGetComponent(out Rigidbody rb3)) // 3D 적
         {
-            if (!rb3.isKinematic) rb3.linearVelocity = Vector3.zero;   // Kinematic 몸에는 속도를 줄 수 없음(경고 방지)
+            rb3.linearVelocity = Vector3.zero;
             rb3.isKinematic = true;
         }
-        foreach (Collider col3 in GetComponentsInChildren<Collider>())
-            col3.enabled = false;
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+            col.enabled = false;
 
         // 보스 사망 연출(BossDeath)이 있으면 그쪽에 맡기고, 연출이 끝난 뒤에 지움
         BossDeath bossDeath = GetComponent<BossDeath>();
@@ -158,15 +138,6 @@ public class EnemyHealth : MonoBehaviour
             return;
         }
 
-        // 펑 터지며 죽는 연출(EnemyPopDeath)이 있으면 그쪽에 맡기고, 연출이 끝난 뒤에 지움
-        EnemyPopDeath pop = GetComponent<EnemyPopDeath>();
-        if (pop != null)
-        {
-            pop.Begin();
-            Destroy(gameObject, pop.TotalDuration);
-            return;
-        }
-
         // 사망 모션이 있으면 재생하고 잠시 뒤에 지움
         EnemyAnimation anim = GetComponent<EnemyAnimation>();
         if (anim != null) anim.PlayDeath();
@@ -180,7 +151,7 @@ public class EnemyHealth : MonoBehaviour
     private float damageTextDuration = 0.8f;
     private float damageTextRise = 1f;     // 떠오르는 거리
     private Color damageTextColor = Color.red;
-
+    
 
 
     void ShowDamageText(int damage, Color color)
@@ -237,7 +208,7 @@ public class EnemyHealth : MonoBehaviour
             yield return null;
         }
     }
-
+    
 
     #endregion
 }
