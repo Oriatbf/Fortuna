@@ -20,7 +20,12 @@ public class Bell : SpecialObject
 
     private Transform swingPivot;
 
-    private void Awake() => swingPivot = CreateSwingVisual();
+    // 프리팹에 SwingPivot 자식이 있으면 그걸 흔듦 (3D 종: 종 몸통 + 아래 사슬), 없으면 루트 메시로 만듦
+    private void Awake()
+    {
+        swingPivot = transform.Find("SwingPivot");
+        if (swingPivot == null) swingPivot = CreateSwingVisual();
+    }
 
     public override void OnBallHit(BallContext ctx)
     {

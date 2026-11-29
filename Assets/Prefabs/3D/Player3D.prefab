@@ -304,6 +304,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56785b11cedd2c0429387e5cbdbb11bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChargeGauge
+  gaugePrefab: {fileID: 4351034211657507384, guid: 09e318127670fe44a90957835bf91c7b, type: 3}
   offset: {x: 0, y: 0.9}
   size: {x: 1.2, y: 0.18}
   padding: 0.03

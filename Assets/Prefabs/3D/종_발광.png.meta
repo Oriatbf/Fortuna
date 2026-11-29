@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 6d7a3b54ed54dbb42ab984a7aff1ddfb
+guid: 302e24cc786e694418d2cb15ca91861c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7799583824185897534
-    second: ComboSealGlow_0
+      213: 4604514831984488604
+    second: "\uC885_\uBC1C\uAD11_0"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -38,7 +38,7 @@ TextureImporter:
   textureSettings:
     serializedVersion: 2
     filterMode: 1
-    aniso: 1
+    aniso: 4
     mipBias: 0
     wrapU: 1
     wrapV: 1
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 2
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ComboSealGlow_0
+      name: "\uC885_\uBC1C\uAD11_0"
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 512
-        height: 512
+        width: 1024
+        height: 1024
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2cd448bf5df42c390800000000000000
-      internalID: -7799583824185897534
+      spriteID: c90f37b08d586ef30800000000000000
+      internalID: 4604514831984488604
       vertices: []
       indices: 
       edges: []
@@ -127,7 +127,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ComboSealGlow_0: -7799583824185897534
+      "\uC885_\uBC1C\uAD11_0": 4604514831984488604
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -553,6 +553,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Map
       objectReference: {fileID: 0}
+    - target: {fileID: 3886336476723171961, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -2157902833646139332, guid: 39a8fd9483a5e074e9762466694a4328, type: 2}
+    - target: {fileID: 3886336476723171961, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4292469741
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

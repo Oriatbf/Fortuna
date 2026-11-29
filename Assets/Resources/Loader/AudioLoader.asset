@@ -73,3 +73,6 @@ MonoBehaviour:
   - audioName: ChestOpen
     clip: {fileID: 8300000, guid: 24b6445dbd59da94db95cd89b49db346, type: 3}
     audioType: 1
+  - audioName: Lightning
+    clip: {fileID: 8300000, guid: 22e5409c2c5d42e887830d65e89d5eb3, type: 3}
+    audioType: 1

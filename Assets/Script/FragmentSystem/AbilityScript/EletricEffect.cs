@@ -11,6 +11,7 @@ public class EletricEffect : FragmentEffect
     {
         var enemies = FindObjectsByType<EnemyHealth>();
         Vector2 at = ctx.Position; // 바닥 좌표. 공에서 발동이면 공 위치, 플레이어 시전(키 입력)이면 플레이어 위치
+        AudioManager.Inst.PlaySFX("Lightning", Random.Range(0.9f, 1.05f)); // 한 번 발동에 한 번 (맞은 적마다 X). 피치를 조금씩 바꿔 반복감 줄임
         LightningBolt.Ring(at, distance, boltColor); // 범위 (적이 없어도 보임)
         LightningBolt.Strike(at, boltColor);         // 충격 위치에 내려침
         for (int i = 0; i < enemies.Length; i++)

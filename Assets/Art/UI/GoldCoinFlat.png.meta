@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 08da1e64b7b49b3458338fa859495238
+guid: 785c2fa11f3a66a4f8cc4f6de9470dfb
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8750307345935079288
-    second: ComboSealBack_0
+      213: 6935807541132345673
+    second: GoldCoinFlat_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 2
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ComboSealBack_0
+      name: GoldCoinFlat_0
       rect:
         serializedVersion: 2
         x: 1
         y: 1
-        width: 510
-        height: 510
+        width: 126
+        height: 126
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 87793f58b265f6970800000000000000
-      internalID: 8750307345935079288
+      spriteID: 9414baf0630f04060800000000000000
+      internalID: 6935807541132345673
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ComboSealBack_0: 8750307345935079288
+      GoldCoinFlat_0: 6935807541132345673
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

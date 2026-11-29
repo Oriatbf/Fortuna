@@ -1,121 +1,162 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using TMPro;
 
 public class ShopItemStand : MonoBehaviour
 {
     private int price;
-    private Collider2D itemCollider;
+    private GameObject itemObject;
+    private Collider[] itemColliders;
+    private bool isPurchased = false;
     private bool isPlayerInRange = false;
     private Transform playerTransform;
 
     private TextMeshProUGUI priceUI;
     private GameObject canvasObj;
+    private SphereCollider standTrigger;
 
-    public void Setup(Collider2D spawnedItemCollider, int itemPrice)
+    public void Setup(GameObject spawnedItem, int itemPrice, float triggerRadius = 1.5f)
     {
-        itemCollider = spawnedItemCollider;
+        itemObject = spawnedItem;
         price = itemPrice;
 
-        if (itemCollider != null)
+        if (itemObject != null)
         {
-            itemCollider.enabled = false;
+            itemColliders = itemObject.GetComponentsInChildren<Collider>(true);
+            SetItemCollidersEnabled(false);
         }
 
-        // 플레이어 감지용 센서
-        CircleCollider2D standTrigger = gameObject.AddComponent<CircleCollider2D>();
+        // 3D 플레이어 감지용 트리거 센서
+        standTrigger = GetComponent<SphereCollider>();
+        if (standTrigger == null)
+            standTrigger = gameObject.AddComponent<SphereCollider>();
+
         standTrigger.isTrigger = true;
-        standTrigger.radius = 0.3f; 
-        
+        standTrigger.radius = triggerRadius;
+
         CreatePriceUI();
+    }
+
+    private void SetItemCollidersEnabled(bool enabledState)
+    {
+        if (itemColliders == null) return;
+        for (int i = 0; i < itemColliders.Length; i++)
+        {
+            if (itemColliders[i] != null)
+                itemColliders[i].enabled = enabledState;
+        }
     }
 
     private void CreatePriceUI()
     {
-        // 1. 월드 캔버스 오브젝트 생성
-        canvasObj = new GameObject("PriceCanvas"); 
-        canvasObj.transform.SetParent(transform);
-        canvasObj.transform.localPosition = new Vector3(0, 0.7f, 0); 
+        if (canvasObj != null) Destroy(canvasObj);
+
+        canvasObj = new GameObject("PriceCanvas");
+        canvasObj.transform.SetParent(transform, false);
+        canvasObj.transform.localPosition = new Vector3(0f, 1.5f, 0f);
 
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
-        canvasObj.transform.localScale = Vector3.one * 0.01f; 
-        canvas.sortingOrder = 4;
+        canvas.sortingOrder = 10;
 
-        // 2. 텍스트 오브젝트 생성
+        RectTransform canvasRect = canvasObj.GetComponent<RectTransform>();
+        canvasRect.sizeDelta = new Vector2(200f, 60f);
+        canvasObj.transform.localScale = Vector3.one * 0.015f;
+
         GameObject textObj = new GameObject("PriceText");
-        textObj.transform.SetParent(canvasObj.transform);
-        textObj.transform.localPosition = Vector3.zero;
-        textObj.transform.localScale = Vector3.one;
+        textObj.transform.SetParent(canvasObj.transform, false);
+
+        RectTransform textRect = textObj.AddComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
 
         priceUI = textObj.AddComponent<TextMeshProUGUI>();
         priceUI.text = $"{price}G";
         priceUI.fontSize = 36;
         priceUI.alignment = TextAlignmentOptions.Center;
         priceUI.color = UITheme.Gold;
-     
-        canvasObj.SetActive(false); 
+
+        canvasObj.SetActive(false);
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    private void OnTriggerEnter(Collider other)
     {
-        if (collision.CompareTag("Player"))
+        if (other.isTrigger || isPurchased) return;
+
+        GameObject playerObj = RoomController.ResolvePlayerObject(other);
+        if (playerObj != null)
         {
             isPlayerInRange = true;
-            playerTransform = collision.transform;
+            playerTransform = playerObj.transform;
 
-            if (priceUI != null) priceUI.transform.parent.gameObject.SetActive(true);
+            if (canvasObj != null) canvasObj.SetActive(true);
             Debug.Log($"상점 물건 접근! 가격: {price}G (E키로 구매)");
         }
     }
 
-    private void OnTriggerExit2D(Collider2D collision)
+    private void OnTriggerExit(Collider other)
     {
-        if (collision.CompareTag("Player"))
+        if (other.isTrigger) return;
+
+        GameObject playerObj = RoomController.ResolvePlayerObject(other);
+        if (playerObj != null && playerObj.transform == playerTransform)
         {
             isPlayerInRange = false;
             playerTransform = null;
 
-            if (priceUI != null) priceUI.transform.parent.gameObject.SetActive(false);
+            if (canvasObj != null) canvasObj.SetActive(false);
+        }
+    }
+
+    private void LateUpdate()
+    {
+        // 3D 카메라 각도에 맞춰 가격 UI가 항상 정면을 보도록 회전
+        if (canvasObj != null && canvasObj.activeSelf && Camera.main != null)
+        {
+            canvasObj.transform.rotation = Camera.main.transform.rotation;
         }
     }
 
     private void Update()
     {
-        if (isPlayerInRange && !SettingUI.IsOpen && Input.GetKeyDown(KeyCode.E))
+        if (!isPlayerInRange || isPurchased || SettingUI.IsOpen) return;
+        if (Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame) return;
+        if (itemObject == null || playerTransform == null) return;
+
+        HealthPotion potion = itemObject.GetComponentInChildren<HealthPotion>(true);
+        if (potion != null)
         {
-            if (itemCollider != null && !itemCollider.enabled)
+            PlayerHealth pHealth = playerTransform.GetComponentInChildren<PlayerHealth>();
+            if (pHealth != null && pHealth.CurrentHealth >= pHealth.MaxHealth)
             {
-                HealthPotion potion = itemCollider.GetComponent<HealthPotion>();
-                if (potion != null)
-                {
-                    PlayerHealth pHealth = playerTransform.GetComponent<PlayerHealth>();
-                    if (pHealth != null && pHealth.CurrentHealth >= pHealth.MaxHealth)
-                    {
-                        Debug.Log("체력이 이미 가득 차서 포션을 구매할 필요가 없습니다!");
-                        return; 
-                    }
-                }
-
-                if (GoldManager.Inst.UseGold(price))
-                {
-                    Debug.Log($"{price}G 결제 완료! 아이템 획득!");
-
-                    itemCollider.transform.position = playerTransform.position;
-                    itemCollider.enabled = true;
-                    
-                
-                    if (canvasObj != null)
-                    {
-                        Destroy(canvasObj);
-                    }
-                    
-                    Destroy(this); 
-                }
-                else
-                {
-                    Debug.Log("골드가 부족해서 살 수 없습니다.");
-                }
+                Debug.Log("체력이 이미 가득 차서 포션을 구매할 필요가 없습니다!");
+                return;
             }
+        }
+
+        if (GoldManager.Inst != null && GoldManager.Inst.UseGold(price))
+        {
+            isPurchased = true;
+            Debug.Log($"{price}G 결제 완료! 아이템 획득!");
+
+            itemObject.transform.SetParent(null);
+            itemObject.transform.position = playerTransform.position;
+            SetItemCollidersEnabled(true);
+            Physics.SyncTransforms();
+
+            if (standTrigger != null)
+                Destroy(standTrigger);
+
+            if (canvasObj != null)
+                Destroy(canvasObj);
+
+            Destroy(this);
+        }
+        else
+        {
+            Debug.Log("골드가 부족해서 살 수 없습니다.");
         }
     }
 
