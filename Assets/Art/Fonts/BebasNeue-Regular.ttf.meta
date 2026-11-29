@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 3f88fd5cfd0fcb046a7c4fdc2c226377
+guid: 7fd9fa155cff92841862a0a771304296
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Cinzel Decorative
+  - Bebas Neue
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

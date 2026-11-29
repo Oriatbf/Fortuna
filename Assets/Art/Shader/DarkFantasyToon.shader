@@ -4,6 +4,7 @@
 //  - 모서리: 블록 모서리에 검붉은 이음새 선, 윗면 테두리에 밝은 테(베벨)
 //  - 외곽선: 한 겹 크게 부풀린 뒷면을 검붉게 (블록은 모서리 점을 세 축으로 밀어 틈 없이)
 //  - 균열: 월드 좌표 셀 노이즈의 경계를 금으로. 일부 구역의 금과 이음새는 용암처럼 빛나고(HDR → 블룸) 천천히 맥동
+//  - 발광 맵: 텍스처로 그린 룬·눈 같은 부분을 조명과 상관없이 빛나게 (기본은 검정 = 없음)
 // 노이즈는 전부 절차적 (텍스처 없음), 월드 좌표라 타일을 이어 붙여도 금이 이어짐
 Shader "Fortuna/Dark Fantasy Toon"
 {
@@ -58,6 +59,10 @@ Shader "Fortuna/Dark Fantasy Toon"
         _GlowWidth ("Glow Spread", Range(0, 0.4)) = 0.1
         _SeamLava ("Glowing Seams", Range(0, 1)) = 0.3
         _LavaPulse ("Pulse Speed", Range(0, 5)) = 1.2
+
+        [Header(Emission)]
+        _EmissionMap ("Emission Map (glowing runes, eyes)", 2D) = "black" {}
+        [HDR] _EmissionColor ("Emission Color", Color) = (0, 0, 0, 1)
     }
 
     SubShader
@@ -69,6 +74,8 @@ Shader "Fortuna/Dark Fantasy Toon"
 
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_EmissionMap);
+        SAMPLER(sampler_EmissionMap);
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
@@ -89,6 +96,7 @@ Shader "Fortuna/Dark Fantasy Toon"
             half _LavaAmount;
             half4 _LavaCore, _LavaGlow;
             half _GlowWidth, _SeamLava, _LavaPulse;
+            half4 _EmissionColor;
         CBUFFER_END
 
         void ClipAlpha(float2 uv)
@@ -283,6 +291,7 @@ Shader "Fortuna/Dark Fantasy Toon"
 
                 col = lerp(col, _CrackColor.rgb, crack * (1.0 - 0.4 * lava));
                 half3 emission = (_LavaCore.rgb * core + _LavaGlow.rgb * (halo * halo * 0.5 + seamGlow * 0.6)) * pulse;
+                emission += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv).rgb * _EmissionColor.rgb; // 빛나는 룬, 눈 (조명과 상관없이)
 
                 // 추가 라이트(공 빛, 횃불 등): 두 단계로 끊은 빛 웅덩이
                 #if defined(_ADDITIONAL_LIGHTS)
