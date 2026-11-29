@@ -83,6 +83,8 @@ public static class PortraitUIBuilder
     }
 
     // 매번 새로 만듦: Breath(기본, 반복) ←→ Hit(아무 상태에서나 Hit 트리거로, 끝나면 Breath로)
+    private const float Speed = 1.35f;
+
     private static AnimatorController BuildController(string path, AnimationClip breathClip, AnimationClip hitClip, AnimationClip yawnClip)
     {
         AssetDatabase.DeleteAsset(path);
@@ -122,6 +124,7 @@ public static class PortraitUIBuilder
         yawnBack.exitTime = 1f;
         yawnBack.duration = 0f;
         yawnBack.offset = 8f / 24f;
+        breath.speed = hit.speed = yawn.speed = Speed; // 초상화 애니메이션 전체 속도
         AssetDatabase.SaveAssets(); // 상태/전환을 디스크에 저장 (안 하면 에디터를 다시 켜면 빈 컨트롤러)
         return controller;
     }
