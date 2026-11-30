@@ -9,18 +9,72 @@ public class MinimapManager : MonoBehaviour
     [Header("UI Settings")]
     public RectTransform mapContent;
     public GameObject roomIconPrefab;
-    public float iconSpacing = 40f;
 
-    [Header("Player Tracking")]
+    [Tooltip("미니맵 방 아이콘 사이의 간격")]
+    public float iconSpacing = 65f;
+
+    [Tooltip("미니맵 테두리 안쪽으로 아이콘을 잘라낼 여백 (테두리 두께만큼 설정)")]
+    public float clipPadding = 6f;
+
+    [Header("방 상태별 색상")]
+    public Color unvisitedBgColor = new Color(0.3f, 0.24f, 0.32f, 1f);
+    public Color currentBgColor = new Color(0.85f, 0.15f, 0.25f, 1f);
+    public Color clearedBgColor = Color.black;
+    public Color clearedIconColor = new Color(0.45f, 0.45f, 0.48f, 1f);
+
+    [Header("방 타입별 아이콘 (비워두면 해당 방은 아이콘 미표시)")]
+    public Sprite startRoomIcon;
+    public Sprite combatRoomIcon;
+    public Sprite shopRoomIcon;
+    public Sprite bossRoomIcon;
+
+    [Tooltip("미니맵 방 칸 크기 대비 내부 아이콘 비율")]
+    [Range(0.2f, 1f)]
+    public float innerIconRatio = 0.7f;
+
+    [Header("Player Tracking (미사용 시 비워두세요)")]
     public RectTransform playerIcon;
 
-    private Dictionary<Vector2Int, Image> icons = new Dictionary<Vector2Int, Image>();
+    private readonly Dictionary<Vector2Int, Image> icons = new Dictionary<Vector2Int, Image>();
+    private readonly Dictionary<Image, Image> innerIcons = new Dictionary<Image, Image>();
+    private readonly HashSet<Vector2Int> clearedRooms = new HashSet<Vector2Int>();
     private Vector2Int currentPos;
 
-    // ★ 추가: 미니맵 아이콘 재활용 바구니 (오브젝트 풀링)
-    private Queue<Image> iconPool = new Queue<Image>();
+    private readonly Queue<Image> iconPool = new Queue<Image>();
 
-    private void Awake() { Inst = this; }
+    private void Awake()
+    {
+        Inst = this;
+
+        if (playerIcon != null)
+            playerIcon.gameObject.SetActive(false);
+
+        SetupViewportMask();
+    }
+
+    private void SetupViewportMask()
+    {
+        if (mapContent == null || mapContent.parent == null) return;
+
+        RectTransform viewport = mapContent.parent as RectTransform;
+        if (viewport == null) return;
+
+        RectMask2D mask = viewport.GetComponent<RectMask2D>();
+        if (mask == null)
+            mask = viewport.gameObject.AddComponent<RectMask2D>();
+
+        mask.padding = new Vector4(clipPadding, clipPadding, clipPadding, clipPadding);
+
+        foreach (Transform sibling in viewport)
+        {
+            if (sibling == mapContent) continue;
+            string lower = sibling.name.ToLower();
+            if (lower.Contains("frame") || lower.Contains("border") || lower.Contains("outline"))
+            {
+                sibling.SetAsLastSibling();
+            }
+        }
+    }
 
     public void ClearMap()
     {
@@ -28,62 +82,138 @@ public class MinimapManager : MonoBehaviour
         {
             if (img != null)
             {
-                img.gameObject.SetActive(false); // 화면에서 숨김
-                iconPool.Enqueue(img);           // 풀에 반납
+                img.gameObject.SetActive(false);
+                iconPool.Enqueue(img);
             }
         }
         icons.Clear();
+        clearedRooms.Clear();
     }
 
-    public void AddRoom(Vector2Int gridPos)
+    public void AddRoom(Vector2Int gridPos, RoomType roomType = RoomType.Combat)
     {
         if (icons.ContainsKey(gridPos)) return;
 
         Image img;
         GameObject iconObj;
 
-        // 최적화: 바구니에 남은 아이콘이 있으면 꺼내 쓰고, 없으면 새로 만듦
         if (iconPool.Count > 0)
         {
             img = iconPool.Dequeue();
             iconObj = img.gameObject;
-            iconObj.SetActive(true); // 다시 화면에 띄움
+            iconObj.SetActive(true);
         }
         else
         {
-            // 바구니가 비어있을 때만 새로 생성 (Instantiate 최소화!)
             iconObj = Instantiate(roomIconPrefab, mapContent);
             img = iconObj.GetComponent<Image>();
         }
 
-        // 아이콘 위치 및 색상 세팅
         RectTransform rect = iconObj.GetComponent<RectTransform>();
         rect.anchoredPosition = new Vector2(gridPos.x * iconSpacing, gridPos.y * iconSpacing);
-        img.color = new Color(0.3f, 0.24f, 0.32f, 1f); // 안 가 본 방 
-        
+        img.color = unvisitedBgColor;
+
+        ApplyRoomTypeIcon(img, iconObj, roomType);
+
         icons.Add(gridPos, img);
-        
-        // 새로 배치된 아이콘이 플레이어 마커 밑에 깔리도록 순서 조정
-        iconObj.transform.SetAsFirstSibling(); 
+        iconObj.transform.SetAsFirstSibling();
+    }
+
+    private void ApplyRoomTypeIcon(Image bgImage, GameObject iconObj, RoomType roomType)
+    {
+        if (!innerIcons.TryGetValue(bgImage, out Image typeImg) || typeImg == null)
+        {
+            Transform existing = iconObj.transform.Find("TypeIcon");
+            if (existing != null)
+            {
+                typeImg = existing.GetComponent<Image>();
+            }
+            else
+            {
+                GameObject typeObj = new GameObject("TypeIcon");
+                typeObj.transform.SetParent(iconObj.transform, false);
+
+                typeImg = typeObj.AddComponent<Image>();
+                typeImg.raycastTarget = false;
+                typeImg.preserveAspect = true;
+            }
+
+            innerIcons[bgImage] = typeImg;
+        }
+
+        float margin = (1f - innerIconRatio) * 0.5f;
+        RectTransform typeRect = typeImg.rectTransform;
+        typeRect.anchorMin = new Vector2(margin, margin);
+        typeRect.anchorMax = new Vector2(1f - margin, 1f - margin);
+        typeRect.offsetMin = Vector2.zero;
+        typeRect.offsetMax = Vector2.zero;
+
+        Sprite targetSprite = GetSpriteByRoomType(roomType);
+        if (targetSprite != null)
+        {
+            typeImg.sprite = targetSprite;
+            typeImg.color = Color.white;
+            typeImg.gameObject.SetActive(true);
+        }
+        else
+        {
+            typeImg.gameObject.SetActive(false);
+        }
+    }
+
+    private Sprite GetSpriteByRoomType(RoomType roomType)
+    {
+        return roomType switch
+        {
+            RoomType.Start => startRoomIcon,
+            RoomType.Combat => combatRoomIcon,
+            RoomType.Shop => shopRoomIcon,
+            RoomType.End => bossRoomIcon,
+            _ => null
+        };
+    }
+
+    public void MarkRoomCleared(Vector2Int gridPos)
+    {
+        clearedRooms.Add(gridPos);
+        ApplyClearedVisual(gridPos);
+    }
+
+    private void ApplyClearedVisual(Vector2Int gridPos)
+    {
+        if (!icons.TryGetValue(gridPos, out Image bgImg) || bgImg == null) return;
+
+        bgImg.color = clearedBgColor;
+        if (innerIcons.TryGetValue(bgImg, out Image typeImg) && typeImg != null)
+        {
+            typeImg.color = clearedIconColor;
+        }
     }
 
     public void EnterRoom(Vector2Int gridPos)
     {
-        if (icons.ContainsKey(currentPos)) 
-            icons[currentPos].color = new Color(0.75f, 0.68f, 0.72f); // 가 본 방
-
-        if (icons.ContainsKey(gridPos)) 
+        if (currentPos != gridPos && icons.ContainsKey(currentPos))
         {
-            icons[gridPos].color = UITheme.Crimson; // 지금 방
+            clearedRooms.Add(currentPos);
+            ApplyClearedVisual(currentPos);
+        }
+
+        if (icons.ContainsKey(gridPos))
+        {
             currentPos = gridPos;
-            
-            Vector2 targetPos = new Vector2(gridPos.x * iconSpacing, gridPos.y * iconSpacing);
-            if (playerIcon != null)
+
+            if (clearedRooms.Contains(gridPos))
             {
-                playerIcon.anchoredPosition = targetPos;
-                playerIcon.SetAsLastSibling(); 
+                ApplyClearedVisual(gridPos);
+            }
+            else
+            {
+                icons[gridPos].color = currentBgColor;
+                if (innerIcons.TryGetValue(icons[gridPos], out Image typeImg) && typeImg != null)
+                    typeImg.color = Color.white;
             }
 
+            Vector2 targetPos = new Vector2(gridPos.x * iconSpacing, gridPos.y * iconSpacing);
             if (mapContent != null)
             {
                 mapContent.anchoredPosition = -targetPos;
