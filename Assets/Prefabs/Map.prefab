@@ -36,7 +36,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 30, y: 30}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1137933083102767836
 CanvasRenderer:
@@ -111,7 +111,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 130, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2288762021207475156
 GameObject:
@@ -159,27 +159,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapGenerator
   currentStage: 1
-  maxStage: 3
-  minRooms: 7
-  maxRooms: 10
-  shopCount: 2
+  maxStage: 2
   roomSpacing: {x: 0, y: 0, z: 40}
-  startRoomPrefabs:
-  - {fileID: 4447130413325600153, guid: c3e2bdfe65bacaa46902286168a11e4e, type: 3}
-  combatRoomPrefabs:
-  - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
-  shopRoomPrefabs:
-  - {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
-  endRoomPrefabs:
-  - {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
-  playerPrefab: {fileID: 6949638344769916638, guid: 564efd0033a869946983d3ffdeebc174, type: 3}
-  obstaclePrefabs:
-  - {fileID: 1582711534860037020, guid: 139107c660244144698a1d741845e5b3, type: 3}
-  - {fileID: 6975424851237339564, guid: 9230cfbc515faef459e55ab50468eccf, type: 3}
-  bossPrefabs:
-  - {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
   stageSettings:
-  - enemyPrefabs:
+  - roomPrefabs:
+    - {fileID: 4447130413325600153, guid: c3e2bdfe65bacaa46902286168a11e4e, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
+    enemyPrefabs:
     - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}
     - {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
     - {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
@@ -187,7 +180,17 @@ MonoBehaviour:
     - {fileID: 1075838198446400707, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
     minEnemiesPerRoom: 5
     maxEnemiesPerRoom: 7
-  - enemyPrefabs:
+  - roomPrefabs:
+    - {fileID: 4447130413325600153, guid: c3e2bdfe65bacaa46902286168a11e4e, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
+    - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
+    enemyPrefabs:
     - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}
     - {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
     - {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
@@ -195,14 +198,13 @@ MonoBehaviour:
     - {fileID: 1075838198446400707, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
     minEnemiesPerRoom: 7
     maxEnemiesPerRoom: 10
-  - enemyPrefabs:
-    - {fileID: 2179628543327428535, guid: a12d6fe073885f546a0ce4aa8936cbf2, type: 3}
-    - {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
-    - {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
-    - {fileID: 7348576859538243881, guid: 41d26f51e31b207488a0c0d524fea5b1, type: 3}
-    - {fileID: 1075838198446400707, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
-    minEnemiesPerRoom: 10
-    maxEnemiesPerRoom: 12
+  playerPrefab: {fileID: 6949638344769916638, guid: 564efd0033a869946983d3ffdeebc174, type: 3}
+  obstaclePrefabs:
+  - {fileID: 1582711534860037020, guid: 139107c660244144698a1d741845e5b3, type: 3}
+  - {fileID: 6975424851237339564, guid: 9230cfbc515faef459e55ab50468eccf, type: 3}
+  bossPrefabs:
+  - {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
+  - {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
   mapParent: {fileID: 6422315807175739429}
 --- !u!114 &7868151039482739801
 MonoBehaviour:
@@ -256,8 +258,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -90, y: -90}
-  m_SizeDelta: {x: 150, y: 150}
+  m_AnchoredPosition: {x: -110, y: -333.34375}
+  m_SizeDelta: {x: 200, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4236891163632494019
 CanvasRenderer:
@@ -380,7 +382,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 25, y: 0}
+  m_AnchoredPosition: {x: 40, y: 0}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &789250503689773966
@@ -416,13 +418,13 @@ MonoBehaviour:
 '
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 39a8fd9483a5e074e9762466694a4328, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 1a02635d475e3eb4d9f0f317610e6e60, type: 2}
+  m_sharedMaterial: {fileID: -2157902833646139332, guid: 39a8fd9483a5e074e9762466694a4328, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285256959
+    rgba: 4292469741
   m_fontColor: {r: 0.93, g: 0.89, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -440,8 +442,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 42
-  m_fontSizeBase: 42
+  m_fontSize: 28
+  m_fontSizeBase: 28
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -736,7 +738,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinimapManager
   mapContent: {fileID: 7474984666763695068}
   roomIconPrefab: {fileID: 6084816799007926319, guid: 0606d4a114dbe6d48aa99eb66453ed33, type: 3}
-  iconSpacing: 40
+  iconSpacing: 65
+  clipPadding: 6
+  unvisitedBgColor: {r: 0.3, g: 0.24, b: 0.32, a: 1}
+  currentBgColor: {r: 0.85, g: 0.15, b: 0.25, a: 1}
+  clearedBgColor: {r: 0.028301895, g: 0.026566401, b: 0.026566401, a: 0.6862745}
+  clearedIconColor: {r: 0.18035778, g: 0.18035777, b: 0.1981132, a: 1}
+  startRoomIcon: {fileID: 21300000, guid: cedf7a1563f1b2f4b8ce498190287a1b, type: 3}
+  combatRoomIcon: {fileID: 21300000, guid: 071b7b6293c37e54bbe23fb7b7c85b11, type: 3}
+  shopRoomIcon: {fileID: 21300000, guid: 446059619f01ae94d9d87d3cf92af001, type: 3}
+  bossRoomIcon: {fileID: 21300000, guid: 47b60c6ae0280d34dac68fd2b9ea6d7c, type: 3}
+  innerIconRatio: 0.85
   playerIcon: {fileID: 3935453880165929103}
 --- !u!114 &7897721873131489572
 MonoBehaviour:
