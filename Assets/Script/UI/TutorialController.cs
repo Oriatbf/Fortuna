@@ -10,6 +10,7 @@ using UnityEngine.UI;
 /// 튜토리얼 씬 진행 (TutorialScene의 Tutorial에 붙음).
 /// 실제 게임의 방, 플레이어, 적, 상자, 인벤토리를 그대로 쓰고, 안내한 행동을 직접 하면 다음 단계로 넘어감.
 /// 튜토리얼 적은 잠든 채로 고정이라 공격하지 않음. 건너뛰기 버튼은 언제든 nextScene으로 보냄.
+/// 3D(플레이어 프리팹이 Rigidbody): 배치 좌표 (x, y)는 바닥 (x, z)
 /// </summary>
 public class TutorialController : MonoBehaviour
 {
@@ -19,7 +20,7 @@ public class TutorialController : MonoBehaviour
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private string nextScene = "MainScene";
 
-    [Header("배치 (방 중심 기준 월드 좌표)")]
+    [Header("배치 (방 중심 기준. 3D면 바닥 좌표 x, z)")]
     [SerializeField] private Vector2 firstEnemy = new(6f, 0f);
     [Tooltip("상자에서 조각이 반경 3 안으로 튀어나오니, 주변이 트인 자리에 둘 것")]
     [SerializeField] private Vector2 chestSpot = new(-6.5f, 0f);
@@ -47,12 +48,14 @@ public class TutorialController : MonoBehaviour
     private int index = -1;
     private Transform player;
     private InventoryManager inventory;
-    private Vector2 lastPos;
+    private Vector3 lastPos;
+    private bool is3D;
     private float moved;
 
     // 다른 스크립트의 Start가 플레이어를 찾을 수 있게 Awake에서 만듦
     private void Awake()
     {
+        is3D = playerPrefab.GetComponent<Rigidbody>() != null;
         var room = Instantiate(roomPrefab, Vector3.zero, Quaternion.identity).GetComponent<RoomController>();
         room.isCombatRoom = false;
         //room.SetupDoors(false, false, false, false); // 이어진 방이 없으니 문 자리를 전부 막음
@@ -101,7 +104,7 @@ public class TutorialController : MonoBehaviour
             DummiesDead, () => SpawnDummies(firstEnemy));
         Add("상자", $"왼쪽 상자에 다가가 {K("E")}를 눌러 여세요.",
             () => inventory.ItemCount > 0 || FindAnyObjectByType<FieldFragment>() != null,
-            () => PoolManager.Inst.Spawn<Chest>("Chest", chestSpot, Quaternion.identity));
+            () => PoolManager.Inst.Spawn<Chest>("Chest", World(chestSpot), Quaternion.identity));
         Add("조각", $"튀어나온 조각에 닿으면 주워요. 마우스를 올리면 {K("효과")}를 볼 수 있어요.", () => inventory.ItemCount > 0);
         Add("인벤토리", $"{K("I")}를 눌러 인벤토리를 여세요.", () => inventory.IsOpen);
         Add("조각 설치", $"조각을 {K("클릭")}해서 집고, 조각판의 테두리 칸에 놓으세요. {K("R")}: 회전  {K("우클릭")}: 취소",
@@ -117,9 +120,12 @@ public class TutorialController : MonoBehaviour
 
     private static string K(string key) => $"<color=#FFD36B>{key}</color>";
 
+    // 배치 좌표 → 월드 (3D면 바닥 위)
+    private Vector3 World(Vector2 spot) => is3D ? new Vector3(spot.x, 0f, spot.y) : spot;
+
     private bool Moved()
     {
-        moved += Vector2.Distance(player.position, lastPos);
+        moved += Vector3.Distance(player.position, lastPos);
         lastPos = player.position;
         return moved >= moveGoal;
     }
@@ -129,7 +135,7 @@ public class TutorialController : MonoBehaviour
         dummies.Clear();
         foreach (Vector2 spot in spots)
         {
-            GameObject enemy = Instantiate(enemyPrefab, spot, Quaternion.identity);
+            GameObject enemy = Instantiate(enemyPrefab, World(spot), Quaternion.identity);
             if (!enemy.TryGetComponent(out EnemySleep sleep)) sleep = enemy.AddComponent<EnemySleep>();
             sleep.Locked = true; // 맞아도 깨어나지 않음
             dummies.Add(enemy.GetComponent<EnemyHealth>());

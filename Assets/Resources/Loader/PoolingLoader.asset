@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Project.Resources.Loader.PoolingLoader
   PoolList:
   - Key: Chest
-    Prefab: {fileID: 8562396622534107704, guid: ad529425d1f8252458e9f62d41a016f0, type: 3}
+    Prefab: {fileID: 8893734046940689275, guid: 3964de802a2dae74cae0fd508eb81241, type: 3}
     poolType: 1
     canvasOrder: 0
