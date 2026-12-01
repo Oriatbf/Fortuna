@@ -11,7 +11,11 @@ public class StageSetting
     [Tooltip("0번(시작방)부터 마지막(보스방)까지 입력한 순서대로 일렬 생성됩니다.")]
     public GameObject[] roomPrefabs;
 
-    [Header("이 스테이지에 나올 몬스터 종류")]
+    [Header("이 스테이지의 보스 프리팹")]
+    [Tooltip("마지막 방(보스방)의 BossSpawnPoint에 소환될 보스 프리팹")]
+    public GameObject bossPrefab;
+
+    [Header("이 스테이지에 나올 몬스터 종류 (균등 스폰)")]
     public GameObject[] enemyPrefabs;
 
     [Header("전투방 하나당 스폰될 최소/최대 마리수")]
@@ -31,19 +35,19 @@ public class MapGenerator : MonoBehaviour
     [Tooltip("방 사이 간격 (X, Z는 고정하고 Y축으로만 일렬 분리)")]
     public Vector3 roomSpacing = new Vector3(0f, 30f, 0f);
 
-    [Header("스테이지별 방 순서 및 난이도 설정")]
-    [Tooltip("원하는 스테이지 개수만큼 Size를 입력하고, 각 스테이지 안에 방 프리팹을 순서대로 넣어주세요.")]
+    [Header("스테이지별 방 순서, 보스 및 난이도 설정")]
+    [Tooltip("원하는 스테이지 개수만큼 Size를 입력하고, 각 스테이지 안에 방 프리팹과 보스를 설정해주세요.")]
     public StageSetting[] stageSettings;
 
-    [Header("스폰 프리팹")]
+    [Header("공용 스폰 프리팹")]
     public GameObject playerPrefab;
     public GameObject[] obstaclePrefabs;
-    public GameObject[] bossPrefabs;
 
     [Header("Hierarchy")]
     public Transform mapParent;
 
     private readonly List<GameObject> spawnedObjects = new List<GameObject>();
+    private readonly List<GameObject> enemyShuffleBag = new List<GameObject>();
     private GameObject currentPlayerInstance;
     private RoomController startRoomController;
 
@@ -75,6 +79,7 @@ public class MapGenerator : MonoBehaviour
             }
         }
         spawnedObjects.Clear();
+        enemyShuffleBag.Clear();
         startRoomController = null;
 
         if (stageSettings == null || stageSettings.Length == 0)
@@ -227,17 +232,16 @@ public class MapGenerator : MonoBehaviour
             }
         }
 
-        // 3. 마지막 방(보스방) 콘텐츠 스폰
+        // 3. 마지막 방(보스방) 콘텐츠 스폰 - 스테이지별 지정된 보스 소환
         if (isLastRoom)
         {
             if (ctrl == null || ctrl.isCombatRoom)
             {
                 Transform bossPoint = roomObj.transform.Find("BossSpawnPoint");
-                if (bossPrefabs != null && bossPrefabs.Length > 0 && (bossPoint != null || roomObj.transform.Find("EnemySpawnPoints") == null))
+                if (setting.bossPrefab != null)
                 {
                     Vector3 bossPos = bossPoint != null ? bossPoint.position : centerPos;
-                    GameObject bossPrefab = bossPrefabs[Random.Range(0, bossPrefabs.Length)];
-                    GameObject boss = Instantiate(bossPrefab, bossPos, Quaternion.identity);
+                    GameObject boss = Instantiate(setting.bossPrefab, bossPos, Quaternion.identity);
                     boss.transform.SetParent(roomObj.transform, true);
                     spawnedObjects.Add(boss);
 
@@ -267,6 +271,15 @@ public class MapGenerator : MonoBehaviour
         Transform pointsParent = roomObj.transform.Find("EnemySpawnPoints");
         if (pointsParent == null || pointsParent.childCount == 0) return;
 
+        List<GameObject> validPrefabs = new List<GameObject>();
+        for (int i = 0; i < setting.enemyPrefabs.Length; i++)
+        {
+            if (setting.enemyPrefabs[i] != null)
+                validPrefabs.Add(setting.enemyPrefabs[i]);
+        }
+
+        if (validPrefabs.Count == 0) return;
+
         List<Transform> points = new List<Transform>();
         foreach (Transform p in pointsParent) points.Add(p);
 
@@ -278,13 +291,38 @@ public class MapGenerator : MonoBehaviour
             Transform pt = points[idx];
             points.RemoveAt(idx);
 
-            GameObject enemyPrefab = setting.enemyPrefabs[Random.Range(0, setting.enemyPrefabs.Length)];
+            GameObject enemyPrefab = GetNextBalancedEnemy(validPrefabs);
+            if (enemyPrefab == null) continue;
+
             GameObject enemy = Instantiate(enemyPrefab, pt.position, Quaternion.identity);
             enemy.transform.SetParent(roomObj.transform, true);
             spawnedObjects.Add(enemy);
 
             if (ctrl != null) ctrl.AddEnemy(enemy);
         }
+    }
+
+    /// <summary>
+    /// 지정된 적 프리팹들이 편중되지 않고 한 바퀴씩 고르게 나오도록 셔플 백에서 추출
+    /// </summary>
+    private GameObject GetNextBalancedEnemy(List<GameObject> validPrefabs)
+    {
+        if (validPrefabs == null || validPrefabs.Count == 0) return null;
+
+        if (enemyShuffleBag.Count == 0)
+        {
+            enemyShuffleBag.AddRange(validPrefabs);
+            for (int i = enemyShuffleBag.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (enemyShuffleBag[i], enemyShuffleBag[j]) = (enemyShuffleBag[j], enemyShuffleBag[i]);
+            }
+        }
+
+        int lastIndex = enemyShuffleBag.Count - 1;
+        GameObject picked = enemyShuffleBag[lastIndex];
+        enemyShuffleBag.RemoveAt(lastIndex);
+        return picked;
     }
 
     private void SpawnObstacles(GameObject roomObj, RoomController ctrl)
