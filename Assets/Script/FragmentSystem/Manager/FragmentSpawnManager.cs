@@ -86,7 +86,7 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         fragmentDatas = Resources.LoadAll<FragmentData>(FragmentDataPath).ToList();
     }
 
-    public void SpawnRandomFragment(Vector2 targetPos,bool popOut = false)
+    public void SpawnRandomFragment(Vector3 targetPos,bool popOut = false)
     {
         var template = RollTemplate();
         if (template != null) SpawnFragment(template, targetPos,popOut);
@@ -137,27 +137,69 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         return Rarity.Common; // 표가 비었거나 합이 100보다 작을 때
     }
 
-    /// <summary>필드에 조각 생성. template를 비우면 Inspector의 fragmentTemplate 사용</summary>
-    public void SpawnFragment(FragmentData fragData ,Vector2 targetPos,bool popOut = false)
+    // 3D 씬(Y축이 위)이면 조각을 바닥에 눕히고 3D 트리거로 먹음. 2D 플레이어(Rigidbody2D)가 있을 때만 2D
+    // (꺼져 있거나 아직 안 생긴 플레이어도 보려고 비활성 포함. 플레이어가 없으면 3D: 공·카메라가 3D 전용)
+    private static bool Is3D => FindAnyObjectByType<PlayerMovement>(FindObjectsInactive.Include) is not { } p || p.GetComponent<Rigidbody2D>() == null;
+    private const float FloorLift = 0.05f; // 3D: 바닥에 묻히지 않게 살짝 띄움
+
+    // 3D: Ground3D.Root(바닥에 눕힌 부모) 아래 로컬 좌표. x, y = 바닥 좌표, z = Height - 높이 (Root의 local +z가 아래)
+    private static Vector3 GroundLocal(Vector2 ground, float height) => new(ground.x, ground.y, Ground3D.Height - height);
+
+    /// <summary>필드에 조각 생성. targetPos = 월드 위치 (3D면 그 자리 바닥 위, 상점 진열대처럼 높으면 그 높이)</summary>
+    public void SpawnFragment(FragmentData fragData ,Vector3 targetPos,bool popOut = false)
     {
         var data = FragmentData.CreateFrom(fragData );
+        bool is3D = Is3D;
 
         var fragmentObj = new GameObject(data.displayName);
-        fragmentObj.transform.position = targetPos; // 상자 자리에서 출발
+        if (is3D)
+        {
+            fragmentObj.transform.SetParent(Ground3D.Root, false); // 바닥에 눕힘
+            fragmentObj.transform.localPosition = GroundLocal(Ground3D.ToGround(targetPos), Mathf.Max(targetPos.y, 0f) + FloorLift);
+        }
+        else fragmentObj.transform.position = targetPos; // 상자 자리에서 출발
         fragmentObj.transform.localScale = Vector3.one * fragmentScale;
         BuildFragment(fragmentObj, data);
 
         // 플레이어가 닿으면 FieldFragment가 알아서 인벤토리에 넣고 사라짐 (따로 목록 저장 X)
         // Ignore Raycast 레이어: 공(Ball)의 Default 적 판정에 걸려서 튕기지 않게
         fragmentObj.layer = LayerMask.NameToLayer("Ignore Raycast");
-        var trigger = fragmentObj.AddComponent<CircleCollider2D>();
-        trigger.isTrigger = true;
-        trigger.radius = pickupRadius / fragmentScale; // 오브젝트 스케일만큼 나눠서 월드 크기를 pickupRadius로
-        trigger.enabled = false; // 날아가는 중엔 못 먹음
+        // 먹기 트리거는 날아가는 중엔 꺼 둠 (상점 진열 조각은 ShopItemStand가 켬)
+        if (is3D)
+        {
+            var sphere = fragmentObj.AddComponent<SphereCollider>();
+            sphere.isTrigger = true;
+            sphere.radius = pickupRadius / fragmentScale; // 오브젝트 스케일만큼 나눠서 월드 크기를 pickupRadius로
+            sphere.enabled = false;
+            fragmentObj.AddComponent<FieldFragment>().data = data;
+            if (popOut) PopOut3D(fragmentObj.transform, sphere, Ground3D.ToGround(targetPos) + Random.insideUnitCircle * fragmentSpawnSpread, data.color);
+            return;
+        }
+        var circle = fragmentObj.AddComponent<CircleCollider2D>();
+        circle.isTrigger = true;
+        circle.radius = pickupRadius / fragmentScale; // 오브젝트 스케일만큼 나눠서 월드 크기를 pickupRadius로
+        circle.enabled = false; // 날아가는 중엔 못 먹음
         fragmentObj.AddComponent<FieldFragment>().data = data;
         
         if(popOut) 
-            PopOut(fragmentObj.transform, trigger, targetPos + Random.insideUnitCircle * fragmentSpawnSpread, data.color);
+            PopOut(fragmentObj.transform, circle, (Vector2)targetPos + Random.insideUnitCircle * fragmentSpawnSpread, data.color);
+    }
+
+    // 3D: 출발 자리에서 위로 튀어 올랐다가 바닥(landPos, 바닥 좌표)에 떨어지는 포물선. 착지해야 먹을 수 있음
+    private void PopOut3D(Transform t, Collider trigger, Vector2 landPos, Color color)
+    {
+        Vector3 start = t.localPosition;
+        float startHeight = Ground3D.Height - start.z;
+        HitEffect.Spawn(Ground3D.ToGround(t.position), Vector2.up, color, null, null, strong: true); // HitEffect는 바닥 좌표
+        DOTween.To(() => 0f, k =>
+        {
+            float h = Mathf.Lerp(startHeight, FloorLift, k) + 4f * popHeight * k * (1f - k); // 위로 볼록한 포물선
+            t.localPosition = GroundLocal(Vector2.Lerp(start, landPos, k), h);
+        }, 1f, popDuration).SetEase(Ease.Linear).SetLink(t.gameObject).OnComplete(() =>
+        {
+            trigger.enabled = true;
+            t.DOPunchScale(Vector3.one * (fragmentScale * 0.3f), 0.25f, 6, 0.5f).SetLink(t.gameObject);
+        });
     }
 
     [Header("튀어나오기")]
