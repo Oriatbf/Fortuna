@@ -15,6 +15,7 @@ public class ShopController : MonoBehaviour
     [Header("포션 설정")]
     public GameObject potionPrefab;
     public Transform potionSpawnPoint;
+    public Vector3 potionSpawnRotation = new Vector3(90f, 0f, 0f);
 
     [Header("아이템 설정")]
     public Transform[] itemSpawnPoints;
@@ -32,10 +33,16 @@ public class ShopController : MonoBehaviour
 
     private IEnumerator SpawnShopItemsRoutine()
     {
-        // 1. 포션 소환 및 진열대 부착
+        // 1. 포션 소환 (X축 90도 회전 적용) 및 진열대 부착
         if (potionPrefab != null && potionSpawnPoint != null)
         {
-            GameObject potion = Instantiate(potionPrefab, potionSpawnPoint.position, Quaternion.identity, transform);
+            GameObject potion = Instantiate(
+                potionPrefab,
+                potionSpawnPoint.position,
+                Quaternion.Euler(potionSpawnRotation),
+                transform
+            );
+
             ShopItemStand stand = potionSpawnPoint.GetComponent<ShopItemStand>();
             if (stand == null) stand = potionSpawnPoint.gameObject.AddComponent<ShopItemStand>();
 
@@ -53,7 +60,6 @@ public class ShopController : MonoBehaviour
 
                 FragmentSpawnManager.Inst.SpawnRandomFragment(spawnPoint.position);
 
-                // 즉시 생성된 경우 1프레임 대기 전에 바로 낚아채서 공짜 습득 방지
                 FieldFragment newlySpawned = FindObjectsByType<FieldFragment>(FindObjectsSortMode.None)
                     .FirstOrDefault(f => !existingFragments.Contains(f));
 
