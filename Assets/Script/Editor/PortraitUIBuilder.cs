@@ -31,12 +31,13 @@ public static class PortraitUIBuilder
         var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Dir + "PortraitBreath.anim");
         var hitClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Dir + "PortraitHit.anim");
         var yawnClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Dir + "PortraitYawn.anim");
+        var whistleClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Dir + "PortraitWhistle.anim");
         var first = AssetDatabase.LoadAssetAtPath<Sprite>(Dir + "PortraitBreath.png"); // 시트의 첫 스프라이트
         foreach (var o in AssetDatabase.LoadAllAssetsAtPath(Dir + "PortraitBreath.png"))
             if (o is Sprite s && s.name == "PortraitBreath_0") first = s;
-        if (clip == null || hitClip == null || yawnClip == null || first == null) { Debug.LogError("[PortraitUIBuilder] PortraitBreath/Hit/Yawn.anim, PortraitBreath.png 중 못 찾은 게 있음"); return; }
+        if (clip == null || hitClip == null || yawnClip == null || whistleClip == null || first == null) { Debug.LogError("[PortraitUIBuilder] PortraitBreath/Hit/Yawn/Whistle.anim, PortraitBreath.png 중 못 찾은 게 있음"); return; }
 
-        var controller = BuildController(Dir + "PortraitBreath.controller", clip, hitClip, yawnClip);
+        var controller = BuildController(Dir + "PortraitBreath.controller", clip, hitClip, yawnClip, whistleClip);
 
         GameObject root = PrefabUtility.LoadPrefabContents(CanvasPrefab);
         try
@@ -85,12 +86,13 @@ public static class PortraitUIBuilder
     // 매번 새로 만듦: Breath(기본, 반복) ←→ Hit(아무 상태에서나 Hit 트리거로, 끝나면 Breath로)
     private const float Speed = 1.35f;
 
-    private static AnimatorController BuildController(string path, AnimationClip breathClip, AnimationClip hitClip, AnimationClip yawnClip)
+    private static AnimatorController BuildController(string path, AnimationClip breathClip, AnimationClip hitClip, AnimationClip yawnClip, AnimationClip whistleClip)
     {
         AssetDatabase.DeleteAsset(path);
         var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
         controller.AddParameter(PlayerPortrait.HitParam, AnimatorControllerParameterType.Trigger);
         controller.AddParameter(PlayerPortrait.YawnParam, AnimatorControllerParameterType.Trigger);
+        controller.AddParameter(PlayerPortrait.WhistleParam, AnimatorControllerParameterType.Trigger);
         var sm = controller.layers[0].stateMachine;
 
         var breath = sm.AddState(PlayerPortrait.BreathState);
@@ -112,21 +114,29 @@ public static class PortraitUIBuilder
         back.offset = 8f / 24f;           // 맞는 모션 끝 8장이 Idle 0~7장과 섞여 있어서 Idle은 8번부터
 
         // 하품: 숨쉬기 바퀴 끝에서만 (exitTime < 1이라 매 바퀴 검사). 시작 4장은 Idle 0~3장과, 끝 8장은 Idle 0~7장과 섞여 있음
-        var yawn = sm.AddState("Yawn");
-        yawn.motion = yawnClip;
-        var toYawn = breath.AddTransition(yawn);
-        toYawn.AddCondition(AnimatorConditionMode.If, 0f, PlayerPortrait.YawnParam);
-        toYawn.hasExitTime = true;
-        toYawn.exitTime = 0.98f;
-        toYawn.duration = 0f;
-        var yawnBack = yawn.AddTransition(breath);
-        yawnBack.hasExitTime = true;
-        yawnBack.exitTime = 1f;
-        yawnBack.duration = 0f;
-        yawnBack.offset = 8f / 24f;
-        breath.speed = hit.speed = yawn.speed = Speed; // 초상화 애니메이션 전체 속도
+        var yawn = AddIdleVariant(sm, breath, PlayerPortrait.YawnState, yawnClip, PlayerPortrait.YawnParam, 8);         // 끝 8장이 Idle 0~7장과 섞임
+        var whistle = AddIdleVariant(sm, breath, PlayerPortrait.WhistleState, whistleClip, PlayerPortrait.WhistleParam, 4); // 끝 4장이 Idle 0~3장과 섞임
+        breath.speed = hit.speed = yawn.speed = whistle.speed = Speed; // 초상화 애니메이션 전체 속도
         AssetDatabase.SaveAssets(); // 상태/전환을 디스크에 저장 (안 하면 에디터를 다시 켜면 빈 컨트롤러)
         return controller;
+    }
+
+    // 가끔 나오는 다른 Idle(하품, 휘파람): 숨쉬기 바퀴 끝에서만 들어감 (exitTime < 1이라 매 바퀴 검사), 한 번 재생 후 Idle resumeFrame번부터
+    private static AnimatorState AddIdleVariant(AnimatorStateMachine sm, AnimatorState breath, string name, AnimationClip clip, string param, int resumeFrame)
+    {
+        var state = sm.AddState(name);
+        state.motion = clip;
+        var to = breath.AddTransition(state);
+        to.AddCondition(AnimatorConditionMode.If, 0f, param);
+        to.hasExitTime = true;
+        to.exitTime = 0.98f;
+        to.duration = 0f;
+        var back = state.AddTransition(breath);
+        back.hasExitTime = true;
+        back.exitTime = 1f;
+        back.duration = 0f;
+        back.offset = resumeFrame / 24f;
+        return state;
     }
 
     private static Image NewImage(string name, Transform parent, Color color)
