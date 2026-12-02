@@ -91,6 +91,13 @@ public class EnemyHealth : MonoBehaviour
     // 외부(보스 관리 스크립트 등)에서 즉시 죽일 때 사용
     public void Kill() { Die(); }
 
+    /// <summary>최대 체력에 k를 곱하고 가득 채움 (엘리트 등. 생성 직후에 부름)</summary>
+    public void MultiplyMaxHealth(float k)
+    {
+        enemyMaxHealth = Mathf.Max(1, Mathf.RoundToInt(enemyMaxHealth * k));
+        enemyCurrentHealth = enemyMaxHealth;
+    }
+
     private void Die()
     {
         if (dead) return;
