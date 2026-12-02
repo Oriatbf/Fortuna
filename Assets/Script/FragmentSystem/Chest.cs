@@ -1,5 +1,8 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
+
+// 2D 상자: Animator의 Open 트리거로 열린 그림. 3D 상자(Prefabs/3D/상자): 자식 Lid가 뒤쪽 경첩을 축으로 열림
 
 public class Chest : MonoBehaviour
 {
@@ -7,7 +10,9 @@ public class Chest : MonoBehaviour
     [SerializeField] private float detectRange = 5;                    // 이 거리 안이면 E 안내가 뜨고 열 수 있음
     [SerializeField] private Vector3 promptOffset = new(0f, 1f, 0f);   // E 안내 위치 (상자 기준, 월드 단위)
     [SerializeField] private float promptSize = 0.45f;                 // E 안내 네모 크기
+    [SerializeField] private float lidOpenAngle = 105f;                 // 3D: 뚜껑이 열리는 각도
     private bool isOpen = false;
+    private Transform lid; // 3D 상자의 뚜껑 (없으면 2D)
 
     Animator animator;
 
@@ -18,8 +23,17 @@ public class Chest : MonoBehaviour
     void Start()
     {
         animator = GetComponent<Animator>();
+        lid = transform.Find("Lid");
         player = FindAnyObjectByType<PlayerMovement>();
         prompt = CreatePrompt(transform, promptOffset, promptSize);
+        if (lid != null) prompt.transform.rotation = Quaternion.Euler(60f, 0f, 0f); // 3D: 카메라 쪽으로 기울여 납작하지 않게
+    }
+
+    // 풀에서 다시 꺼내면 닫힌 상자로
+    private void OnEnable()
+    {
+        isOpen = false;
+        if (lid != null) { lid.DOKill(); lid.localRotation = Quaternion.identity; }
     }
 
     private void Update()
@@ -41,9 +55,11 @@ public class Chest : MonoBehaviour
     {
         isOpen = true;
         AudioManager.Inst.PlaySFX("ChestOpen");
-        FragmentSpawnManager.Inst.SpawnRandomFragment(transform.position,true);
+        // 3D면 상자 안(위)에서 튀어나옴
+        FragmentSpawnManager.Inst.SpawnRandomFragment(lid != null ? transform.position + Vector3.up * 0.8f : transform.position, true);
         prompt.SetActive(false);
-        animator.SetTrigger(open);
+        if (animator != null) animator.SetTrigger(open);
+        if (lid != null) lid.DOLocalRotate(new Vector3(lidOpenAngle, 0f, 0f), 0.35f).SetEase(Ease.OutBack).SetLink(gameObject);
         Debug.Log("상자가 열렸습니다");
     }
 

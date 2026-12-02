@@ -30,7 +30,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
+  m_Children: []
   m_Father: {fileID: 3093944523588796167}
   m_LocalEulerAnglesHint: {x: 60, y: 0, z: 0}
 --- !u!212 &6268179955388510061
@@ -149,7 +149,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 8.64, y: -3.5, z: 0}
-  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 8227603185112184562}
@@ -184,7 +184,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusHolder
   uiOffset: 0.8
-  iconSize: 0.35
+  iconSize: 0.55
   timerColor: {r: 0, g: 0, b: 0, a: 0.6}
 --- !u!114 &5448695633374229259
 MonoBehaviour:
@@ -248,10 +248,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
+  m_Radius: 0.7
   m_Height: 1
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.3, z: 0.7}
 --- !u!114 &6560037467779891745
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -296,7 +296,7 @@ MonoBehaviour:
   attackCooldown: 2
   projectileSpeed: 6
   damage: 1
-  spawnOffset: 0.6
+  spawnOffset: 0
   muzzleHeight: 0.6
   aimAtTargetHeight: 1
   hitDelay: 0.58

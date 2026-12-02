@@ -1,13 +1,23 @@
 using System.Collections;
 using UnityEngine;
 
-// 자고 있다가 '혈관이 모두 끊기면' 깨어나는 보스 (보스 루트에 붙임)
+// 자고 있다가 '혈관이 모두 끊기면' 또는 'HeartNode를 순서대로 모두 터뜨리면' 깨어나는 보스 (보스 루트에 붙임)
+// - 보스에 HeartNodePuzzle이 붙어 있으면 HeartNode 퍼즐 방식 (혈관은 자동으로 꺼짐)
 // - 처음에는 눈을 감고 자는 상태: 피해를 받지 않고, 방에 들어오거나 맞아도 깨어나지 않음
 // - 자식으로 달린 BossVein이 전부 끊기면 눈을 뜨는 애니메이션 후 깨어나서 패턴 시작
 // - 혈관(BossVein 자식)이 하나도 없으면 아무 것도 하지 않음 (평소처럼 방에 들어오면 깨어남)
+// 3D 버전: 3D Rigidbody를 쓰는 경우를 지원 (보스 루트에는 Rigidbody를 두지 않는 것을 권장: 공 판정이 혈관 대신 보스를 때림)
 [RequireComponent(typeof(EnemyHealth))]
 public class BossVeinSleep : MonoBehaviour
 {
+    [Header("혈관 사용")]
+    [Tooltip("끄면 혈관이 모두 사라지고(꺼짐) 보스는 혈관 없이 평소처럼 방에 들어오면 깨어남. 켜면 혈관을 다 끊어야 깨어남. 보스가 생성될 때 읽음")]
+    [SerializeField] private bool veinsEnabled = true;
+
+    [Header("HeartNode 퍼즐")]
+    [Tooltip("비워두면 같은 오브젝트의 HeartNodePuzzle을 자동으로 씀. 퍼즐이 있으면 혈관 대신 HeartNode를 모두 터뜨려야 깨어남")]
+    [SerializeField] private HeartNodePuzzle heartNodePuzzle;
+
     [Header("깨어나는 연출")]
     [SerializeField] private Animator animator;                // 비워두면 자식에서 자동으로 찾음
     [SerializeField] private string wakeTrigger = "Wake";      // Animator의 Trigger 이름 (눈 뜨는 애니메이션)
@@ -31,6 +41,7 @@ public class BossVeinSleep : MonoBehaviour
     private EnemyHealth health;
     private EnemySleep sleep;
     private BossVein[] veins;
+    private bool usePuzzle;
     private int remaining;
     private Transform visual;
     private bool waking;
@@ -53,9 +64,24 @@ public class BossVeinSleep : MonoBehaviour
         }
 
         veins = GetComponentsInChildren<BossVein>(true);
-        if (veins.Length == 0)
+        if (heartNodePuzzle == null) heartNodePuzzle = GetComponent<HeartNodePuzzle>();
+        usePuzzle = heartNodePuzzle != null && heartNodePuzzle.enabled;
+        if (usePuzzle)
         {
-            enabled = false;   // 혈관이 없는 보스는 평소 방식대로
+            // HeartNode 퍼즐을 쓰면 혈관은 쓰지 않음
+            foreach (BossVein v in veins) if (v != null) v.gameObject.SetActive(false);
+            veins = new BossVein[0];
+        }
+        else if (!veinsEnabled)
+        {
+            // 혈관을 끔: 그림과 콜라이더가 모두 사라지고, 혈관이 없는 보스처럼 동작
+            foreach (BossVein v in veins) if (v != null) v.gameObject.SetActive(false);
+            enabled = false;
+            return;
+        }
+        if (!usePuzzle && veins.Length == 0)
+        {
+            enabled = false;   // 혈관도 퍼즐도 없는 보스는 평소 방식대로
             return;
         }
 
@@ -73,8 +99,33 @@ public class BossVeinSleep : MonoBehaviour
             if (sr != null && sr.transform != transform) visual = sr.transform;
         }
 
+        if (usePuzzle)
+        {
+            heartNodePuzzle.Solved += OnPuzzleSolved;
+            return;
+        }
         remaining = veins.Length;
         foreach (BossVein v in veins) v.Cut += OnVeinCut;
+    }
+
+    // HeartNode를 찾지 못하면 퍼즐 없이 평소처럼 (방에 들어오면 깨어남)
+    private void Start()
+    {
+        if (!usePuzzle) return;
+        if (heartNodePuzzle.Collect() > 0) return;
+        Debug.LogWarning("[BossVeinSleep] HeartNodePuzzle이 HeartNode를 하나도 못 찾았어요. 퍼즐 없이 평소처럼 동작합니다.", this);
+        heartNodePuzzle.Solved -= OnPuzzleSolved;
+        usePuzzle = false;
+        sleep.Locked = false;
+        health.Invulnerable = false;
+        enabled = false;
+    }
+
+    private void OnPuzzleSolved()
+    {
+        if (waking) return;
+        if (flinchDuration > 0f && visual != null) StartCoroutine(Flinch());
+        StartCoroutine(WakeRoutine());
     }
 
     private static bool HasTrigger(Animator a, string name)
@@ -87,6 +138,7 @@ public class BossVeinSleep : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (heartNodePuzzle != null) heartNodePuzzle.Solved -= OnPuzzleSolved;
         if (veins == null) return;
         foreach (BossVein v in veins) if (v != null) v.Cut -= OnVeinCut;
     }
@@ -97,13 +149,18 @@ public class BossVeinSleep : MonoBehaviour
     {
         if (logMoves && Time.timeSinceLevelLoad > 1f && Vector3.Distance(transform.position, lastPosition) > 0.05f)
         {
-            Rigidbody2D rb = GetComponent<Rigidbody2D>();
+            Rigidbody rb = GetComponent<Rigidbody>();
             Debug.LogWarning($"[BossVeinSleep] 보스 위치가 갑자기 바뀜: {lastPosition} → {transform.position} " +
                              $"(부모={(transform.parent != null ? transform.parent.name : "없음")}, " +
-                             $"rb={(rb != null ? rb.bodyType.ToString() : "없음")}, 남은 혈관={remaining}, 깨어나는 중={waking})", this);
+                             $"rb={(rb != null ? (rb.isKinematic ? "Kinematic" : "Dynamic") : "없음")}, 남은 혈관={remaining}, 깨어나는 중={waking})", this);
         }
 
-        if (Time.time < pinUntil) transform.position = pinPosition;
+        if (Time.time < pinUntil)
+        {
+            transform.position = pinPosition;
+            Rigidbody rb = GetComponent<Rigidbody>();
+            if (rb != null && !rb.isKinematic) rb.linearVelocity = Vector3.zero;   // 3D 물리로 밀리던 속도도 지움
+        }
         lastPosition = transform.position;
     }
 

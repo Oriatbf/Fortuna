@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 제자리형 보스
+// 제자리형 보스 (3D 버전: 3D 콜라이더/물리, 바닥 평면은 월드 X-Z, 높이는 플레이어 콜라이더 중심에 맞춤)
 // 패턴: [링 탄막] / [소용돌이 탄막] / [근거리 적 소환] / [피 장판] 중 랜덤
 // 각 패턴 직전에 몸 색이 변하는 '예고'가 있어서, 색을 보고 어떤 패턴이 올지 알 수 있다
 // 체력이 일정 이하로 떨어지면 2페이즈: 탄이 더 많아지고 패턴 사이 휴식이 짧아진다.
@@ -10,10 +10,14 @@ using UnityEngine;
 public class BossController : MonoBehaviour
 {
     [Header("공통")]
-    [SerializeField] private RangedEnemyProjectile bulletPrefab;
+    [SerializeField] private RangedEnemyProjectile3D bulletPrefab;   // 3D 투사체 프리팹 (다중 공격 적과 같은 것)
     [SerializeField] private int bulletDamage = 1;
     [SerializeField] private float bulletSpeed = 4f;
     [SerializeField] private float spawnRadius = 0.8f;         // 보스 중심에서 이만큼 떨어진 곳에서 탄이 나감
+    [Tooltip("켜면 탄이 '화면에서 보이는 몸 그림의 중심'에서 나감 (보스 그림이 루트보다 높이 떠 있어도 탄이 몸 중심에서 나가는 것처럼 보임). 끄면 보스 루트 위치 기준")]
+    [SerializeField] private bool spawnFromBodyCenter = true;
+    [Tooltip("탄이 나가는 중심을 바닥 평면에서 추가로 옮김 (x = 좌우, y = 앞뒤(월드 Z)). 몸 중심에서 살짝 어긋나 보일 때 미세 조정용")]
+    [SerializeField] private Vector2 spawnCenterOffset = Vector2.zero;
     [SerializeField] private float startDelay = 1.5f;          // 등장 후 첫 패턴까지 대기 시간
     [SerializeField] private float restBetweenPatterns = 2f;   // 패턴 사이 휴식
     [SerializeField] private bool avoidSamePatternTwice = true;// 체크하면 같은 패턴이 연속으로 나오지 않음
@@ -50,7 +54,7 @@ public class BossController : MonoBehaviour
     [SerializeField] private float summonRadius = 2.5f;        // 보스 중심에서 이만큼 떨어진 곳에 나타남 (보스 몸 안이면 자동으로 몸 밖으로 밀어냄)
     [SerializeField] private float summonBodyMargin = 0.8f;    // 보스 몸 밖으로 나올 때 몸에서 이만큼 더 떨어뜨림
     [SerializeField] private bool minionsIgnoreBossBody = false;// 켜면 소환수가 보스 몸을 통과함. 끄면(기본) 소환수의 길찾기가 보스 몸을 돌아서 감 (소환수 EnemyChase의 Obstacle Mask에 Boss 레이어 필요)
-    [SerializeField] private LayerMask obstacleMask;           // 벽 레이어 (벽 안에 소환되지 않게)
+    [SerializeField] private LayerMask obstacleMask;           // 벽 레이어 (벽 안에 소환되지 않게, 3D 콜라이더 기준)
     [SerializeField] private Color summonColor = new Color(0.8f, 0.4f, 1f); // 예고 색: 보라
     [SerializeField] private string summonChargeSfx = "BossSummonCharge"; // 기운을 모으는 소리 (AudioLoader 이름, 예고 시간에 맞춰 늘이거나 줄여 재생)
     [SerializeField, Range(0f, 4f)] private float summonChargeVolume = 0.6f;
@@ -92,6 +96,8 @@ public class BossController : MonoBehaviour
     private Transform visual;
     private bool useAttackAnim;    // Animator에 공격 Trigger가 있어서 예고를 애니메이션으로 연출하는지
     private readonly List<EnemyHealth> minions = new List<EnemyHealth>();
+    private PlayerHealth player;
+    private Collider playerCol;    // 탄 높이를 플레이어 몸 높이에 맞추기 위해 사용
 
     // 체력이 2페이즈 기준 이하로 처음 떨어지는 순간 한 번 알려주는 신호 (체력바 깜빡임 등이 받아서 사용)
     public event System.Action OnPhase2Started;
@@ -121,6 +127,53 @@ public class BossController : MonoBehaviour
                 if (p.name == attackTrigger && p.type == AnimatorControllerParameterType.Trigger)
                     useAttackAnim = true;
         }
+    }
+
+    private void Start()
+    {
+        FindPlayer();
+    }
+
+    private void FindPlayer()
+    {
+        player = FindAnyObjectByType<PlayerHealth>();
+        playerCol = null;
+        if (player == null) return;
+        foreach (Collider c in player.GetComponentsInChildren<Collider>())
+            if (!c.isTrigger) { playerCol = c; break; }   // 획득 범위 같은 트리거는 건너뜀
+    }
+
+    // 탄/소환수가 나올 높이: 플레이어 몸 높이 (보스와 높이가 달라도 탄이 플레이어와 겹치게)
+    private float BulletY => playerCol != null ? playerCol.bounds.center.y : transform.position.y;
+
+    // 바닥 높이 기준: 플레이어 루트 높이 (적/플레이어 루트는 바닥 높이에 있음). 보스 루트 높이가 다른 적과 달라도 피 장판이 바닥에 맞게 깔림
+    private float FloorY => player != null ? player.transform.position.y : transform.position.y;
+
+    // 몸 그림의 월드 중심 (피 덩어리가 뿜어져 나오는 자리)
+    private Vector3 BodyCenter => sprite != null ? sprite.bounds.center : transform.position;
+
+    // 탄이 나가는 중심 (바닥 평면 위, 높이는 BulletY).
+    // 그림이 루트보다 높이 떠 있으면 루트 위치에서 쏘면 어긋나 보임 → 카메라에서 본 몸 그림 중심이 탄 높이 평면과 만나는 점을 씀
+    private Vector3 BulletOrigin()
+    {
+        Vector3 c = transform.position;
+        Camera cam = Camera.main;
+        if (spawnFromBodyCenter && sprite != null && cam != null)
+        {
+            Ray ray = cam.ScreenPointToRay(cam.WorldToScreenPoint(sprite.bounds.center));
+            Plane plane = new Plane(Vector3.up, new Vector3(0f, BulletY, 0f));
+            if (plane.Raycast(ray, out float d)) c = ray.GetPoint(d);
+        }
+        c += new Vector3(spawnCenterOffset.x, 0f, spawnCenterOffset.y);
+        c.y = BulletY;
+        return c;
+    }
+
+    // 바닥 평면 방향 (각도 → 월드 X-Z)
+    private static Vector3 FlatDir(float angleDeg)
+    {
+        float rad = angleDeg * Mathf.Deg2Rad;
+        return new Vector3(Mathf.Cos(rad), 0f, Mathf.Sin(rad));
     }
 
     private void OnEnable()
@@ -371,12 +424,12 @@ public class BossController : MonoBehaviour
         for (int i = 0; i < count && minions.Count < maxMinions; i++)
         {
             // 보스 주위를 빙 둘러 소환 위치를 정하고, 벽 안이면 건너뜀
-            float a = (startAngle + 360f / count * i) * Mathf.Deg2Rad;
-            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            Vector2 pos = FindSpawnOutsideBody(dir);
-            if (Physics2D.OverlapCircle(pos, 0.4f, obstacleMask) != null) continue;
+            Vector3 dir = FlatDir(startAngle + 360f / count * i);
+            Vector3 pos = FindSpawnOutsideBody(dir);
+            pos.y = minionPrefab.transform.position.y;   // 소환수 프리팹에 저장된 높이 (적 루트 높이)
+            if (Physics.CheckSphere(pos, 0.4f, obstacleMask, QueryTriggerInteraction.Ignore)) continue;
 
-            GameObject m = Instantiate(minionPrefab, pos, Quaternion.identity);
+            GameObject m = Instantiate(minionPrefab, pos, minionPrefab.transform.rotation);
             EnemyHealth mh = m.GetComponent<EnemyHealth>();
             if (mh != null) minions.Add(mh);
             if (minionsIgnoreBossBody) IgnoreBossBody(m);
@@ -384,17 +437,17 @@ public class BossController : MonoBehaviour
     }
 
     // summonRadius 위치가 보스 몸 안이면, 몸 밖으로 나올 때까지 바깥쪽으로 밀어냄 (보스가 크면 몸 안에 소환돼서 막히는 문제 방지)
-    private Vector2 FindSpawnOutsideBody(Vector2 dir)
+    private Vector3 FindSpawnOutsideBody(Vector3 dir)
     {
-        Collider2D[] body = GetComponents<Collider2D>();   // 보스 루트의 콜라이더만 (자식인 혈관 등은 제외)
-        Vector2 center = transform.position;
+        Collider[] body = GetComponents<Collider>();   // 보스 루트의 콜라이더만 (자식인 혈관 등은 제외)
+        Vector3 center = transform.position;
         float dist = summonRadius;
         for (int step = 0; step < 40; step++)
         {
-            Vector2 p = center + dir * dist;
+            Vector3 p = center + dir * dist;
             bool inside = false;
-            foreach (Collider2D c in body)
-                if (c != null && c.enabled && c.OverlapPoint(p)) { inside = true; break; }
+            foreach (Collider c in body)
+                if (c != null && c.enabled && (c.ClosestPoint(p) - p).sqrMagnitude < 1e-6f) { inside = true; break; }
             if (!inside) break;
             dist += 0.25f;
         }
@@ -404,26 +457,25 @@ public class BossController : MonoBehaviour
     // 소환수가 보스 몸(루트 콜라이더)과는 부딪히지 않게 함
     private void IgnoreBossBody(GameObject minion)
     {
-        Collider2D[] body = GetComponents<Collider2D>();
-        foreach (Collider2D mc in minion.GetComponentsInChildren<Collider2D>())
-            foreach (Collider2D bc in body)
-                if (mc != null && bc != null) Physics2D.IgnoreCollision(mc, bc, true);
+        Collider[] body = GetComponents<Collider>();
+        foreach (Collider mc in minion.GetComponentsInChildren<Collider>())
+            foreach (Collider bc in body)
+                if (mc != null && bc != null) Physics.IgnoreCollision(mc, bc, true);
     }
 
     // ---------- 패턴 4: 피 장판 ----------
     private IEnumerator BloodPattern()
     {
         int count = IsPhase2 ? bloodGlobsPhase2 : bloodGlobsPhase1;
-        PlayerHealth player = FindAnyObjectByType<PlayerHealth>();
+        if (player == null) FindPlayer();
 
         for (int i = 0; i < count; i++)
         {
             // 첫 번째는 플레이어가 서 있던 자리를 노리고, 나머지는 주변에 흩뿌림
-            Vector2 target = (i == 0 && player != null)
-                ? (Vector2)player.transform.position
-                : PickBloodTarget();
+            Vector3 target = (i == 0 && player != null) ? player.transform.position : PickBloodTarget();
+            target.y = FloorY;   // 바닥 높이 (플레이어 루트 높이 기준)
 
-            BloodGlob glob = Instantiate(bloodGlobPrefab, transform.position, Quaternion.identity);
+            BloodGlob glob = Instantiate(bloodGlobPrefab, BodyCenter, Quaternion.identity);   // 몸 그림 중심에서 뿜어냄
             glob.Launch(target, bloodFlightTime);
 
             yield return new WaitForSeconds(bloodLaunchInterval);
@@ -434,15 +486,14 @@ public class BossController : MonoBehaviour
     }
 
     // 보스 주변의 무작위 지점 (벽 안은 피함)
-    private Vector2 PickBloodTarget()
+    private Vector3 PickBloodTarget()
     {
-        Vector2 pos = transform.position;
+        Vector3 pos = transform.position;
         for (int attempt = 0; attempt < 8; attempt++)
         {
-            float a = Random.Range(0f, 360f) * Mathf.Deg2Rad;
             float r = Random.Range(bloodMinRange, bloodMaxRange);
-            pos = (Vector2)transform.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-            if (Physics2D.OverlapCircle(pos, 0.5f, obstacleMask) == null) return pos;
+            pos = transform.position + FlatDir(Random.Range(0f, 360f)) * r;
+            if (!Physics.CheckSphere(pos, 0.5f, obstacleMask, QueryTriggerInteraction.Ignore)) return pos;
         }
         return pos;   // 8번 다 벽이면 마지막 위치 그대로
     }
@@ -452,11 +503,10 @@ public class BossController : MonoBehaviour
     {
         if (bulletPrefab == null) return;
 
-        float rad = angleDeg * Mathf.Deg2Rad;
-        Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-        Vector2 pos = (Vector2)transform.position + dir * spawnRadius;
+        Vector3 dir = FlatDir(angleDeg);
+        Vector3 pos = BulletOrigin() + dir * spawnRadius;   // 몸 중심에서 spawnRadius만큼 떨어진 곳 (높이는 플레이어 몸 높이: 너무 높거나 낮으면 트리거에 안 닿음)
 
-        RangedEnemyProjectile p = Instantiate(bulletPrefab, pos, Quaternion.identity);
+        RangedEnemyProjectile3D p = Instantiate(bulletPrefab, pos, Quaternion.identity);
         p.Launch(dir, bulletSpeed, bulletDamage);
     }
 

@@ -11,9 +11,11 @@ public class StatusHolder : MonoBehaviour
     private readonly List<StatusInstance> statuses = new();
     private EnemyHealth enemy;
     private bool is3D; // Rigidbody(3D)가 있으면 3D 씬 (Y축이 위)
+    private Renderer body; // 3D: 몸 그림 (Visual). 화면에서 이 그림 바로 아래에 아이콘을 둠
+    private const float Gap3D = 0f; // 3D: 몸 그림 아래끝과 아이콘 사이 (화면 기준). 그림 아래 투명 여백이 있어서 0이어도 살짝 떨어져 보임
 
     [SerializeField] private float uiOffset = 0.8f;  // 디버프 UI를 적 아래로 띄우는 거리
-    [SerializeField] private float iconSize = 0.35f; // 아이콘 한 변 크기 (월드 단위, 스프라이트 해상도와 무관)
+    [SerializeField] private float iconSize = 0.55f; // 아이콘 한 변 크기 (월드 단위, 스프라이트 해상도와 무관)
     [SerializeField] private Color timerColor = new(0f, 0f, 0f, 0.6f); // 아이콘 뒤 남은 시간 배경
     private Transform uiRoot;                        // 아이콘들의 부모
     private bool uiDirty;                            // 상태가 바뀐 프레임에만 다시 그림
@@ -28,6 +30,7 @@ public class StatusHolder : MonoBehaviour
     {
         enemy = GetComponent<EnemyHealth>();
         is3D = GetComponent<Rigidbody>() != null;
+        if (is3D) body = transform.Find("Visual")?.GetComponent<Renderer>();
         // 적의 자식으로 두지 않음: 적이 회전/스케일돼도 아이콘은 똑바로
         uiRoot = new GameObject("StatusUI").transform;
     }
@@ -39,10 +42,10 @@ public class StatusHolder : MonoBehaviour
 
     void LateUpdate()
     {
-        // 화면에서 적 아래쪽. 3D 씬(Y축이 위)이면 바닥 남쪽(-z), 아이콘이 바닥에 묻히지 않게 살짝 띄움
-        uiRoot.position = is3D
-            ? transform.position + Vector3.back * uiOffset + Vector3.up * iconSize
-            : transform.position + Vector3.down * uiOffset;
+        // 화면에서 적 아래쪽
+        Camera cam = Camera.main;
+        if (is3D && cam != null) PlaceUI3D(cam);
+        else uiRoot.position = transform.position + Vector3.down * uiOffset;
         if (uiDirty)
         {
             uiDirty = false;
@@ -60,6 +63,23 @@ public class StatusHolder : MonoBehaviour
         }
     }
 
+    // 3D: 카메라와 같은 방향으로 세워서 기울어진 화면에서도 똑바로 보이게 하고 (아이콘은 모두 uiRoot 기준 로컬 배치),
+    // 화면에서 몸 그림 아래끝 바로 밑에 둠. 아이콘 아래끝이 바닥에 묻히지 않게 아이콘 반만큼 띄우고 그만큼 앞(-z)으로 당김
+    void PlaceUI3D(Camera cam)
+    {
+        uiRoot.rotation = cam.transform.rotation;
+        Vector3 up = cam.transform.up; // 화면 위쪽 방향
+        Vector3 bottom = transform.position;
+        if (body != null) // 그림 아래끝 가운데 (기울어진 그림의 월드 bounds는 실제보다 커서 그림 자체 기준으로)
+        {
+            Bounds lb = body.localBounds;
+            bottom = body.transform.TransformPoint(new Vector3(lb.center.x, lb.min.y, lb.center.z));
+        }
+        float target = Vector3.Dot(bottom, up) - Gap3D - iconSize * 0.5f; // 아이콘 가운데가 와야 할 화면 높이
+        float y = iconSize * 0.5f;
+        uiRoot.position = new Vector3(bottom.x, y, (target - y * up.y) / up.z); // ponytail: 카메라가 바로 위(up.z = 0)에서 보는 경우는 없음
+    }
+
     // 아이콘을 가운데 정렬로 한 줄에 나열하고, 스택이 2 이상이면 오른쪽 아래에 숫자
     // ponytail: 바뀔 때마다 전부 새로 만듦. 상태 수가 적어서 충분, 많아지면 재사용으로
     void RebuildUI()
@@ -71,7 +91,7 @@ public class StatusHolder : MonoBehaviour
         for (int i = 0; i < statuses.Count; i++)
         {
             var s = statuses[i];
-            Vector3 pos = uiRoot.position + Vector3.right * ((i - (statuses.Count - 1) * 0.5f) * gap);
+            Vector3 pos = Vector3.right * ((i - (statuses.Count - 1) * 0.5f) * gap);
 
             // 아이콘 뒤 어두운 배경: 바닥에 붙어 있고 높이가 남은 시간만큼
             var fill = new GameObject("Timer").AddComponent<SpriteRenderer>();
@@ -79,7 +99,7 @@ public class StatusHolder : MonoBehaviour
             fill.color = timerColor;
             fill.sortingOrder = 99; // 아이콘(100) 뒤
             fill.transform.SetParent(uiRoot, false);
-            fill.transform.position = pos + Vector3.down * (iconSize * 0.5f);
+            fill.transform.localPosition = pos + Vector3.down * (iconSize * 0.5f);
             timerFills.Add((s, fill.transform));
 
             if (s.def.icon != null)
@@ -88,7 +108,7 @@ public class StatusHolder : MonoBehaviour
                 icon.sprite = s.def.icon;
                 icon.sortingOrder = 100;
                 icon.transform.SetParent(uiRoot, false);
-                icon.transform.position = pos;
+                icon.transform.localPosition = pos;
                 Vector2 size = s.def.icon.bounds.size; // 스프라이트 크기가 달라도 iconSize에 맞춤
                 icon.transform.localScale = Vector3.one * (iconSize / Mathf.Max(size.x, size.y));
             }
@@ -100,11 +120,12 @@ public class StatusHolder : MonoBehaviour
             if (label == "") continue;
 
             Vector3 labelPos = s.def.icon != null ? pos + new Vector3(iconSize * 0.35f, -iconSize * 0.3f) : pos;
-            var text = T_Enemy.CreateText("Stacks", labelPos, s.def.icon != null ? Color.white : s.def.color);
-            text.characterSize = 0.03f;
+            var text = T_Enemy.CreateText("Stacks", Vector3.zero, s.def.icon != null ? Color.white : s.def.color);
+            text.characterSize = iconSize * 0.086f; // 아이콘 크기에 맞춤 (0.35일 때 0.03)
             text.text = label;
             text.GetComponent<MeshRenderer>().sortingOrder = 101; // 아이콘 위
-            text.transform.SetParent(uiRoot, true);
+            text.transform.SetParent(uiRoot, false);
+            text.transform.localPosition = labelPos;
         }
     }
 

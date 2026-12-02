@@ -54,7 +54,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusHolder
   uiOffset: 0.8
-  iconSize: 0.35
+  iconSize: 0.55
   timerColor: {r: 0, g: 0, b: 0, a: 0.6}
 --- !u!114 &1394097726070468737
 MonoBehaviour:
@@ -133,10 +133,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.4375
-  m_Height: 1.3125
+  m_Radius: 0.5
+  m_Height: 1
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.5, z: -0.3}
 --- !u!114 &-6633627782001154892
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -244,7 +244,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
+  m_Children: []
   m_Father: {fileID: 6249246825151558653}
   m_LocalEulerAnglesHint: {x: 60, y: 0, z: 0}
 --- !u!212 &2343991882994023752

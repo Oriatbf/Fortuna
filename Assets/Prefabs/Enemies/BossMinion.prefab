@@ -122,7 +122,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
-  m_Children:
+  m_Children: []
   m_Father: {fileID: 5881979493909491474}
   m_LocalEulerAnglesHint: {x: 60, y: 0, z: 0}
 --- !u!212 &409246687472696811
@@ -276,7 +276,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusHolder
   uiOffset: 0.8
-  iconSize: 0.35
+  iconSize: 0.55
   timerColor: {r: 0, g: 0, b: 0, a: 0.6}
 --- !u!114 &1643815566576542949
 MonoBehaviour:
@@ -340,10 +340,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
+  m_Radius: 0.7
   m_Height: 1
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0, z: 0.5}
 --- !u!114 &6203818173590258867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -356,9 +356,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b01b1750a8a0ac4b90fef14d1822334, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack3D
-  attackRange: 1.3
+  attackRange: 0.8
   rangeOffset: {x: 0, y: 0}
-  measureFromCollider: 0
+  measureFromCollider: 1
   attackCooldown: 1
   damage: 1
   hitDelay: 0.3

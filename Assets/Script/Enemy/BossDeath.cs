@@ -88,6 +88,9 @@ public class BossDeath : MonoBehaviour
         foreach (RangedEnemyProjectile p in FindObjectsByType<RangedEnemyProjectile>())
             if (p != null) Destroy(p.gameObject);
 
+        foreach (RangedEnemyProjectile3D p in FindObjectsByType<RangedEnemyProjectile3D>())   // 3D 투사체
+            if (p != null) Destroy(p.gameObject);
+
         foreach (BloodGlob g in FindObjectsByType<BloodGlob>())
             if (g != null) Destroy(g.gameObject);
 

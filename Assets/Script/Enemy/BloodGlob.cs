@@ -2,10 +2,12 @@ using UnityEngine;
 
 // 보스가 뿜어내는 피 덩어리. 포물선을 그리며 날아가 목표 지점에 떨어지고, 그 자리에 피 장판을 만든다.
 // 떨어질 자리에는 옅은 붉은 표시가 먼저 나타나서 플레이어가 피할 수 있다.
+// 3D 버전: 위치는 월드 X-Z(바닥) + 월드 Y(포물선 높이). 그림은 카메라를 향하고 날아가는 방향으로 돌림.
 public class BloodGlob : MonoBehaviour
 {
     [SerializeField] private BloodPuddle puddlePrefab;       // 떨어진 자리에 만들 피 장판 프리팹
     [SerializeField] private float arcHeight = 1.5f;         // 날아갈 때 위로 솟는 높이 (포물선)
+    [SerializeField] private float markerLift = 0.03f;       // 착지 표시/장판을 바닥보다 살짝 띄우는 높이 (바닥과 겹쳐 깜빡이지 않게)
 
     [Header("소리")]
     [SerializeField] private string launchSfx = "BloodSpit";           // 뿜어낼 때 나는 소리 (AudioLoader 이름)
@@ -16,23 +18,41 @@ public class BloodGlob : MonoBehaviour
 
     [SerializeField] private Color markerColor = new Color(1f, 0.1f, 0.1f, 0.35f);   // 착지 예정 표시의 색
 
-    private Vector2 start;
-    private Vector2 target;
+    private Vector3 start;
+    private Vector3 target;    // y = 바닥 높이
     private float flightTime;
     private float t;
     private bool launched;
     private SpriteRenderer marker;
 
-    // 목표 지점과 날아가는 시간을 정해 발사
-    public void Launch(Vector2 targetPos, float time)
+    // 목표 지점(월드 좌표, y는 바닥 높이)과 날아가는 시간을 정해 발사
+    public void Launch(Vector3 targetPos, float time)
     {
         start = transform.position;
         target = targetPos;
         flightTime = Mathf.Max(0.05f, time);
         launched = true;
 
+        FaceFlightDirection();
         CreateMarker();
         PlaySound(launchSfx, launchVolume);   // 뿜어내는 소리
+    }
+
+    // 그림은 카메라를 정면으로 보게 하고, 화면에서 보이는 날아가는 방향으로 오른쪽이 향하게 돌림
+    private void FaceFlightDirection()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        Vector3 flat = target - start;
+        flat.y = 0f;
+        if (flat.sqrMagnitude < 1e-6f) { transform.rotation = cam.transform.rotation; return; }
+
+        Vector3 a = cam.WorldToScreenPoint(start);
+        Vector3 b = cam.WorldToScreenPoint(start + flat.normalized);
+        Vector2 screenDir = new Vector2(b.x - a.x, b.y - a.y);
+        float angle = screenDir.sqrMagnitude < 1e-6f ? 0f : Mathf.Atan2(screenDir.y, screenDir.x) * Mathf.Rad2Deg;
+        transform.rotation = cam.transform.rotation * Quaternion.Euler(0f, 0f, angle);
     }
 
     private void CreateMarker()
@@ -43,8 +63,10 @@ public class BloodGlob : MonoBehaviour
         if (puddleSr == null) return;
 
         GameObject go = new GameObject("BloodMarker");
-        go.transform.position = target;
-        go.transform.localScale = puddlePrefab.transform.localScale;
+        go.transform.position = target + Vector3.up * markerLift;
+        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // 바닥(XZ 평면)에 눕힘
+        Vector3 s = puddleSr.transform.lossyScale;               // 장판 그림이 실제로 보이는 크기
+        go.transform.localScale = new Vector3(s.x, s.y, 1f);
 
         marker = go.AddComponent<SpriteRenderer>();
         marker.sprite = puddleSr.sprite;
@@ -60,15 +82,10 @@ public class BloodGlob : MonoBehaviour
         t += Time.deltaTime / flightTime;
         float p = Mathf.Clamp01(t);
 
-        // 바닥 위의 위치 + 포물선 높이
-        Vector2 ground = Vector2.Lerp(start, target, p);
-        float height = Mathf.Sin(p * Mathf.PI) * arcHeight;
-        transform.position = new Vector3(ground.x, ground.y + height, 0f);
-
-        // 날아가는 방향으로 머리를 돌림 (그림은 오른쪽을 향한 모양)
-        Vector2 dir = target - start;
-        if (dir.sqrMagnitude > 0.0001f)
-            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+        // 바닥 위의 위치(X-Z) + 포물선 높이(월드 Y)
+        Vector3 pos = Vector3.Lerp(start, target, p);
+        pos.y = Mathf.Lerp(start.y, target.y, p) + Mathf.Sin(p * Mathf.PI) * arcHeight;
+        transform.position = pos;
 
         // 착지 표시가 점점 짙어짐: 곧 떨어진다는 신호
         if (marker != null)
@@ -85,8 +102,9 @@ public class BloodGlob : MonoBehaviour
     {
         PlaySound(landSfx, landVolume);   // 떨어지는 소리
 
+        // 장판 프리팹에 저장된 회전(바닥에 눕힌 모양)을 그대로 씀
         if (puddlePrefab != null)
-            Instantiate(puddlePrefab, new Vector3(target.x, target.y, 0f), Quaternion.identity);
+            Instantiate(puddlePrefab, target + Vector3.up * markerLift, puddlePrefab.transform.rotation);
 
         if (marker != null) Destroy(marker.gameObject);
         Destroy(gameObject);

@@ -31,6 +31,10 @@ public class Ball : MonoBehaviour
         public float distance;
         public Vector2 point, normal;
         public Transform transform;
+
+        //-------------HeartNode 때문에 추가------------------
+        public Collider collider;
+        //---------------------------------------------------
     }
 
     // 판정 = 바닥에 세운 기둥(캡슐)을 dir로 밀어 봄 → 높이와 상관없이 바닥 평면에서의 원 판정(2D 때)과 같음
@@ -413,7 +417,13 @@ public class Ball : MonoBehaviour
 
             // 이번에 부딪힌 적 (벽이면 null). 튕김/소멸 이벤트보다 먼저 정해야 그 조각들이 이전에 맞은 적을 건드리지 않음
             // 화면 가장자리는 콜라이더가 없어서 transform이 null (= 벽)
-            _ballContext.target = hit.transform != null ? hit.transform.GetComponent<EnemyHealth>() : null;
+
+            // _ballContext.target = hit.transform != null ? hit.transform.GetComponent<EnemyHealth>() : null;
+            //---------------------------HeartNode 때문에 추가---------------------------------
+            var receiver = hit.collider != null ? hit.collider.GetComponentInParent<IBallHitReceiver>() : null;
+            _ballContext.target = receiver == null && hit.transform != null ? hit.transform.GetComponent<EnemyHealth>() : null;
+            //--------------------------------------------------------------------------------
+
             _lastHitEnemy = _ballContext.target;
             var special = _ballContext.target == null && hit.transform != null ? hit.transform.GetComponent<SpecialObject>() : null;
 
@@ -440,6 +450,10 @@ public class Ball : MonoBehaviour
             else _ballContext.combo += 1; // 벽: 콤보 +1
             ShowCombo();
             SpawnHitEffect(hit); // 콤보를 더한 뒤라 이펙트 색이 이번 콤보 기준
+
+            //-------------HeartNode 때문에 추가------------------
+            if (receiver != null) receiver.OnBallHit(this);
+            //---------------------------------------------------
 
             // Bounce/HitEnemy 때 발동한 SplitEffect가 분열을 요청했으면 지금 튕긴 자리에서 분열
             if (_ballContext.splitCount > 0) Split(pos, hit.normal);
@@ -497,7 +511,8 @@ public class Ball : MonoBehaviour
             }
             if (h.distance < bestDistance)
             {
-                best = new Hit { distance = h.distance, point = hitPoint, normal = hitNormal, transform = h.transform };
+                //---------------HeartNode 때문에 collider=h.collider 추가-------------------
+                best = new Hit { distance = h.distance, point = hitPoint, normal = hitNormal, transform = h.transform, collider = h.collider };
                 bestDistance = h.distance;
             }
         }
