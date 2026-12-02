@@ -39,9 +39,12 @@ Shader "Fortuna/StatusOverlay"
             Varyings vert(Attributes i)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(i.positionOS.xyz);
+                // SpriteRenderer.flipX/Y는 셰이더가 직접 뒤집어야 적용됨 (URP가 unity_SpriteProps.xy에 ±1로 넘겨 줌). 스프라이트가 아니면 0이라 뒤집지 않음
+                float2 flip = abs(unity_SpriteProps.xy) > 0.5 ? sign(unity_SpriteProps.xy) : float2(1, 1);
+                float3 pos = float3(i.positionOS.xy * flip, i.positionOS.z);
+                o.positionCS = TransformObjectToHClip(pos);
                 o.uv = i.uv;
-                o.p = i.positionOS.xy; // 그림 좌표 (스프라이트 단위)
+                o.p = pos.xy; // 그림 좌표 (스프라이트 단위)
                 o.color = i.color;
                 return o;
             }

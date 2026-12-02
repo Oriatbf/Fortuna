@@ -43,7 +43,7 @@ public class StatusVisuals : MonoBehaviour
         else fx.particles.Stop(true, ParticleSystemStopBehavior.StopEmitting); // 남은 알갱이는 자연스럽게 사라짐
     }
 
-    // 몸 그림이 애니메이션으로 바뀌어도 겹침이 같은 그림을 그리게
+    // 몸 그림이 애니메이션으로 바뀌거나 좌우로 뒤집혀도 겹침과 파티클이 따라가게
     private void LateUpdate()
     {
         foreach (Fx fx in effects.Values)
@@ -52,6 +52,9 @@ public class StatusVisuals : MonoBehaviour
             fx.overlay.sprite = body.sprite;
             fx.overlay.flipX = body.flipX;
             fx.overlay.flipY = body.flipY;
+            if (body.sprite == null) continue;
+            Vector3 c = body.sprite.bounds.center; // 뒤집히면 그림 가운데도 피벗 반대쪽으로 감
+            fx.particles.transform.localPosition = new Vector3(body.flipX ? -c.x : c.x, body.flipY ? -c.y : c.y, c.z);
         }
     }
 
