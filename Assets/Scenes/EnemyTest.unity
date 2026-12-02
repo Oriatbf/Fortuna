@@ -188,13 +188,29 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 304390798565903771, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3766146816918966549, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5518488409575146325, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
       propertyPath: m_Name
       value: BossEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8225808164219411355, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.62457
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8225808164219411355, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -202,7 +218,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8225808164219411355, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.34831
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8225808164219411355, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -609,6 +625,10 @@ PrefabInstance:
     - target: {fileID: 2416919185243542924, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: m_Name
       value: Map
+      objectReference: {fileID: 0}
+    - target: {fileID: 2416919185243542924, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3886336476723171961, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: m_sharedMaterial

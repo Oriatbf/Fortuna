@@ -1,0 +1,564 @@
+fileFormatVersion: 2
+guid: a3131ee7bcfd0764e81ebf357c4960cb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7058997831873505019
+    second: HeartNode_Death_Sheet_0
+  - first:
+      213: 277904038640476825
+    second: HeartNode_Death_Sheet_1
+  - first:
+      213: -3494383166844735194
+    second: HeartNode_Death_Sheet_2
+  - first:
+      213: -1983156112286394326
+    second: HeartNode_Death_Sheet_3
+  - first:
+      213: 5198766251395055270
+    second: HeartNode_Death_Sheet_4
+  - first:
+      213: 699340877968485963
+    second: HeartNode_Death_Sheet_5
+  - first:
+      213: -6968686291461183472
+    second: HeartNode_Death_Sheet_6
+  - first:
+      213: -3368814894990399049
+    second: HeartNode_Death_Sheet_7
+  - first:
+      213: -6060538791748906162
+    second: HeartNode_Death_Sheet_8
+  - first:
+      213: 2439504387010223005
+    second: HeartNode_Death_Sheet_9
+  - first:
+      213: -7638955440599845840
+    second: HeartNode_Death_Sheet_10
+  - first:
+      213: -4444079288104600349
+    second: HeartNode_Death_Sheet_11
+  - first:
+      213: 7982898051848747372
+    second: HeartNode_Death_Sheet_12
+  - first:
+      213: -7577418949294771042
+    second: HeartNode_Death_Sheet_13
+  - first:
+      213: -5290932907529682227
+    second: HeartNode_Death_Sheet_14
+  - first:
+      213: 4976588944710185393
+    second: HeartNode_Death_Sheet_15
+  - first:
+      213: 5814247418450129358
+    second: HeartNode_Death_Sheet_16
+  - first:
+      213: -6310045322168430886
+    second: HeartNode_Death_Sheet_17
+  - first:
+      213: -2286887228385335346
+    second: HeartNode_Death_Sheet_18
+  - first:
+      213: 9185714815563707432
+    second: HeartNode_Death_Sheet_19
+  - first:
+      213: -4604917300554602780
+    second: HeartNode_Death_Sheet_20
+  - first:
+      213: 3550933511277120367
+    second: HeartNode_Death_Sheet_21
+  - first:
+      213: 4262048719358387463
+    second: HeartNode_Death_Sheet_22
+  - first:
+      213: 8452787280887950885
+    second: HeartNode_Death_Sheet_23
+  - first:
+      213: -7065274201352472113
+    second: HeartNode_Death_Sheet_24
+  - first:
+      213: -4076159820777932925
+    second: HeartNode_Death_Sheet_25
+  - first:
+      213: -7591009055377805751
+    second: HeartNode_Death_Sheet_26
+  - first:
+      213: -6109336147869464524
+    second: HeartNode_Death_Sheet_27
+  - first:
+      213: 4354254721525785924
+    second: HeartNode_Death_Sheet_28
+  - first:
+      213: -3189948463426664373
+    second: HeartNode_Death_Sheet_29
+  - first:
+      213: -136224503084839254
+    second: HeartNode_Death_Sheet_30
+  - first:
+      213: -5295316884203472960
+    second: HeartNode_Death_Sheet_31
+  - first:
+      213: 5835886128907429793
+    second: HeartNode_Death_Sheet_32
+  - first:
+      213: -296632963169869487
+    second: HeartNode_Death_Sheet_33
+  - first:
+      213: -59990285811840418
+    second: HeartNode_Death_Sheet_34
+  - first:
+      213: -1634552317872476644
+    second: HeartNode_Death_Sheet_35
+  - first:
+      213: -1634243170071365513
+    second: HeartNode_Death_Sheet_36
+  - first:
+      213: 8345554111008484277
+    second: HeartNode_Death_Sheet_37
+  - first:
+      213: 8237375825024511226
+    second: HeartNode_Death_Sheet_38
+  - first:
+      213: 8260692255167841691
+    second: HeartNode_Death_Sheet_39
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 357
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5095de04fd6690e90800000000000000
+      internalID: -7058997831873505019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 357
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 992efc030405bd300800000000000000
+      internalID: 277904038640476825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 357
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6217d171605718fc0800000000000000
+      internalID: -3494383166844735194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 357
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a285609e50a6a74e0800000000000000
+      internalID: -1983156112286394326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 357
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aef0b48c5ab52840800000000000000
+      internalID: 5198766251395055270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 357
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4ea830c2de84b900800000000000000
+      internalID: 699340877968485963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 357
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01862565db04a4f90800000000000000
+      internalID: -6968686291461183472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b96d06a3b09f31d0800000000000000
+      internalID: -3368814894990399049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e43d45a3414a4eba0800000000000000
+      internalID: -6060538791748906162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9b50cf905cdad120800000000000000
+      internalID: 2439504387010223005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 034320cef7afcf590800000000000000
+      internalID: -7638955440599845840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ecbad6ee657352c0800000000000000
+      internalID: -4444079288104600349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 0
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c693a92ab73f8ce60800000000000000
+      internalID: 7982898051848747372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartNode_Death_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 0
+        width: 384
+        height: 357
+      alignment: 9
+      pivot: {x: 0.5, y: 0.028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e94b8fccc9997d690800000000000000
+      internalID: -7577418949294771042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b4faa1811ddbda94e821e66355c89450
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":384.0,"y":357.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.02800000086426735},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":9,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      HeartNode_Death_Sheet_0: -7058997831873505019
+      HeartNode_Death_Sheet_1: 277904038640476825
+      HeartNode_Death_Sheet_10: -7638955440599845840
+      HeartNode_Death_Sheet_11: -4444079288104600349
+      HeartNode_Death_Sheet_12: 7982898051848747372
+      HeartNode_Death_Sheet_13: -7577418949294771042
+      HeartNode_Death_Sheet_2: -3494383166844735194
+      HeartNode_Death_Sheet_3: -1983156112286394326
+      HeartNode_Death_Sheet_4: 5198766251395055270
+      HeartNode_Death_Sheet_5: 699340877968485963
+      HeartNode_Death_Sheet_6: -6968686291461183472
+      HeartNode_Death_Sheet_7: -3368814894990399049
+      HeartNode_Death_Sheet_8: -6060538791748906162
+      HeartNode_Death_Sheet_9: 2439504387010223005
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
