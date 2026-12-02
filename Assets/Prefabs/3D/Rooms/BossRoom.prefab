@@ -1686,6 +1686,10 @@ MonoBehaviour:
   isEndRoom: 1
   exitDoor: {fileID: 7540952769728282959}
   entryOffset: {x: 0, y: 0, z: -7}
+  doorOpenStyle: 0
+  doorAnimDuration: 0.6
+  doorSinkDistance: 2.5
+  chestOffsetFromDoor: {x: 0, y: 0, z: -5}
   exitSensorOffset: {x: 0, y: 0, z: 0}
   exitSensorPadding: {x: 0.2, y: 0.5, z: 0}
   minExitSensorSize: {x: 1.8, y: 2, z: 1.2}
