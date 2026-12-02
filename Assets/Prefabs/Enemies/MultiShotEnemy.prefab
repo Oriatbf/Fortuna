@@ -272,7 +272,7 @@ MonoBehaviour:
   slotSpread: 70
   obstacleMask:
     serializedVersion: 2
-    m_Bits: 768
+    m_Bits: 1792
   agentRadius: 0.45
   castHeight: 0.5
   cellSize: 0.5
