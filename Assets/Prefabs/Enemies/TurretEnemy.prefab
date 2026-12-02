@@ -125,7 +125,7 @@ Transform:
   m_GameObject: {fileID: 2179628543327428535}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.1333, y: 1.01, z: -0.018274}
+  m_LocalPosition: {x: -6.1333, y: 0, z: -0.018274}
   m_LocalScale: {x: 3.167591, y: 6.1061997, z: 1.0177}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -309,6 +309,8 @@ MonoBehaviour:
   spawnFromBodyCenter: 1
   spawnOffset: {x: 0.6, y: 0.2, z: 0}
   muzzleHeight: 1
+  clearOnDeath: 1
+  puddleFadeTime: 0.3
   hitDelay: 0.4
   attackDuration: 0.8
 --- !u!1 &2420954652743099727

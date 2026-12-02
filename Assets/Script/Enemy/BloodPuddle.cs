@@ -16,6 +16,9 @@ public class BloodPuddle : MonoBehaviour
 
     private static readonly List<BloodPuddle> all = new List<BloodPuddle>();
 
+    // 이 장판을 만든 적 (포탑 등). 그 적이 죽으면 ClearOwnedBy로 한꺼번에 지움. 보스 장판은 비어 있음
+    public GameObject Owner { get; set; }
+
     private SpriteRenderer sr;
     private Collider[] cols;
     private Vector3 baseScale;
@@ -100,6 +103,28 @@ public class BloodPuddle : MonoBehaviour
             if (d.sqrMagnitude < 0.0025f) return true;             // 5cm 이내면 겹친 것
         }
         return false;
+    }
+
+    // 지금 바로 서서히 사라지기 시작 (time초 뒤 완전히 사라짐). 사라지는 중에는 피해 없음
+    public void FadeOutNow(float time)
+    {
+        time = Mathf.Max(0.01f, time);
+        if (lifetime - age <= time) return;   // 이미 곧 사라지는 중
+        fadeTime = time;
+        lifetime = age + time;
+        nextDamageTime = float.MaxValue;      // 사라지는 동안 피해 없음
+    }
+
+    // owner가 만든 장판만 지움 (포탑이 죽을 때). fadeTime이 0이면 즉시 지움
+    public static void ClearOwnedBy(GameObject owner, float fadeTime = 0.3f)
+    {
+        if (owner == null) return;
+        foreach (BloodPuddle p in new List<BloodPuddle>(all))
+        {
+            if (p == null || p.Owner != owner) continue;
+            if (fadeTime <= 0f) Destroy(p.gameObject);
+            else p.FadeOutNow(fadeTime);
+        }
     }
 
     // 보스가 죽으면 남아 있는 장판을 모두 지움

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 보스가 뿜어내는 피 덩어리. 포물선을 그리며 날아가 목표 지점에 떨어지고, 그 자리에 피 장판을 만든다.
@@ -17,6 +18,24 @@ public class BloodGlob : MonoBehaviour
     [SerializeField] private float pitchVariation = 0.08f;             // 소리 높낮이를 조금씩 다르게 (여러 개를 연달아 뿜어도 단조롭지 않게)
 
     [SerializeField] private Color markerColor = new Color(1f, 0.1f, 0.1f, 0.35f);   // 착지 예정 표시의 색
+
+    // 이 투사체를 던진 적 (포탑 등). 떨어져서 만든 장판에도 그대로 넘겨줌. 보스가 던진 것은 비어 있음
+    public GameObject Owner { get; set; }
+
+    private static readonly List<BloodGlob> all = new List<BloodGlob>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() { all.Clear(); }
+
+    private void Awake() => all.Add(this);
+
+    // owner가 던져서 아직 날아가는 중인 투사체를 모두 지움 (떨어질 자리 표시도 함께 사라짐)
+    public static void ClearOwnedBy(GameObject owner)
+    {
+        if (owner == null) return;
+        foreach (BloodGlob g in new List<BloodGlob>(all))
+            if (g != null && g.Owner == owner) Destroy(g.gameObject);
+    }
 
     private Vector3 start;
     private Vector3 target;    // y = 바닥 높이
@@ -104,7 +123,10 @@ public class BloodGlob : MonoBehaviour
 
         // 장판 프리팹에 저장된 회전(바닥에 눕힌 모양)을 그대로 씀
         if (puddlePrefab != null)
-            Instantiate(puddlePrefab, target + Vector3.up * markerLift, puddlePrefab.transform.rotation);
+        {
+            BloodPuddle puddle = Instantiate(puddlePrefab, target + Vector3.up * markerLift, puddlePrefab.transform.rotation);
+            puddle.Owner = Owner;   // 던진 적이 죽으면 이 장판도 사라지게
+        }
 
         if (marker != null) Destroy(marker.gameObject);
         Destroy(gameObject);
@@ -119,6 +141,7 @@ public class BloodGlob : MonoBehaviour
 
     private void OnDestroy()
     {
+        all.Remove(this);
         if (marker != null) Destroy(marker.gameObject);   // 도중에 지워져도 표시가 남지 않게
     }
 }

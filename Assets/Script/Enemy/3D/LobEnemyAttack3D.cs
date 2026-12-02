@@ -32,6 +32,11 @@ public class LobEnemyAttack3D : MonoBehaviour
     [SerializeField] private Vector3 spawnOffset = new Vector3(0f, 0.3f, 0f);   // 그 위치에서 더 옮길 거리(월드)
     [SerializeField] private float muzzleHeight = 1f;
 
+    [Header("죽을 때")]
+    [Tooltip("켜면 이 적이 죽을 때 이 적이 만든 장판과 아직 날아가는 투사체가 모두 사라짐")]
+    [SerializeField] private bool clearOnDeath = true;
+    [SerializeField] private float puddleFadeTime = 0.3f;   // 장판이 사라지는 시간(초). 0이면 즉시
+
     [Header("공격 모션")]
     [SerializeField] private float hitDelay = 0.4f;         // 모션이 시작되고 실제로 던지는 시점
     [SerializeField] private float attackDuration = 0.8f;   // 공격 모션 전체 길이
@@ -51,6 +56,24 @@ public class LobEnemyAttack3D : MonoBehaviour
         anim = GetComponent<EnemyAnimation>();
         health = GetComponent<EnemyHealth>();
         sprite = GetComponentInChildren<SpriteRenderer>();
+        if (health != null) health.Died += OnOwnerDied;
+    }
+
+    // 죽는 순간 (EnemyHealth가 다른 스크립트를 끄기 전에 알려줌)
+    private void OnOwnerDied(EnemyHealth h) => ClearMine();
+
+    // 죽지 않고 사라지는 경우(방 정리 등)에도 남지 않게
+    private void OnDestroy()
+    {
+        if (health != null) health.Died -= OnOwnerDied;
+        ClearMine();
+    }
+
+    private void ClearMine()
+    {
+        if (!clearOnDeath) return;
+        BloodGlob.ClearOwnedBy(gameObject);
+        BloodPuddle.ClearOwnedBy(gameObject, puddleFadeTime);
     }
 
     private void Start()
@@ -140,6 +163,7 @@ public class LobEnemyAttack3D : MonoBehaviour
     private void Throw(Vector3 landPos)
     {
         BloodGlob glob = Instantiate(projectilePrefab, SpawnPoint(), Quaternion.identity);
+        glob.Owner = gameObject;   // 이 적이 죽으면 지울 수 있게 표시
         glob.Launch(landPos, flightTime);
     }
 
