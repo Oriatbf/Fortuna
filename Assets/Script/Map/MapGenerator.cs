@@ -39,6 +39,13 @@ public class MapGenerator : MonoBehaviour
     [Tooltip("원하는 스테이지 개수만큼 Size를 입력하고, 각 스테이지 안에 방 프리팹과 보스를 설정해주세요.")]
     public StageSetting[] stageSettings;
 
+    [Header("엘리트 (일반 전투방마다 1마리)")]
+    [Tooltip("전투방마다 엘리트로 만들 적 수 (0이면 없음)")]
+    public int elitesPerRoom = 1;
+    public float eliteHealthMultiplier = 3f;
+    public float eliteScale = 1.35f;
+    public Color eliteTint = new Color(1f, 0.45f, 0.45f);
+
     [Header("공용 스폰 프리팹")]
     public GameObject playerPrefab;
     public GameObject[] obstaclePrefabs;
@@ -284,6 +291,7 @@ public class MapGenerator : MonoBehaviour
         foreach (Transform p in pointsParent) points.Add(p);
 
         int count = Mathf.Min(Random.Range(setting.minEnemiesPerRoom, setting.maxEnemiesPerRoom + 1), points.Count);
+        int elites = Mathf.Min(elitesPerRoom, count);
 
         for (int i = 0; i < count; i++)
         {
@@ -298,8 +306,20 @@ public class MapGenerator : MonoBehaviour
             enemy.transform.SetParent(roomObj.transform, true);
             spawnedObjects.Add(enemy);
 
+            if (i < elites) MakeElite(enemy); // 자리는 무작위로 뽑으니 앞쪽부터 엘리트여도 위치는 섞임
             if (ctrl != null) ctrl.AddEnemy(enemy);
         }
+    }
+
+    // 새 그림 없이 강한 적: 더 크고 붉고 체력이 많음
+    private void MakeElite(GameObject enemy)
+    {
+        enemy.name += " (엘리트)";
+        enemy.transform.localScale *= eliteScale;
+        EnemyHealth hp = enemy.GetComponent<EnemyHealth>();
+        if (hp != null) hp.MultiplyMaxHealth(eliteHealthMultiplier);
+        SpriteRenderer body = EnemyHitFlash.FindBodySprite(enemy); // 맞을 때 번쩍임은 위에 겹치는 그림이라 이 색을 덮어쓰지 않음
+        if (body != null) body.color *= eliteTint;
     }
 
     /// <summary>

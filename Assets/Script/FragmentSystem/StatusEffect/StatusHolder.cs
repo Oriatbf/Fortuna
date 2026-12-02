@@ -10,6 +10,7 @@ public class StatusHolder : MonoBehaviour
     // ponytail: 적마다 Update. 적이 수백 마리면 전역 매니저가 Tick(dt)를 부르게 바꾸면 됨
     private readonly List<StatusInstance> statuses = new();
     private EnemyHealth enemy;
+    private StatusVisuals visuals; // 몸에 보이는 효과 (불꽃/거품/얼음)
     private bool is3D; // Rigidbody(3D)가 있으면 3D 씬 (Y축이 위)
     private Renderer body; // 3D: 몸 그림 (Visual). 화면에서 이 그림 바로 아래에 아이콘을 둠
     private const float Gap3D = 0f; // 3D: 몸 그림 아래끝과 아이콘 사이 (화면 기준). 그림 아래 투명 여백이 있어서 0이어도 살짝 떨어져 보임
@@ -29,6 +30,7 @@ public class StatusHolder : MonoBehaviour
     void Awake()
     {
         enemy = GetComponent<EnemyHealth>();
+        if (!TryGetComponent(out visuals)) visuals = gameObject.AddComponent<StatusVisuals>();
         is3D = GetComponent<Rigidbody>() != null;
         if (is3D) body = transform.Find("Visual")?.GetComponent<Renderer>();
         // 적의 자식으로 두지 않음: 적이 회전/스케일돼도 아이콘은 똑바로
@@ -142,7 +144,11 @@ public class StatusHolder : MonoBehaviour
         s.stacks = (int)System.Math.Min((long)s.stacks + stacks, def.StackCap); // long: 무한 스택에서 int 넘침 방지
         s.peakStacks = Mathf.Max(s.peakStacks, s.stacks);
         s.remaining = def.duration;
-        if (isNew) def.OnApply(enemy, s);
+        if (isNew)
+        {
+            def.OnApply(enemy, s);
+            visuals.Show(def.visual, true);
+        }
         uiDirty = true;
         Debug.Log($"[Status] {name}: {def.displayName} 적용 (스택 {s.stacks})");
     }
@@ -188,6 +194,7 @@ public class StatusHolder : MonoBehaviour
             if (!expired) continue;
             statuses.RemoveAt(i);
             s.def.OnExpire(enemy, s);
+            visuals.Show(s.def.visual, false);
             uiDirty = true;
             Debug.Log($"[Status] {name}: {s.def.displayName} 만료");
         }
