@@ -580,6 +580,16 @@ public class Ball : MonoBehaviour
     private void StrikeTarget()
     {
         var enemy = _ballContext.target;
+
+        // 탱커(ComboArmor): 콤보가 높으면 막음. 피해 없이 벽처럼 튕김
+        var armor = enemy.GetComponent<ComboArmor>();
+        if (armor != null && armor.Blocks(_ballContext.combo))
+        {
+            armor.OnBlocked(_ballContext.combo);
+            _ballContext.combo += armor.ComboGainOnBlock;
+            return;
+        }
+
         bool wasAlive = !enemy.IsDead;
         enemy.TakeDamage(_ballContext.Damage);
         /*-------------------------넉백 추가-------------------------*/
