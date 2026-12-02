@@ -28,11 +28,11 @@ public class IntroComic : MonoBehaviour
     [SerializeField] private int impactPanel = 1;
 
     private const float StartDelay = 0.5f;  // 첫 칸이 나오기 전 검은 화면
-    private const float PopTime = 0.45f;    // 칸이 나타나는 시간
+    internal const float PopTime = 0.45f;     // 칸이 나타나는 시간
     private const float PopScale = 1.12f;   // 이 크기에서 제자리로 내려앉음
     private const float DriftScale = 1.08f; // 칸 안 그림이 천천히 커지는 끝 크기
     private const float DriftTime = 10f;
-    private const float FadeTime = 0.8f;    // 끝날 때 어두워지는 시간
+    internal const float FadeTime = 0.8f;   // 끝날 때 어두워지는 시간
 
     private CanvasGroup[] frames;
 
@@ -40,7 +40,7 @@ public class IntroComic : MonoBehaviour
     {
         frames = new CanvasGroup[panels.Length];
         for (int i = 0; i < panels.Length; i++) frames[i] = Frame(panels[i]);
-        Text prompt = Prompt();
+        Text prompt = Prompt(transform, "클릭하여 시작");
         Image fade = Overlay(transform, "Fade", new Color(0f, 0f, 0f, 0f)); // 맨 위
 
         bool started = false;
@@ -65,30 +65,32 @@ public class IntroComic : MonoBehaviour
         SceneManager.LoadScene(nextScene);
     }
 
-    private void Show(int i)
-    {
-        CanvasGroup frame = frames[i];
-        var rt = (RectTransform)frame.transform;
-        frame.DOFade(1f, PopTime * 0.5f);
-        rt.localScale = Vector3.one * PopScale;
-        rt.DOScale(1f, PopTime).SetEase(Ease.OutCubic);
-        panels[i].rectTransform.DOScale(DriftScale, DriftTime).SetEase(Ease.OutSine);
-        if (i != impactPanel) return;
+    private void Show(int i) => Pop(frames[i], panels[i], i == impactPanel);
 
-        Overlay(rt, "Flash", Color.white).DOFade(0f, 0.5f).SetEase(Ease.InQuad);
-        rt.DOShakeAnchorPos(0.5f, 25f, 30).SetDelay(PopTime * 0.5f);
+    // 칸 하나가 툭 내려앉듯 나타남. impact면 번쩍이며 흔들림 (EndingComic도 씀. 게임이 멈춰 있어도 돌게 SetUpdate)
+    internal static void Pop(CanvasGroup frame, Image panel, bool impact)
+    {
+        var rt = (RectTransform)frame.transform;
+        frame.DOFade(1f, PopTime * 0.5f).SetUpdate(true);
+        rt.localScale = Vector3.one * PopScale;
+        rt.DOScale(1f, PopTime).SetEase(Ease.OutCubic).SetUpdate(true);
+        panel.rectTransform.DOScale(DriftScale, DriftTime).SetEase(Ease.OutSine).SetUpdate(true);
+        if (!impact) return;
+
+        Overlay(rt, "Flash", Color.white).DOFade(0f, 0.5f).SetEase(Ease.InQuad).SetUpdate(true);
+        rt.DOShakeAnchorPos(0.5f, 25f, 30).SetDelay(PopTime * 0.5f).SetUpdate(true);
     }
 
     // time초 기다림. 그 전에 클릭/아무 키를 누르면 바로 끝
     // (먼저 한 프레임 쉼: 앞 대기를 끝낸 그 누름이 이번 대기까지 끝내지 않게)
-    private static IEnumerator WaitOrPress(float time)
+    internal static IEnumerator WaitOrPress(float time)
     {
         yield return null;
-        for (float t = 0f; t < time && !Input.anyKeyDown; t += Time.deltaTime) yield return null;
+        for (float t = 0f; t < time && !Input.anyKeyDown; t += Time.unscaledDeltaTime) yield return null;
     }
 
     // 그림을 마스크 칸 안에 넣음: 칸 크기는 그대로, 안의 그림만 커지게. 칸 투명도는 CanvasGroup
-    private static CanvasGroup Frame(Image panel)
+    internal static CanvasGroup Frame(Image panel)
     {
         RectTransform src = panel.rectTransform;
         var frame = new GameObject(panel.name + " Frame", typeof(RectTransform), typeof(RectMask2D), typeof(CanvasGroup))
@@ -107,10 +109,10 @@ public class IntroComic : MonoBehaviour
         return group;
     }
 
-    private Text Prompt()
+    internal static Text Prompt(Transform parent, string label)
     {
         var text = new GameObject("Prompt", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
-        text.transform.SetParent(transform, false);
+        text.transform.SetParent(parent, false);
         RectTransform rt = text.rectTransform;
         rt.anchorMin = rt.anchorMax = new Vector2(0.75f, 0f); // 마지막 칸 아래쪽 가운데
         rt.anchoredPosition = new Vector2(0f, 60f);
@@ -118,7 +120,7 @@ public class IntroComic : MonoBehaviour
         text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); // 한글은 OS 글꼴로 대체돼서 보임
         text.fontSize = 36;
         text.alignment = TextAnchor.MiddleCenter;
-        text.text = "클릭하여 시작";
+        text.text = label;
         text.color = new Color(1f, 1f, 1f, 0f);
         text.raycastTarget = false;
         var outline = text.GetComponent<Outline>();
@@ -127,7 +129,7 @@ public class IntroComic : MonoBehaviour
         return text;
     }
 
-    private static Image Overlay(Transform parent, string name, Color color)
+    internal static Image Overlay(Transform parent, string name, Color color)
     {
         var img = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         img.transform.SetParent(parent, false);
@@ -137,7 +139,7 @@ public class IntroComic : MonoBehaviour
         return img;
     }
 
-    private static void Stretch(RectTransform rt)
+    internal static void Stretch(RectTransform rt)
     {
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;
