@@ -4930,7 +4930,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusHolder
   uiOffset: 0.8
-  iconSize: 0.35
+  iconSize: 0.55
   timerColor: {r: 0, g: 0, b: 0, a: 0.6}
 --- !u!114 &5497946181368680112
 MonoBehaviour:

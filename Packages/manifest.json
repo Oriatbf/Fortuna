@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.gamelovers.mcp-unity": "https://github.com/CoderGamester/mcp-unity.git#0e9fdb65b3ccf695c1b1be59f5faaf7bd148e9b7",
     "com.unity.2d.animation": "17.0.1",
     "com.unity.2d.aseprite": "7.0.0",
     "com.unity.2d.physics": "1.0.0",

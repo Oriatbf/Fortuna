@@ -479,18 +479,21 @@ public class Ball : MonoBehaviour
                 // 이미 겹쳐 있는 적: 방금 튕긴 적이면 빠져나가게 둠 (그 적이 공 쪽으로 파고들어 또 맞는 것 방지)
                 // 처음 겹친 적(공 쪽으로 걸어 들어온 적, 붙은 채 발사)은 맞은 걸로 침. 무시하면 그대로 뚫고 지나감
                 if (overlapped == _lastHitEnemy) continue;
-                Vector2 away = origin - Ground3D.ToGround(h.collider.ClosestPoint(Ground3D.ToWorld(origin, Ground3D.Height)));
-                if (away.sqrMagnitude < 1e-6f) away = origin - Ground3D.ToGround(h.collider.bounds.center); // 공 중심이 적 안에 들어가 있으면
-                if (away.sqrMagnitude < 1e-6f || Vector2.Dot(dir, away) >= 0f) continue; // 이미 그 적에게서 멀어지는 중
-                hitNormal = away.normalized; // 겹친 채 잡힌 충돌은 normal이 이동 반대 방향이라, 적 바깥쪽으로 튕기게 다시 계산
+                if (!Outward(h.collider, origin, out hitNormal) || Vector2.Dot(dir, hitNormal) >= 0f) continue; // 이미 그 적에게서 멀어지는 중
+                hitPoint = origin - hitNormal * CurrentRadius;
+            }
+            else if (h.distance <= 0f)
+            {
+                // 이미 겹친 벽 (팽창으로 공이 커져서 벽에 파묻힌 경우 등): 캐스트가 주는 normal은 이동 반대 방향이라 믿으면
+                // 제자리에서 계속 거꾸로 튕기며 콤보가 한 번에 터짐 → 벽 바깥쪽을 직접 구하고, 이미 빠져나가는 중이면 무시
+                if (!Outward(h.collider, origin, out hitNormal) || Vector2.Dot(dir, hitNormal) >= 0f) continue;
                 hitPoint = origin - hitNormal * CurrentRadius;
             }
             else
             {
                 if (hitNormal.sqrMagnitude < 1e-6f) continue; // 윗면/아랫면 (세로 기둥이라 거의 없음)
                 hitNormal.Normalize();
-                if (Vector2.Dot(dir, hitNormal) >= 0f) continue; // 이미 그 면에서 멀어지는 중 (벽은 겹쳐도 튕겨야 안 뚫음)
-                if (h.distance <= 0f) hitPoint = origin - hitNormal * CurrentRadius; // 겹친 채 잡히면 point가 (0,0,0)으로 옴
+                if (Vector2.Dot(dir, hitNormal) >= 0f) continue; // 이미 그 면에서 멀어지는 중
             }
             if (h.distance < bestDistance)
             {
@@ -509,6 +512,17 @@ public class Ball : MonoBehaviour
             bestDistance = edge;
         }
         return bestDistance < float.MaxValue;
+    }
+
+    // 겹친 콜라이더에서 공 중심 쪽으로 나가는 바닥 방향 (겹친 채 잡힌 충돌은 normal이 이동 반대 방향이라 직접 계산)
+    private static bool Outward(Collider c, Vector2 origin, out Vector2 normal)
+    {
+        Vector3 at = Ground3D.ToWorld(origin, Ground3D.Height);
+        bool closestOk = !(c is MeshCollider mc && !mc.convex); // 오목한 메시 콜라이더는 ClosestPoint를 못 씀
+        Vector2 away = origin - Ground3D.ToGround(closestOk ? c.ClosestPoint(at) : c.bounds.ClosestPoint(at));
+        if (away.sqrMagnitude < 1e-6f) away = origin - Ground3D.ToGround(c.bounds.center); // 공 중심이 안에 들어가 있으면
+        normal = away.sqrMagnitude < 1e-6f ? Vector2.zero : away.normalized;
+        return normal != Vector2.zero;
     }
 
     // 이동 방향으로 공이 화면 가장자리에 닿을 때까지 거리. 이미 밖이면 0 (카메라가 움직여 공이 밖에 남아도 바로 안으로 튕김)

@@ -1,0 +1,837 @@
+fileFormatVersion: 2
+guid: 34336bf0cac245f29f94eb4b34c6cf17
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1655966668068855476
+    second: PortraitWhistle_0
+  - first:
+      213: 665609740892396707
+    second: PortraitWhistle_1
+  - first:
+      213: 3861139051248212293
+    second: PortraitWhistle_2
+  - first:
+      213: 1518566773760312188
+    second: PortraitWhistle_3
+  - first:
+      213: 3708380750146507524
+    second: PortraitWhistle_4
+  - first:
+      213: 48818751248967883
+    second: PortraitWhistle_5
+  - first:
+      213: 3161498312717273510
+    second: PortraitWhistle_6
+  - first:
+      213: 4411268155891612336
+    second: PortraitWhistle_7
+  - first:
+      213: 2125982010452762873
+    second: PortraitWhistle_8
+  - first:
+      213: 3007365349351191755
+    second: PortraitWhistle_9
+  - first:
+      213: 2302674429268780408
+    second: PortraitWhistle_10
+  - first:
+      213: 4013748191519435584
+    second: PortraitWhistle_11
+  - first:
+      213: 1938756586412196683
+    second: PortraitWhistle_12
+  - first:
+      213: 3224061841802670011
+    second: PortraitWhistle_13
+  - first:
+      213: 4024622210583184669
+    second: PortraitWhistle_14
+  - first:
+      213: 3831771709318977564
+    second: PortraitWhistle_15
+  - first:
+      213: 2630597683500230673
+    second: PortraitWhistle_16
+  - first:
+      213: 212552408756651298
+    second: PortraitWhistle_17
+  - first:
+      213: 1931157459683917327
+    second: PortraitWhistle_18
+  - first:
+      213: 148572914493163960
+    second: PortraitWhistle_19
+  - first:
+      213: 1689161643833461663
+    second: PortraitWhistle_20
+  - first:
+      213: 1767132872960553497
+    second: PortraitWhistle_21
+  - first:
+      213: 909384415454793291
+    second: PortraitWhistle_22
+  - first:
+      213: 1989670993342654584
+    second: PortraitWhistle_23
+  - first:
+      213: 1586043114965758417
+    second: PortraitWhistle_24
+  - first:
+      213: 2628157121619070768
+    second: PortraitWhistle_25
+  - first:
+      213: 1024236259888243383
+    second: PortraitWhistle_26
+  - first:
+      213: 38403264147354993
+    second: PortraitWhistle_27
+  - first:
+      213: 1413186553933017933
+    second: PortraitWhistle_28
+  - first:
+      213: 3830965313894060725
+    second: PortraitWhistle_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  isReadable: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PortraitWhistle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1796a2d17c9745d6b58e814ee7a12524
+      internalID: 1655966668068855476
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_1
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8a943628cc2438587689df49b4fa06a
+      internalID: 665609740892396707
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_2
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7de69ada4bdc4b3cabd96b59242a45b8
+      internalID: 3861139051248212293
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_3
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca385264acaa4c5089eb535ccb048854
+      internalID: 1518566773760312188
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_4
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f9a8369477848dcb71d5e54a65d8ca1
+      internalID: 3708380750146507524
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_5
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 948
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e561f3386a24d71a957037ee8719738
+      internalID: 48818751248967883
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1d6a87ed7c4400983a0deaba2a13e69
+      internalID: 3161498312717273510
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_7
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 432ca12d9bb141cc9f957bede9e22e3e
+      internalID: 4411268155891612336
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_8
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5628a9f1f99468c8181237732711e7c
+      internalID: 2125982010452762873
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_9
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afe8192858fa4d779236130b38642978
+      internalID: 3007365349351191755
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_10
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f428432a18ba42328d25409c0e45d6cd
+      internalID: 2302674429268780408
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_11
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 711
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b87d85219744d8e86674b69f0643fb5
+      internalID: 4013748191519435584
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05b93d8ff91e42ce92aa0671d6a85cef
+      internalID: 1938756586412196683
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_13
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ec6bc7480524291bd7bdd56bbfed0a6
+      internalID: 3224061841802670011
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_14
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35e043c8a7ca4a64b6032162165b8cd6
+      internalID: 4024622210583184669
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_15
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80965f5bfa864339bc9a93a6e4a6ff31
+      internalID: 3831771709318977564
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_16
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88c8f69b7a874238ae8bafed839b7fc5
+      internalID: 2630597683500230673
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_17
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 474
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93c83ecb0ed14b4f863f6b85e479fa99
+      internalID: 212552408756651298
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84c028fdec794b6f9d3f3cbe2787dc93
+      internalID: 1931157459683917327
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_19
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8def6425cb5846c3bc13b105eabecbc0
+      internalID: 148572914493163960
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_20
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9395e00ee94e420e9b257081b03285a5
+      internalID: 1689161643833461663
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_21
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74fc0364f223400fb534cd7df5e03eea
+      internalID: 1767132872960553497
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_22
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1da1bb4187a34cf59adce436f5d7adfc
+      internalID: 909384415454793291
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_23
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 237
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74479ab7d6c648f099de8d3fb4483b59
+      internalID: 1989670993342654584
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35d8615c616145be9a34bc74cc042fb4
+      internalID: 1586043114965758417
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_25
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d86bf98441c428bbf8ac896a8b4a07c
+      internalID: 2628157121619070768
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_26
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 004d6c77225f4cc88643522046f7acc7
+      internalID: 1024236259888243383
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_27
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad4f98d1745847958678d82fda930a1d
+      internalID: 38403264147354993
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_28
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4935a3497394ae5a653fcf58e8c7246
+      internalID: 1413186553933017933
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PortraitWhistle_29
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 0
+        width: 336
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f44eafa6c4c0499295d57eed4d863878
+      internalID: 3830965313894060725
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      PortraitWhistle_0: 1655966668068855476
+      PortraitWhistle_1: 665609740892396707
+      PortraitWhistle_2: 3861139051248212293
+      PortraitWhistle_3: 1518566773760312188
+      PortraitWhistle_4: 3708380750146507524
+      PortraitWhistle_5: 48818751248967883
+      PortraitWhistle_6: 3161498312717273510
+      PortraitWhistle_7: 4411268155891612336
+      PortraitWhistle_8: 2125982010452762873
+      PortraitWhistle_9: 3007365349351191755
+      PortraitWhistle_10: 2302674429268780408
+      PortraitWhistle_11: 4013748191519435584
+      PortraitWhistle_12: 1938756586412196683
+      PortraitWhistle_13: 3224061841802670011
+      PortraitWhistle_14: 4024622210583184669
+      PortraitWhistle_15: 3831771709318977564
+      PortraitWhistle_16: 2630597683500230673
+      PortraitWhistle_17: 212552408756651298
+      PortraitWhistle_18: 1931157459683917327
+      PortraitWhistle_19: 148572914493163960
+      PortraitWhistle_20: 1689161643833461663
+      PortraitWhistle_21: 1767132872960553497
+      PortraitWhistle_22: 909384415454793291
+      PortraitWhistle_23: 1989670993342654584
+      PortraitWhistle_24: 1586043114965758417
+      PortraitWhistle_25: 2628157121619070768
+      PortraitWhistle_26: 1024236259888243383
+      PortraitWhistle_27: 38403264147354993
+      PortraitWhistle_28: 1413186553933017933
+      PortraitWhistle_29: 3830965313894060725
+  userData:
+  assetBundleName:
+  assetBundleVariant:

@@ -5,6 +5,7 @@ using UnityEngine;
 public class RoomController : MonoBehaviour
 {
     [Header("방 설정")]
+    public RoomType roomType = RoomType.Combat;
     public bool isCombatRoom = true;
 
     [Tooltip("보스방(스테이지 마지막 방) 여부 - MapGenerator에서 자동 설정됩니다.")]
@@ -98,7 +99,7 @@ public class RoomController : MonoBehaviour
         nextRoom = next;
 
         if (MinimapManager.Inst != null)
-            MinimapManager.Inst.AddRoom(gridPos);
+            MinimapManager.Inst.AddRoom(gridPos, roomType);
 
         if (HasExitDestination)
         {
@@ -402,6 +403,9 @@ public class RoomController : MonoBehaviour
             isFighting = false;
             isCleared = true;
             SetExitOpen(true);
+
+            if (MinimapManager.Inst != null)
+                MinimapManager.Inst.MarkRoomCleared(gridPos);
 
             PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
             GiveComboGold();
