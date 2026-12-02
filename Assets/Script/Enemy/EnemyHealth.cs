@@ -213,7 +213,7 @@ public class EnemyHealth : MonoBehaviour
         return text;
     }
 
-    // 1초 동안 떠오르다 사라지는 안내 글자 (핀볼 결과, 콤보 보상 등)
+    // 1초 동안 떠오르다 사라지는 안내 글자 (콤보 보상 등)
     public static void Popup(string message, Vector3 position, Color color, float size = 0.05f)
     {
         var text = CreateText("Popup", position, color);
