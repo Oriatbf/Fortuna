@@ -3,7 +3,9 @@ using UnityEngine;
 
 // 바닥에 깔리는 피 장판. 플레이어가 위에 서 있으면 일정 간격으로 피해를 준다.
 // 시간이 지나면 서서히 옅어지다가 사라진다.
-[RequireComponent(typeof(Collider2D))]
+// 3D 버전: 루트에 3D 콜라이더(Box/Sphere/Capsule 등 볼록한 것)를 두고, 그림(자식)은 바닥에 눕힘(Rotation X 90).
+// 플레이어가 가만히 서 있어도(물리가 잠들어도) 피해가 들어가도록, 트리거 이벤트 대신 직접 겹침을 확인함.
+[RequireComponent(typeof(Collider))]
 public class BloodPuddle : MonoBehaviour
 {
     [SerializeField] private int damage = 1;              // 한 번에 깎는 체력
@@ -15,9 +17,12 @@ public class BloodPuddle : MonoBehaviour
     private static readonly List<BloodPuddle> all = new List<BloodPuddle>();
 
     private SpriteRenderer sr;
+    private Collider[] cols;
     private Vector3 baseScale;
     private float age;
     private float nextDamageTime;
+    private PlayerHealth player;
+    private Collider playerCol;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() { all.Clear(); }
@@ -28,10 +33,18 @@ public class BloodPuddle : MonoBehaviour
         baseScale = transform.localScale;
         transform.localScale = baseScale * 0.2f;   // 작게 시작해서 퍼짐
 
-        Collider2D col = GetComponent<Collider2D>();
-        col.isTrigger = true;   // 막지 않고 '닿음'만 감지
+        cols = GetComponents<Collider>();
+        foreach (Collider c in cols) c.isTrigger = true;   // 막지 않고 '닿음'만 감지
 
         all.Add(this);
+    }
+
+    private void Start()
+    {
+        player = FindAnyObjectByType<PlayerHealth>();
+        if (player == null) return;
+        foreach (Collider c in player.GetComponentsInChildren<Collider>())
+            if (!c.isTrigger) { playerCol = c; break; }   // 획득 범위 같은 트리거는 건너뜀
     }
 
     private void OnDestroy()
@@ -58,20 +71,35 @@ public class BloodPuddle : MonoBehaviour
             sr.color = c;
         }
 
-        if (age >= lifetime) Destroy(gameObject);
+        if (age >= lifetime) { Destroy(gameObject); return; }
+
+        TryDamage();
     }
 
-    private void OnTriggerStay2D(Collider2D other)
+    private void TryDamage()
     {
         if (age < growTime) return;                          // 아직 퍼지는 중
         if (age > lifetime - fadeTime * 0.5f) return;        // 거의 사라질 때는 안전
         if (Time.time < nextDamageTime) return;
+        if (player == null || playerCol == null) return;
 
-        PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
-        if (player == null) return;
-
+        if (!OverlapsPlayer()) return;
         player.TakeDamage(damage);
         nextDamageTime = Time.time + tickInterval;
+    }
+
+    // 장판 콜라이더와 플레이어 콜라이더가 바닥 평면(X-Z)에서 겹치는지 (높이는 무시)
+    private bool OverlapsPlayer()
+    {
+        foreach (Collider c in cols)
+        {
+            if (c == null || !c.enabled) continue;
+            Vector3 a = c.ClosestPoint(playerCol.bounds.center);   // 장판에서 플레이어 중심에 가장 가까운 점
+            Vector3 b = playerCol.ClosestPoint(a);                 // 그 점에서 플레이어 몸까지 가장 가까운 점
+            Vector2 d = new Vector2(a.x - b.x, a.z - b.z);
+            if (d.sqrMagnitude < 0.0025f) return true;             // 5cm 이내면 겹친 것
+        }
+        return false;
     }
 
     // 보스가 죽으면 남아 있는 장판을 모두 지움
