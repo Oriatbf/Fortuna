@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Freeze
   icon: {fileID: 21300000, guid: 229734e2d8fdc544095192d8e85ab029, type: 3}
   color: {r: 0.4, g: 0.85, b: 1, a: 1}
+  visual: 3
   duration: 5
   tickInterval: 0
   maxStacks: 10

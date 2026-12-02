@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Poison
   icon: {fileID: 21300000, guid: 5d659a103e136ea458207b2767c59f66, type: 3}
   color: {r: 0.4, g: 1, b: 0.2, a: 1}
+  visual: 2
   duration: 6
   tickInterval: 1
   maxStacks: 20

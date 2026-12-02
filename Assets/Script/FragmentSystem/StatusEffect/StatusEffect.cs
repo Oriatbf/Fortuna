@@ -7,6 +7,8 @@ public abstract class StatusEffect : ScriptableObject
     public string displayName;          // 로그/디버프 UI 표시용
     public Sprite icon;                 // 적 아래 디버프 UI 아이콘 (비우면 이름 첫 글자로 표시)
     public Color color = Color.white;   // 틱 데미지 숫자 색 (아이콘 없을 때 글자 색)
+    [Tooltip("걸린 적 몸에 보이는 효과 (불꽃/거품/얼음). None이면 아이콘만")]
+    public StatusVisual visual;
     public float duration = 3f;
     public float tickInterval = 1f;   // 0이면 틱 없음 (얼음처럼)
     public int maxStacks = 5;

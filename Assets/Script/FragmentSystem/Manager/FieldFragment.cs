@@ -117,6 +117,8 @@ public class FieldFragment : MonoBehaviour
         if (picked || player == null) return; // 플레이어만 먹을 수 있음
         picked = true;
         InventoryManager.Inst.Add(data);
+        FragmentPickupFx.Spawn(player.transform.position + Vector3.up * 0.8f, data.color); // 몸 가운데쯤에서 빛이 터짐
+        CameraFollowing.Shake(0.12f);
         Destroy(gameObject);
     }
 }
