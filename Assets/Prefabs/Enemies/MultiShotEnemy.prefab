@@ -292,7 +292,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangedEnemyAttack3D
   projectilePrefab: {fileID: 2176185586064149068, guid: ab635a67c34519b479a69cde21ecccaf, type: 3}
-  attackRange: 7
+  attackRange: 9
   attackCooldown: 2
   projectileSpeed: 6
   damage: 1

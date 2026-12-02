@@ -126,7 +126,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87b7d7665bd2714419fe9534cd7418fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase3D
-  moveSpeed: 2.5
+  moveSpeed: 4
   stopDistance: 0.1
   separationRadius: 0.9
   separationStrength: 1.5
@@ -155,7 +155,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombEnemy3D
   triggerRange: 2.5
   fuseTime: 1.5
-  explosionRadius: 3.5
+  explosionRadius: 7
   damage: 2
   explosionVisualTime: 0.3
   blinkBody: 0
