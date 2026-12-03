@@ -7,7 +7,7 @@ public class RangedEnemyProjectile3D : MonoBehaviour
 {
     [SerializeField] private bool passThroughWalls = false; // true면 벽을 통과함
     [SerializeField] private float lifetime = 5f;   // 이 시간이 지나면 자동 삭제
-    [SerializeField] private bool faceDirection = true;     // 그림의 오른쪽(앞쪽)이 날아가는 방향을 보게 할지
+    [SerializeField] private bool faceDirection = true;     // 그림의 오른쪽(앞쪽)이 날아가는 방향을 보게 할지 (끄면 회전 없이 카메라만 정면으로 봄: 동그란 탄환용)
     [Tooltip("켜면 닿은 물체 이름을 Console에 출력함 (데미지가 안 들어올 때 원인 찾기용)")]
     [SerializeField] private bool debugLog = false;
 
@@ -40,7 +40,15 @@ public class RangedEnemyProjectile3D : MonoBehaviour
             Debug.Log($"{name} 발사됨: 위치={transform.position}, 방향={direction}, 레이어={LayerMask.LayerToName(gameObject.layer)}, 콜라이더 {GetComponentsInChildren<Collider>().Length}개", this);
 
         if (faceDirection) FaceScreenDirection(direction);
+        else FaceCamera();
         Destroy(gameObject, lifetime);
+    }
+
+    // 돌리지 않고 카메라만 정면으로 봄 (기울어진 카메라에서 찌그러져 보이지 않게)
+    private void FaceCamera()
+    {
+        Camera cam = Camera.main;
+        if (cam != null) transform.rotation = cam.transform.rotation;
     }
 
     // 그림은 카메라를 정면으로 보게 하고, 화면에서 보이는 이동 방향으로 오른쪽이 향하게 돌림

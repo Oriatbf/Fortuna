@@ -4963,7 +4963,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 319783a86891fe34cac663a8e557fd46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossController
-  bulletPrefab: {fileID: 2176185586064149068, guid: 49f44d01fc195504e940cb0f53ab58da, type: 3}
+  bulletPrefab: {fileID: 2176185586064149068, guid: dd6bdbc760e059f47a8c7cfff9812c2e, type: 3}
   bulletDamage: 1
   bulletSpeed: 4
   spawnRadius: 0.8
