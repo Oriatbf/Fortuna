@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d01a72352dcd4d2b83d198b8987fd675, type: 3}
+  m_Name: EndingComics
+  m_EditorClassIdentifier: Assembly-CSharp::EndingComicSet
+  victory:
+  - {fileID: 2800000, guid: cb4716c948a12724680d2509d3d2d9db, type: 3}
+  - {fileID: 2800000, guid: 98ce9eae5eab1b943bd0f21399155a1d, type: 3}
+  - {fileID: 2800000, guid: 18dcb37b6361d7842b11251d7613c87f, type: 3}
+  - {fileID: 2800000, guid: 34090a62db55df54f818f292a5c0771f, type: 3}
+  defeat:
+  - {fileID: 2800000, guid: cc5830b29144782438f0cec52e9969e9, type: 3}
+  - {fileID: 2800000, guid: 9cea828636210984592d8c4c977f23af, type: 3}
+  - {fileID: 2800000, guid: c05724ab7ed83e246815665f5e533b50, type: 3}
+  - {fileID: 2800000, guid: 8e961b25c7d47c54fb70edf48913cafb, type: 3}
+  victoryImpact: 1
+  defeatImpact: 2

@@ -63,7 +63,7 @@ public class Chest : MonoBehaviour
         Debug.Log("상자가 열렸습니다");
     }
 
-    // 어두운 네모 + 흰 "E" 글자. owner 자식이라 owner가 없어지면 같이 사라짐 (PinballMachine도 씀)
+    // 어두운 네모 + 흰 "E" 글자. owner 자식이라 owner가 없어지면 같이 사라짐
     public static GameObject CreatePrompt(Transform owner, Vector3 promptOffset, float promptSize)
     {
         var root = new GameObject("InteractPrompt");

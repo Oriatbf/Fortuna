@@ -367,8 +367,23 @@ public class RoomController : MonoBehaviour
     public void AddEnemy(GameObject enemy)
     {
         enemies.Add(enemy);
+        EnemyHealth hp = enemy.GetComponent<EnemyHealth>();
+        if (hp != null) hp.Died += OnEnemyDied;
         if (enemy.GetComponent<EnemySleep>() == null)
             enemy.AddComponent<EnemySleep>();
+    }
+
+    // 죽는 순간 바로 확인 (방 클리어 판정은 시체가 사라진 뒤라 2초 늦음). 보스는 자체 사망 연출이 있어서 제외
+    private void OnEnemyDied(EnemyHealth dead)
+    {
+        if (!isCombatRoom || dead.GetComponent<BossDeath>() != null) return;
+        foreach (GameObject enemy in enemies)
+        {
+            if (enemy == null || !enemy.activeInHierarchy) continue;
+            EnemyHealth hp = enemy.GetComponent<EnemyHealth>();
+            if (hp == null || !hp.IsDead) return; // 아직 살아 있는 적이 있음
+        }
+        RoomClearEffect.Play(dead.transform.position);
     }
 
     public void AddProp(GameObject prop)

@@ -5,9 +5,8 @@ using UnityEngine.UI;
 /// <summary>
 /// ESC로 여는 설정 창 (KimJaeWan 씬의 Setting에 붙음). 열려 있는 동안 게임이 멈춤.
 /// 계속하기, 게임 종료, BGM/SFX 볼륨. 볼륨 저장과 믹서 적용은 AudioCaster가 함.
-/// 인벤토리가 열려 있으면 ESC는 인벤토리만 닫고, 시간이 멈춘 창(조각 고르기, 핀볼, 보스 처치 연출)에서는 열리지 않음.
+/// 인벤토리가 열려 있으면 ESC는 인벤토리만 닫고, 시간이 멈춘 창(조각 고르기, 보스 처치 연출, 게임 오버)에서는 열리지 않음.
 /// </summary>
-[DefaultExecutionOrder(-100)] // 핀볼 창도 ESC로 닫혀서, 그쪽이 먼저 닫히면 같은 입력에 설정이 열려 버림
 public class SettingUI : MonoBehaviour
 {
     public static bool IsOpen { get; private set; }

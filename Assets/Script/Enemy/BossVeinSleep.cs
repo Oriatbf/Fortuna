@@ -1,7 +1,8 @@
 using System.Collections;
 using UnityEngine;
 
-// 자고 있다가 '혈관이 모두 끊기면' 또는 'HeartNode를 순서대로 모두 터뜨리면' 깨어나는 보스 (보스 루트에 붙임)
+// 자고 있다가 '혈관이 모두 끊기면' 또는 'HeartNode를 순서대로 모두 터뜨리면' 또는 '기둥에 묶인 끈(HeartTether)이 모두 끊기면' 깨어나는 보스 (보스 루트에 붙임)
+// - 자식에 HeartTether 기둥이 있으면 기둥 끈 방식이 가장 먼저 (혈관과 HeartNode 퍼즐은 꺼짐)
 // - 보스에 HeartNodePuzzle이 붙어 있으면 HeartNode 퍼즐 방식 (혈관은 자동으로 꺼짐)
 // - 처음에는 눈을 감고 자는 상태: 피해를 받지 않고, 방에 들어오거나 맞아도 깨어나지 않음
 // - 자식으로 달린 BossVein이 전부 끊기면 눈을 뜨는 애니메이션 후 깨어나서 패턴 시작
@@ -41,6 +42,7 @@ public class BossVeinSleep : MonoBehaviour
     private EnemyHealth health;
     private EnemySleep sleep;
     private BossVein[] veins;
+    private HeartTether[] tethers;
     private bool usePuzzle;
     private int remaining;
     private Transform visual;
@@ -64,11 +66,13 @@ public class BossVeinSleep : MonoBehaviour
         }
 
         veins = GetComponentsInChildren<BossVein>(true);
+        tethers = GetComponentsInChildren<HeartTether>(true);
         if (heartNodePuzzle == null) heartNodePuzzle = GetComponent<HeartNodePuzzle>();
-        usePuzzle = heartNodePuzzle != null && heartNodePuzzle.enabled;
-        if (usePuzzle)
+        if (tethers.Length > 0 && heartNodePuzzle != null) heartNodePuzzle.enabled = false;   // 기둥 끈이 있으면 HeartNode 퍼즐 대신
+        usePuzzle = tethers.Length == 0 && heartNodePuzzle != null && heartNodePuzzle.enabled;
+        if (usePuzzle || tethers.Length > 0)
         {
-            // HeartNode 퍼즐을 쓰면 혈관은 쓰지 않음
+            // HeartNode 퍼즐이나 기둥 끈을 쓰면 혈관은 쓰지 않음
             foreach (BossVein v in veins) if (v != null) v.gameObject.SetActive(false);
             veins = new BossVein[0];
         }
@@ -79,7 +83,7 @@ public class BossVeinSleep : MonoBehaviour
             enabled = false;
             return;
         }
-        if (!usePuzzle && veins.Length == 0)
+        if (!usePuzzle && veins.Length == 0 && tethers.Length == 0)
         {
             enabled = false;   // 혈관도 퍼즐도 없는 보스는 평소 방식대로
             return;
@@ -102,6 +106,16 @@ public class BossVeinSleep : MonoBehaviour
         if (usePuzzle)
         {
             heartNodePuzzle.Solved += OnPuzzleSolved;
+            return;
+        }
+        if (tethers.Length > 0)
+        {
+            remaining = tethers.Length;
+            foreach (HeartTether t in tethers)
+            {
+                t.Bind(transform);
+                t.Cut += OnTetherCut;
+            }
             return;
         }
         remaining = veins.Length;
@@ -139,6 +153,7 @@ public class BossVeinSleep : MonoBehaviour
     private void OnDestroy()
     {
         if (heartNodePuzzle != null) heartNodePuzzle.Solved -= OnPuzzleSolved;
+        if (tethers != null) foreach (HeartTether t in tethers) if (t != null) t.Cut -= OnTetherCut;
         if (veins == null) return;
         foreach (BossVein v in veins) if (v != null) v.Cut -= OnVeinCut;
     }
@@ -163,6 +178,8 @@ public class BossVeinSleep : MonoBehaviour
         }
         lastPosition = transform.position;
     }
+
+    private void OnTetherCut(HeartTether tether) => OnVeinCut(null);   // 끈이 끊김 = 혈관이 끊긴 것과 같게 셈
 
     private void OnVeinCut(BossVein vein)
     {

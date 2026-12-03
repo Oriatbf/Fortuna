@@ -91,6 +91,13 @@ public class EnemyHealth : MonoBehaviour
     // 외부(보스 관리 스크립트 등)에서 즉시 죽일 때 사용
     public void Kill() { Die(); }
 
+    /// <summary>최대 체력에 k를 곱하고 가득 채움 (엘리트 등. 생성 직후에 부름)</summary>
+    public void MultiplyMaxHealth(float k)
+    {
+        enemyMaxHealth = Mathf.Max(1, Mathf.RoundToInt(enemyMaxHealth * k));
+        enemyCurrentHealth = enemyMaxHealth;
+    }
+
     private void Die()
     {
         if (dead) return;
@@ -213,7 +220,7 @@ public class EnemyHealth : MonoBehaviour
         return text;
     }
 
-    // 1초 동안 떠오르다 사라지는 안내 글자 (핀볼 결과, 콤보 보상 등)
+    // 1초 동안 떠오르다 사라지는 안내 글자 (콤보 보상 등)
     public static void Popup(string message, Vector3 position, Color color, float size = 0.05f)
     {
         var text = CreateText("Popup", position, color);

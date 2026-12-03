@@ -41,7 +41,7 @@ public class PlayerHealth : MonoBehaviour
     private void Die()
     {
         Debug.Log("플레이어 사망");
-        GameOverUI.Show();
+        EndingComic.Defeat(); // 패배 만화 → 게임 오버 창
         Destroy(gameObject);
     }
 }
