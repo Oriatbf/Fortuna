@@ -1,0 +1,484 @@
+fileFormatVersion: 2
+guid: 7aecea6d312ed2749b2e1238a75ee259
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -9011245735172997451
+    second: Priest_Cast_Sheet_0
+  - first:
+      213: -3319770975347217626
+    second: Priest_Cast_Sheet_1
+  - first:
+      213: -8841193091081604885
+    second: Priest_Cast_Sheet_2
+  - first:
+      213: -5645214669264503553
+    second: Priest_Cast_Sheet_3
+  - first:
+      213: -6391195927961972896
+    second: Priest_Cast_Sheet_4
+  - first:
+      213: 9044673976576921928
+    second: Priest_Cast_Sheet_5
+  - first:
+      213: 2133430102532312327
+    second: Priest_Cast_Sheet_6
+  - first:
+      213: -5444054311221476212
+    second: Priest_Cast_Sheet_7
+  - first:
+      213: -4727270970292160313
+    second: Priest_Cast_Sheet_8
+  - first:
+      213: -5070866759153628895
+    second: Priest_Cast_Sheet_9
+  - first:
+      213: 7433071080703667111
+    second: Priest_Cast_Sheet_10
+  - first:
+      213: 5110150353926392512
+    second: Priest_Cast_Sheet_11
+  - first:
+      213: 7614622196208241950
+    second: Priest_Cast_Sheet_12
+  - first:
+      213: 3082733966853631945
+    second: Priest_Cast_Sheet_13
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 472
+        width: 371
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5be724b5fbf91f280800000000000000
+      internalID: -9011245735172997451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 473
+        width: 371
+        height: 418
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62be6c603edcde1d0800000000000000
+      internalID: -3319770975347217626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 473
+        width: 329
+        height: 438
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be0717fe9b5cd4580800000000000000
+      internalID: -8841193091081604885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1300
+        y: 709
+        width: 30
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffc3aadfa2b28a1b0800000000000000
+      internalID: -5645214669264503553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1306
+        y: 737
+        width: 28
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06f47ef5a29ed47a0800000000000000
+      internalID: -6391195927961972896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1444
+        y: 473
+        width: 361
+        height: 446
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 841561b9f03258d70800000000000000
+      internalID: 9044673976576921928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 9
+        width: 331
+        height: 428
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70d4096ff577b9d10800000000000000
+      internalID: 2133430102532312327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 280
+        width: 55
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c84c5b1a275d274b0800000000000000
+      internalID: -5444054311221476212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 9
+        width: 338
+        height: 378
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c838b2491c556eb0800000000000000
+      internalID: -4727270970292160313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 268
+        width: 35
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 129cf459c89a0a9b0800000000000000
+      internalID: -5070866759153628895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 303
+        width: 21
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ab229b04c2972760800000000000000
+      internalID: 7433071080703667111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 9
+        width: 351
+        height: 352
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ca8e921ca6eae640800000000000000
+      internalID: 5110150353926392512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 1426
+        y: 9
+        width: 360
+        height: 352
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1d0ccf1b829ca960800000000000000
+      internalID: 7614622196208241950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Priest_Cast_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 1319
+        y: 177
+        width: 12
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cf6757b53218ca20800000000000000
+      internalID: 3082733966853631945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Priest_Cast_Sheet_0: -9011245735172997451
+      Priest_Cast_Sheet_1: -3319770975347217626
+      Priest_Cast_Sheet_10: 7433071080703667111
+      Priest_Cast_Sheet_11: 5110150353926392512
+      Priest_Cast_Sheet_12: 7614622196208241950
+      Priest_Cast_Sheet_13: 3082733966853631945
+      Priest_Cast_Sheet_2: -8841193091081604885
+      Priest_Cast_Sheet_3: -5645214669264503553
+      Priest_Cast_Sheet_4: -6391195927961972896
+      Priest_Cast_Sheet_5: 9044673976576921928
+      Priest_Cast_Sheet_6: 2133430102532312327
+      Priest_Cast_Sheet_7: -5444054311221476212
+      Priest_Cast_Sheet_8: -4727270970292160313
+      Priest_Cast_Sheet_9: -5070866759153628895
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
