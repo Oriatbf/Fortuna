@@ -84,7 +84,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 300
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -107,10 +107,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -138,12 +138,12 @@ TextureImporter:
       name: Priest_Hit_Sheet_0
       rect:
         serializedVersion: 2
-        x: 49
-        y: 473
-        width: 369
-        height: 375
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 464
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -160,12 +160,12 @@ TextureImporter:
       name: Priest_Hit_Sheet_1
       rect:
         serializedVersion: 2
-        x: 507
-        y: 473
-        width: 370
-        height: 380
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 458
+        y: 464
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -182,12 +182,12 @@ TextureImporter:
       name: Priest_Hit_Sheet_2
       rect:
         serializedVersion: 2
-        x: 951
-        y: 473
-        width: 369
-        height: 379
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 916
+        y: 464
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -204,12 +204,12 @@ TextureImporter:
       name: Priest_Hit_Sheet_3
       rect:
         serializedVersion: 2
-        x: 1416
-        y: 473
-        width: 346
-        height: 408
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 1374
+        y: 464
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -226,12 +226,12 @@ TextureImporter:
       name: Priest_Hit_Sheet_4
       rect:
         serializedVersion: 2
-        x: 1588
-        y: 801
-        width: 104
-        height: 83
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 0
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -248,12 +248,12 @@ TextureImporter:
       name: Priest_Hit_Sheet_5
       rect:
         serializedVersion: 2
-        x: 1740
-        y: 668
-        width: 28
-        height: 116
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 458
+        y: 0
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -270,12 +270,12 @@ TextureImporter:
       name: Priest_Hit_Sheet_6
       rect:
         serializedVersion: 2
-        x: 39
-        y: 8
-        width: 369
-        height: 391
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 916
+        y: 0
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -292,12 +292,12 @@ TextureImporter:
       name: Priest_Hit_Sheet_7
       rect:
         serializedVersion: 2
-        x: 385
-        y: 233
-        width: 30
-        height: 73
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 1374
+        y: 0
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -310,99 +310,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: Priest_Hit_Sheet_8
-      rect:
-        serializedVersion: 2
-        x: 502
-        y: 8
-        width: 368
-        height: 390
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b6619f8929ee4ea00800000000000000
-      internalID: 785014548468405867
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Priest_Hit_Sheet_9
-      rect:
-        serializedVersion: 2
-        x: 841
-        y: 222
-        width: 43
-        height: 79
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: abf066f81c0cc02f0800000000000000
-      internalID: -1005216679243411526
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Priest_Hit_Sheet_10
-      rect:
-        serializedVersion: 2
-        x: 950
-        y: 9
-        width: 373
-        height: 393
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3ac5c01a20b80b860800000000000000
-      internalID: 7543682219253718179
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Priest_Hit_Sheet_11
-      rect:
-        serializedVersion: 2
-        x: 1422
-        y: 9
-        width: 370
-        height: 401
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e1ee96d715af385f0800000000000000
-      internalID: -755485084564722146
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 8057f1156c980de46b623789c5297e45
     internalID: 0
     vertices: []
     indices: 
@@ -410,20 +322,18 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":458.0,"y":464.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.02199999988079071},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":9,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       Priest_Hit_Sheet_0: 3998860533251897510
       Priest_Hit_Sheet_1: 8809772157329244677
-      Priest_Hit_Sheet_10: 7543682219253718179
-      Priest_Hit_Sheet_11: -755485084564722146
       Priest_Hit_Sheet_2: -4929559236719234310
       Priest_Hit_Sheet_3: -368949876291699047
       Priest_Hit_Sheet_4: 7851846387135364352
       Priest_Hit_Sheet_5: -7333162414400987007
       Priest_Hit_Sheet_6: 6005115279370069041
       Priest_Hit_Sheet_7: 1149879269437145243
-      Priest_Hit_Sheet_8: 785014548468405867
-      Priest_Hit_Sheet_9: -1005216679243411526
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

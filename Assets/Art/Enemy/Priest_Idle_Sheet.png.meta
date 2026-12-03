@@ -87,7 +87,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 300
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -110,10 +110,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -141,12 +141,12 @@ TextureImporter:
       name: Priest_Idle_Sheet_0
       rect:
         serializedVersion: 2
-        x: 55
-        y: 469
-        width: 369
-        height: 378
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 464
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -163,12 +163,12 @@ TextureImporter:
       name: Priest_Idle_Sheet_1
       rect:
         serializedVersion: 2
-        x: 433
-        y: 723
-        width: 13
-        height: 12
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 458
+        y: 464
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -185,12 +185,12 @@ TextureImporter:
       name: Priest_Idle_Sheet_2
       rect:
         serializedVersion: 2
-        x: 507
-        y: 471
-        width: 371
-        height: 378
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 916
+        y: 464
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -207,12 +207,12 @@ TextureImporter:
       name: Priest_Idle_Sheet_3
       rect:
         serializedVersion: 2
-        x: 889
-        y: 726
-        width: 13
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 1374
+        y: 464
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -229,12 +229,12 @@ TextureImporter:
       name: Priest_Idle_Sheet_4
       rect:
         serializedVersion: 2
-        x: 968
-        y: 471
-        width: 370
-        height: 378
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 0
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -251,12 +251,12 @@ TextureImporter:
       name: Priest_Idle_Sheet_5
       rect:
         serializedVersion: 2
-        x: 1429
-        y: 471
-        width: 371
-        height: 379
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 458
+        y: 0
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -273,12 +273,12 @@ TextureImporter:
       name: Priest_Idle_Sheet_6
       rect:
         serializedVersion: 2
-        x: 59
-        y: 7
-        width: 372
-        height: 384
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 916
+        y: 0
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -295,12 +295,12 @@ TextureImporter:
       name: Priest_Idle_Sheet_7
       rect:
         serializedVersion: 2
-        x: 512
-        y: 262
-        width: 10
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 1374
+        y: 0
+        width: 458
+        height: 464
+      alignment: 9
+      pivot: {x: 0.5, y: 0.022}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -313,121 +313,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: Priest_Idle_Sheet_8
-      rect:
-        serializedVersion: 2
-        x: 513
-        y: 7
-        width: 372
-        height: 384
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 79a1e405099a4e300800000000000000
-      internalID: 280535514091494039
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Priest_Idle_Sheet_9
-      rect:
-        serializedVersion: 2
-        x: 897
-        y: 262
-        width: 10
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: bb02e2d9822ebb4f0800000000000000
-      internalID: -811806643746627397
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Priest_Idle_Sheet_10
-      rect:
-        serializedVersion: 2
-        x: 968
-        y: 7
-        width: 371
-        height: 383
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8cface4a8615f37e0800000000000000
-      internalID: -1783617417530003512
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Priest_Idle_Sheet_11
-      rect:
-        serializedVersion: 2
-        x: 1350
-        y: 262
-        width: 11
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: bf796aa788ab32130800000000000000
-      internalID: 3540878827379398651
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Priest_Idle_Sheet_12
-      rect:
-        serializedVersion: 2
-        x: 1426
-        y: 8
-        width: 371
-        height: 383
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d6507a2142fca9dc0800000000000000
-      internalID: -3631362395682175635
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: f6b76c264f625f243af97b45a93fefd1
     internalID: 0
     vertices: []
     indices: 
@@ -435,21 +325,18 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":458.0,"y":464.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.02199999988079071},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":9,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       Priest_Idle_Sheet_0: 5275141792580746929
       Priest_Idle_Sheet_1: -2519986595905434625
-      Priest_Idle_Sheet_10: -1783617417530003512
-      Priest_Idle_Sheet_11: 3540878827379398651
-      Priest_Idle_Sheet_12: -3631362395682175635
       Priest_Idle_Sheet_2: 1070808810646899746
       Priest_Idle_Sheet_3: -8243125763577269144
       Priest_Idle_Sheet_4: -5291574925691006754
       Priest_Idle_Sheet_5: -2115470704693632711
       Priest_Idle_Sheet_6: -7171320762344205931
       Priest_Idle_Sheet_7: -6886697530642172023
-      Priest_Idle_Sheet_8: 280535514091494039
-      Priest_Idle_Sheet_9: -811806643746627397
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
