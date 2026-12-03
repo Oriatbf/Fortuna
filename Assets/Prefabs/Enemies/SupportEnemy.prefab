@@ -102,6 +102,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3171023178302823596}
   - component: {fileID: 9156474623483412248}
+  - component: {fileID: 9128512275650678167}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -173,8 +174,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7963787748133065860, guid: d240ad02e5041a141989cfd1e0991038, type: 3}
-  m_Color: {r: 0.043076754, g: 1, b: 0, a: 1}
+  m_Sprite: {fileID: 5275141792580746929, guid: 3519c97c68c60ec42843ca55304487e7, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -184,6 +185,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!95 &9128512275650678167
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3426870413982735550}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 2a9a5912237eecc448f36b3584375967, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &7348576859538243881
 GameObject:
   m_ObjectHideFlags: 0
@@ -360,7 +383,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fea489dcebc647429f6fb6f10baa840, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyPopDeath
-  freezePose: {fileID: -4873876817637539008, guid: 0458482f0ff70fe4095a50c9bc889722, type: 3}
+  freezePose: {fileID: -368949876291699047, guid: d205bd3deeb5fd34286f355dc7b5695f, type: 3}
   freezeTime: 0.35
   blinkCount: 4
   blinkInterval: 0.05

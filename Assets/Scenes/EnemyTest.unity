@@ -309,6 +309,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SupportEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 7348576859538243881, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 9156474623483412248, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -1532,7 +1536,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8134416583086006255, guid: d50e5370dcba00140988d79fea32087e, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
