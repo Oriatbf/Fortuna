@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 창자 보스가 구멍에서 나오고 들어갈 때의 연출: 구멍에서 흙 튀김 + 화면 떨림 + 위에서 떨어지는 흙가루.
+// 창자 보스가 구멍에서 나오고 들어갈 때의 연출: 구멍에서 흙 튀김 + 화면 떨림 + 위에서 떨어지는 흙가루. (3D 버전)
 // - 그림 파일이 필요 없음: 파티클 시스템을 코드로 만들고, 작은 네모(픽셀) 입자로 흙을 표현함.
 // - Director 오브젝트에 직접 붙여서 값을 조절하세요. (안 붙이면 Director가 기본값으로 자동으로 붙임)
 public class IntestineBossEffects : MonoBehaviour
@@ -32,8 +32,10 @@ public class IntestineBossEffects : MonoBehaviour
     [SerializeField] private float dustExtraTime = 0.8f;                // 보스가 멈춘 뒤에도 이만큼 더 떨어짐
     [SerializeField] private Vector2 dustFallSpeed = new Vector2(2.5f, 5f);
     [SerializeField] private Vector2 dustSize = new Vector2(0.04f, 0.1f);
-    [SerializeField] private Vector2 dustLife = new Vector2(0.8f, 1.5f);
+    [SerializeField] private Vector2 dustLife = new Vector2(1.1f, 1.9f);
     [SerializeField] private Color dustColor = new Color(0.55f, 0.42f, 0.30f, 0.9f);
+    [SerializeField] private float dustHeight = 5f;                     // 바닥에서 이 높이에서 떨어지기 시작
+    [SerializeField] private float dirtGravity = 1.2f;                  // 튄 흙이 떨어지는 정도
 
     [Header("그리는 순서")]
     [SerializeField] private int sortingOrder = 40;                     // 클수록 앞에 그려짐
@@ -41,8 +43,11 @@ public class IntestineBossEffects : MonoBehaviour
     private ParticleSystem dirtPs, dustPs;
     private int layerId;
 
+    private IntestineBossDirector director;
+
     private void Awake()
     {
+        director = GetComponent<IntestineBossDirector>();
         dirtPs = MakeSystem("DirtBurstFX", true);
         dustPs = MakeSystem("FallingDustFX", false);
     }
@@ -63,7 +68,7 @@ public class IntestineBossEffects : MonoBehaviour
         main.startLifetime = 1f;
         main.startSpeed = 0f;
         main.startSize = 0.1f;
-        main.gravityModifier = 0f;
+        main.gravityModifier = drag ? dirtGravity : 0f;   // 튄 흙은 포물선으로 떨어짐
 
         var em = ps.emission; em.enabled = false;
         var sh = ps.shape; sh.enabled = false;
@@ -137,11 +142,11 @@ public class IntestineBossEffects : MonoBehaviour
         {
             float ang = Random.Range(-burstSpread, burstSpread);
             Vector2 v = (Vector2)(Quaternion.Euler(0f, 0f, ang) * dir) * Random.Range(burstSpeed.x, burstSpeed.y) * Mathf.Lerp(1f, k, 0.4f);
-            Vector2 pos = (Vector2)hole.transform.position + side * Random.Range(-holeHalfWidth, holeHalfWidth) * holeScale + dir * 0.2f;
+            Vector2 pos = Gut3D.G(hole.transform.position) + side * Random.Range(-holeHalfWidth, holeHalfWidth) * holeScale + dir * 0.2f;
 
             var ep = new ParticleSystem.EmitParams();
-            ep.position = new Vector3(pos.x, pos.y, 0f);
-            ep.velocity = new Vector3(v.x, v.y, 0f);
+            ep.position = Gut3D.W(pos, hole.transform.position.y + Random.Range(0f, 0.5f));
+            ep.velocity = new Vector3(v.x, Random.Range(1f, 3f), v.y);   // 바닥 방향 + 위로 튐
             ep.startSize = Random.Range(burstSize.x, burstSize.y) * Mathf.Lerp(1f, k, 0.6f);
             ep.startLifetime = Random.Range(burstLife.x, burstLife.y);
             ep.startColor = dirtColors != null && dirtColors.Length > 0 ? dirtColors[Random.Range(0, dirtColors.Length)] : Color.gray;
@@ -167,11 +172,12 @@ public class IntestineBossEffects : MonoBehaviour
         float carry = 0f;
         for (float t = 0f; t < duration; t += Time.deltaTime)
         {
-            if (cam == null) cam = Camera.main;
+            if (cam == null) cam = Camera.main;   // (아래에서 바닥 높이도 매번 읽음)
             if (cam == null) yield break;
 
-            // 화면 위쪽 가장자리를 따라 흙가루가 떨어짐
-            Rect view = View25D.GroundRect(cam); // 화면에 보이는 바닥 범위 (기울인 원근 카메라여도 맞음)
+            // 화면에 보이는 바닥 위 높은 곳에서 흙가루가 떨어짐
+            Rect view = Ground3D.ViewRect(cam); // 화면에 보이는 바닥 범위 (x, z)
+            float floorY = director != null ? director.FloorY : transform.position.y;
 
             carry += dustPerSecond * Mathf.Lerp(1f, k, 0.5f) * Time.deltaTime;
             int n = Mathf.FloorToInt(carry);
@@ -179,8 +185,8 @@ public class IntestineBossEffects : MonoBehaviour
             for (int i = 0; i < n; i++)
             {
                 var ep = new ParticleSystem.EmitParams();
-                ep.position = new Vector3(Random.Range(view.xMin, view.xMax), view.yMax + Random.Range(0f, 0.6f), 0f);
-                ep.velocity = new Vector3(Random.Range(-0.3f, 0.3f), -Random.Range(dustFallSpeed.x, dustFallSpeed.y), 0f);
+                ep.position = new Vector3(Random.Range(view.xMin, view.xMax), floorY + dustHeight + Random.Range(0f, 0.6f), Random.Range(view.yMin, view.yMax));
+                ep.velocity = new Vector3(Random.Range(-0.3f, 0.3f), -Random.Range(dustFallSpeed.x, dustFallSpeed.y), Random.Range(-0.3f, 0.3f));
                 ep.startSize = Random.Range(dustSize.x, dustSize.y);
                 ep.startLifetime = Random.Range(dustLife.x, dustLife.y);
                 Color col = dustColor;

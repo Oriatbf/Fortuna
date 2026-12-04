@@ -2,7 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 창자 보스 빔 공격 때 생기는 '녹색 오물 바다' 데미지 구역.
+// 창자 보스 빔 공격 때 생기는 '녹색 오물 바다' 데미지 구역. (3D 버전: 바닥 X-Z 평면에 깔림)
+// - 이 스크립트 안의 '바닥 좌표 (x, y)'는 월드 (x, z). 높이는 SurfaceY (Director가 바닥 높이로 정해 줌)
 //   경고 표시(Warn) -> 벽의 구멍에서 오물이 쏟아져 나와 반대쪽 벽까지 퍼지며 데미지 시작(Activate) -> (빔 공격) -> 오물이 사라짐(Deactivate)
 // - 보이는 모양은 퍼지는 앞쪽과 가운데 쪽 가장자리가 물결치는 자연스러운 모양이고, 피해 판정은 항상 직사각형(오물이 퍼진 만큼)임
 // - 바닥 그림은 정지된 타일 한 장 + 가끔 뽀글 올라오는 거품 몇 개
@@ -50,6 +51,8 @@ public class IntestineSludgeZone : MonoBehaviour
     [SerializeField] private float enterGrace = 0.2f;        // 구역에 들어온 뒤 첫 피해까지
 
     public bool IsActive => damaging;
+    public float SurfaceY { get; set; }                       // 오물이 깔리는 높이 (바닥 표면 + 살짝)
+    [SerializeField] private float bubbleTilt = 60f;          // 거품 그림 기울기 (카메라를 향하게)
     public float WarningTime => warningTime;
 
     private const int NX = 64, NY = 28;
@@ -171,7 +174,7 @@ public class IntestineSludgeZone : MonoBehaviour
         if (player == null) player = FindAnyObjectByType<PlayerHealth>();
         if (player == null) return;
 
-        if (InsideSludge(player.transform.position))
+        if (InsideSludge(Gut3D.G(player.transform.position)))
         {
             dmgTimer -= Time.deltaTime;
             if (dmgTimer <= 0f) { player.TakeDamage(damage); dmgTimer = damageInterval; }
@@ -227,8 +230,8 @@ public class IntestineSludgeZone : MonoBehaviour
                 float yMid = yMid0 + Wobble(x);
                 float y = yWall + (yMid - yWall) * v;
                 int k = j * (NX + 1) + i;
-                verts[k] = new Vector3(x, y, 0f);
-                uvs[k] = new Vector2(x / tileWorldSize, y / tileWorldSize);
+                verts[k] = new Vector3(x, SurfaceY, y);
+                uvs[k] = new Vector2(x / tileWorldSize, y / tileWorldSize);   // 바닥 (x, z)
             }
         }
         if (mesh == null) { mesh = new Mesh(); mesh.name = "SludgeMesh"; meshFilter.sharedMesh = mesh; }
@@ -255,13 +258,13 @@ public class IntestineSludgeZone : MonoBehaviour
         {
             if (rowL[j] < 0.08f) continue;
             Vector3 p = verts[j * (NX + 1) + NX];
-            ink.Add(p); lite.Add(p - new Vector3(dir * 0.22f, 0f, 0f));
+            ink.Add(p + Vector3.up * 0.01f); lite.Add(p - new Vector3(dir * 0.22f, 0f, 0f) + Vector3.up * 0.01f);
         }
         if (rowL[NY] >= 0.08f)
             for (int i = NX - 1; i >= 0; i--)
             {
                 Vector3 p = verts[NY * (NX + 1) + i];
-                ink.Add(p); lite.Add(p + new Vector3(0f, inward * 0.22f, 0f));
+                ink.Add(p + Vector3.up * 0.01f); lite.Add(p + new Vector3(0f, 0.01f, inward * 0.22f));
             }
         inkLine.positionCount = ink.Count; inkLine.SetPositions(ink.ToArray());
         edgeLine.positionCount = lite.Count; edgeLine.SetPositions(lite.ToArray());
@@ -324,7 +327,8 @@ public class IntestineSludgeZone : MonoBehaviour
         if (!found) return;
         float x = pos.x, y = pos.y;
         var go = new GameObject("SludgeBubble");
-        go.transform.position = new Vector3(x, y, 0f);
+        go.transform.position = new Vector3(x, SurfaceY + 0.05f, y);
+        go.transform.rotation = Quaternion.Euler(bubbleTilt, 0f, 0f);   // 거품은 카메라를 향해 솟음
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = bubbleFrames[0];
         sr.sortingLayerID = layerId; sr.sortingOrder = sortingOrder + 3;
@@ -373,10 +377,10 @@ public class IntestineSludgeZone : MonoBehaviour
         border.sortingLayerID = layerId; border.sortingOrder = sortingOrder + 2;
         border.startWidth = border.endWidth = borderWidth;
         Vector2 c = worldRect.center, h = worldRect.size * 0.5f;
-        border.SetPosition(0, new Vector3(c.x - h.x, c.y - h.y, 0f));
-        border.SetPosition(1, new Vector3(c.x - h.x, c.y + h.y, 0f));
-        border.SetPosition(2, new Vector3(c.x + h.x, c.y + h.y, 0f));
-        border.SetPosition(3, new Vector3(c.x + h.x, c.y - h.y, 0f));
+        border.SetPosition(0, new Vector3(c.x - h.x, SurfaceY + 0.02f, c.y - h.y));
+        border.SetPosition(1, new Vector3(c.x - h.x, SurfaceY + 0.02f, c.y + h.y));
+        border.SetPosition(2, new Vector3(c.x + h.x, SurfaceY + 0.02f, c.y + h.y));
+        border.SetPosition(3, new Vector3(c.x + h.x, SurfaceY + 0.02f, c.y - h.y));
         if (mesh != null) mesh.Clear();
     }
 
@@ -387,6 +391,8 @@ public class IntestineSludgeZone : MonoBehaviour
         lr.material = new Material(Shader.Find("Sprites/Default"));
         lr.useWorldSpace = true; lr.positionCount = points;
         lr.numCornerVertices = 3; lr.numCapVertices = 3;
+        lr.alignment = LineAlignment.TransformZ;            // 바닥에 눕혀 그림
+        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         return lr;
     }
 
@@ -394,7 +400,8 @@ public class IntestineSludgeZone : MonoBehaviour
     private void PlaceWarning()
     {
         warnSr.sortingLayerID = layerId; warnSr.sortingOrder = sortingOrder - 1;
-        warnSr.transform.position = new Vector3(rect.center.x, rect.center.y, 0f);
+        warnSr.transform.position = new Vector3(rect.center.x, SurfaceY + 0.01f, rect.center.y);
+        warnSr.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // 바닥에 눕힘 (그림 가로 = x, 세로 = z)
         if (warningTile != null)
         {
             warnSr.sprite = warningTile;

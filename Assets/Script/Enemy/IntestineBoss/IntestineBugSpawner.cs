@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 정해진 시간마다 랜덤한 구멍 1곳에서 벌레를 소환하는 스크립트.
+// 정해진 시간마다 랜덤한 구멍 1곳에서 벌레를 소환하는 스크립트. (3D 버전: 구멍 앞 바닥에 생김)
 //   - IntestineBossDirector가 붙은 오브젝트(보스 프리팹 루트)에 함께 붙이면, 보스의 구멍 목록을 그대로 씀.
 //   - 한 번에 소환하는 벌레 수는 Bugs Per Spawn에서 조절.
 //   - 보스가 죽으면 소환을 멈춤 (Kill Bugs On Boss Death를 켜면 남은 벌레도 같이 죽음).
@@ -104,9 +104,10 @@ public class IntestineBugSpawner : MonoBehaviour
 
     private IEnumerator SpawnBatch(BossHole hole)
     {
-        Vector2 dir = hole.Direction;                       // 구멍에서 방 안쪽으로 향하는 방향
+        Vector2 dir = hole.Direction;                       // 구멍에서 방 안쪽으로 향하는 바닥 방향 (x, z)
         Vector2 side = new Vector2(-dir.y, dir.x);          // 구멍 폭 방향
-        Vector2 basePos = (Vector2)hole.transform.position + dir * exitDistance;
+        Vector2 basePos = Gut3D.G(hole.transform.position) + dir * exitDistance;
+        float y = director != null ? director.BodyY : hole.transform.position.y;   // 적이 서는 높이
         int count = Mathf.Max(1, bugsPerSpawn * Mult);
         for (int i = 0; i < count; i++)
         {
@@ -115,7 +116,7 @@ public class IntestineBugSpawner : MonoBehaviour
             // 가운데를 기준으로 좌우로 번갈아 퍼짐
             float k = i - (count - 1) * 0.5f;
             Vector2 pos = basePos + side * (k * spread);
-            GameObject bug = Instantiate(bugPrefab, pos, Quaternion.identity, bugParent);
+            GameObject bug = Instantiate(bugPrefab, Gut3D.W(pos, y), bugPrefab.transform.rotation, bugParent);   // 프리팹 회전 유지 (Visual 구조)
             alive.Add(bug);
             if (popInTime > 0f) StartCoroutine(PopIn(bug.transform));
             if (i < count - 1 && staggerTime > 0f) yield return new WaitForSeconds(staggerTime);

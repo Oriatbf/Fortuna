@@ -95,7 +95,7 @@ Transform:
   m_GameObject: {fileID: 4554764875466971097}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 27.40691, y: -19.33303, z: 0}
+  m_LocalPosition: {x: 27.40691, y: 1.01, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -145,18 +145,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c829804eec31d334395c67641ec4d77c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntestineBossDirector
-  holePrefab: {fileID: 2754361097092360249, guid: 26148194df693d148b70c6223a93c953, type: 3}
+  wallRoot: {fileID: 0}
   roomInnerSize: {x: 34, y: 16.4}
-  holeY:
-  - -4.5
-  - 4.5
-  holeX:
-  - -8
-  - 8
+  floorHeightOffset: 0
+  holePrefab: {fileID: 2754361097092360249, guid: 26148194df693d148b70c6223a93c953, type: 3}
+  sideHoleRatios:
+  - 0.5
+  - -0.5
+  endHoleRatios:
+  - -0.55
+  - 0.55
+  holeLift: 0
   holes: []
   boss: {fileID: 22551512247538366}
   tail: {fileID: 27332601360402470}
+  visualTilt: 60
+  useMask: 1
   maskSprite: {fileID: 21300000, guid: c76c13bb496c5614cb936c080ba83ac8, type: 3}
+  maskTopExtra: 0
   startDelay: 1.5
   emergeTime: 0.9
   holdBeforeAttack: 0.3
@@ -219,6 +225,8 @@ MonoBehaviour:
   dustSize: {x: 0.04, y: 0.1}
   dustLife: {x: 0.8, y: 1.5}
   dustColor: {r: 0.55, g: 0.42, b: 0.3, a: 0.9}
+  dustHeight: 5
+  dirtGravity: 1.2
   sortingOrder: 40
 --- !u!114 &4155492840984717058
 MonoBehaviour:
@@ -267,6 +275,7 @@ MonoBehaviour:
   damage: 1
   damageInterval: 0.6
   enterGrace: 0.2
+  bubbleTilt: 60
 --- !u!114 &9198789709425794764
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -326,6 +335,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: fanAlternate
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: mouthOffset.x
       value: -2.25
       objectReference: {fileID: 0}
@@ -336,6 +349,10 @@ PrefabInstance:
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: sprayDuration
       value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: fanAimAtPlayer
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: fanProjectilePrefab
@@ -815,11 +832,11 @@ PrefabInstance:
       objectReference: {fileID: 899559407, guid: c44d5a402b005284288b5febce9bcdc6, type: 3}
     - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 11.83049
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.8870792
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -881,11 +898,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 11.83049
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.8870792
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
       propertyPath: m_LocalPosition.z

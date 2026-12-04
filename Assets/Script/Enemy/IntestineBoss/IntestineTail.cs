@@ -3,7 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 창자 보스의 꼬리. 보석이 박혀 있고, 보석을 전부 부수면 보스가 죽음.
+// 창자 보스의 꼬리. 보석이 박혀 있고, 보석을 전부 부수면 보스가 죽음. (3D 버전)
+// - 꼬리 그림(Visual)은 Director가 카메라를 향해 기울임. 보석 그림은 꼬리 그림 면 위에 붙고,
+//   보석의 판정(콜라이더)은 화면에서 보석이 보이는 자리 바로 아래 바닥에 둠 (공이 보이는 곳을 맞히면 깨짐)
 // 프리팹 구성: 루트(이 스크립트) + 자식 'Visual'(SpriteRenderer)
 // 보석은 gemPrefab을 gemCount 개 만들어 꼬리 양 옆면(위/아래)에 번갈아 자동으로 붙임 (Gem Count를 바꾸면 개수가 바뀜)
 // 보석 그림은 '위로 솟은 모양'이고 Pivot은 Bottom이어야 함 (꼬리 표면에 박히고 바깥쪽으로 솟도록 회전됨)
@@ -25,7 +27,7 @@ public class IntestineTail : MonoBehaviour
     public event Action<int, int> GemsChanged;   // (남은 보석 수, 전체 보석 수) - 보석이 하나 깨질 때마다
     public int RemainingGems => gems.Count;
     public int GemCount => gemCount;
-    public SpriteRenderer Body => sr;
+    public SpriteRenderer Body { get { Init(); return sr; } }
 
     private const float PPU = 64f;   // 꼬리 시트의 Pixels Per Unit (선화 꼬리 = 64)
     private SpriteRenderer sr;
@@ -94,7 +96,7 @@ public class IntestineTail : MonoBehaviour
     {
         int i = gems.IndexOf(gem);
         if (i >= 0) { gems.RemoveAt(i); gemT.RemoveAt(i); gemTop.RemoveAt(i); }
-        if (flinch != null) StopCoroutine(flinch);
+        if (flinch != null) { StopCoroutine(flinch); if (flinchBaseSet && sr != null) sr.transform.localPosition = flinchBase; flinchBaseSet = false; }
         flinch = StartCoroutine(Flinch());
         GemsChanged?.Invoke(gems.Count, gemCount);
         if (gems.Count == 0) AllGemsBroken?.Invoke();
@@ -127,10 +129,8 @@ public class IntestineTail : MonoBehaviour
         frame %= IntestineTailPathData.FrameCount;
         bool flipped = sr.flipX;
         float side = flipped ? -1f : 1f;
-        Vector3 origin = sr.transform.position;
-        float sx = Mathf.Abs(sr.transform.lossyScale.x), sy = Mathf.Abs(sr.transform.lossyScale.y);
-        Quaternion bodyRot = sr.transform.rotation;           // 위/아래 벽에서는 꼬리가 90도 돌아가 있음
-        float bodyAngle = bodyRot.eulerAngles.z;
+        Transform v = sr.transform;                           // 기울어지고(위/아래 벽이면 90도 돌아간) 꼬리 그림
+        float groundY = transform.position.y;                 // 꼬리 루트 높이 = 보석 판정 높이
 
         for (int i = 0; i < gems.Count; i++)
         {
@@ -147,8 +147,9 @@ public class IntestineTail : MonoBehaviour
             float ang = Mathf.LerpAngle(an[a], an[b], k);          // 보석이 가리키는 방향 (도, 오른쪽 0 / 위 90)
             if (flipped) ang = 180f - ang;                          // 좌우 반전이면 방향도 거울상
 
-            gems[i].transform.position = origin + bodyRot * new Vector3(px * side / PPU * sx, py / PPU * sy, 0f);
-            gems[i].transform.rotation = Quaternion.Euler(0f, 0f, ang - 90f + bodyAngle);   // 그림은 위(90도)를 향해 있음
+            Vector3 visualPos = v.TransformPoint(new Vector3(px * side / PPU, py / PPU, 0f));   // 꼬리 그림 면 위의 점
+            Quaternion visualRot = v.rotation * Quaternion.Euler(0f, 0f, ang - 90f);              // 보석 그림은 위(90도)를 향해 있음
+            gems[i].Place(visualPos, visualRot, Gut3D.OnPlaneUnder(visualPos, groundY));
         }
     }
 
@@ -157,13 +158,17 @@ public class IntestineTail : MonoBehaviour
     {
         Transform v = sr.transform;
         if (v == transform) yield break;   // 그림이 루트에 붙어 있으면 흔들지 않음
-        Vector3 basePos = Vector3.zero;
+        if (!flinchBaseSet) { flinchBase = v.localPosition; flinchBaseSet = true; }   // Director가 올려 둔 위치를 기억
+        Vector3 basePos = flinchBase;
         for (float t = 0f; t < 0.3f; t += Time.deltaTime)
         {
             float k = 1f - t / 0.3f;
-            v.localPosition = basePos + new Vector3(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f), 0f) * 0.12f * k;
+            v.localPosition = basePos + v.localRotation * new Vector3(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f), 0f) * 0.12f * k;
             yield return null;
         }
         v.localPosition = basePos;
+        flinchBaseSet = false;
     }
+    private Vector3 flinchBase;
+    private bool flinchBaseSet;
 }
