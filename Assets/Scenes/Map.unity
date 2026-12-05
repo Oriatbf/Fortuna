@@ -2580,14 +2580,78 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1891630355239931212, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -112
+      objectReference: {fileID: 0}
+    - target: {fileID: 1891630355239931212, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -613
+      objectReference: {fileID: 0}
     - target: {fileID: 2416919185243542924, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: m_Name
       value: Map
       objectReference: {fileID: 0}
+    - target: {fileID: 5993614018330687505, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: bossRoomIcon
+      value: 
+      objectReference: {fileID: 21300000, guid: 8a2318e11df73d742b327aedc0c35063, type: 3}
+    - target: {fileID: 5993614018330687505, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: shopRoomIcon
+      value: 
+      objectReference: {fileID: 21300000, guid: 8dc35f8c7b595a447973da098a954e5b, type: 3}
+    - target: {fileID: 5993614018330687505, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: startRoomIcon
+      value: 
+      objectReference: {fileID: 21300000, guid: 8efe1eb3d24a1d64c836170813973b39, type: 3}
+    - target: {fileID: 5993614018330687505, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: combatRoomIcon
+      value: 
+      objectReference: {fileID: 21300000, guid: bc7d01d692364574ba6bd46369d57802, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[1].bossPrefab
       value: 
       objectReference: {fileID: 3500251989602942023, guid: 18c6a8a8f617fd747bb646eb1184207a, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[0].roomPrefabs.Array.size
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[1]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[2]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: 9c816961ba39e8b448e72f9d8954bc26, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[3]'
+      value: 
+      objectReference: {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[4]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: 510b79bd4587e554697d6a6cf83a685d, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[5]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: 9c816961ba39e8b448e72f9d8954bc26, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[6]'
+      value: 
+      objectReference: {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[7]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[8]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[9]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
