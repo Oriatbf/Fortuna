@@ -16,11 +16,10 @@ MonoBehaviour:
   description: "\uC885, \uAE30\uB465, \uBC94\uD37C, \uD68C\uC804\uD310 \uAC19\uC740 \uD2B9\uC218 \uC624\uBE0C\uC81D\uD2B8\uC5D0 \uD295\uAE30\uBA74 \uC8FC\uBCC0\uC5D0 \uC804\uAE30 \uCDA9\uACA9"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 0}
-  cellCount: 1
+  cellCount: 3
   cells:
   - {x: 1, y: 0}
   - {x: 2, y: 0}
-  - {x: 0, y: 1}
   - {x: 1, y: 1}
   trigger: 7
   conditions: []

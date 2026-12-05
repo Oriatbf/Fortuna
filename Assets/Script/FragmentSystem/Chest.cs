@@ -13,6 +13,7 @@ public class Chest : MonoBehaviour
     [SerializeField] private float lidOpenAngle = 105f;                 // 3D: 뚜껑이 열리는 각도
     private bool isOpen = false;
     private Transform lid; // 3D 상자의 뚜껑 (없으면 2D)
+    [NonSerialized] public FragmentData fixedFragment; // 정해 두면 무작위 대신 이 조각이 나옴 (튜토리얼). 풀에서 다시 꺼내면 비워짐
 
     Animator animator;
 
@@ -33,6 +34,7 @@ public class Chest : MonoBehaviour
     private void OnEnable()
     {
         isOpen = false;
+        fixedFragment = null;
         if (lid != null) { lid.DOKill(); lid.localRotation = Quaternion.identity; }
     }
 
@@ -56,7 +58,9 @@ public class Chest : MonoBehaviour
         isOpen = true;
         AudioManager.Inst.PlaySFX("ChestOpen");
         // 3D면 상자 안(위)에서 튀어나옴
-        FragmentSpawnManager.Inst.SpawnRandomFragment(lid != null ? transform.position + Vector3.up * 0.8f : transform.position, true);
+        Vector3 at = lid != null ? transform.position + Vector3.up * 0.8f : transform.position;
+        if (fixedFragment != null) FragmentSpawnManager.Inst.SpawnFragment(fixedFragment, at, true);
+        else FragmentSpawnManager.Inst.SpawnRandomFragment(at, true);
         prompt.SetActive(false);
         if (animator != null) animator.SetTrigger(open);
         if (lid != null) lid.DOLocalRotate(new Vector3(lidOpenAngle, 0f, 0f), 0.35f).SetEase(Ease.OutBack).SetLink(gameObject);

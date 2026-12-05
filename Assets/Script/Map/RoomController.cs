@@ -446,7 +446,7 @@ public class RoomController : MonoBehaviour
 
         GoldManager.Inst.AddGold(gold);
         Vector3 at = player != null ? player.position + Vector3.up * 1.5f : transform.position;
-        EnemyHealth.Popup($"MAX COMBO {combo}  +{gold}G", at, UITheme.Gold, 0.06f);
+        GoldRewardFx.Show(combo, gold, at);   // 룬 금화가 튀어나와 골드 표시로 날아감
     }
 
     public static GameObject ResolvePlayerObject(Collider col)

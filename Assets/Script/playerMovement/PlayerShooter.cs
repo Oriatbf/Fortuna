@@ -101,7 +101,8 @@ public class PlayerShooter : MonoBehaviour
     }
 
     // 3D에선 몸이 발끝에 서 있어서 2D 때처럼 위(+0.5)로 올리지 않음. 높이는 Ground3D.Height
-    private Vector2 FirePoint(Vector2 dir) => Ground3D.ToGround(transform.position) + dir * spawnOffset;
+    // 튜토리얼 조준 안내선(TutorialAimGuide)도 같은 자리에서 그림
+    public Vector2 FirePoint(Vector2 dir) => Ground3D.ToGround(transform.position) + dir * spawnOffset;
 
     private void Update()
     {
