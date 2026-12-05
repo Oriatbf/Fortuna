@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 창자 보스 빔 공격 때 생기는 '녹색 오물 바다' 데미지 구역. (3D 버전: 바닥 X-Z 평면에 깔림)
+// 창자 보스 빔 공격 때 생기는 '끓는 마그마 바다' 데미지 구역. (3D 버전: 바닥 X-Z 평면에 깔림)
 // - 이 스크립트 안의 '바닥 좌표 (x, y)'는 월드 (x, z). 높이는 SurfaceY (Director가 바닥 높이로 정해 줌)
 //   경고 표시(Warn) -> 벽의 구멍에서 오물이 쏟아져 나와 반대쪽 벽까지 퍼지며 데미지 시작(Activate) -> (빔 공격) -> 오물이 사라짐(Deactivate)
 // - 보이는 모양은 퍼지는 앞쪽과 가운데 쪽 가장자리가 물결치는 자연스러운 모양이고, 피해 판정은 항상 직사각형(오물이 퍼진 만큼)임
@@ -17,20 +17,28 @@ public class IntestineSludgeZone : MonoBehaviour
     [SerializeField] private Color sludgeTint = Color.white;
     [SerializeField] private Sprite[] bubbleFrames;          // 거품 터짐 애니메이션 (Gut_Line_SludgeBubble_Sheet 8장)
     [SerializeField] private float bubbleFps = 8f;
-    [SerializeField] private Vector2 bubbleInterval = new Vector2(0.5f, 1.4f);   // 거품이 올라오는 간격(초)
-    [SerializeField] private int maxBubbles = 4;
-    [SerializeField] private Color inkColor = new Color(0.05f, 0.13f, 0.09f, 1f);       // 가장자리 외곽선
-    [SerializeField] private Color edgeLightColor = new Color(0.55f, 0.85f, 0.45f, 0.85f);   // 가장자리 안쪽 밝은 선
+    [SerializeField] private Vector2 bubbleInterval = new Vector2(0.12f, 0.4f);   // 거품이 올라오는 간격(초)
+    [SerializeField] private int maxBubbles = 8;
+    [SerializeField] private Color inkColor = new Color(0.08f, 0.02f, 0.03f, 1f);       // 가장자리 외곽선
+    [SerializeField] private Color edgeLightColor = new Color(1f, 0.45f, 0.08f, 0.9f);   // 가장자리 안쪽 밝은 선
     [SerializeField] private bool showInkLine = true;          // 가장자리 어두운 외곽선
-    [SerializeField] private bool showEdgeLight = false;       // 가장자리 안쪽 밝은 초록 선 (끄면 안 보임)
+    [SerializeField] private bool showEdgeLight = true;        // 가장자리 안쪽 빛나는 선 (끄면 안 보임)
     [SerializeField] private float inkWidth = 0.1f;
     [SerializeField] private float edgeLightWidth = 0.2f;
     [SerializeField] private int sortingOrder = 2;           // 바닥보다 위, 구멍(5)·보스·플레이어보다 아래. 플레이어가 가려지면 낮추고, 바닥에 묻히면 올리세요
 
+    [Header("끓는 마그마 효과")]
+    [Tooltip("마그마 빛이 숨쉬듯 밝아졌다 어두워지는 속도 (0 = 끔)")]
+    [SerializeField] private float glowPulseSpeed = 2.4f;
+    [Tooltip("밝기 변화 크기 (0 ~ 0.4)")]
+    [Range(0f, 0.4f)][SerializeField] private float glowPulseAmount = 0.15f;
+    [Tooltip("바닥 무늬가 천천히 흐르는 속도 (타일 / 초). (0, 0)이면 멈춤")]
+    [SerializeField] private Vector2 flowSpeed = new Vector2(0.025f, 0.012f);
+
     [Header("경고 표시")]
     [SerializeField] private Sprite warningTile;             // 경고 줄무늬 타일 (Gut_Line_SludgeWarning). 비우면 단색
-    [SerializeField] private Color warningColor = new Color(0.75f, 1f, 0.25f, 0.55f);
-    [SerializeField] private Color borderColor = new Color(0.55f, 1f, 0.35f, 1f);
+    [SerializeField] private Color warningColor = new Color(1f, 1f, 1f, 0.55f);
+    [SerializeField] private Color borderColor = new Color(1f, 0.4f, 0.08f, 1f);
     [SerializeField] private float borderWidth = 0.14f;
     [SerializeField] private float warningFadeOut = 0.25f;   // 오물이 나오기 직전, 경고가 사라지는 데 걸리는 시간 (경고 시간 끝 부분)
 
@@ -70,6 +78,10 @@ public class IntestineSludgeZone : MonoBehaviour
     private Mesh mesh;
     private Material mat;
     private Rect rect;                    // 데미지 구역 전체(직사각형)
+    private Vector3[] meshVerts;          // 마지막으로 만든 메시 꼭짓점 (UV 흐름용)
+    private Vector2[] meshUvs;
+    private Vector2 uvOffset;
+    private float meshAlpha = 1f;
     private readonly float[] rowL = new float[NY + 1];   // 줄마다 오물이 퍼진 길이 (피해 판정에도 씀)
     private float originY;                               // 오물이 쏟아져 나오는 구멍의 높이
     private bool midlineAtBottom;
@@ -179,6 +191,7 @@ public class IntestineSludgeZone : MonoBehaviour
     {
         if (!visible) return;
         UpdateBubbles();
+        UpdateMagma();
 
         if (!damaging) return;
         if (player == null) player = FindAnyObjectByType<PlayerHealth>();
@@ -241,7 +254,7 @@ public class IntestineSludgeZone : MonoBehaviour
                 float y = yWall + (yMid - yWall) * v;
                 int k = j * (NX + 1) + i;
                 verts[k] = ToWorld3(x, y, SurfaceY);
-                uvs[k] = new Vector2(verts[k].x / tileWorldSize, verts[k].z / tileWorldSize);   // 바닥 (x, z)
+                uvs[k] = new Vector2(verts[k].x / tileWorldSize, verts[k].z / tileWorldSize) + uvOffset;   // 바닥 (x, z) + 흐름
             }
         }
         if (mesh == null) { mesh = new Mesh(); mesh.name = "SludgeMesh"; meshFilter.sharedMesh = mesh; }
@@ -261,6 +274,7 @@ public class IntestineSludgeZone : MonoBehaviour
         }
         else { mesh.vertices = verts; mesh.uv = uvs; }
         mesh.RecalculateBounds();
+        meshVerts = verts; meshUvs = uvs;
 
         // 가장자리 선: 오물이 있는 줄만 따라감. 앞쪽 가장자리(벽쪽 -> 가운데쪽) 다음 가운데 쪽 가장자리(앞 -> 시작 벽). 벽 쪽 변에는 선을 안 그림
         var ink = new List<Vector3>(); var lite = new List<Vector3>();
@@ -303,12 +317,35 @@ public class IntestineSludgeZone : MonoBehaviour
 
     private void SetMeshAlpha(float a)
     {
+        meshAlpha = a;
         if (mat != null) { Color c = TintColor(); c.a *= a; mat.color = c; }
         if (inkLine != null) { Color c = inkColor; c.a *= a; inkLine.startColor = inkLine.endColor = c; }
         if (edgeLine != null) { Color c = edgeLightColor; c.a *= a; edgeLine.startColor = edgeLine.endColor = c; }
     }
 
-    private Color TintColor() { return sludgeTexture != null ? sludgeTint : new Color(0.15f, 0.4f, 0.2f, 1f); }
+    // 마그마가 숨쉬듯 밝기가 변하고, 무늬가 천천히 흐름
+    private void UpdateMagma()
+    {
+        if (!meshOn || mat == null) return;
+        if (glowPulseSpeed > 0f && glowPulseAmount > 0f)
+        {
+            float p = 0.5f + 0.5f * Mathf.Sin(Time.time * glowPulseSpeed) * 0.7f + 0.15f * Mathf.Sin(Time.time * glowPulseSpeed * 2.7f + 1.3f);
+            float k = 1f - glowPulseAmount + glowPulseAmount * p;
+            Color c = TintColor(); c.r *= k; c.g *= k; c.b *= k; c.a *= meshAlpha;
+            mat.color = c;
+        }
+        if (flowSpeed != Vector2.zero && mesh != null && meshVerts != null && meshUvs != null && meshVerts.Length == mesh.vertexCount)
+        {
+            Vector2 step = flowSpeed * Time.deltaTime;
+            uvOffset += step;
+            if (uvOffset.x > 100f || uvOffset.x < -100f) uvOffset.x %= 1f;
+            if (uvOffset.y > 100f || uvOffset.y < -100f) uvOffset.y %= 1f;
+            for (int i = 0; i < meshUvs.Length; i++) meshUvs[i] += step;
+            mesh.uv = meshUvs;
+        }
+    }
+
+    private Color TintColor() { return sludgeTexture != null ? sludgeTint : new Color(0.9f, 0.3f, 0.05f, 1f); }
 
     // ----- 거품 -----
     private void UpdateBubbles()

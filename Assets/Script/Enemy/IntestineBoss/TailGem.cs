@@ -15,6 +15,12 @@ public class TailGem : MonoBehaviour
     [SerializeField] private float idleFps = 6f;
     [SerializeField] private float breakFps = 14f;
 
+    [Header("보호 상태 (다른 보석이 깨진 직후 잠시 안 깨짐)")]
+    [Tooltip("보호 중일 때 보석 그림 색 (어둡게 해서 지금은 못 깬다는 걸 보여 줌)")]
+    [SerializeField] private Color protectedTint = new Color(0.45f, 0.42f, 0.5f, 1f);
+    [Tooltip("보호 중 색이 은은하게 깜빡이는 속도 (0 = 깜빡임 없음)")]
+    [SerializeField] private float protectedPulseSpeed = 3f;
+
     [Header("소리 (비워 두면 무음)")]
     [SerializeField] private AudioClip breakClip;
     [SerializeField, Range(0f, 2f)] private float breakVolume = 1f;
@@ -27,6 +33,10 @@ public class TailGem : MonoBehaviour
     private Collider[] cols;
     private Transform visual;   // 보석 그림 (자식). 그림이 루트에 있으면 루트
     private float animTime;
+    private bool exposedFlag;
+    private bool protectedFlag;
+    private Color baseColor = Color.white;
+    public bool IsProtected => protectedFlag;
 
     private void Awake()
     {
@@ -41,6 +51,7 @@ public class TailGem : MonoBehaviour
         rb.isKinematic = true;
         rb.useGravity = false;
         health.Died += OnDied;
+        if (sr != null) baseColor = sr.color;
         animTime = UnityEngine.Random.value * 4f;   // 보석마다 반짝이는 타이밍을 다르게
     }
 
@@ -54,6 +65,11 @@ public class TailGem : MonoBehaviour
         if (sr == null || idleFrames == null || idleFrames.Length == 0) return;
         animTime += Time.deltaTime * idleFps;
         sr.sprite = idleFrames[(int)animTime % idleFrames.Length];
+        if (protectedFlag)
+        {
+            float k = protectedPulseSpeed > 0f ? 0.5f + 0.5f * Mathf.Sin(Time.time * protectedPulseSpeed) : 0f;
+            sr.color = Color.Lerp(protectedTint, Color.Lerp(protectedTint, baseColor, 0.35f), k);
+        }
     }
 
     // IntestineTail이 매 프레임 부름: 그림은 꼬리 위, 판정은 그 아래 바닥
@@ -74,8 +90,22 @@ public class TailGem : MonoBehaviour
     // 꼬리가 벽 안에 숨어 있을 때는 맞지 않게 함
     public void SetExposed(bool exposed)
     {
+        exposedFlag = exposed;
         foreach (Collider c in cols) if (c != null) c.enabled = exposed;
-        health.Invulnerable = !exposed;
+        ApplyInvulnerable();
+    }
+
+    // 다른 보석이 깨진 직후 잠깐 깨지지 않게 함 (공은 그대로 튕겨 나감). IntestineTail이 부름
+    public void SetProtected(bool on)
+    {
+        protectedFlag = on;
+        if (!on && sr != null) sr.color = baseColor;
+        ApplyInvulnerable();
+    }
+
+    private void ApplyInvulnerable()
+    {
+        if (health != null) health.Invulnerable = !exposedFlag || protectedFlag;
     }
 
     private void OnDied(EnemyHealth h)

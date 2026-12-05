@@ -47,7 +47,7 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private float damageInterval = 0.5f;    // 닿아 있는 동안 피해를 주는 간격(초)
     [SerializeField] private float hitWidthScale = 0.7f;     // 판정 폭 = 그림 폭 x 이 값 (너무 억울하지 않게 조금 좁게)
     [SerializeField] private bool showTelegraph = true;      // 발사 직전에 가는 예고선 표시
-    [SerializeField] private Color telegraphColor = new Color(0.4f, 1f, 0.4f, 0.35f);
+    [SerializeField] private Color telegraphColor = new Color(1f, 0.35f, 0.08f, 0.45f);
 
     [Header("2페이즈 (보석이 절반 이하가 되면 Director가 켬)")]
     [Min(1)][SerializeField] private int phase2FanMultiplier = 2;      // 2페이즈에서 부채꼴 투사체 수 배율
@@ -95,7 +95,7 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private float splashSpread = 75f;                         // 빔이 온 방향으로 되튀는 퍼짐 각도(도)
     [SerializeField] private Vector2 splashSize = new Vector2(0.1f, 0.26f);    // 물방울 크기 (월드 단위)
     [SerializeField] private Vector2 splashLife = new Vector2(0.35f, 0.8f);
-    [SerializeField] private Color[] splashColors = { new Color(0.34f, 0.69f, 0.37f), new Color(0.2f, 0.47f, 0.27f), new Color(0.58f, 0.82f, 0.5f) };
+    [SerializeField] private Color[] splashColors = { new Color(1f, 0.45f, 0.08f), new Color(0.75f, 0.12f, 0.03f), new Color(1f, 0.75f, 0.25f) };
 
     [Header("자동 공격")]
     [SerializeField] private bool autoAttack = true;
@@ -658,7 +658,7 @@ public class IntestineBeamAttack : MonoBehaviour
         ep.velocity = v.normalized * (Random.Range(splashSpeed.x, splashSpeed.y) * k);
         ep.startSize = Random.Range(splashSize.x, splashSize.y) * k;
         ep.startLifetime = Random.Range(splashLife.x, splashLife.y);
-        ep.startColor = splashColors != null && splashColors.Length > 0 ? splashColors[Random.Range(0, splashColors.Length)] : Color.green;
+        ep.startColor = splashColors != null && splashColors.Length > 0 ? splashColors[Random.Range(0, splashColors.Length)] : new Color(1f, 0.45f, 0.08f);
         splashPs.Emit(ep, 1);
     }
 

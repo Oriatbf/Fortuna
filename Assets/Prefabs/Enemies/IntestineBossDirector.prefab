@@ -244,7 +244,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f53c285c5f4065e41aa0947651693124, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntestineSludgeZone
-  sludgeTexture: {fileID: 2800000, guid: badeb6e2f30239347b9a37cacbc6e575, type: 3}
+  sludgeTexture: {fileID: 2800000, guid: 0ceb582aa145ba4489f65f08ff613d60, type: 3}
   tileWorldSize: 8
   sludgeTint: {r: 1, g: 1, b: 1, a: 1}
   bubbleFrames:
@@ -257,18 +257,21 @@ MonoBehaviour:
   - {fileID: -1690263500100603035, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
   - {fileID: -6075835357885482297, guid: f63ea12a2ed1ae545af3dd0e0e1f91ba, type: 3}
   bubbleFps: 8
-  bubbleInterval: {x: 0.5, y: 1.4}
-  maxBubbles: 4
-  inkColor: {r: 0.05, g: 0.13, b: 0.09, a: 1}
-  edgeLightColor: {r: 0.55, g: 0.85, b: 0.45, a: 0.85}
+  bubbleInterval: {x: 0.12, y: 0.4}
+  maxBubbles: 8
+  inkColor: {r: 0.078431375, g: 0.019607844, b: 0.03137255, a: 1}
+  edgeLightColor: {r: 1, g: 0.4509804, b: 0.078431375, a: 0.9019608}
   showInkLine: 1
-  showEdgeLight: 0
+  showEdgeLight: 1
   inkWidth: 0.1
   edgeLightWidth: 0.2
   sortingOrder: 2
+  glowPulseSpeed: 2.4
+  glowPulseAmount: 0.15
+  flowSpeed: {x: 0.025, y: 0.012}
   warningTile: {fileID: 21300000, guid: a5b0466275c1ef24c86663a945d1a4f4, type: 3}
-  warningColor: {r: 0.75, g: 1, b: 0.25, a: 0.55}
-  borderColor: {r: 0.55, g: 1, b: 0.35, a: 1}
+  warningColor: {r: 1, g: 1, b: 1, a: 0.55}
+  borderColor: {r: 1, g: 0.39215687, b: 0.078431375, a: 1}
   borderWidth: 0.14
   warningFadeOut: 0.25
   edgeWobble: 0.35
@@ -298,6 +301,7 @@ MonoBehaviour:
   bugsPerSpawn: 2
   maxAlive: 8
   avoidSameHole: 1
+  avoidBossHoles: 1
   phase2Multiplier: 2
   exitDistance: 1
   spread: 0.8
@@ -359,9 +363,25 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: telegraphColor.a
+      value: 0.4509804
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: telegraphColor.b
+      value: 0.078431375
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: telegraphColor.g
+      value: 0.3529412
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: telegraphColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: fanProjectilePrefab
       value: 
-      objectReference: {fileID: 5132606746476763359, guid: 49f44d01fc195504e940cb0f53ab58da, type: 3}
+      objectReference: {fileID: 5132606746476763359, guid: 7c07ca35bb59c6647af1b7af52c3d881, type: 3}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: fanFrames.Array.size
       value: 20
@@ -834,6 +854,42 @@ PrefabInstance:
       propertyPath: 'beamBodyFrames.Array.data[7]'
       value: 
       objectReference: {fileID: 899559407, guid: c44d5a402b005284288b5febce9bcdc6, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[0].b
+      value: 0.078431375
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[0].g
+      value: 0.4509804
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[0].r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[1].b
+      value: 0.03137255
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[1].g
+      value: 0.11764706
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[1].r
+      value: 0.74509805
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[2].b
+      value: 0.25490198
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[2].g
+      value: 0.74509805
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: splashColors.Array.data[2].r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

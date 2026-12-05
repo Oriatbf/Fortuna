@@ -22,6 +22,8 @@ public class IntestineTail : MonoBehaviour
     [Range(0f, 1f)][SerializeField] private float gemStart = 0.3f;    // 꼬리 뿌리 쪽 첫 보석 위치 (0=뿌리, 1=끝)
     [Range(0f, 1f)][SerializeField] private float gemEnd = 0.92f;     // 꼬리 끝 쪽 마지막 보석 위치
     [SerializeField] private int gemOrderOffset = 1;
+    [Tooltip("보석 하나가 깨진 뒤, 남은 보석이 깨지지 않는 시간(초). 0이면 바로 깰 수 있음")]
+    [Min(0f)][SerializeField] private float gemProtectTime = 10f;
 
     public event Action AllGemsBroken;
     public event Action<int, int> GemsChanged;   // (남은 보석 수, 전체 보석 수) - 보석이 하나 깨질 때마다
@@ -39,6 +41,8 @@ public class IntestineTail : MonoBehaviour
     private bool exposed;
     private bool useMask;
     private Coroutine flinch;
+    private float protectUntil = -1f;   // 이 시간까지 남은 보석 보호
+    public bool GemsProtected => protectUntil > Time.time;
 
     private void Awake() { Init(); }
 
@@ -98,6 +102,12 @@ public class IntestineTail : MonoBehaviour
         if (i >= 0) { gems.RemoveAt(i); gemT.RemoveAt(i); gemTop.RemoveAt(i); }
         if (flinch != null) { StopCoroutine(flinch); if (flinchBaseSet && sr != null) sr.transform.localPosition = flinchBase; flinchBaseSet = false; }
         flinch = StartCoroutine(Flinch());
+        // 남은 보석은 gemProtectTime 동안 깨지지 않음
+        if (gemProtectTime > 0f && gems.Count > 0)
+        {
+            protectUntil = Time.time + gemProtectTime;
+            foreach (TailGem g in gems) if (g != null) g.SetProtected(true);
+        }
         GemsChanged?.Invoke(gems.Count, gemCount);
         if (gems.Count == 0) AllGemsBroken?.Invoke();
     }
@@ -112,6 +122,12 @@ public class IntestineTail : MonoBehaviour
 
     private void LateUpdate()
     {
+        // 보호 시간이 끝나면 다시 깰 수 있게
+        if (protectUntil > 0f && Time.time >= protectUntil)
+        {
+            protectUntil = -1f;
+            foreach (TailGem g in gems) if (g != null) g.SetProtected(false);
+        }
         if (sr == null) return;
         if (idleFrames != null && idleFrames.Length > 0)
         {
