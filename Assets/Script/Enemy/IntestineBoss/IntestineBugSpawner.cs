@@ -17,6 +17,8 @@ public class IntestineBugSpawner : MonoBehaviour
     [Min(1)][SerializeField] private int bugsPerSpawn = 2;          // 한 번에 소환되는 벌레 수 (같은 구멍에서 나옴)
     [Min(0)][SerializeField] private int maxAlive = 8;              // 동시에 살아있을 수 있는 최대 벌레 수 (0 = 제한 없음). 가득 차면 이번 소환은 건너뜀
     [SerializeField] private bool avoidSameHole = true;              // 직전과 같은 구멍은 피함
+    [Tooltip("켜면 보스 머리와 꼬리가 나와 있는 구멍에서는 벌레가 나오지 않음")]
+    [SerializeField] private bool avoidBossHoles = true;
 
     [Header("2페이즈 (보스 보석이 절반 이하가 되면 Director가 켬)")]
     [Min(1)][SerializeField] private int phase2Multiplier = 2;       // 2페이즈에서 한 번에 소환되는 벌레 수(와 최대 수)의 배율
@@ -73,7 +75,8 @@ public class IntestineBugSpawner : MonoBehaviour
             if (maxAlive <= 0 || alive.Count < maxAlive * Mult)
             {
                 BossHole hole = PickHole();
-                if (hole != null) yield return SpawnBatch(hole);
+                if (hole == null) { yield return new WaitForSeconds(0.5f); continue; }   // 쓸 수 있는 구멍이 없으면 잠깐 뒤 다시
+                yield return SpawnBatch(hole);
             }
             yield return new WaitForSeconds(spawnInterval);
         }
@@ -90,16 +93,23 @@ public class IntestineBugSpawner : MonoBehaviour
         }
         int n = list != null && list.Count > 0 ? list.Count : found.Length;
         Func_Get get = i => list != null && list.Count > 0 ? list[i] : found[i];
-        for (int tries = 0; tries < 12; tries++)
+
+        // 쓸 수 있는 구멍: 보스 머리/꼬리가 나와 있는 구멍 제외
+        var pool = new List<BossHole>();
+        for (int i = 0; i < n; i++)
         {
-            BossHole h = get(Random.Range(0, n));
-            if (h == null) continue;
-            if (avoidSameHole && n > 1 && h == lastHole) continue;
-            lastHole = h;
-            return h;
+            BossHole h = get(i);
+            if (h == null || Blocked(h)) continue;
+            pool.Add(h);
         }
-        return get(Random.Range(0, n));
+        if (pool.Count == 0) return null;
+        if (avoidSameHole && pool.Count > 1) pool.Remove(lastHole);   // 가능하면 직전과 다른 구멍
+        BossHole pick = pool[Random.Range(0, pool.Count)];
+        lastHole = pick;
+        return pick;
     }
+
+    private bool Blocked(BossHole h) => avoidBossHoles && director != null && director.IsHoleInUse(h);
     private delegate BossHole Func_Get(int i);
 
     private IEnumerator SpawnBatch(BossHole hole)
@@ -112,6 +122,7 @@ public class IntestineBugSpawner : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             if (stopped || (director != null && director.IsDying)) yield break;
+            if (Blocked(hole)) yield break;   // 소환하는 도중에 보스가 이 구멍에서 나오면 멈춤
             if (maxAlive > 0 && alive.Count >= maxAlive * Mult) yield break;
             // 가운데를 기준으로 좌우로 번갈아 퍼짐
             float k = i - (count - 1) * 0.5f;

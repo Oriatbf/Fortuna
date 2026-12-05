@@ -100,6 +100,16 @@ public class IntestineBossDirector : MonoBehaviour
     public IReadOnlyList<BossHole> Holes => holes;
     public bool IsDying => dying;
 
+    // 이 구멍(또는 같은 자리의 구멍)에서 지금 보스 머리나 꼬리가 나와 있는가 (벌레 소환이 피함)
+    public bool IsHoleInUse(BossHole h)
+    {
+        if (h == null) return false;
+        bool bossOut = boss != null && boss.gameObject.activeInHierarchy && curBossHole != null;
+        bool tailOut = tail != null && tail.gameObject.activeInHierarchy && curTailHole != null;
+        return (bossOut && (h == curBossHole || SamePlace(h, curBossHole))) ||
+               (tailOut && (h == curTailHole || SamePlace(h, curTailHole)));
+    }
+
     // ---- 방 정보 (방이 통째로 옮겨져도 맞도록 보스 위치 기준으로 저장) ----
     private Rect roomRel;            // 보스 위치 기준 방 안쪽 (바닥 x, z)
     private float floorRel, wallTopRel;
@@ -146,6 +156,7 @@ public class IntestineBossDirector : MonoBehaviour
             bossSr = EnemyHitFlash.FindBodySprite(boss.gameObject);
             if (bossSr != null) bossVisualBase = bossSr.transform.localPosition;
             EnsureHeadCollider();
+            if (boss.GetComponent<IntestineHeadFlash>() == null) boss.gameObject.AddComponent<IntestineHeadFlash>();   // 공에 맞으면 하얗게 반짝임
             if (bossAttack != null)
             {
                 bossAttack.AutoAttack = false;
