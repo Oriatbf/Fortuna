@@ -2584,6 +2584,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Map
       objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[1].bossPrefab
+      value: 
+      objectReference: {fileID: 3500251989602942023, guid: 18c6a8a8f617fd747bb646eb1184207a, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

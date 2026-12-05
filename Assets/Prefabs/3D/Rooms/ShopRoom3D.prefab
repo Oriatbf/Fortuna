@@ -283,10 +283,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54be141820d09284bb71e144c50fcc42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomController
+  roomType: 1
   isCombatRoom: 0
   isEndRoom: 0
   exitDoor: {fileID: 3119611754787064953}
   entryOffset: {x: 0, y: 0, z: -5}
+  doorOpenStyle: 0
+  doorAnimDuration: 0.6
+  doorSinkDistance: 2.5
+  chestOffsetFromDoor: {x: 0, y: 0, z: -5}
   exitSensorOffset: {x: 0, y: 0, z: 0}
   exitSensorPadding: {x: 0.2, y: 0.5, z: 0}
   minExitSensorSize: {x: 1.8, y: 2, z: 1.2}
@@ -305,8 +310,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopController
   potionPrice: 15
   fragmentPrice: 40
+  interactRadius: 1.5
   potionPrefab: {fileID: 1474148617366101347, guid: 19bbb13d867fbe44492618bf556f05e4, type: 3}
   potionSpawnPoint: {fileID: 8088170033426622222}
+  potionSpawnRotation: {x: 90, y: 0, z: 0}
   itemSpawnPoints:
   - {fileID: 1766218372874156105}
   - {fileID: 5724265166556588416}

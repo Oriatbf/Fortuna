@@ -1,6 +1,14 @@
+using System.Collections;
 using System.Collections.Generic;
 using _Project.Pooling;
 using UnityEngine;
+
+public enum DoorOpenStyle
+{
+    SinkDown,   // 바닥 아래로 가라앉으며 열림
+    ScaleDown,  // 크기가 줄어들며 사라짐
+    Instant     // 즉시 사라짐
+}
 
 public class RoomController : MonoBehaviour
 {
@@ -17,6 +25,19 @@ public class RoomController : MonoBehaviour
 
     [Tooltip("이 방으로 이동했을 때 방 중심(transform.position) 기준 플레이어가 도착할 좌표 오프셋")]
     public Vector3 entryOffset = new Vector3(0f, 0f, -8f);
+
+    [Header("문 열림 연출 설정")]
+    public DoorOpenStyle doorOpenStyle = DoorOpenStyle.SinkDown;
+
+    [Tooltip("문이 열리고 닫히는 데 걸리는 시간 (초)")]
+    public float doorAnimDuration = 0.6f;
+
+    [Tooltip("SinkDown 선택 시 바닥 아래로 가라앉는 깊이")]
+    public float doorSinkDistance = 2.5f;
+
+    [Header("보상 상자 스폰 위치")]
+    [Tooltip("출구 문 X/Z 중심 및 방 바닥 Y 기준 상자 스폰 오프셋 (기본값: 문 앞쪽 2.5m)")]
+    public Vector3 chestOffsetFromDoor = new Vector3(0f, 0f, -5.0f);
 
     [Header("출구 이동 콜라이더 크기 조절")]
     [Tooltip("문 중심 기준 출구 센서 위치 오프셋")]
@@ -36,6 +57,12 @@ public class RoomController : MonoBehaviour
     private Vector3 exitWorldCenter;
     private Vector3 exitWorldHalfExtents;
     private bool hasExitSensor = false;
+
+    private Vector3 doorInitialLocalPos;
+    private Vector3 doorInitialLocalScale;
+    private bool hasCachedDoorTransform = false;
+    private Coroutine doorAnimCoroutine;
+    private bool isExitCurrentlyOpen = false;
 
     private readonly List<GameObject> enemies = new List<GameObject>();
     private readonly List<GameObject> roomProps = new List<GameObject>();
@@ -61,6 +88,18 @@ public class RoomController : MonoBehaviour
         if (exitDoor == null)
         {
             exitDoor = FindDoorObject();
+        }
+
+        CacheDoorTransform();
+    }
+
+    private void CacheDoorTransform()
+    {
+        if (exitDoor != null && !hasCachedDoorTransform)
+        {
+            doorInitialLocalPos = exitDoor.transform.localPosition;
+            doorInitialLocalScale = exitDoor.transform.localScale;
+            hasCachedDoorTransform = true;
         }
     }
 
@@ -106,6 +145,8 @@ public class RoomController : MonoBehaviour
             if (exitDoor == null)
                 exitDoor = FindDoorObject();
 
+            CacheDoorTransform();
+
             if (exitDoor != null)
                 CreateExitSensor();
             else
@@ -114,11 +155,18 @@ public class RoomController : MonoBehaviour
 
         bool hasAliveEnemies = isCombatRoom && !AreAllEnemiesDead();
         isCleared = !hasAliveEnemies;
-        SetExitOpen(!hasAliveEnemies && HasExitDestination);
+        SetExitOpen(!hasAliveEnemies && HasExitDestination, instant: true);
     }
 
     public void SetRoomActive(bool active)
     {
+        if (!active && doorAnimCoroutine != null)
+        {
+            StopCoroutine(doorAnimCoroutine);
+            doorAnimCoroutine = null;
+            ResetDoorState(!isExitCurrentlyOpen);
+        }
+
         gameObject.SetActive(active);
 
         for (int i = 0; i < enemies.Count; i++)
@@ -136,7 +184,7 @@ public class RoomController : MonoBehaviour
         if (active)
         {
             bool hasAliveEnemies = isCombatRoom && !AreAllEnemiesDead();
-            SetExitOpen(!hasAliveEnemies && HasExitDestination);
+            SetExitOpen(!hasAliveEnemies && HasExitDestination, instant: true);
         }
     }
 
@@ -253,20 +301,141 @@ public class RoomController : MonoBehaviour
         return true;
     }
 
-    public void SetExitOpen(bool open)
+    public void SetExitOpen(bool open, bool instant = false)
     {
         if (!HasExitDestination) open = false;
-
-        if (exitDoor != null)
-            exitDoor.SetActive(!open);
+        isExitCurrentlyOpen = open;
 
         if (exitSensorBox != null)
             exitSensorBox.gameObject.SetActive(open);
+
+        if (exitDoor == null) return;
+        CacheDoorTransform();
+
+        if (doorAnimCoroutine != null)
+        {
+            StopCoroutine(doorAnimCoroutine);
+            doorAnimCoroutine = null;
+        }
+
+        if (instant || doorOpenStyle == DoorOpenStyle.Instant || !gameObject.activeInHierarchy || doorAnimDuration <= 0f)
+        {
+            ResetDoorState(!open);
+            return;
+        }
+
+        doorAnimCoroutine = StartCoroutine(CoAnimateDoor(open));
+    }
+
+    private void ResetDoorState(bool doorVisible)
+    {
+        if (exitDoor == null) return;
+
+        if (hasCachedDoorTransform)
+        {
+            exitDoor.transform.localPosition = doorInitialLocalPos;
+            exitDoor.transform.localScale = doorInitialLocalScale;
+        }
+
+        SetDoorCollidersEnabled(doorVisible);
+        exitDoor.SetActive(doorVisible);
+    }
+
+    private void SetDoorCollidersEnabled(bool enabledState)
+    {
+        if (exitDoor == null) return;
+        foreach (Collider col in exitDoor.GetComponentsInChildren<Collider>(true))
+        {
+            col.enabled = enabledState;
+        }
+    }
+
+    private IEnumerator CoAnimateDoor(bool opening)
+    {
+        if (opening)
+        {
+            // 문이 열리는 동안 플레이어가 막히지 않도록 물리 콜라이더는 즉시 해제
+            SetDoorCollidersEnabled(false);
+
+            float elapsed = 0f;
+            Vector3 startPos = exitDoor.transform.localPosition;
+            Vector3 targetPos = doorInitialLocalPos + Vector3.down * doorSinkDistance;
+            Vector3 startScale = exitDoor.transform.localScale;
+
+            while (elapsed < doorAnimDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / doorAnimDuration));
+
+                if (doorOpenStyle == DoorOpenStyle.SinkDown)
+                {
+                    Vector3 pos = Vector3.Lerp(startPos, targetPos, t);
+                    // 돌문이 가라앉는 느낌의 미세 진동
+                    pos.x += Mathf.Sin(elapsed * 55f) * 0.03f * (1f - t);
+                    exitDoor.transform.localPosition = pos;
+                }
+                else if (doorOpenStyle == DoorOpenStyle.ScaleDown)
+                {
+                    exitDoor.transform.localScale = Vector3.Lerp(startScale, Vector3.zero, t);
+                }
+
+                yield return null;
+            }
+
+            ResetDoorState(false);
+        }
+        else
+        {
+            // 전투 시작 시 문이 바닥에서 올라오며 닫힘
+            exitDoor.SetActive(true);
+            SetDoorCollidersEnabled(true);
+
+            Vector3 startPos = (doorOpenStyle == DoorOpenStyle.SinkDown)
+                ? doorInitialLocalPos + Vector3.down * doorSinkDistance
+                : doorInitialLocalPos;
+            Vector3 startScale = (doorOpenStyle == DoorOpenStyle.ScaleDown)
+                ? Vector3.zero
+                : doorInitialLocalScale;
+
+            exitDoor.transform.localPosition = startPos;
+            exitDoor.transform.localScale = startScale;
+
+            float elapsed = 0f;
+            while (elapsed < doorAnimDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / doorAnimDuration));
+
+                exitDoor.transform.localPosition = Vector3.Lerp(startPos, doorInitialLocalPos, t);
+                exitDoor.transform.localScale = Vector3.Lerp(startScale, doorInitialLocalScale, t);
+
+                yield return null;
+            }
+
+            ResetDoorState(true);
+        }
+
+        doorAnimCoroutine = null;
     }
 
     public Vector3 GetEntryPosition()
     {
         return transform.position + entryOffset;
+    }
+
+    public Vector3 GetChestSpawnPosition()
+    {
+        if (exitDoor != null)
+        {
+            Bounds doorBounds = GetDoorWorldBounds(false);
+            return new Vector3(
+                doorBounds.center.x + chestOffsetFromDoor.x,
+                transform.position.y + chestOffsetFromDoor.y,
+                doorBounds.center.z + chestOffsetFromDoor.z
+            );
+        }
+
+        return transform.position + chestOffsetFromDoor;
     }
 
     public void MovePlayerToNextRoom(GameObject playerObj)
@@ -422,7 +591,7 @@ public class RoomController : MonoBehaviour
             if (MinimapManager.Inst != null)
                 MinimapManager.Inst.MarkRoomCleared(gridPos);
 
-            PoolManager.Inst.Spawn<Chest>("Chest", transform.position, Quaternion.identity);
+            PoolManager.Inst.Spawn<Chest>("Chest", GetChestSpawnPosition(), Quaternion.identity);
             GiveComboGold();
         }
 
@@ -472,6 +641,9 @@ public class RoomController : MonoBehaviour
 
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(GetEntryPosition(), 0.6f);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(GetChestSpawnPosition(), 0.5f);
     }
 
     private class ExitSensor3D : MonoBehaviour
