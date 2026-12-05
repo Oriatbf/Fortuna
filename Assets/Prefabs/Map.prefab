@@ -190,7 +190,7 @@ MonoBehaviour:
     - {fileID: 4243066236243217597, guid: 33d571b36d39db24b99148551b1452db, type: 3}
     - {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
     - {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
-    bossPrefab: {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
+    bossPrefab: {fileID: 3500251989602942023, guid: 18c6a8a8f617fd747bb646eb1184207a, type: 3}
     enemyPrefabs:
     - {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
     - {fileID: 1075838198446400707, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
@@ -198,6 +198,10 @@ MonoBehaviour:
     - {fileID: 7348576859538243881, guid: 41d26f51e31b207488a0c0d524fea5b1, type: 3}
     minEnemiesPerRoom: 7
     maxEnemiesPerRoom: 10
+  elitesPerRoom: 1
+  eliteHealthMultiplier: 3
+  eliteScale: 1.35
+  eliteTint: {r: 1, g: 0.45, b: 0.45, a: 1}
   playerPrefab: {fileID: 6949638344769916638, guid: 564efd0033a869946983d3ffdeebc174, type: 3}
   obstaclePrefabs:
   - {fileID: 1582711534860037020, guid: 139107c660244144698a1d741845e5b3, type: 3}
@@ -255,7 +259,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -110, y: -333.34375}
+  m_AnchoredPosition: {x: -112, y: -613}
   m_SizeDelta: {x: 200, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4236891163632494019
@@ -741,10 +745,10 @@ MonoBehaviour:
   currentBgColor: {r: 0.85, g: 0.15, b: 0.25, a: 1}
   clearedBgColor: {r: 0.028301895, g: 0.026566401, b: 0.026566401, a: 0.6862745}
   clearedIconColor: {r: 0.18035778, g: 0.18035777, b: 0.1981132, a: 1}
-  startRoomIcon: {fileID: 21300000, guid: cedf7a1563f1b2f4b8ce498190287a1b, type: 3}
-  combatRoomIcon: {fileID: 21300000, guid: 071b7b6293c37e54bbe23fb7b7c85b11, type: 3}
-  shopRoomIcon: {fileID: 21300000, guid: 446059619f01ae94d9d87d3cf92af001, type: 3}
-  bossRoomIcon: {fileID: 21300000, guid: 47b60c6ae0280d34dac68fd2b9ea6d7c, type: 3}
+  startRoomIcon: {fileID: 21300000, guid: 8efe1eb3d24a1d64c836170813973b39, type: 3}
+  combatRoomIcon: {fileID: 21300000, guid: bc7d01d692364574ba6bd46369d57802, type: 3}
+  shopRoomIcon: {fileID: 21300000, guid: 8dc35f8c7b595a447973da098a954e5b, type: 3}
+  bossRoomIcon: {fileID: 21300000, guid: 8a2318e11df73d742b327aedc0c35063, type: 3}
   innerIconRatio: 0.85
   playerIcon: {fileID: 3935453880165929103}
 --- !u!114 &7897721873131489572
