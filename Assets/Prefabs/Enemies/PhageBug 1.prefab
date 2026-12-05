@@ -11,13 +11,13 @@ GameObject:
   - component: {fileID: 4226394816112304948}
   - component: {fileID: 7258989671151057309}
   - component: {fileID: 7694802012517046087}
-  - component: {fileID: 5899276219274905344}
-  - component: {fileID: 1751831763571858900}
   - component: {fileID: 4003078661523929443}
   - component: {fileID: 4192949374791958354}
-  - component: {fileID: 7217318913586607063}
-  - component: {fileID: 2542554918782865966}
   - component: {fileID: 8067821122016979378}
+  - component: {fileID: 3951037349850396078}
+  - component: {fileID: 8549585747634234687}
+  - component: {fileID: 3971269108452899755}
+  - component: {fileID: 8972884118742971332}
   m_Layer: 0
   m_Name: PhageBug 1
   m_TagString: Untagged
@@ -33,13 +33,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7789765083424921862}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.5, y: 0, z: 0, w: 0.8660254}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 60, y: 0, z: 0}
 --- !u!212 &7258989671151057309
 SpriteRenderer:
   serializedVersion: 3
@@ -122,70 +122,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!50 &5899276219274905344
-Rigidbody2D:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7789765083424921862}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_GravityScale: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 0
-  m_Constraints: 0
---- !u!70 &1751831763571858900
-CapsuleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7789765083424921862}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Size: {x: 2, y: 4.8}
-  m_Direction: 0
 --- !u!114 &4003078661523929443
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -216,50 +152,6 @@ MonoBehaviour:
   enemyMaxHealth: 1
   destroyDelay: 0.5
   Status: {fileID: 0}
---- !u!114 &7217318913586607063
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7789765083424921862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44a445a067e466c4c847e843792f7d67, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
-  moveSpeed: 2.5
-  stopDistance: 0.1
-  separationRadius: 0.9
-  separationStrength: 1.5
-  surroundRadius: 1
-  slotSpread: 70
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 768
-  agentRadius: 0.45
-  cellSize: 0.5
-  pathRefreshInterval: 0.3
-  maxSearchNodes: 1000
---- !u!114 &2542554918782865966
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7789765083424921862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4fd5cbb097b26443aadfdd915d70bd6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
-  attackRange: 1.5
-  rangeOffset: {x: 0, y: 0}
-  measureFromCollider: 0
-  attackCooldown: 1
-  damage: 1
-  hitDelay: 0.72
-  attackDuration: 1.14
 --- !u!114 &8067821122016979378
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -275,3 +167,100 @@ MonoBehaviour:
   spriteRenderer: {fileID: 0}
   spriteFacesRight: 1
   turnDeadZone: 0.05
+  hitCooldown: 0.6
+--- !u!54 &3951037349850396078
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7789765083424921862}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!136 &8549585747634234687
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7789765083424921862}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 1
+  m_Height: 3
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &3971269108452899755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7789765083424921862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b01b1750a8a0ac4b90fef14d1822334, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack3D
+  attackRange: 1.3
+  rangeOffset: {x: 0, y: 0}
+  measureFromCollider: 0
+  attackCooldown: 1
+  damage: 1
+  hitDelay: 0.3
+  attackDuration: 0.6
+--- !u!114 &8972884118742971332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7789765083424921862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87b7d7665bd2714419fe9534cd7418fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyChase3D
+  moveSpeed: 2.5
+  stopDistance: 0.1
+  separationRadius: 0.9
+  separationStrength: 1.5
+  surroundRadius: 1
+  slotSpread: 70
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 1792
+  agentRadius: 0.45
+  castHeight: 0.5
+  cellSize: 0.5
+  pathRefreshInterval: 0.3
+  maxSearchNodes: 1000
+  knockbackDuration: 0.2

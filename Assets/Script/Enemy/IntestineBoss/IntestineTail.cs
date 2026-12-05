@@ -52,19 +52,19 @@ public class IntestineTail : MonoBehaviour
     }
 
     // 보스 쪽에서 방향/마스크 설정 후 부름
-    public void Setup(bool emergeRight, bool maskInside, int sortingOrder)
+    public void Setup(bool emergeRight, SpriteMaskInteraction maskMode, int sortingOrder)
     {
         Init();
-        useMask = maskInside;
+        useMask = maskMode != SpriteMaskInteraction.None;
         sr.flipX = artFacesLeft ? emergeRight : !emergeRight;
         sr.sortingOrder = sortingOrder;
-        sr.maskInteraction = maskInside ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
+        sr.maskInteraction = maskMode;
         if (!spawned) SpawnGems();
         foreach (TailGem g in gems)
         {
             if (g == null) continue;
             g.Renderer.sortingOrder = sortingOrder + gemOrderOffset;
-            g.Renderer.maskInteraction = maskInside ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
+            g.Renderer.maskInteraction = maskMode;
         }
     }
 

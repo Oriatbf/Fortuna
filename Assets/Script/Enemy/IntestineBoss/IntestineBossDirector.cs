@@ -32,12 +32,18 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private Transform boss;                  // 보스 (자식 Visual에 SpriteRenderer, IntestineBeamAttack 포함)
     [SerializeField] private IntestineTail tail;              // 꼬리
     [SerializeField] private float visualTilt = 60f;          // 보스/꼬리 그림 기울기 (다른 적의 Visual Rotation X와 같게)
+    [Tooltip("켜면 보스/꼬리 그림이 바닥 아래로 내려가 가려지지 않게, 화면에서 보이는 자리는 그대로 둔 채 카메라 쪽으로 띄움")]
+    [SerializeField] private bool keepAboveFloor = true;
+    [SerializeField] private float floorClearance = 0.05f;    // 그림의 가장 낮은 곳이 바닥보다 이만큼은 위에 있게
 
-    [Header("마스크 (벽 밖으로 나간 몸을 가려 구멍에서 나오는 것처럼 보이게)")]
+    [Header("마스크 (구멍/굴 입구보다 벽 쪽에 있는 몸을 잘라서, 입구에서 나오는 것처럼 보이게)")]
+    [Tooltip("보스와 꼬리가 나온 구멍마다, 입구 선 너머(벽 쪽)를 가리는 마스크를 씀")]
     [SerializeField] private bool useMask = true;
     [SerializeField] private Sprite maskSprite;               // BossMask_Square (비우면 코드가 흰 사각형을 만들어 씀)
-    [Tooltip("마스크 위쪽 끝을 안쪽 벽 윗선보다 이만큼 더 올림 (보스 머리가 잘리면 올리세요)")]
-    [SerializeField] private float maskTopExtra = 0f;
+    [Tooltip("자르는 선을 방 안쪽(+)/벽 쪽(-)으로 미세 조절 (몸이 입구보다 앞에서 잘리면 음수, 굴 뒤로 삐져나오면 양수)")]
+    [SerializeField] private float burrowMaskAdjust = 0f;
+    [Tooltip("켜면 마스크가 가리는 영역을 반투명 빨간색으로 보여 줌 (위치 확인용. 확인 후 끄세요)")]
+    [SerializeField] private bool showMaskArea = false;
 
     [Header("타이밍 (초)")]
     [SerializeField] private float startDelay = 1.5f;
@@ -83,6 +89,10 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private bool useSludgeZone = true;
     [SerializeField] private IntestineSludgeZone sludgeZone;
 
+    [Header("빔을 쏘는 벽")]
+    [Tooltip("켜면 빔은 위쪽(안쪽)/아래쪽(카메라 쪽) 벽 구멍에서만 쏨 (세로로 긴 방). 끄면 예전처럼 좌우 벽에서만")]
+    [SerializeField] private bool beamFromEndWalls = true;
+
     [Header("꼬리 배치 규칙")]
     [SerializeField] private bool blockTailOnBossSide = true;
 
@@ -106,8 +116,8 @@ public class IntestineBossDirector : MonoBehaviour
     private BossHole lastBossHole, lastTailHole;
     private bool dying;
     private Coroutine loop;
-    private Transform maskTr;
-    private SpriteMask mask;
+    private SpriteMask bossCut, tailCut;          // 보스/꼬리가 나온 구멍의 입구 선 너머를 가리는 마스크
+    private BossHole curBossHole, curTailHole;
     private BoxCollider headBox;      // 자동으로 붙인 보스 머리 콜라이더 (공이 튕김)
     private Vector3 bossVisualBase, tailVisualBase;   // Visual의 원래 위치 (프리팹에서 올려 둔 높이)
 
@@ -151,6 +161,8 @@ public class IntestineBossDirector : MonoBehaviour
             tail.gameObject.SetActive(false);
         }
         BuildHoles();
+        if (holes != null)
+            foreach (BossHole h in holes) if (h != null) h.PlaceModel(FloorY);   // 3D 굴 모델을 바닥에 세움
         BuildMask();
         if (holes == null || holes.Length < 2)
             Debug.LogWarning("[IntestineBossDirector] 구멍이 2개 이상 필요합니다 (보스 1 + 꼬리 1).", this);
@@ -253,11 +265,25 @@ public class IntestineBossDirector : MonoBehaviour
     private void BuildMask()
     {
         if (!useMask) return;
-        Sprite s = maskSprite != null ? maskSprite : WhiteSprite();
-        GameObject go = new GameObject(name + "_RoomMask");
-        maskTr = go.transform;
-        mask = go.AddComponent<SpriteMask>();
-        mask.sprite = s;
+        bossCut = MakeCut(name + "_BossCut");
+        tailCut = MakeCut(name + "_TailCut");
+    }
+
+    private SpriteMask MakeCut(string n)
+    {
+        GameObject go = new GameObject(n);
+        SpriteMask m = go.AddComponent<SpriteMask>();
+        m.sprite = maskSprite != null ? maskSprite : WhiteSprite();
+        // 확인용: 가리는 영역을 반투명 빨간색으로 표시
+        GameObject dbg = new GameObject("MaskAreaDebug");
+        dbg.transform.SetParent(go.transform, false);
+        SpriteRenderer dsr = dbg.AddComponent<SpriteRenderer>();
+        dsr.sprite = m.sprite;
+        dsr.color = new Color(1f, 0f, 0f, 0.25f);
+        dsr.sortingOrder = 50;
+        dbg.SetActive(false);
+        go.SetActive(false);
+        return m;
     }
 
     private static Sprite whiteSprite;
@@ -271,38 +297,77 @@ public class IntestineBossDirector : MonoBehaviour
         return whiteSprite;
     }
 
-    // 카메라를 향한 사각형으로, '방 안쪽 벽 윗선' 안쪽만 보이게 함 (벽 밖으로 나간 몸은 가려짐)
     private void LateUpdate()
     {
-        if (maskTr == null) return;
+        PlaceCut(bossCut, curBossHole);
+        PlaceCut(tailCut, curTailHole);
+        // 다른 곳에서 바뀌어도 항상 '마스크 바깥만 보이게' 유지
+        if (bossCut != null)
+        {
+            if (bossSr != null) bossSr.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+            if (tail != null && tail.Body != null) tail.Body.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+        }
+    }
+
+    // 구멍 h의 입구 선(굴이 있으면 굴 입구, 없으면 벽 윗선)에서 벽 쪽 화면 전체를 덮는 사각형.
+    // 몸은 이 마스크 '바깥'만 보이므로(Visible Outside Mask), 입구에서 나오는 것처럼 보임
+    private void PlaceCut(SpriteMask m, BossHole h)
+    {
+        if (m == null) return;
+        if (h == null) { if (m.gameObject.activeSelf) m.gameObject.SetActive(false); return; }
         Camera cam = Camera.main;
         if (cam == null) return;
+        if (!m.gameObject.activeSelf) m.gameObject.SetActive(true);
+        Transform dbg = m.transform.Find("MaskAreaDebug");
+        if (dbg != null && dbg.gameObject.activeSelf != showMaskArea) dbg.gameObject.SetActive(showMaskArea);
 
-        Rect r = Room;
-        float top = WallTopY;
-        Vector3 c = Gut3D.W(r.center, BodyY);
+        float dist = (h.HasModel ? h.MouthDistance : 0f) + burrowMaskAdjust;
+        float y = h.HasModel ? BodyY : WallTopY;
+        Vector2 dir = h.Direction;
+        Vector2 g = Gut3D.G(h.transform.position) + dir * dist;      // 입구 선 위의 한 점 (바닥 좌표)
+        Vector3 p = Gut3D.W(g, y);
         Vector3 right = cam.transform.right, up = cam.transform.up;
-        Plane plane = new Plane(-cam.transform.forward, c);
-        Vector3 Proj(Vector3 p)
+        Plane plane = new Plane(-cam.transform.forward, p);
+        Vector2 Screen2(Vector3 q)
         {
-            Vector3 sp = cam.WorldToScreenPoint(p);
-            Ray ray = cam.ScreenPointToRay(sp);
-            return plane.Raycast(ray, out float d) ? ray.GetPoint(d) : p;
+            Ray ray = cam.ScreenPointToRay(cam.WorldToScreenPoint(q));
+            Vector3 w = plane.Raycast(ray, out float d) ? ray.GetPoint(d) : q;
+            return new Vector2(Vector3.Dot(w - p, right), Vector3.Dot(w - p, up));
         }
-        float yBottom = Vector3.Dot(Proj(new Vector3(r.center.x, top, r.yMin)) - c, up);
-        float yTop = Vector3.Dot(Proj(new Vector3(r.center.x, top, r.yMax)) - c, up) + maskTopExtra;
-        float xL = Vector3.Dot(Proj(new Vector3(r.xMin, top, r.center.y)) - c, right);
-        float xR = Vector3.Dot(Proj(new Vector3(r.xMax, top, r.center.y)) - c, right);
+        Vector2 side = new Vector2(-dir.y, dir.x);                      // 입구 선 방향
+        Vector2 A = Screen2(Gut3D.W(g + side, y)), B = Screen2(Gut3D.W(g - side, y));
+        Vector2 toWall = Screen2(Gut3D.W(g - dir, y));                 // 화면에서 벽 쪽
+        Vector2 line = (A - B).sqrMagnitude > 1e-6f ? (A - B).normalized : Vector2.right;
+        Vector2 n = new Vector2(-line.y, line.x);
+        if (Vector2.Dot(toWall, n) < 0f) n = -n;
 
-        maskTr.rotation = cam.transform.rotation;
-        maskTr.position = c + right * ((xL + xR) * 0.5f) + up * ((yBottom + yTop) * 0.5f);
-        Vector2 sz = mask.sprite.bounds.size;
-        maskTr.localScale = new Vector3(Mathf.Max(0.01f, xR - xL) / sz.x, Mathf.Max(0.01f, yTop - yBottom) / sz.y, 1f);
+        const float size = 80f;   // 화면을 넉넉히 덮는 크기
+        float ang = Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg;
+        m.transform.rotation = cam.transform.rotation * Quaternion.Euler(0f, 0f, ang);
+        Vector2 c2 = n * (size * 0.5f);
+        m.transform.position = p + right * c2.x + up * c2.y;
+        Vector2 sz = m.sprite.bounds.size;
+        Vector3 scale = new Vector3(size / sz.x, size / sz.y, 1f);
+
+        // 마스크를 카메라 바로 앞으로 당김 (화면에서 덮는 모양은 그대로).
+        // 벽/굴 뒤에 있으면 그 부분은 마스크가 그려지지 않아(깊이 테스트) 몸이 잘리지 않기 때문
+        Vector3 camPos = cam.transform.position, fwd = cam.transform.forward;
+        Vector3 pos = m.transform.position;
+        float depth = Vector3.Dot(pos - camPos, fwd);
+        float target = cam.nearClipPlane + 0.3f;
+        if (depth > target)
+        {
+            if (cam.orthographic) pos -= fwd * (depth - target);
+            else { float k = target / depth; pos = camPos + (pos - camPos) * k; scale *= k; }
+        }
+        m.transform.position = pos;
+        m.transform.localScale = scale;
     }
 
     private void OnDestroy()
     {
-        if (maskTr != null) Destroy(maskTr.gameObject);
+        if (bossCut != null) Destroy(bossCut.gameObject);
+        if (tailCut != null) Destroy(tailCut.gameObject);
     }
 
     // ---------------- 보스 머리 콜라이더 ----------------
@@ -393,7 +458,7 @@ public class IntestineBossDirector : MonoBehaviour
             }
             sameCount = (useFan == lastFan) ? sameCount + 1 : 1; lastFan = useFan;
 
-            BossHole bossHole = PickHole(h => useFan || IsSideWall(h), lastBossHole);
+            BossHole bossHole = PickHole(h => useFan || (beamFromEndWalls ? !IsSideWall(h) : IsSideWall(h)), lastBossHole);
             if (bossHole == null)
             {
                 bossHole = PickHole(h => true, lastBossHole);
@@ -408,8 +473,10 @@ public class IntestineBossDirector : MonoBehaviour
             FitHeadCollider(bossHole);
 
             bossSr.sortingOrder = bossHole.BodyOrder;
-            bossSr.maskInteraction = mask != null ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
-            tail.Setup(tailHole.FacingRight, mask != null, tailHole.BodyOrder);
+            curBossHole = bossHole; curTailHole = tailHole;
+            SpriteMaskInteraction mi = bossCut != null ? SpriteMaskInteraction.VisibleOutsideMask : SpriteMaskInteraction.None;
+            bossSr.maskInteraction = mi;
+            tail.Setup(tailHole.FacingRight, mi, tailHole.BodyOrder);
             bossAttack.LockFacing(bossHole.FacingRight, bossHole.BodyRotation);
 
             Play(emergeClip);
@@ -425,11 +492,25 @@ public class IntestineBossDirector : MonoBehaviour
                 if (zoneOn)
                 {
                     sludgeZone.SurfaceY = FloorY + 0.03f;
-                    bool bossFar = bossHole.transform.position.z >= Room.center.y;   // 보스가 안쪽(화면 위) 절반에 있는가
-                    yield return sludgeZone.Warn(SludgeRect(bossHole), bossHole.SortingLayerId, !bossFar);
-                    if (dying) break;
-                    bool fromRight = bossHole.transform.position.x > Room.center.x;
-                    yield return sludgeZone.Activate(fromRight, SludgeOriginZ(bossHole));
+                    Vector2 rc = Room.center;
+                    if (IsSideWall(bossHole))
+                    {
+                        // 좌우 벽 빔: 방을 가로로 나눈 반대쪽 절반, 보스 쪽 벽에서 옆으로 퍼짐
+                        bool bossFar = bossHole.transform.position.z >= rc.y;
+                        yield return sludgeZone.Warn(SludgeRect(bossHole), bossHole.SortingLayerId, !bossFar);
+                        if (dying) break;
+                        bool fromRight = bossHole.transform.position.x > rc.x;
+                        yield return sludgeZone.Activate(fromRight, SludgeOriginZ(bossHole));
+                    }
+                    else
+                    {
+                        // 위/아래 벽 빔: 방을 세로로 나눈 반대쪽 절반, 보스 쪽 벽에서 앞뒤로 퍼짐
+                        bool bossRight = bossHole.transform.position.x >= rc.x;
+                        yield return sludgeZone.Warn(SludgeRectVertical(bossHole), bossHole.SortingLayerId, !bossRight, true);
+                        if (dying) break;
+                        bool fromFar = bossHole.transform.position.z >= rc.y;
+                        yield return sludgeZone.Activate(fromFar, SludgeOriginX(bossHole));
+                    }
                 }
                 if (useFan) bossAttack.StartFanAttack(); else bossAttack.StartAttack();
                 yield return null;
@@ -473,6 +554,30 @@ public class IntestineBossDirector : MonoBehaviour
         bool bossFar = bossHole.transform.position.z >= r.center.y;
         float zMin = bossFar ? r.yMin : r.center.y;
         return new Rect(r.xMin, zMin, r.width, r.height * 0.5f);
+    }
+
+    // 위/아래 벽 빔: 보스가 있는 좌우 반대쪽 절반 (방 가운데 세로선 기준)
+    private Rect SludgeRectVertical(BossHole bossHole)
+    {
+        Rect r = Room;
+        bool bossRight = bossHole.transform.position.x >= r.center.x;
+        float xMin = bossRight ? r.xMin : r.center.x;
+        return new Rect(xMin, r.yMin, r.width * 0.5f, r.height);
+    }
+
+    // 오물이 쏟아져 나오는 구멍의 x: 보스와 같은 벽(위/아래)에서, 오물 구역 쪽에 있는 구멍. 없으면 구역 가운데
+    private float SludgeOriginX(BossHole bossHole)
+    {
+        Vector2 c = Room.center;
+        bool bossFar = bossHole.transform.position.z >= c.y;
+        bool bossRight = bossHole.transform.position.x >= c.x;
+        foreach (BossHole h in holes)
+        {
+            if (h == null || IsSideWall(h)) continue;
+            bool far = h.transform.position.z >= c.y, right = h.transform.position.x >= c.x;
+            if (far == bossFar && right != bossRight) return h.transform.position.x;
+        }
+        return c.x + (bossRight ? -1f : 1f) * Room.width * 0.25f;
     }
 
     private BossHole PickHole(System.Predicate<BossHole> allowed, BossHole avoid)
@@ -556,7 +661,22 @@ public class IntestineBossDirector : MonoBehaviour
             Vector3 baseLocal = body == boss ? bossVisualBase : tailVisualBase;
             sr.transform.localPosition = baseLocal + planeRot * new Vector3(0f, yOffset, 0f);
         }
+        LiftAboveFloor(sr);
         if (body == boss) FitHeadCollider(hole);
+    }
+
+    // 그림의 가장 낮은 곳이 바닥보다 아래면, 카메라 쪽으로 당겨서 띄움.
+    // 카메라 시선 방향으로만 움직이므로 화면에서 보이는 위치와 크기는 그대로이고, 바닥에 묻히지만 않게 됨
+    private void LiftAboveFloor(SpriteRenderer sr)
+    {
+        if (!keepAboveFloor || sr == null) return;
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        float need = FloorY + floorClearance - sr.bounds.min.y;
+        if (need <= 0f) return;
+        Vector3 toCam = -cam.transform.forward;
+        if (toCam.y < 0.1f) return;
+        sr.transform.position += toCam * (need / toCam.y);
     }
 
     private IEnumerator Move(BossHole bossHole, BossHole tailHole, float from, float to, float time)

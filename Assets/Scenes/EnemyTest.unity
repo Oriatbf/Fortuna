@@ -206,7 +206,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8225808164219411355, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -301,15 +301,65 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5438778167303954451, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      propertyPath: freezePose
+      value: 
+      objectReference: {fileID: -368949876291699047, guid: d205bd3deeb5fd34286f355dc7b5695f, type: 3}
     - target: {fileID: 7348576859538243881, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
       propertyPath: m_Name
       value: SupportEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 7348576859538243881, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9156474623483412248, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 5275141792580746929, guid: 3519c97c68c60ec42843ca55304487e7, type: 3}
+    - target: {fileID: 9156474623483412248, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9156474623483412248, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3426870413982735550, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 90540128}
   m_SourcePrefab: {fileID: 100100000, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+--- !u!1 &90540127 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3426870413982735550, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+  m_PrefabInstance: {fileID: 90540126}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &90540128
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 90540127}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 2a9a5912237eecc448f36b3584375967, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &148223732
 GameObject:
   m_ObjectHideFlags: 0

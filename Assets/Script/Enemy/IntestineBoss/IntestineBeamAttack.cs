@@ -518,21 +518,25 @@ public class IntestineBeamAttack : MonoBehaviour
         float full = BeamFull(origin, dir, out bool hitWall);
         float length = full * extend;
 
-        // 그림: 입에서 시작해, 바닥 끝점을 입 높이만큼 띄운 점까지. 카메라를 향한 판 위에 그림
+        // 그림: 입(a)에서 시작해, 바닥 끝점을 입 높이만큼 띄운 점(b)까지 '실제 선분'을 따라 그림.
+        // 판은 선분을 축으로 카메라 쪽을 최대한 보게 돌림 (앞뒤로 쏠 때 카메라 판에 그리면 바닥 아래로 내려가 가려지므로)
         Vector3 a = Gut3D.W(origin, PlaneY) + mouthLift;
         Vector3 b = Gut3D.W(origin + dir * length, PlaneY) + mouthLift;
         Camera cam = Camera.main;
         Quaternion camRot = cam != null ? cam.transform.rotation : Quaternion.identity;
-        Vector3 fwd = camRot * Vector3.forward, upv = camRot * Vector3.up, rightv = camRot * Vector3.right;
+        Vector3 camFwd = camRot * Vector3.forward, camRight = camRot * Vector3.right;
         Vector3 v = b - a;
-        Vector3 vp = v - fwd * Vector3.Dot(v, fwd);
-        float drawLen = vp.magnitude;
-        float sAng = drawLen > 1e-4f ? Mathf.Atan2(Vector3.Dot(vp, upv), Vector3.Dot(vp, rightv)) * Mathf.Rad2Deg : angle;
+        float drawLen = v.magnitude;
+        Vector3 axis = drawLen > 1e-4f ? v / drawLen : Gut3D.Dir3(dir);
+        Vector3 face = camFwd - axis * Vector3.Dot(camFwd, axis);          // 선분에 수직이면서 카메라를 보는 방향
+        if (face.sqrMagnitude < 1e-6f) face = Vector3.down;
+        face.Normalize();
+        Vector3 upAxis = Vector3.Cross(face, axis);                          // 판의 위쪽 (빛 두께 방향)
 
         beamRoot.gameObject.SetActive(true);
         beamRoot.position = a;
-        beamRoot.rotation = camRot * Quaternion.Euler(0f, 0f, sAng);
-        bool leftward = Mathf.Abs(Mathf.DeltaAngle(sAng, 0f)) > 90f;   // 왼쪽으로 쏠 때 빛 방향이 뒤집히지 않게
+        beamRoot.rotation = Quaternion.LookRotation(face, upAxis);          // 판의 오른쪽(x) = 선분 방향
+        bool leftward = Vector3.Dot(axis, camRight) < -0.01f;                // 화면 왼쪽으로 쏠 때 빛 방향이 뒤집히지 않게
         beamRoot.localScale = new Vector3(1f, leftward ? -1f : 1f, 1f);
 
         int fi = (int)(animTime * beamFps);

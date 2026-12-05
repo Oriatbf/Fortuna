@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5500751475924953310}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Tail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -41,7 +41,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 741509827154103120}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Boss
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -79,7 +79,7 @@ GameObject:
   - component: {fileID: 569033182038760306}
   - component: {fileID: 4155492840984717058}
   - component: {fileID: 9198789709425794764}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: IntestineBossDirector
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -160,9 +160,12 @@ MonoBehaviour:
   boss: {fileID: 22551512247538366}
   tail: {fileID: 27332601360402470}
   visualTilt: 60
+  keepAboveFloor: 1
+  floorClearance: 0.05
   useMask: 1
   maskSprite: {fileID: 21300000, guid: c76c13bb496c5614cb936c080ba83ac8, type: 3}
-  maskTopExtra: 0
+  burrowMaskAdjust: 0
+  showMaskArea: 0
   startDelay: 1.5
   emergeTime: 0.9
   holdBeforeAttack: 0.3
@@ -189,6 +192,7 @@ MonoBehaviour:
   sfxVolume: 0.8
   useSludgeZone: 1
   sludgeZone: {fileID: 0}
+  beamFromEndWalls: 1
   blockTailOnBossSide: 1
 --- !u!114 &569033182038760306
 MonoBehaviour:
@@ -357,7 +361,7 @@ PrefabInstance:
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: fanProjectilePrefab
       value: 
-      objectReference: {fileID: 7026145728520591228, guid: 35e69f95ed004444b896982c74ad3fe8, type: 3}
+      objectReference: {fileID: 5132606746476763359, guid: 49f44d01fc195504e940cb0f53ab58da, type: 3}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: fanFrames.Array.size
       value: 20
@@ -874,6 +878,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: IntestineBoss
       objectReference: {fileID: 0}
+    - target: {fileID: 5899567772306388013, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -895,6 +903,10 @@ PrefabInstance:
     - target: {fileID: 3513822321441684741, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
       propertyPath: m_Name
       value: IntestineTail
+      objectReference: {fileID: 0}
+    - target: {fileID: 3513822321441684741, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: m_Layer
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 4963578606664550036, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
       propertyPath: m_LocalPosition.x

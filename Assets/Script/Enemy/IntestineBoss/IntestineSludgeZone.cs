@@ -52,6 +52,12 @@ public class IntestineSludgeZone : MonoBehaviour
 
     public bool IsActive => damaging;
     public float SurfaceY { get; set; }                       // 오물이 깔리는 높이 (바닥 표면 + 살짝)
+    // 세로 모드: 오물이 위/아래(안쪽/카메라 쪽) 벽에서 쏟아져 앞뒤로 퍼짐 (보스가 위/아래 벽에서 빔을 쏠 때).
+    // 내부 계산은 가로 모드와 같고, 월드에 놓을 때만 x와 z를 바꿈
+    private bool vertical;
+    private Rect worldRect;
+    private Vector3 ToWorld3(float ix, float iy, float h) => vertical ? new Vector3(iy, h, ix) : new Vector3(ix, h, iy);
+    private Vector2 ToInternal(Vector2 g) => vertical ? new Vector2(g.y, g.x) : g;
     [SerializeField] private float bubbleTilt = 60f;          // 거품 그림 기울기 (카메라를 향하게)
     public float WarningTime => warningTime;
 
@@ -93,9 +99,11 @@ public class IntestineSludgeZone : MonoBehaviour
 
     // ---------------- 외부에서 부르는 것 ----------------
     // 1) 경고 표시. midlineAtBottom = 구역의 아래쪽 변이 방 가운데 선임 (보스가 아래쪽에서 나와 구역이 위 절반일 때 true)
-    public IEnumerator Warn(Rect worldRect, int sortingLayerId, bool midlineAtBottom)
+    // verticalMode = true면 세로 모드: midlineAtBottom은 '구역의 왼쪽 변(x 작은 쪽)이 방 가운데 선'이라는 뜻
+    public IEnumerator Warn(Rect worldRect, int sortingLayerId, bool midlineAtBottom, bool verticalMode = false)
     {
         this.midlineAtBottom = midlineAtBottom;
+        vertical = verticalMode;
         Build(worldRect, sortingLayerId);
         damaging = false; visible = true; meshOn = false;
         SetMeshVisible(false);
@@ -116,7 +124,9 @@ public class IntestineSludgeZone : MonoBehaviour
         border.gameObject.SetActive(false);
     }
 
-    // 2) 오물이 벽의 구멍(originWorldY 높이)에서 쏟아져 반대쪽 벽까지 퍼짐 + 피해 시작. fromRight = 구멍이 오른쪽 벽에 있음(오른쪽 -> 왼쪽으로 퍼짐)
+    // 2) 오물이 벽의 구멍에서 쏟아져 반대쪽 벽까지 퍼짐 + 피해 시작.
+    //    가로 모드: fromRight = 구멍이 오른쪽 벽, originWorldY = 구멍의 z
+    //    세로 모드: fromRight = 구멍이 안쪽(위) 벽, originWorldY = 구멍의 x
     public IEnumerator Activate(bool fromRight, float originWorldY)
     {
         originY = Mathf.Clamp(originWorldY, rect.yMin, rect.yMax);
@@ -174,7 +184,7 @@ public class IntestineSludgeZone : MonoBehaviour
         if (player == null) player = FindAnyObjectByType<PlayerHealth>();
         if (player == null) return;
 
-        if (InsideSludge(Gut3D.G(player.transform.position)))
+        if (InsideSludge(ToInternal(Gut3D.G(player.transform.position))))
         {
             dmgTimer -= Time.deltaTime;
             if (dmgTimer <= 0f) { player.TakeDamage(damage); dmgTimer = damageInterval; }
@@ -230,8 +240,8 @@ public class IntestineSludgeZone : MonoBehaviour
                 float yMid = yMid0 + Wobble(x);
                 float y = yWall + (yMid - yWall) * v;
                 int k = j * (NX + 1) + i;
-                verts[k] = new Vector3(x, SurfaceY, y);
-                uvs[k] = new Vector2(x / tileWorldSize, y / tileWorldSize);   // 바닥 (x, z)
+                verts[k] = ToWorld3(x, y, SurfaceY);
+                uvs[k] = new Vector2(verts[k].x / tileWorldSize, verts[k].z / tileWorldSize);   // 바닥 (x, z)
             }
         }
         if (mesh == null) { mesh = new Mesh(); mesh.name = "SludgeMesh"; meshFilter.sharedMesh = mesh; }
@@ -258,13 +268,13 @@ public class IntestineSludgeZone : MonoBehaviour
         {
             if (rowL[j] < 0.08f) continue;
             Vector3 p = verts[j * (NX + 1) + NX];
-            ink.Add(p + Vector3.up * 0.01f); lite.Add(p - new Vector3(dir * 0.22f, 0f, 0f) + Vector3.up * 0.01f);
+            ink.Add(p + Vector3.up * 0.01f); lite.Add(p - ToWorld3(dir * 0.22f, 0f, 0f) + Vector3.up * 0.01f);
         }
         if (rowL[NY] >= 0.08f)
             for (int i = NX - 1; i >= 0; i--)
             {
                 Vector3 p = verts[NY * (NX + 1) + i];
-                ink.Add(p + Vector3.up * 0.01f); lite.Add(p + new Vector3(0f, 0.01f, inward * 0.22f));
+                ink.Add(p + Vector3.up * 0.01f); lite.Add(p + ToWorld3(0f, inward * 0.22f, 0.01f));
             }
         inkLine.positionCount = ink.Count; inkLine.SetPositions(ink.ToArray());
         edgeLine.positionCount = lite.Count; edgeLine.SetPositions(lite.ToArray());
@@ -327,7 +337,7 @@ public class IntestineSludgeZone : MonoBehaviour
         if (!found) return;
         float x = pos.x, y = pos.y;
         var go = new GameObject("SludgeBubble");
-        go.transform.position = new Vector3(x, SurfaceY + 0.05f, y);
+        go.transform.position = ToWorld3(x, y, SurfaceY + 0.05f);
         go.transform.rotation = Quaternion.Euler(bubbleTilt, 0f, 0f);   // 거품은 카메라를 향해 솟음
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = bubbleFrames[0];
@@ -344,7 +354,8 @@ public class IntestineSludgeZone : MonoBehaviour
     // ----- 만들기 -----
     private void Build(Rect worldRect, int layerId)
     {
-        rect = worldRect; this.layerId = layerId;
+        this.worldRect = worldRect; this.layerId = layerId;
+        rect = vertical ? new Rect(worldRect.y, worldRect.x, worldRect.height, worldRect.width) : worldRect;   // 내부 계산용
         for (int i = 0; i < rowL.Length; i++) rowL[i] = 0f;
         if (warnSr == null) warnSr = new GameObject("SludgeWarning").AddComponent<SpriteRenderer>();
         if (border == null)
@@ -400,14 +411,14 @@ public class IntestineSludgeZone : MonoBehaviour
     private void PlaceWarning()
     {
         warnSr.sortingLayerID = layerId; warnSr.sortingOrder = sortingOrder - 1;
-        warnSr.transform.position = new Vector3(rect.center.x, SurfaceY + 0.01f, rect.center.y);
+        warnSr.transform.position = new Vector3(worldRect.center.x, SurfaceY + 0.01f, worldRect.center.y);
         warnSr.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // 바닥에 눕힘 (그림 가로 = x, 세로 = z)
         if (warningTile != null)
         {
             warnSr.sprite = warningTile;
             warnSr.drawMode = SpriteDrawMode.Tiled;
             warnSr.tileMode = SpriteTileMode.Continuous;
-            warnSr.size = rect.size;
+            warnSr.size = worldRect.size;
             warnSr.transform.localScale = Vector3.one;
         }
         else
@@ -421,7 +432,7 @@ public class IntestineSludgeZone : MonoBehaviour
             }
             warnSr.sprite = whiteSprite;
             warnSr.drawMode = SpriteDrawMode.Simple;
-            warnSr.transform.localScale = new Vector3(rect.width, rect.height, 1f);
+            warnSr.transform.localScale = new Vector3(worldRect.width, worldRect.height, 1f);
         }
     }
 
