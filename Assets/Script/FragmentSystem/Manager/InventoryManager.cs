@@ -272,7 +272,8 @@ public class InventoryManager : Singleton<InventoryManager>
 
     // cells 모양일 때 크기 구간/튕김을 조각판 아래에 표시하고 넘어선 구간의 경계(4x4, 5x5 ...)를 그림
     // preview: 조각을 붙일 자리에 올렸을 때 노랗게, 붙이면 다음 구간으로 넘어가 튕김이 줄면 빨갛게 알림
-    void ShowStats(IEnumerable<Vector2Int> cells, bool preview)
+    // adding: 지금 붙이려는 조각 (튕김 보너스를 미리 더함)
+    void ShowStats(IEnumerable<Vector2Int> cells, bool preview, FragmentData adding = null)
     {
         if (shooter == null) shooter = FindAnyObjectByType<PlayerShooter>();
         if (shooter == null) { grid.SetFooter("", Color.white); return; }
@@ -280,8 +281,11 @@ public class InventoryManager : Singleton<InventoryManager>
         var list = cells.ToList();
         int tier = ball.LostBounces(Ball.ShapeSide(list));
         int size = ball.TierSize(tier);
-        int bounces = ball.ShapeBounces(list, shooter.BaseBounces);
-        int before = ball.ShapeBounces(placed.Keys, shooter.BaseBounces);
+        // 공과 같은 순서: 모양으로 깎은 뒤 발사 조각(튕김횟수+, ++)이 더함
+        var frags = placed.Values.Distinct().ToList();
+        int before = ball.ShapeBounces(placed.Keys, shooter.BaseBounces) + BounceBonus(frags);
+        if (adding != null && !frags.Contains(adding)) frags.Add(adding);
+        int bounces = ball.ShapeBounces(list, shooter.BaseBounces) + BounceBonus(frags);
         bool grew = preview && bounces < before;
 
         string text = grew ? $"{size}x{size} 구간 진입! 튕김 {before} → {bounces}회" : $"크기 {size}x{size} 이내 · 튕김 {bounces}회";
@@ -298,6 +302,12 @@ public class InventoryManager : Singleton<InventoryManager>
         }
         grid.SetFrame(frame, grew ? WarnColor : LimitColor);
     }
+
+    // 발사할 때 튕김을 늘리는 조각 효과(IncreaseBounce)의 합. 조건이 있는 효과는 쏠 때마다 다를 수 있어서 빼고, alwaysEffects는 항상 셈
+    static int BounceBonus(IEnumerable<FragmentData> frags) =>
+        frags.Where(f => f.trigger == BallEventType.Launch)
+             .Sum(f => (f.conditions == null || f.conditions.Length == 0 ? f.effects ?? new FragmentEffect[0] : new FragmentEffect[0])
+                 .Concat(f.alwaysEffects ?? new FragmentEffect[0]).OfType<IncreaseBounce>().Sum(e => e.count));
 
     // 조각 칸이 닿을 수 있는 빈 칸 (빈 판이면 시작 칸)
     List<Vector2Int> AttachableCells()
@@ -346,7 +356,7 @@ public class InventoryManager : Singleton<InventoryManager>
         color.a = 0.7f;
         foreach (var r in renderers) r.color = color;
         if (sameKey != null) grid.SetFooter($"{sameKey.KeyName} 스킬은 하나만 설치할 수 있어요", Color.red);
-        else ShowStats(canPlace ? placed.Keys.Concat(data.cells.Select(c => c + offset)) : placed.Keys, canPlace); // 붙이면 어떻게 되는지 미리
+        else ShowStats(canPlace ? placed.Keys.Concat(data.cells.Select(c => c + offset)) : placed.Keys, canPlace, canPlace ? data : null); // 붙이면 어떻게 되는지 미리
 
         if (Input.GetMouseButtonDown(1))
         {
