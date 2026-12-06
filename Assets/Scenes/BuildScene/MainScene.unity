@@ -119,31 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &29276891
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1580472221778100721, guid: ceb90efa1f1a2464fb9d9c8bde23c3d9, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -5.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1580472221778100721, guid: ceb90efa1f1a2464fb9d9c8bde23c3d9, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1580472221778100721, guid: ceb90efa1f1a2464fb9d9c8bde23c3d9, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.5
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ceb90efa1f1a2464fb9d9c8bde23c3d9, type: 3}
 --- !u!1 &57760964
 GameObject:
   m_ObjectHideFlags: 0
@@ -1491,31 +1466,6 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
---- !u!1001 &880338467
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1580472221778100721, guid: 9230cfbc515faef459e55ab50468eccf, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -5.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1580472221778100721, guid: 9230cfbc515faef459e55ab50468eccf, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1580472221778100721, guid: 9230cfbc515faef459e55ab50468eccf, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -3.8
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 9230cfbc515faef459e55ab50468eccf, type: 3}
 --- !u!1001 &983412930
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2306,31 +2256,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!1001 &1363507415
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 6128359521296169827, guid: 139107c660244144698a1d741845e5b3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 5.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6128359521296169827, guid: 139107c660244144698a1d741845e5b3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6128359521296169827, guid: 139107c660244144698a1d741845e5b3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -3.8
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 139107c660244144698a1d741845e5b3, type: 3}
 --- !u!1 &1421838887
 GameObject:
   m_ObjectHideFlags: 0
@@ -2708,8 +2633,24 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 5200000000000000001, guid: a06c8b2d4e7f4d1f2b3c4d5e6f7a8b92, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[0].bossPrefab
+      value: 
+      objectReference: {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[1].bossPrefab
+      value: 
+      objectReference: {fileID: 4554764875466971097, guid: 4d9e640e21a3aa74c934a7404b77386a, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[0].maxEnemiesPerRoom
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[0].minEnemiesPerRoom
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].enemyPrefabs.Array.size
-      value: 6
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[1].enemyPrefabs.Array.size
@@ -4080,9 +4021,6 @@ SceneRoots:
   - {fileID: 983412930}
   - {fileID: 1308734395}
   - {fileID: 1906919482}
-  - {fileID: 880338467}
-  - {fileID: 29276891}
-  - {fileID: 1363507415}
   - {fileID: 1101966145}
   - {fileID: 1615532683}
   - {fileID: 377734431}

@@ -184,7 +184,7 @@ public class StatusHolder : MonoBehaviour
                     s.tickTimer -= s.def.tickInterval;
                     s.def.OnTick(enemy, s);
                     if (!s.def.stackIsDuration) continue;
-                    s.stacks--; // 독: 데미지를 준 뒤 스택 1 감소
+                    s.stacks /= 2; // 독: 데미지를 준 뒤 스택 절반 (내림: 10→5→2→1→0)
                     uiDirty = true;
                 }
             }

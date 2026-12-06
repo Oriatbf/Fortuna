@@ -433,7 +433,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d040b86eff3e67f4db213ca38537a2da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ComboArmor
-  blockUpToCombo: 5
+  blockUpToCombo: 4
   comboGainOnBlock: 0
   blockStateName: KnightBlock
   blockAnimCooldown: 0.35

@@ -57,7 +57,7 @@ public class IntroComic : MonoBehaviour
             yield return WaitOrPress(i < frames.Length - 1 ? panelInterval : PopTime);
         }
 
-        prompt.DOFade(1f, 0.5f).OnComplete(() => prompt.DOFade(0.25f, 0.8f).SetLoops(-1, LoopType.Yoyo));
+        prompt.DOFade(1f, 0.5f).SetLink(prompt.gameObject).OnComplete(() => prompt.DOFade(0.25f, 0.8f).SetLoops(-1, LoopType.Yoyo).SetLink(prompt.gameObject));
         yield return WaitOrPress(float.PositiveInfinity);
 
         yield return fade.DOFade(1f, FadeTime).WaitForCompletion();
@@ -71,14 +71,15 @@ public class IntroComic : MonoBehaviour
     internal static void Pop(CanvasGroup frame, Image panel, bool impact)
     {
         var rt = (RectTransform)frame.transform;
-        frame.DOFade(1f, PopTime * 0.5f).SetUpdate(true);
+        // SetLink: 만화가 끝나 칸이 지워지면 트윈도 같이 멈춤 (안 그러면 10초짜리 확대가 지워진 그림을 건드려 오류)
+        frame.DOFade(1f, PopTime * 0.5f).SetUpdate(true).SetLink(frame.gameObject);
         rt.localScale = Vector3.one * PopScale;
-        rt.DOScale(1f, PopTime).SetEase(Ease.OutCubic).SetUpdate(true);
-        panel.rectTransform.DOScale(DriftScale, DriftTime).SetEase(Ease.OutSine).SetUpdate(true);
+        rt.DOScale(1f, PopTime).SetEase(Ease.OutCubic).SetUpdate(true).SetLink(rt.gameObject);
+        panel.rectTransform.DOScale(DriftScale, DriftTime).SetEase(Ease.OutSine).SetUpdate(true).SetLink(panel.gameObject);
         if (!impact) return;
 
-        Overlay(rt, "Flash", Color.white).DOFade(0f, 0.5f).SetEase(Ease.InQuad).SetUpdate(true);
-        rt.DOShakeAnchorPos(0.5f, 25f, 30).SetDelay(PopTime * 0.5f).SetUpdate(true);
+        Overlay(rt, "Flash", Color.white).DOFade(0f, 0.5f).SetEase(Ease.InQuad).SetUpdate(true).SetLink(rt.gameObject);
+        rt.DOShakeAnchorPos(0.5f, 25f, 30).SetDelay(PopTime * 0.5f).SetUpdate(true).SetLink(rt.gameObject);
     }
 
     // time초 기다림. 그 전에 클릭/아무 키를 누르면 바로 끝
