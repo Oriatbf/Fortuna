@@ -5,15 +5,23 @@ public class HealthPotion : MonoBehaviour
     [Header("포션 설정")]
     public int healAmount = 2;
 
+    [Header("사운드 설정 (AudioCaster 등록 이름 기준)")]
+    [Tooltip("AudioCaster에 등록된 회복 효과음 이름")]
+    public string healSfxName = "Potion";
+
+    [Range(0.5f, 2f)]
+    public float healSfxPitch = 1f;
+
+    [Tooltip("1보다 크면 소리가 겹쳐서 더 크게 재생됩니다.")]
+    [Range(0f, 2f)]
+    public float healSfxVolume = 1f;
+
     [Header("회복 이펙트 설정")]
     [Tooltip("비워두면 기본 내장 3D 초록빛 회복 파티클이 자동 생성됩니다.")]
     public GameObject healEffectPrefab;
 
     [Tooltip("기본 내장 파티클 색상")]
     public Color healColor = new Color(0.25f, 1f, 0.45f, 1f);
-
-    [Tooltip("AudioManager에 등록된 회복 효과음 이름 (비워두면 사운드 생략)")]
-    public string healSfxName = "";
 
     private bool isConsumed = false;
 
@@ -71,10 +79,10 @@ public class HealthPotion : MonoBehaviour
     {
         Vector3 effectPos = playerTransform.position + Vector3.up * 0.8f;
 
-        // 1. 사운드 재생 (효과음 이름이 지정된 경우)
+        // 1. AudioManager를 통한 회복 효과음 재생
         if (!string.IsNullOrEmpty(healSfxName) && AudioManager.Inst != null)
         {
-            AudioManager.Inst.PlaySFX(healSfxName);
+            AudioManager.Inst.PlaySFX(healSfxName, healSfxPitch, healSfxVolume);
         }
 
         // 2. 커스텀 파티클 프리팹이 있으면 플레이어 위치에 생성
@@ -105,7 +113,7 @@ public class HealthPotion : MonoBehaviour
         main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.4f);
         main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.24f);
         main.startColor = healColor;
-        main.gravityModifier = -0.35f; // 위로 부드럽게 떠오름
+        main.gravityModifier = -0.35f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
 
         var emission = ps.emission;

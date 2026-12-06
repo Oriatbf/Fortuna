@@ -76,3 +76,6 @@ MonoBehaviour:
   - audioName: Lightning
     clip: {fileID: 8300000, guid: 22e5409c2c5d42e887830d65e89d5eb3, type: 3}
     audioType: 1
+  - audioName: Potion
+    clip: {fileID: 8300000, guid: 6012b9617ac135e449303515f4f25387, type: 3}
+    audioType: 1
