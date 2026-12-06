@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 창자 보스: 녹색 액체 광선 공격
+// 창자 보스: 녹색 액체 광선 공격 (3D 버전: 바닥 X-Z 평면. 각도 0 = +x, 90 = +z(화면 위쪽/안쪽))
 //   준비 동작(기 모으기) -> 광선 3초 이상 분사(플레이어 방향으로 천천히 따라 돎) -> 마무리 동작
 // - 보스 그림(대기/공격 애니메이션)은 이 스크립트가 코드로 바꿈 (Visual의 Animator는 자동으로 꺼짐)
 // - 광선 그림(시작/몸통/끝)도 코드로 만들어 재생함 (프리팹에 따로 오브젝트를 만들 필요 없음)
@@ -39,14 +39,15 @@ public class IntestineBeamAttack : MonoBehaviour
     [Tooltip("분사를 시작하고 이 시간(초)이 지난 뒤부터 플레이어를 따라 돎. 그 전에는 처음 방향(일직선)으로 나감. Track Player가 켜져 있을 때만 쓰임")]
     [SerializeField] private float trackDelay = 1.5f;
     [SerializeField] private float trackSpeed = 25f;         // 분사 중 플레이어를 따라 도는 속도 (도/초). 0이면 고정
-    [SerializeField] private LayerMask wallMask;             // 광선을 막는 벽 레이어
+    [SerializeField] private LayerMask wallMask;             // 광선을 막는 벽 레이어 (3D 콜라이더). 비워 두면 방 끝(벽)까지
+    [SerializeField] private float playerRadius = 0.3f;      // 플레이어 몸 반지름 (광선 판정에 더함)
 
     [Header("피해")]
     [SerializeField] private int damage = 1;                 // 한 번에 주는 피해 (체력 1 = 하트 반 칸)
     [SerializeField] private float damageInterval = 0.5f;    // 닿아 있는 동안 피해를 주는 간격(초)
     [SerializeField] private float hitWidthScale = 0.7f;     // 판정 폭 = 그림 폭 x 이 값 (너무 억울하지 않게 조금 좁게)
     [SerializeField] private bool showTelegraph = true;      // 발사 직전에 가는 예고선 표시
-    [SerializeField] private Color telegraphColor = new Color(0.4f, 1f, 0.4f, 0.35f);
+    [SerializeField] private Color telegraphColor = new Color(1f, 0.35f, 0.08f, 0.45f);
 
     [Header("2페이즈 (보석이 절반 이하가 되면 Director가 켬)")]
     [Min(1)][SerializeField] private int phase2FanMultiplier = 2;      // 2페이즈에서 부채꼴 투사체 수 배율
@@ -57,7 +58,7 @@ public class IntestineBeamAttack : MonoBehaviour
     public void SetPhase2(bool on) { Phase2 = on; }
 
     [Header("부채꼴 투사체 공격 (광선 대신 쓰는 두 번째 패턴)")]
-    [Tooltip("RangedEnemyProjectile + Rigidbody2D + Collider2D가 붙은 프리팹. 비워 두면 이 패턴은 쓰이지 않음")]
+    [Tooltip("RangedEnemyProjectile3D + Rigidbody + Sphere Collider가 붙은 프리팹. 비워 두면 이 패턴은 쓰이지 않음")]
     [SerializeField] private GameObject fanProjectilePrefab;
     [Min(1)][SerializeField] private int fanCount = 7;            // 한 번에 쏘는 투사체 수
     [SerializeField] private float fanAngle = 80f;                // 부채꼴 전체 각도(도)
@@ -94,7 +95,7 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private float splashSpread = 75f;                         // 빔이 온 방향으로 되튀는 퍼짐 각도(도)
     [SerializeField] private Vector2 splashSize = new Vector2(0.1f, 0.26f);    // 물방울 크기 (월드 단위)
     [SerializeField] private Vector2 splashLife = new Vector2(0.35f, 0.8f);
-    [SerializeField] private Color[] splashColors = { new Color(0.34f, 0.69f, 0.37f), new Color(0.2f, 0.47f, 0.27f), new Color(0.58f, 0.82f, 0.5f) };
+    [SerializeField] private Color[] splashColors = { new Color(1f, 0.45f, 0.08f), new Color(0.75f, 0.12f, 0.03f), new Color(1f, 0.75f, 0.25f) };
 
     [Header("자동 공격")]
     [SerializeField] private bool autoAttack = true;
@@ -144,14 +145,19 @@ public class IntestineBeamAttack : MonoBehaviour
 
     private bool facingLocked;
     private bool lockedFacingRight;
+    private float bodyRotation;   // 위/아래 벽에서 나올 때 그림이 돌아간 각도 (= 몸이 향한 바닥 방향 보정)
 
     // 구멍에서 나올 때는 항상 벽 반대쪽을 보도록 방향을 고정함 (플레이어 쪽으로 몸을 돌리지 않음)
-    public void LockFacing(bool facingRight)
+    public void LockFacing(bool facingRight, float bodyRotationDeg = 0f)
     {
         facingLocked = true;
         lockedFacingRight = facingRight;
+        bodyRotation = bodyRotationDeg;
         if (sr != null) sr.flipX = artFacesLeft ? facingRight : !facingRight;
     }
+
+    // 몸이 향한 바닥 각도 (오른쪽 0, 안쪽 90)
+    private float StraightAngle(bool right) => (right ? 0f : 180f) + bodyRotation;
 
     public void UnlockFacing() { facingLocked = false; }
 
@@ -232,7 +238,7 @@ public class IntestineBeamAttack : MonoBehaviour
     private bool PlayerInRange()
     {
         FindPlayer();
-        return player != null && Vector2.Distance(player.position, transform.position) <= attackRange;
+        return player != null && Vector2.Distance(Gut3D.G(player.position), Gut3D.G(transform.position)) <= attackRange;
     }
 
     private void FindPlayer()
@@ -276,6 +282,7 @@ public class IntestineBeamAttack : MonoBehaviour
         float t = 0f, nextDamage = 0f;
         StartLoopSound();
         recoilBase = sr.transform.position; recoilActive = true; splashContact = false;
+        mouthLift = MouthWorld() - Gut3D.W(MouthGround(), PlaneY);   // 반동으로 몸이 움직여도 광선이 바닥에서 뜬 높이는 처음 값 유지
         while (t < duration)
         {
             SetAttackFrame(windup + (int)(t * attackFps) % loop);   // 분사 루프 동작
@@ -397,8 +404,9 @@ public class IntestineBeamAttack : MonoBehaviour
     // 부채꼴 한 번 발사. 홀수 번째(Alternate)는 한 발 적게 빈틈 사이로 쏨
     private void FireFan(int volleyIndex)
     {
-        Vector2 origin = MouthPosition();
+        Vector2 origin = MouthGround();
         float center = FanCenterAngle(origin);
+        Vector3 spawn = Gut3D.OnPlaneUnder(MouthWorld(), BulletY());   // 화면에서 입과 같은 자리, 플레이어 몸 높이
         int count = Mathf.Max(1, fanCount * (Phase2 ? phase2FanMultiplier : 1));
         bool shifted = fanAlternate && volleyIndex % 2 == 1 && count > 1;
         int shots = shifted ? count - 1 : count;
@@ -412,10 +420,11 @@ public class IntestineBeamAttack : MonoBehaviour
             float ang = center + t * fanAngle;
             Vector2 dir = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad));
 
-            GameObject go = Instantiate(fanProjectilePrefab, origin, Quaternion.Euler(0f, 0f, ang));
-            RangedEnemyProjectile ep = go.GetComponent<RangedEnemyProjectile>();
-            if (ep != null) ep.Launch(dir, fanSpeed, fanDamage);
-            else Debug.LogWarning("[IntestineBeamAttack] Fan Projectile Prefab에 RangedEnemyProjectile 스크립트가 없습니다.", go);
+            GameObject go = Instantiate(fanProjectilePrefab, spawn, Quaternion.identity);
+            IgnoreOwnColliders(go);   // 보스 머리 콜라이더에 닿아 바로 사라지지 않게
+            RangedEnemyProjectile3D ep = go.GetComponent<RangedEnemyProjectile3D>();
+            if (ep != null) ep.Launch(Gut3D.Dir3(dir), fanSpeed, fanDamage);
+            else Debug.LogWarning("[IntestineBeamAttack] Fan Projectile Prefab에 RangedEnemyProjectile3D 스크립트가 없습니다. (3D 투사체 프리팹을 넣어 주세요)", go);
         }
         if (fanShootClip != null) AudioSource.PlayClipAtPoint(fanShootClip, transform.position, fanShootVolume);
     }
@@ -424,9 +433,9 @@ public class IntestineBeamAttack : MonoBehaviour
     private float FanCenterAngle(Vector2 from)
     {
         bool right = facingLocked ? lockedFacingRight : (artFacesLeft ? sr.flipX : !sr.flipX);
-        float straight = (right ? 0f : 180f) + sr.transform.eulerAngles.z;
+        float straight = StraightAngle(right);
         if (!fanAimAtPlayer || player == null) return straight;
-        Vector2 d = (Vector2)player.position - from;
+        Vector2 d = Gut3D.G(player.position) - from;
         float raw = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
         if (facingLocked) raw = straight + Mathf.Clamp(Mathf.DeltaAngle(straight, raw), -maxAimAngle, maxAimAngle);
         return raw;
@@ -439,113 +448,140 @@ public class IntestineBeamAttack : MonoBehaviour
     }
 
     // ---------------- 광선 ----------------
-    private Vector2 MouthPosition()
+    // 입의 실제 위치 (그림 위의 점, 공중에 떠 있음)
+    private Vector3 MouthWorld()
     {
         Vector2 off = mouthOffset;
-        // 그림이 뒤집혀 있으면 입도 반대쪽
-        bool flipped = artFacesLeft ? sr.flipX : !sr.flipX;
+        bool flipped = artFacesLeft ? sr.flipX : !sr.flipX;   // 그림이 뒤집혀 있으면 입도 반대쪽
         if (flipped) off.x = -off.x;
-        // 보스를 키우면 입 위치도 같이 커짐
-        Vector3 ls = sr.transform.lossyScale;
-        off = new Vector2(off.x * Mathf.Abs(ls.x), off.y * Mathf.Abs(ls.y));
-        // 위/아래 벽에서 나올 때는 몸이 돌아가 있으므로 입 위치도 같이 돌림
-        return (Vector2)sr.transform.position + (Vector2)(sr.transform.rotation * (Vector3)off);
+        return sr.transform.TransformPoint(new Vector3(off.x, off.y, 0f));   // 크기/회전(기울기 포함)을 그대로 따라감
     }
+
+    // 광선/투사체 계산에 쓰는 높이 (플레이어 발 높이 = 보스가 서는 높이)
+    private float PlaneY => player != null ? player.position.y : transform.position.y;
+
+    // 투사체가 날아가는 높이: 플레이어 몸(콜라이더) 가운데
+    private float BulletY()
+    {
+        FindPlayer();
+        if (playerHealth != null)
+        {
+            Collider c = playerHealth.GetComponentInChildren<Collider>();
+            if (c != null) return c.bounds.center.y;
+            return playerHealth.transform.position.y;
+        }
+        return transform.position.y;
+    }
+
+    // 화면에서 입이 보이는 자리 바로 아래 바닥 (바닥 좌표 x, z)
+    private Vector2 MouthGround() => Gut3D.G(Gut3D.OnPlaneUnder(MouthWorld(), PlaneY));
+
+    private Vector3 mouthLift;   // 바닥 점 -> 화면에서 같은 자리의 공중 점 (광선 그림을 입 높이로 띄움)
 
     private float AngleToPlayer(bool forceAim = false)
     {
-        // 방향이 고정된 상태(구멍에서 나온 보스)에서 겨냥을 끄면, 몸이 향한 방향(반대편 벽)으로 일직선 (forceAim이면 항상 플레이어 쪽)
         if (facingLocked && !aimAtPlayer && !forceAim)
-            return (lockedFacingRight ? 0f : 180f) + sr.transform.eulerAngles.z;
+            return StraightAngle(lockedFacingRight);
 
-        Vector2 from = MouthPosition();
+        Vector2 from = MouthGround();
         if (player == null)
         {
-            // 플레이어가 없으면 그림이 보는 쪽
             bool right = artFacesLeft ? sr.flipX : !sr.flipX;
-            return (right ? 0f : 180f) + sr.transform.eulerAngles.z;
+            return StraightAngle(right);
         }
-        Vector2 d = (Vector2)player.position - from;
+        Vector2 d = Gut3D.G(player.position) - from;
         float raw = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
         if (facingLocked)
         {
-            float baseAngle = (lockedFacingRight ? 0f : 180f) + sr.transform.eulerAngles.z;   // 몸이 돌아가 있으면 그 각도만큼 기준도 돌림
+            float baseAngle = StraightAngle(lockedFacingRight);
             raw = baseAngle + Mathf.Clamp(Mathf.DeltaAngle(baseAngle, raw), -maxAimAngle, maxAimAngle);
         }
         return raw;
     }
 
+    // 바닥 거리 full까지 (벽에 닿았으면 true)
+    private float BeamFull(Vector2 origin, Vector2 dir, out bool hitWall)
+    {
+        float reach = BeamReach(origin, dir);
+        hitWall = hasBounds;   // 방 끝 = 벽
+        if (wallMask.value != 0 &&
+            Physics.Raycast(Gut3D.W(origin, PlaneY + 0.5f), Gut3D.Dir3(dir), out RaycastHit hit, reach, wallMask, QueryTriggerInteraction.Ignore))
+        { hitWall = true; return hit.distance; }
+        return reach;
+    }
+
     // 광선 한 프레임 갱신: 위치/방향/길이/그림/피해
     private void UpdateBeam(float angle, float extend, float animTime, ref float nextDamage)
     {
-        Vector2 origin = MouthPosition();
-        Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
-
-        // 벽에 닿으면 거기까지만
-        float reach = BeamReach(origin, dir);
-        float full = reach;
-        bool hitWall = false;
-        RaycastHit2D hit = Physics2D.Raycast(origin, dir, reach, wallMask);
-        if (hit.collider != null) { full = hit.distance; hitWall = true; }
+        Vector2 origin = MouthGround();
+        Vector2 dir = Gut3D.Dir2(angle);
+        float full = BeamFull(origin, dir, out bool hitWall);
         float length = full * extend;
 
+        // 그림: 입(a)에서 시작해, 바닥 끝점을 입 높이만큼 띄운 점(b)까지 '실제 선분'을 따라 그림.
+        // 판은 선분을 축으로 카메라 쪽을 최대한 보게 돌림 (앞뒤로 쏠 때 카메라 판에 그리면 바닥 아래로 내려가 가려지므로)
+        Vector3 a = Gut3D.W(origin, PlaneY) + mouthLift;
+        Vector3 b = Gut3D.W(origin + dir * length, PlaneY) + mouthLift;
+        Camera cam = Camera.main;
+        Quaternion camRot = cam != null ? cam.transform.rotation : Quaternion.identity;
+        Vector3 camFwd = camRot * Vector3.forward, camRight = camRot * Vector3.right;
+        Vector3 v = b - a;
+        float drawLen = v.magnitude;
+        Vector3 axis = drawLen > 1e-4f ? v / drawLen : Gut3D.Dir3(dir);
+        Vector3 face = camFwd - axis * Vector3.Dot(camFwd, axis);          // 선분에 수직이면서 카메라를 보는 방향
+        if (face.sqrMagnitude < 1e-6f) face = Vector3.down;
+        face.Normalize();
+        Vector3 upAxis = Vector3.Cross(face, axis);                          // 판의 위쪽 (빛 두께 방향)
+
         beamRoot.gameObject.SetActive(true);
-        beamRoot.position = origin;
-        beamRoot.rotation = Quaternion.Euler(0f, 0f, angle);
-        // 왼쪽으로 쏠 때 위아래(빛 방향)가 뒤집히지 않도록 세로를 반전
-        bool leftward = Mathf.Abs(Mathf.DeltaAngle(angle, 0f)) > 90f;
+        beamRoot.position = a;
+        beamRoot.rotation = Quaternion.LookRotation(face, upAxis);          // 판의 오른쪽(x) = 선분 방향
+        bool leftward = Vector3.Dot(axis, camRight) < -0.01f;                // 화면 왼쪽으로 쏠 때 빛 방향이 뒤집히지 않게
         beamRoot.localScale = new Vector3(1f, leftward ? -1f : 1f, 1f);
 
         int fi = (int)(animTime * beamFps);
 
-        // 시작(입에서 터지는 부분): 그림을 안 넣었으면 없이 진행
         bool hasStart = beamStartFrames != null && beamStartFrames.Length > 0;
         float overlap = hasStart ? startOverlap : 0f;
-        beamStart.enabled = hasStart && length > 0.05f;
+        beamStart.enabled = hasStart && drawLen > 0.05f;
         if (hasStart) SetFrame(beamStart, beamStartFrames, fi);
 
-        // 몸통 (Tiled: 폭만 늘리면 반복해서 이어 붙음)
-        float bodyLen = length - overlap;
+        float bodyLen = drawLen - overlap;
         beamBody.enabled = bodyLen > 0.05f;
         if (beamBody.enabled)
         {
             SetFrame(beamBody, beamBodyFrames, fi);
-            // Tiled는 크기가 그림보다 커지면 '반복'해서 두 줄로 갈라져 보이므로, 세로 두께는 크기 대신 배율로 키움
             float spriteH = beamBody.sprite != null ? beamBody.sprite.bounds.size.y : 0.875f;
-            beamBody.size = new Vector2(bodyLen, spriteH);     // 그림을 바꾼 뒤에 크기를 지정해야 유지됨
+            beamBody.size = new Vector2(bodyLen, spriteH);
             beamBody.transform.localScale = new Vector3(1f, beamWidth / Mathf.Max(0.01f, spriteH), 1f);
-            // 시트의 Pivot이 Center여도 Left여도 몸통의 '왼쪽 끝'이 항상 입에서 시작하도록 위치를 보정
             float pivotX = 0.5f;
             if (beamBody.sprite != null) pivotX = beamBody.sprite.pivot.x / beamBody.sprite.rect.width;
             beamBody.transform.localPosition = new Vector3(overlap + pivotX * bodyLen, 0f, 0f);
         }
 
-        // 끝 (벽에 맞아 튀는 부분): 그림을 안 넣었으면 없이 진행. 있으면 벽에 닿았을 때만
+        bool atWall = hitWall && extend > 0.95f && length > full - 0.05f;
         bool hasEnd = beamEndFrames != null && beamEndFrames.Length > 0;
-        beamEnd.enabled = hasEnd && hitWall && length > full - 0.05f && extend > 0.95f;
+        beamEnd.enabled = hasEnd && atWall;
         if (beamEnd.enabled)
         {
-            beamEnd.transform.localPosition = new Vector3(length, 0f, 0f);
+            beamEnd.transform.localPosition = new Vector3(drawLen, 0f, 0f);
             SetFrame(beamEnd, beamEndFrames, fi);
         }
 
-        // 벽에 맞는 곳에서 물이 튐
-        if (hitWall && extend > 0.95f && length > full - 0.05f) EmitSplash(origin + dir * length, dir);
+        if (atWall) EmitSplash(b, Gut3D.Dir3(dir));
         else splashContact = false;
 
-        // 피해 판정: 광선 모양의 상자 안에 플레이어가 있으면 일정 간격으로 피해
-        if (length > 0.3f && Time.time >= nextDamage)
+        // 피해 판정: 바닥에서 광선 선분까지의 거리. 앞뒤(z)로 가로지르는 폭은 화면 보정
+        if (length > 0.3f && Time.time >= nextDamage && player != null && playerHealth != null)
         {
-            Vector2 center = origin + dir * (length * 0.5f);
-            Vector2 size = new Vector2(length, beamWidth * hitWidthScale);
-            Collider2D[] cols = Physics2D.OverlapBoxAll(center, size, angle);
-            foreach (Collider2D c in cols)
+            Vector2 p = Gut3D.G(player.position) - origin;
+            float along = Vector2.Dot(p, dir);
+            float across = Mathf.Abs(p.x * -dir.y + p.y * dir.x);
+            float half = beamWidth * hitWidthScale * 0.5f * (Mathf.Abs(dir.x) * Gut3D.ZStretch(60f) + Mathf.Abs(dir.y)) + playerRadius;
+            if (along >= 0f && along <= length && across <= half)
             {
-                PlayerHealth ph = c.GetComponentInParent<PlayerHealth>();
-                if (ph == null) continue;
-                ph.TakeDamage(damage);
+                playerHealth.TakeDamage(damage);
                 nextDamage = Time.time + damageInterval;
-                break;
             }
         }
     }
@@ -558,15 +594,13 @@ public class IntestineBeamAttack : MonoBehaviour
 
     private void ShowTelegraph(float angle)
     {
-        Vector2 origin = MouthPosition();
-        Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
-        float reach = BeamReach(origin, dir);
-        float len = reach;
-        RaycastHit2D hit = Physics2D.Raycast(origin, dir, reach, wallMask);
-        if (hit.collider != null) len = hit.distance;
+        Vector2 origin = MouthGround();
+        Vector2 dir = Gut3D.Dir2(angle);
+        float len = BeamFull(origin, dir, out _);
+        Vector3 lift = MouthWorld() - Gut3D.W(origin, PlaneY);
         telegraph.enabled = true;
-        telegraph.SetPosition(0, origin);
-        telegraph.SetPosition(1, origin + dir * len);
+        telegraph.SetPosition(0, Gut3D.W(origin, PlaneY) + lift);
+        telegraph.SetPosition(1, Gut3D.W(origin + dir * len, PlaneY) + lift);
     }
 
     private void HideTelegraph()
@@ -581,11 +615,12 @@ public class IntestineBeamAttack : MonoBehaviour
     {
         if (!recoilActive || recoilDistance <= 0f) return;
         float kick = recoilKickTime > 0f ? Mathf.SmoothStep(0f, 1f, time / recoilKickTime) : 1f;
-        Vector2 back = -new Vector2(Mathf.Cos(aimAngle * Mathf.Deg2Rad), Mathf.Sin(aimAngle * Mathf.Deg2Rad));
-        Vector2 off = back * (recoilDistance * kick * scale);
+        Vector3 back = -Gut3D.Dir3(Gut3D.Dir2(aimAngle));
+        Vector3 off = back * (recoilDistance * kick * scale);
         float n = time * recoilTrembleSpeed;
-        off += new Vector2(Mathf.PerlinNoise(n, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, n) - 0.5f) * (2f * recoilTremble * kick * scale);
-        sr.transform.position = recoilBase + (Vector3)off;
+        Vector2 tr = new Vector2(Mathf.PerlinNoise(n, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, n) - 0.5f) * (2f * recoilTremble * kick * scale);
+        off += sr.transform.right * tr.x + sr.transform.up * tr.y;   // 그림 면 안에서 부들부들
+        sr.transform.position = recoilBase + off;
     }
 
     private void RestoreRecoil()
@@ -596,7 +631,7 @@ public class IntestineBeamAttack : MonoBehaviour
     }
 
     // ---------------- 빔 끝 물 튀김 ----------------
-    private void EmitSplash(Vector2 point, Vector2 dir)
+    private void EmitSplash(Vector3 point, Vector3 dir)
     {
         if (!splashEnabled) return;
         if (splashPs == null) MakeSplash();
@@ -611,19 +646,19 @@ public class IntestineBeamAttack : MonoBehaviour
         for (int i = 0; i < n; i++) EmitDrop(point, dir, 1f);
     }
 
-    private void EmitDrop(Vector2 point, Vector2 dir, float k)
+    private void EmitDrop(Vector3 point, Vector3 dir, float k)
     {
-        float a = Random.Range(-splashSpread, splashSpread) * Mathf.Deg2Rad;
-        Vector2 back = -dir;
-        Vector2 v = new Vector2(back.x * Mathf.Cos(a) - back.y * Mathf.Sin(a), back.x * Mathf.Sin(a) + back.y * Mathf.Cos(a));
-        Vector2 perp = new Vector2(-dir.y, dir.x) * Random.Range(-beamWidth * 0.45f, beamWidth * 0.45f);
+        // 바닥 방향으로 되튀고 위로도 살짝 튐
+        Vector3 v = Quaternion.Euler(0f, Random.Range(-splashSpread, splashSpread), 0f) * (-dir);
+        v.y = Random.Range(0.2f, 0.9f);
+        Vector3 perp = Vector3.Cross(Vector3.up, dir).normalized * Random.Range(-beamWidth * 0.45f, beamWidth * 0.45f);
 
         var ep = new ParticleSystem.EmitParams();
         ep.position = point + perp - dir * 0.12f;
-        ep.velocity = v * (Random.Range(splashSpeed.x, splashSpeed.y) * k);
+        ep.velocity = v.normalized * (Random.Range(splashSpeed.x, splashSpeed.y) * k);
         ep.startSize = Random.Range(splashSize.x, splashSize.y) * k;
         ep.startLifetime = Random.Range(splashLife.x, splashLife.y);
-        ep.startColor = splashColors != null && splashColors.Length > 0 ? splashColors[Random.Range(0, splashColors.Length)] : Color.green;
+        ep.startColor = splashColors != null && splashColors.Length > 0 ? splashColors[Random.Range(0, splashColors.Length)] : new Color(1f, 0.45f, 0.08f);
         splashPs.Emit(ep, 1);
     }
 
@@ -741,16 +776,27 @@ public class IntestineBeamAttack : MonoBehaviour
         if (loopSource != null && loopSource.isPlaying) loopSource.Stop();
     }
 
+    // 부채꼴 투사체가 보스 자신(머리 콜라이더)에 닿아 바로 사라지지 않게
+    private void IgnoreOwnColliders(GameObject projectile)
+    {
+        Transform bodyRoot = transform;
+        IntestineBossDirector dir = GetComponentInParent<IntestineBossDirector>();
+        Collider[] mine = (dir != null ? dir.transform : bodyRoot).GetComponentsInChildren<Collider>();
+        foreach (Collider pc in projectile.GetComponentsInChildren<Collider>())
+            foreach (Collider mc in mine)
+                if (pc != null && mc != null) Physics.IgnoreCollision(pc, mc);
+    }
+
     private void OnDrawGizmosSelected()
     {
-        // 씬 화면에서 입 위치와 광선 최대 길이를 확인하는 용도
+        // 씬 화면에서 입 위치(초록 원)와 몸이 향한 방향을 확인하는 용도
         if (sr == null) sr = EnemyHitFlash.FindBodySprite(gameObject);
         if (sr == null) return;
         Gizmos.color = Color.green;
-        Vector2 m = MouthPosition();
+        Vector3 m = MouthWorld();
         Gizmos.DrawWireSphere(m, 0.15f);
         bool right = artFacesLeft ? sr.flipX : !sr.flipX;
-        Vector2 fwd = sr.transform.rotation * (right ? Vector3.right : Vector3.left);
-        Gizmos.DrawLine(m, m + fwd * maxLength);
+        Vector2 fwd = Gut3D.Dir2(StraightAngle(right));
+        Gizmos.DrawLine(m, m + Gut3D.Dir3(fwd) * maxLength);
     }
 }
