@@ -253,6 +253,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e97d4bbbc664f26449a13508db7a6436, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  playBgmOnStart: 1
 --- !u!4 &152494268
 Transform:
   m_ObjectHideFlags: 0
@@ -2722,11 +2723,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1891630355239931212, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -110
+      value: -130
       objectReference: {fileID: 0}
     - target: {fileID: 1891630355239931212, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -353.3
+      value: -395
       objectReference: {fileID: 0}
     - target: {fileID: 2416919185243542924, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: m_Name
