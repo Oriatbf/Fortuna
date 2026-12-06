@@ -50,7 +50,7 @@ public class RoomController : MonoBehaviour
     public Vector3 minExitSensorSize = new Vector3(1.8f, 2.0f, 1.2f);
 
     [Header("콤보 보상")]
-    public int goldPerCombo = 2;
+    private int goldPerCombo = 1;
 
     private RoomController nextRoom;
     private BoxCollider exitSensorBox;
