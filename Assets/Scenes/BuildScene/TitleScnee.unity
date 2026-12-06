@@ -895,6 +895,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 79509710013117791, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 79509710013117791, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 793806015262036825, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 793806015262036825, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 793806015262036825, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3007307648115747972, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
       propertyPath: m_Name
       value: Setting
@@ -937,6 +957,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3176755884072733910, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3432935121637935025, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3432935121637935025, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3432935121637935025, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8463433111799501912, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8463433111799501912, guid: a800d4d28be52094dbce853b77039f7c, type: 3}
+      propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -1127,9 +1167,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: 3f88fd5cfd0fcb046a7c4fdc2c226377, type: 3}
     m_FontSize: 110
-    m_FontStyle: 1
+    m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
     m_MaxSize: 150

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Elastic
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uD0C4\uC131"
-  description: "[\uD295\uAE40\uD69F\uC218 \uC99D\uAC00 \uC9DD] 2\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4 \uCF64\uBCF4 +1"
+  description: "[\uD295\uAE40\uD69F\uC218+ \uC9DD] 2\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4 \uCF64\uBCF4 +1"
   color: {r: 1, g: 0.9, b: 0.2, a: 1}
   pattern: {fileID: 0}
   cellCount: 5
@@ -26,5 +26,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c27ca1df5e40f3b4d977e446b2f74476, type: 2}
   effects:
   - {fileID: 11400000, guid: 6648ea168a67d1448b0eba9c6fa664ad, type: 2}
-  fragmentValueRarity: 0
   weight: 1

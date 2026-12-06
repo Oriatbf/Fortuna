@@ -19,23 +19,17 @@ public class TitleMenu : MonoBehaviour
     [SerializeField] private Color textSelected = Color.white;
     [SerializeField] private Color textNormal = new(0.8f, 0.74f, 0.78f, 0.86f);
     [SerializeField] private Color textDisabled = new(0.8f, 0.74f, 0.78f, 0.35f);
-    [Tooltip("메뉴와 같은 명조 글꼴로 바꿀 제목 (씬의 Title)")]
-    [SerializeField] private Text title;
     [SerializeField] private string tutorialScene = "TutorialScene";
 
     private Text[] texts;
 
     private void Awake()
     {
-        // ponytail: Georgia는 프로젝트에 넣을 수 없는(배포 불가) OS 글꼴이라 실행 중에 OS에서 가져옴. 없으면 기본 글꼴 그대로
-        Font serif = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 34);
-        if (title != null) title.font = serif;
-
+        // 글꼴은 실행 중에 바꾸지 않음: 각 Text에 지정한 글꼴(에셋) 그대로 → 에디터에서 보이는 모양 = 실행 화면
         texts = new Text[rows.Length];
         for (int i = 0; i < rows.Length; i++)
         {
             texts[i] = rows[i].GetComponentInChildren<Text>();
-            texts[i].font = serif;
             if (!rows[i].interactable) continue;
             int k = i;
             var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };

@@ -2612,9 +2612,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6975424851237339564}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 379b2754f0fd482eabcb6b05b76652f4, type: 3}
+  m_Script: {fileID: 11500000, guid: 071dc7d7bf7e449f85d2d7c211d7b06e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpecialObject
+  m_EditorClassIdentifier: Assembly-CSharp::LavaPillar
   comboGain: 2
   sfx: Bounce
   sfxPitch: 0.7

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sandevistan
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uC2DC\uAC04 \uC870\uC808"
-  description: "\uC88C Shift \uD0A4: 3\uCD08 \uB3D9\uC548 \uC2DC\uAC04\uC774 \uB290\uB824\uC9D0 (\uC801\uC740 0.3\uBC30, \uD50C\uB808\uC774\uC5B4\uC640 \uACF5\uC740 \uADF8\uB300\uB85C) (\uCFE8\uD0C0\uC784 5\uCD08)"
+  description: "\uC88C Shift \uD0A4: 3\uCD08 \uB3D9\uC548 \uC2DC\uAC04\uC774 \uB290\uB824\uC9D0 (\uC801\uC740 0.3\uBC30, \uD50C\uB808\uC774\uC5B4\uC640 \uACF5\uC740 \uADF8\uB300\uB85C) (\uCFE8\uD0C0\uC784 10\uCD08)"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 0}
   cellCount: 1
@@ -28,4 +28,3 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 306a2f74c7be6354ea87b6365da8d518, type: 2}
   effects:
   - {fileID: 11400000, guid: 6eb96f111e7446e48808d01a5515018a, type: 2}
-  fragmentValueRarity: 0

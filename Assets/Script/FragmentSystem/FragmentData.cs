@@ -16,7 +16,7 @@ public class FragmentData : ScriptableObject {
     public BallEventType trigger;
     public Condition[] conditions;   // 모두 만족해야 발동, 비어 있으면 항상 발동
     public FragmentEffect[] effects;
-    public Rarity fragmentValueRarity; // 가치 등급 (FragmentSpawnManager가 확률표로 뽑을 때 씀)
+    [Min(1)] public int poolCount = 1; // 뽑기 풀에 들어가는 장 수. 많을수록 자주 나옴 (FragmentSpawnManager)
     public FragmentEffect[] alwaysEffects; // 조건과 상관없이 trigger 때마다 발동 (조건 판정이 끝난 뒤 적용 → 여기서 건 화상이 이번 조건을 만족시키지 않음)
     // 무게 = 칸 수 / 2 (소수점 버림). 들고 있는 조각 무게 합이 InventoryManager.weightLimit를 넘으면 이동/차징이 느려짐
     public int weight => (cells?.Length ?? 0) / 2;

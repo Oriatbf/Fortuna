@@ -20,7 +20,17 @@ public class BossHealthBar : MonoBehaviour
     [SerializeField] private float hideDelayAfterDeath = 1.5f;   // 보스가 죽은 뒤 체력바가 사라지기까지의 시간
     [SerializeField] private float searchInterval = 0.5f;  // 보스를 아직 못 찾았을 때 다시 찾는 간격(초)
 
+    [Header("이번에 입은 피해 (빨간 채움 뒤에 흰색으로 남았다가 닳음)")]
+    [SerializeField] private float hitDropSpeed = 4f;   // 맞았을 때 빨간 채움이 줄어드는 속도 (빨라야 흰 부분이 드러남)
+    [SerializeField] private float trailDelay = 0.4f;   // 마지막으로 맞은 뒤 흰 부분이 줄기 시작하기까지(초). 연달아 맞으면 계속 쌓임
+    [SerializeField] private float trailSpeed = 0.5f;   // 흰 부분이 줄어드는 속도 (1이면 1초에 체력바 전체)
+    [SerializeField] private Color trailColor = new Color(1f, 0.96f, 0.92f, 0.95f);
+
     private float shown = 1f;        // 지금 화면에 보이는 채움 비율
+    private Image trailImage;        // 빨간 채움 뒤의 흰 바 (이번에 입은 피해)
+    private float trailShown = 1f;   // 흰 바 비율
+    private float lastTarget = 1f;   // 지난 프레임 체력 비율 (줄었으면 새로 맞은 것)
+    private float trailWaitUntil;    // 이 시각까지 흰 바는 그대로
     private float nextSearchTime;
     private float hideTime = -1f;
     private BossController bossController;
@@ -38,6 +48,14 @@ public class BossHealthBar : MonoBehaviour
             fillImage.fillMethod = Image.FillMethod.Horizontal;
             fillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
             fillImage.fillAmount = 1f;
+
+            // 같은 자리, 같은 모양의 흰 바를 빨간 채움 바로 뒤에 깜 (빨간 채움이 줄면 그만큼 흰색이 드러남)
+            trailImage = Instantiate(fillImage, fillImage.transform.parent);
+            trailImage.name = "DamageTrail";
+            trailImage.transform.SetSiblingIndex(fillImage.transform.GetSiblingIndex());
+            Sprite white = EnemyHitFlash.GetWhiteSprite(fillImage.sprite);
+            if (white != null) trailImage.sprite = white;
+            trailImage.color = trailColor;
         }
     }
 
@@ -80,7 +98,7 @@ public class BossHealthBar : MonoBehaviour
                     bossController = found;
                     bossController.OnPhase2Started += OnBossPhase2;   // 2페이즈 진입 신호 받기
                     bossWasFound = true;
-                    shown = 1f;
+                    shown = trailShown = lastTarget = 1f;
                     hideTime = -1f;
                     SetVisible(true);
                 }
@@ -94,7 +112,7 @@ public class BossHealthBar : MonoBehaviour
                         if (ss != null && ss.IsAsleep) continue;
                         boss = sl.GetComponent<EnemyHealth>();
                         bossWasFound = true;
-                        shown = 1f;
+                        shown = trailShown = lastTarget = 1f;
                         hideTime = -1f;
                         SetVisible(true);
                         break;
@@ -104,9 +122,17 @@ public class BossHealthBar : MonoBehaviour
             return;
         }
 
-        // 체력 비율로 채움을 부드럽게 맞춤
-        shown = Mathf.MoveTowards(shown, target, fillSpeed * Time.deltaTime);
+        // 체력 비율로 채움을 맞춤: 줄 때는 빨리 (흰 바가 드러나게), 회복할 때는 부드럽게
+        if (target < lastTarget - 0.0001f) trailWaitUntil = Time.time + trailDelay; // 새로 맞음: 흰 바는 잠시 그대로
+        lastTarget = target;
+        float speed = target < shown ? Mathf.Max(fillSpeed, hitDropSpeed) : fillSpeed;
+        shown = Mathf.MoveTowards(shown, target, speed * Time.deltaTime);
         if (fillImage != null) fillImage.fillAmount = shown;
+
+        // 흰 바: 빨간 채움보다 위에 있는 동안 기다렸다가 따라 내려감. 회복하면 흰 부분 없이 같이 올라감
+        if (trailShown <= shown) trailShown = shown;
+        else if (Time.time >= trailWaitUntil) trailShown = Mathf.MoveTowards(trailShown, shown, trailSpeed * Time.deltaTime);
+        if (trailImage != null) trailImage.fillAmount = trailShown;
 
         // 보스가 죽으면 채움이 0까지 줄어든 뒤, 잠시 있다가 체력바를 숨김
         if (dead)

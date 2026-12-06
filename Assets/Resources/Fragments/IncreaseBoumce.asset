@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed6245cb7ae59d44ab1deee6d572e75e, type: 3}
   m_Name: IncreaseBoumce
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
-  displayName: "\uD295\uAE40\uD69F\uC218 \uC99D\uAC00"
+  displayName: "\uD295\uAE40\uD69F\uC218+"
   description: "\uBC1C\uC0AC\uD560 \uB54C \uD295\uAE40 \uD69F\uC218 +1"
   color: {r: 0, g: 0, b: 0, a: 0}
   pattern: {fileID: 0}
@@ -24,4 +24,4 @@ MonoBehaviour:
   conditions: []
   effects:
   - {fileID: 11400000, guid: 0c500f26c7bc7ad49b8493888e5118e4, type: 2}
-  fragmentValueRarity: 0
+  poolCount: 3

@@ -6,15 +6,13 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 승리/패배 4컷 만화. 그림은 Resources/EndingComics 에셋(EndingComicSet), 연출은 타이틀의 IntroComic과 같음.
-/// 승리: 보스가 죽을 때 EnemyHealth가 BossDied()를 부름 → 보스(분열한 슬라임은 전부)가 다 죽으면 1마리 처치로 셈 →
-///       BossesToWin마리를 잡으면 사망 연출이 끝난 뒤 만화 → 타이틀로.
+/// 승리: 보스가 죽을 때 EnemyHealth가 BossDied()를 부름 → 보스(분열한 슬라임은 전부)가 다 죽었고 그게 마지막 챕터(지금 2챕터)의 보스면
+///       사망 연출이 끝난 뒤 만화 → 타이틀로. 앞 챕터 보스는 다음 챕터로 가는 출구만 열림 (RoomController).
 /// 패배: PlayerHealth.Die가 Defeat()를 부름 → 쓰러지는 걸 잠깐 보여 준 뒤 만화 → 게임 오버 창.
 /// 만화가 도는 동안 IsPlaying이라 플레이어 입력이 막힘 (InventoryManager.BlocksPlayerInput).
 /// </summary>
 public class EndingComic : MonoBehaviour
 {
-    // ponytail: 지금은 첫 보스를 잡으면 엔딩. 보스 2마리 구조가 되면 2로
-    private const int BossesToWin = 1;
     private const string TitleScene = "TitleScnee";
     private const float PanelInterval = 2.5f;  // 다음 칸이 나오기까지 (누르면 바로)
     private const float DefeatDelay = 1f;      // 쓰러지는 모습을 보여 주는 시간
@@ -23,21 +21,19 @@ public class EndingComic : MonoBehaviour
     private const float Gap = 30f;
 
     public static bool IsPlaying { get; private set; }
-    private static int bossKills;
     private static bool checking;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() // Domain Reload가 꺼져 있어도, 씬을 다시 시작해도(다시 하기) 처음부터 셈
     {
         IsPlaying = checking = false;
-        bossKills = 0;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode == LoadSceneMode.Single) { bossKills = 0; checking = false; }
+        if (mode == LoadSceneMode.Single) checking = false;
     }
 
     public static void BossDied()
@@ -63,11 +59,19 @@ public class EndingComic : MonoBehaviour
     {
         yield return null;
         checking = false;
-        if (AnyBoss(aliveOnly: true) || ++bossKills < BossesToWin || IsPlaying) { Destroy(gameObject); yield break; }
+        if (AnyBoss(aliveOnly: true) || !InFinalChapter() || IsPlaying) { Destroy(gameObject); yield break; }
 
         IsPlaying = owner = true;
         for (float t = 0f; t < BossDeathLimit && AnyBoss(aliveOnly: false); t += Time.unscaledDeltaTime) yield return null; // 사망 연출이 끝나 보스가 사라질 때까지
         yield return Play(true);
+    }
+
+    // 마지막 챕터인지: 맵 생성기의 현재 스테이지가 마지막(스테이지 설정 개수, 지금 2)이면.
+    // 맵 생성기가 없는 씬(보스 테스트 씬 등)은 보스를 잡으면 바로 엔딩
+    private static bool InFinalChapter()
+    {
+        MapGenerator map = FindAnyObjectByType<MapGenerator>();
+        return map == null || map.currentStage >= map.maxStage;
     }
 
     private static bool AnyBoss(bool aliveOnly)

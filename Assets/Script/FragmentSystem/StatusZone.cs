@@ -70,7 +70,7 @@ public class StatusZone : MonoBehaviour
     }
 
     // 가운데가 진하고 가장자리로 갈수록 투명해지는 원 (흰색, 색은 SpriteRenderer.color로)
-    private static Sprite Disc
+    internal static Sprite Disc
     {
         get
         {

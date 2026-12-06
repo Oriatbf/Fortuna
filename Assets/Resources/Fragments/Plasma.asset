@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Plasma
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uD50C\uB77C\uC988\uB9C8"
-  description: "[\uC810\uD654 \uC9DD] \uD654\uC0C1 \uAC78\uB9B0 \uC801\uC744 \uB9DE\uD788\uBA74 \uC8FC\uBCC0\uC5D0 \uC804\uAE30 \uCDA9\uACA9"
+  description: "[\uC810\uD654 \uC9DD] \uC801\uC744 \uB9DE\uD788\uBA74 \uD654\uC0C1 1\uC2A4\uD0DD. \uC774\uBBF8 \uD654\uC0C1 \uAC78\uB9B0 \uC801\uC774\uBA74 \uC8FC\uBCC0\uC5D0 \uC804\uAE30 \uCDA9\uACA9"
   color: {r: 1, g: 0.5, b: 0.1, a: 1}
   pattern: {fileID: 0}
   cellCount: 5
@@ -27,5 +27,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7c093f72a6ba1e14fa69c4ffb51f56f4, type: 2}
   effects:
   - {fileID: 11400000, guid: 56a1398816c2fa14090c253808adc15a, type: 2}
-  fragmentValueRarity: 0
+  alwaysEffects:
+  - {fileID: 11400000, guid: 3ffb98f851a08d840b2382f331709642, type: 2}
   weight: 1

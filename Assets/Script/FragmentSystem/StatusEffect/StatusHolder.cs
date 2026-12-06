@@ -11,7 +11,7 @@ public class StatusHolder : MonoBehaviour
     private readonly List<StatusInstance> statuses = new();
     private EnemyHealth enemy;
     private StatusVisuals visuals; // 몸에 보이는 효과 (불꽃/거품/얼음)
-    private bool is3D; // Rigidbody(3D)가 있으면 3D 씬 (Y축이 위)
+    private bool is3D; // 3D 물리(Rigidbody나 Collider)가 있으면 3D 씬 (Y축이 위)
     private Renderer body; // 3D: 몸 그림 (Visual). 화면에서 이 그림 바로 아래에 아이콘을 둠
     private const float Gap3D = 0f; // 3D: 몸 그림 아래끝과 아이콘 사이 (화면 기준). 그림 아래 투명 여백이 있어서 0이어도 살짝 떨어져 보임
 
@@ -31,7 +31,8 @@ public class StatusHolder : MonoBehaviour
     {
         enemy = GetComponent<EnemyHealth>();
         if (!TryGetComponent(out visuals)) visuals = gameObject.AddComponent<StatusVisuals>();
-        is3D = GetComponent<Rigidbody>() != null;
+        // 움직이지 않는 보스(심장 보스)는 Rigidbody 없이 Collider만 있어서 Collider도 봄. 2D 적은 Collider2D라 해당 없음
+        is3D = GetComponent<Rigidbody>() != null || GetComponent<Collider>() != null;
         if (is3D) body = transform.Find("Visual")?.GetComponent<Renderer>();
         // 적의 자식으로 두지 않음: 적이 회전/스케일돼도 아이콘은 똑바로
         uiRoot = new GameObject("StatusUI").transform;

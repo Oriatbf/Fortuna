@@ -184,8 +184,9 @@ public class EnemyChase3D : MonoBehaviour
             }
 
             // 가까워진 경유지점은 건너뛰고, 다음 지점이 바로 보이면 그쪽 지름길로 감
+            // 괄호 필수: 없으면 && 가 먼저 묶여서 마지막 지점에서도 path[pathIndex + 1]을 읽어 범위를 벗어남
             while (pathIndex < path.Count - 1 &&
-                Vector2.Distance(pos, path[pathIndex]) < cellSize * 0.4f || IsClear(pos, path[pathIndex + 1]))
+                (Vector2.Distance(pos, path[pathIndex]) < cellSize * 0.4f || IsClear(pos, path[pathIndex + 1])))
             {
                 pathIndex++;
             }

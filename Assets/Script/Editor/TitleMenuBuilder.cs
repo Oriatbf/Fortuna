@@ -54,7 +54,7 @@ public static class TitleMenuBuilder
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/SongMyung-Regular.ttf") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); // 송명 (OFL 한글 명조)
             text.fontSize = 34;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = i == 0 ? Color.white : new Color(0.8f, 0.74f, 0.78f, 0.86f);

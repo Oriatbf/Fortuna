@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BounceSplit
   m_EditorClassIdentifier: Assembly-CSharp::FragmentData
   displayName: "\uC5F0\uC18D \uBD84\uC5F4"
-  description: "[\uBD84\uC5F4 + \uD295\uAE40\uD69F\uC218 \uC99D\uAC00 \uC9DD] 4\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4 \uBD84\uC5F4\uD558\uACE0 \uD295\uAE40 +1 (\uC774\uBBF8 \uBD84\uC5F4\uD55C \uACF5\uB3C4 \uD55C \uBC88 \uB354)"
+  description: "[\uBD84\uC5F4 + \uD295\uAE40\uD69F\uC218+ \uC9DD] 4\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4 \uBD84\uC5F4\uD558\uACE0 \uD295\uAE40 +1 (\uC774\uBBF8 \uBD84\uC5F4\uD55C \uACF5\uB3C4 \uD55C \uBC88 \uB354)"
   color: {r: 1, g: 0.9, b: 0.2, a: 1}
   pattern: {fileID: 0}
   cellCount: 4
@@ -28,5 +28,4 @@ MonoBehaviour:
   effects:
   - {fileID: 11400000, guid: f7f99c24fa5a4cc2bad6298b9b946853, type: 2}
   - {fileID: 11400000, guid: 0c500f26c7bc7ad49b8493888e5118e4, type: 2}
-  fragmentValueRarity: 0
   weight: 2

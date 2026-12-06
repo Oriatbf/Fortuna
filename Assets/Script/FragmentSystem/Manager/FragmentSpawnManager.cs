@@ -12,20 +12,9 @@ using Random = UnityEngine.Random;
 /// </summary>
 public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
 {
-    [Serializable]
-    public struct FragmentValueRatio
-    {
-        public Rarity valueRarity;
-        public int ratio;
-    }
-    
-    
-    
     private readonly string FragmentDataPath = "Fragments";
-    private List<FragmentData> fragmentDatas = new List<FragmentData>();
-    
-    [SerializeField] private List<FragmentValueRatio> fragmentValueRatios = new List<FragmentValueRatio>();
-    
+    private List<FragmentData> fragmentDatas = new List<FragmentData>(); // 뽑기 풀: 조각마다 poolCount장씩 들어 있음
+
     [Header("조각 생성 (Space)")]
     [SerializeField] private float fragmentSpawnSpread = 3f;     // 생성 위치 랜덤 반경
     [SerializeField] private float fragmentScale = 0.3f;         // 필드 조각 크기 (격자판 칸 크기와 같게)
@@ -37,19 +26,11 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
     [Header("먹기")]
     [SerializeField] private float pickupRadius = 0.5f;          // 트리거 반지름 (월드 단위). 플레이어가 이 안에 닿으면 먹음
 
-    // 목록/확률표는 Awake에서 준비: 상점(ShopController.Start)이 이 Start보다 먼저 돌면 빈 목록에서 뽑아 "조각이 하나도 없음" 에러가 났음
+    // 목록은 Awake에서 준비: 상점(ShopController.Start)이 이 Start보다 먼저 돌면 빈 목록에서 뽑아 "조각이 하나도 없음" 에러가 났음
     // (Start끼리는 순서가 정해져 있지 않지만, 씬의 Awake는 전부 Start보다 먼저 돎)
     void Awake()
     {
-        if (fragmentValueRatios.Count == 0)
-        {
-            fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Common, ratio = 50});
-            fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Rare, ratio = 30});
-            fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Epic, ratio = 15});
-            fragmentValueRatios.Add(new FragmentValueRatio() { valueRarity = Rarity.Legendary, ratio = 5});
-        }
         GetAllFragments();
-        RelocationRatio();
     }
 
     void Start()
@@ -64,26 +45,10 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         FragmentPicker.Open(starterPicks, () => RollChoices(starterChoices));
     }
 
-    private void RelocationRatio()  //확률 재배치
+    private void GetAllFragments() // 모든 조각을 poolCount장씩 풀에 넣음
     {
-        int sum = 0;
-        
-        for (int i = 0; i < fragmentValueRatios.Count; i++)
-        {
-            var r = fragmentValueRatios[i];
-            sum += r.ratio;
-            r.ratio = sum;
-            fragmentValueRatios[i] = r;
-        }
-        
-        if(sum != 100)Debug.LogError("확률이 이상함");
-    }
-
-
-
-    private void GetAllFragments()//모든 조각 가져오기 
-    {
-        fragmentDatas = Resources.LoadAll<FragmentData>(FragmentDataPath).ToList();
+        fragmentDatas = Resources.LoadAll<FragmentData>(FragmentDataPath)
+            .SelectMany(f => Enumerable.Repeat(f, Mathf.Max(1, f.poolCount))).ToList();
     }
 
     public void SpawnRandomFragment(Vector3 targetPos,bool popOut = false)
@@ -92,7 +57,7 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         if (template != null) SpawnFragment(template, targetPos,popOut);
     }
 
-    /// <summary>고르기 창 후보: 서로 다른 조각 count개 (종류가 모자라면 겹침)</summary>
+    /// <summary>고르기 창 후보: 한 라운드 안에서 서로 다른 조각 count개 (풀에 여러 장 든 조각도 한 번만. 종류가 모자라면 겹침)</summary>
     public FragmentData[] RollChoices(int count)
     {
         var picked = new List<FragmentData>();
@@ -105,36 +70,17 @@ public class FragmentSpawnManager : Singleton<FragmentSpawnManager>
         return picked.Select(t => FragmentData.CreateFrom(t)).ToArray();
     }
 
-    // 가치 등급 확률표대로 조각 원본 하나 뽑기. exclude에 있는 건 가능하면 피함
+    // 풀에서 조각 원본 하나 뽑기 (poolCount장 넣은 조각일수록 잘 나옴). exclude에 있는 건 가능하면 피함
     private FragmentData RollTemplate(List<FragmentData> exclude = null)
     {
-        Rarity fragmentValueRarity = Roll(fragmentValueRatios.Select(r => (r.valueRarity, r.ratio)));
-
         var allowed = exclude == null ? fragmentDatas : fragmentDatas.FindAll(x => !exclude.Contains(x));
         if (allowed.Count == 0) allowed = fragmentDatas; // 조각 종류가 후보 수보다 적으면 겹쳐도 됨
-
-        var targetList = allowed.FindAll(x => x.fragmentValueRarity == fragmentValueRarity);
-        if (targetList.Count == 0) // 뽑힌 등급의 조각이 없으면 전체에서 뽑음 (빈 목록에서 꺼내면 에러)
-        {
-            if (exclude == null) Debug.LogWarning($"[FragmentSpawn] 가치 {fragmentValueRarity} 조각이 없어서 전체에서 뽑음");
-            targetList = allowed;
-        }
-        if (targetList.Count == 0)
+        if (allowed.Count == 0)
         {
             Debug.LogError($"[FragmentSpawn] Resources/{FragmentDataPath}에 조각이 하나도 없음");
             return null;
         }
-
-        return targetList[Random.Range(0, targetList.Count)];
-    }
-
-    // 누적 확률표(RelocationRatio로 누적된 값)에서 1~100 난수로 하나 뽑기
-    private static Rarity Roll(IEnumerable<(Rarity rarity, int ratio)> cumulative)
-    {
-        int rand = Random.Range(1, 100 + 1);
-        foreach (var (r, ratio) in cumulative)
-            if (rand <= ratio) return r;
-        return Rarity.Common; // 표가 비었거나 합이 100보다 작을 때
+        return allowed[Random.Range(0, allowed.Count)];
     }
 
     // 3D 씬(Y축이 위)이면 조각을 바닥에 눕히고 3D 트리거로 먹음. 2D 플레이어(Rigidbody2D)가 있을 때만 2D
