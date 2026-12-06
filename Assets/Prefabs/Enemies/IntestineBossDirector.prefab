@@ -187,9 +187,13 @@ MonoBehaviour:
   phase2Clip: {fileID: 0}
   deathDuration: 2.2
   effects: {fileID: 0}
+  emergeSfx: BossEmerge
+  retractSfx: BossRetract
+  phase2Sfx: BossPhase2
+  sfxVolume: 0.8
+  sfxPitch: 1
   emergeClip: {fileID: 0}
   retractClip: {fileID: 0}
-  sfxVolume: 0.8
   useSludgeZone: 1
   sludgeZone: {fileID: 0}
   beamFromEndWalls: 1
@@ -327,6 +331,10 @@ PrefabInstance:
       value: 1.8
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: windupSfx
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: trackDelay
       value: 2.5
       objectReference: {fileID: 0}
@@ -339,12 +347,24 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: beamFireSfx
+      value: BossBeamFire
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: fanShootSfx
+      value: BossBeamFire
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: trackPlayer
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: fanAlternate
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: sprayLoopSfx
+      value: BossBeam
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: mouthOffset.x

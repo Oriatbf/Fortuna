@@ -83,10 +83,21 @@ public class IntestineBossDirector : MonoBehaviour
     [Header("연출 (흙 튀김 + 화면 떨림 + 흙가루. 비우면 자동으로 붙음)")]
     [SerializeField] private IntestineBossEffects effects;
 
-    [Header("소리 (비워 두면 무음)")]
+    [Header("소리 - AudioLoader 목록의 이름 (비우면 그 소리 없음)")]
+    [Tooltip("머리와 꼬리가 구멍에서 나올 때")]
+    [SerializeField] private string emergeSfx = "BossEmerge";
+    [Tooltip("구멍으로 들어갈 때 (죽을 때 들어가는 연출에도 씀)")]
+    [SerializeField] private string retractSfx = "BossRetract";
+    [Tooltip("2페이즈에 들어갈 때")]
+    [SerializeField] private string phase2Sfx = "BossPhase2";
+    [Tooltip("1 = 원래 크기. 1보다 크면 같은 소리를 겹쳐 더 크게")]
+    [SerializeField, Range(0f, 2f)] private float sfxVolume = 0.8f;
+    [Tooltip("소리 음높이 (1 = 원래). 낮추면 더 묵직하고 거대하게 들림")]
+    [SerializeField, Range(0.5f, 2f)] private float sfxPitch = 1f;
+
+    [Header("소리 - 예비 (위 이름을 목록에서 못 찾을 때만 씀)")]
     [SerializeField] private AudioClip emergeClip;
     [SerializeField] private AudioClip retractClip;
-    [SerializeField, Range(0f, 2f)] private float sfxVolume = 0.8f;
 
     [Header("오물 바다 (빔 공격 중 반대편 절반이 데미지 구역이 됨)")]
     [SerializeField] private bool useSludgeZone = true;
@@ -504,7 +515,7 @@ public class IntestineBossDirector : MonoBehaviour
             tail.Setup(tailHole.FacingRight, mi, tailHole.BodyOrder);
             bossAttack.LockFacing(bossHole.FacingRight, bossHole.BodyRotation);
 
-            Play(emergeClip);
+            Play(emergeSfx, emergeClip);
             if (effects != null) effects.Play(emergeTime, bodyScale, bossHole, tailHole);
             yield return Move(bossHole, tailHole, 0f, 1f, emergeTime);
             tail.SetExposed(true);
@@ -547,7 +558,7 @@ public class IntestineBossDirector : MonoBehaviour
             yield return new WaitForSeconds(holdAfterAttack);
 
             tail.SetExposed(false);
-            Play(retractClip);
+            Play(retractSfx, retractClip);
             if (effects != null) effects.Play(retractTime, bodyScale, bossHole, tailHole);
             yield return Move(bossHole, tailHole, 1f, 0f, retractTime);
             boss.gameObject.SetActive(false);
@@ -730,7 +741,7 @@ public class IntestineBossDirector : MonoBehaviour
         InPhase2 = true;
         if (bossAttack != null) bossAttack.SetPhase2(true);
         if (bugSpawner != null) bugSpawner.SetPhase2(true);
-        Play(phase2Clip);
+        Play(phase2Sfx, phase2Clip);
         Debug.Log("[IntestineBossDirector] 2페이즈 진입", this);
     }
 
@@ -759,7 +770,7 @@ public class IntestineBossDirector : MonoBehaviour
         if (bossAttack != null) bossAttack.enabled = false;
         if (tail != null) tail.SetExposed(false);
 
-        Play(retractClip);
+        Play(retractSfx, retractClip);
         float t = 0f;
         float time = Mathf.Max(0.5f, deathDuration - 0.4f);
         BossHole bh = lastBossHole, th = lastTailHole;
@@ -789,8 +800,24 @@ public class IntestineBossDirector : MonoBehaviour
         return Gut3D.Dir3(m);
     }
 
-    private void Play(AudioClip clip)
+    // 효과음: 프로젝트 공통 방식(AudioManager)으로 재생. 목록에 이름이 없으면 예비 소리 파일을 2D로 재생
+    private void Play(string sfxName, AudioClip fallback)
     {
-        if (clip != null) AudioSource.PlayClipAtPoint(clip, transform.position, sfxVolume);
+        if (!string.IsNullOrEmpty(sfxName) && AudioManager.Inst != null)
+        {
+            var caster = AudioManager.Inst.GetAudioCaster();
+            if (caster != null && caster.GetClip(sfxName) != null)
+            {
+                AudioManager.Inst.PlaySFX(sfxName, sfxPitch, sfxVolume);
+                return;
+            }
+            if (fallback == null) Debug.LogWarning($"[IntestineBossDirector] AudioLoader 목록에 '{sfxName}' 소리가 없습니다.", this);
+        }
+        if (fallback == null) return;
+        var go = new GameObject("BossSfx_" + fallback.name);
+        var src = go.AddComponent<AudioSource>();
+        src.clip = fallback; src.volume = Mathf.Clamp01(sfxVolume); src.pitch = sfxPitch; src.spatialBlend = 0f;
+        src.Play();
+        Destroy(go, fallback.length / Mathf.Max(0.1f, sfxPitch) + 0.1f);
     }
 }
