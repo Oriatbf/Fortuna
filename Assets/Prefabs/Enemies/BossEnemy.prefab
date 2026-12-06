@@ -4868,6 +4868,7 @@ GameObject:
   - component: {fileID: 3199029875702127791}
   - component: {fileID: 3098768440566710225}
   - component: {fileID: 327364927789966898}
+  - component: {fileID: 2079087800325065388}
   m_Layer: 9
   m_Name: BossEnemy
   m_TagString: Untagged
@@ -5159,10 +5160,51 @@ MonoBehaviour:
   wakeAnimTime: 0.7
   wakeSfx: BossWake
   wakeVolume: 1
+  immuneSfx: BossImmune
+  immuneVolume: 1
+  immuneSfxCooldown: 0.15
+  immuneText: 
   pinSeconds: 0
   logMoves: 1
   flinchDuration: 0.18
   flinchStrength: 0.08
+--- !u!114 &2079087800325065388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7979164445201253073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29acfdc25e6373e4ebb0b92332250658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossWakeCutscene
+  playCutscene: 1
+  focusPoint: {fileID: 0}
+  focusOffset: {x: 0, y: 4}
+  introTime: 1
+  zoomAmount: 5
+  barHeight: 0.12
+  barColor: {r: 0, g: 0, b: 0, a: 1}
+  outroTime: 0.5
+  dollyOutDistance: 20
+  dollyOutTime: 0.45
+  roarDelay: 0.25
+  roarSfx: BossRoar
+  roarVolume: 1
+  roarTrigger: Roar
+  roarTime: 1.2
+  roarShake: 0.6
+  logSound: 1
+  showFocusLines: 1
+  focusLineTint: {r: 1, g: 0.95, b: 0.9, a: 0.75}
+  focusLineInnerRadius: 0.32
+  focusLineCount: 110
+  focusLineFlicker: 0.05
+  focusLineCenterHeight: 4
+  lockPlayerMovement: 1
+  disableDuringCutscene: []
 --- !u!1001 &223640657786456564
 PrefabInstance:
   m_ObjectHideFlags: 0

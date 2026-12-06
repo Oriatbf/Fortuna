@@ -33,6 +33,9 @@ public class EnemyHealth : MonoBehaviour
     // true면 피해를 받지 않음 (자고 있는 보스 등). 보스 본체는 잠든 동안 이 값이 켜져 있음
     public bool Invulnerable { get; set; }
 
+    // 무적(Invulnerable)이라 피해를 막았을 때 알려줌: 자는 보스의 '공격 불가' 소리 등에 사용
+    public event System.Action<EnemyHealth> InvulnerableHit;
+
     // 죽는 순간(다른 스크립트가 꺼지기 전에) 한 번 알려줌: 보스 혈관이 끊김을 알리는 데 사용
     public event System.Action<EnemyHealth> Died;
 
@@ -58,7 +61,8 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeDamage(int damage, Color? color = null)
     {
-        if (IsDead || Invulnerable) return;
+        if (IsDead) return;
+        if (Invulnerable) { InvulnerableHit?.Invoke(this); return; }
         ShowDamageText(damage, color ?? damageTextColor);
         EnemyHealth root = Root;   // 분신이면 원본의 체력을 깎음
         root.enemyCurrentHealth -= damage;

@@ -1,0 +1,488 @@
+fileFormatVersion: 2
+guid: fbdf049d3b7400a4986a6f2883f6dd8b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 681369007533579489
+    second: HeartMonster_Roar_Sheet_0
+  - first:
+      213: -4509711374207766270
+    second: HeartMonster_Roar_Sheet_1
+  - first:
+      213: 1751630179101897224
+    second: HeartMonster_Roar_Sheet_2
+  - first:
+      213: -4610357600662609023
+    second: HeartMonster_Roar_Sheet_3
+  - first:
+      213: 4036831340606110888
+    second: HeartMonster_Roar_Sheet_4
+  - first:
+      213: -3767104727359943952
+    second: HeartMonster_Roar_Sheet_5
+  - first:
+      213: -8790451526191826541
+    second: HeartMonster_Roar_Sheet_6
+  - first:
+      213: 7956438751616945746
+    second: HeartMonster_Roar_Sheet_7
+  - first:
+      213: -897063255976753326
+    second: HeartMonster_Roar_Sheet_8
+  - first:
+      213: -6416285343246543629
+    second: HeartMonster_Roar_Sheet_9
+  - first:
+      213: 306391980564344014
+    second: HeartMonster_Roar_Sheet_10
+  - first:
+      213: -2423955999637738728
+    second: HeartMonster_Roar_Sheet_11
+  - first:
+      213: 2857115634382032060
+    second: HeartMonster_Roar_Sheet_12
+  - first:
+      213: 4636745456590076451
+    second: HeartMonster_Roar_Sheet_13
+  - first:
+      213: 3939262052785663548
+    second: HeartMonster_Roar_Sheet_14
+  - first:
+      213: 2350931899623424891
+    second: HeartMonster_Roar_Sheet_15
+  - first:
+      213: -3996892899808596556
+    second: HeartMonster_Roar_Sheet_16
+  - first:
+      213: 548506717690654835
+    second: HeartMonster_Roar_Sheet_17
+  - first:
+      213: 2990260178694763153
+    second: HeartMonster_Roar_Sheet_18
+  - first:
+      213: 4692198332482011120
+    second: HeartMonster_Roar_Sheet_19
+  - first:
+      213: 4571898927303507117
+    second: HeartMonster_Roar_Sheet_20
+  - first:
+      213: 8732539804544086689
+    second: HeartMonster_Roar_Sheet_21
+  - first:
+      213: -1361888244522630129
+    second: HeartMonster_Roar_Sheet_22
+  - first:
+      213: -1546629836954086474
+    second: HeartMonster_Roar_Sheet_23
+  - first:
+      213: 2195825511917492956
+    second: HeartMonster_Roar_Sheet_24
+  - first:
+      213: -5477269997228485136
+    second: HeartMonster_Roar_Sheet_25
+  - first:
+      213: 4349558176952649023
+    second: HeartMonster_Roar_Sheet_26
+  - first:
+      213: 5710322548046519971
+    second: HeartMonster_Roar_Sheet_27
+  - first:
+      213: 7769294183824078480
+    second: HeartMonster_Roar_Sheet_28
+  - first:
+      213: -964407057011862199
+    second: HeartMonster_Roar_Sheet_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 196
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ecdff69085b47900800000000000000
+      internalID: 681369007533579489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 201becc06694a61c0800000000000000
+      internalID: -4509711374207766270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 802f83b0e5a0f4810800000000000000
+      internalID: 1751630179101897224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 183abfc5038b400c0800000000000000
+      internalID: -4610357600662609023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8acbdfa57b4b50830800000000000000
+      internalID: 4036831340606110888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1910
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fa040e953e88bbc0800000000000000
+      internalID: -3767104727359943952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 399bb0629ea020680800000000000000
+      internalID: -8790451526191826541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 2688
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25ec74bb3e2fa6e60800000000000000
+      internalID: 7956438751616945746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2574376b8bdfc83f0800000000000000
+      internalID: -897063255976753326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 3456
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f49e3aa976c4f6a0800000000000000
+      internalID: -6416285343246543629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 3840
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecce09b02e5804400800000000000000
+      internalID: 306391980564344014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeartMonster_Roar_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 4224
+        y: 0
+        width: 384
+        height: 448
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81b6a6a6cd06c5ed0800000000000000
+      internalID: -2423955999637738728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: da6db08630fe29f418ed2efbb15055e0
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":384.0,"y":448.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      HeartMonster_Roar_Sheet_0: 681369007533579489
+      HeartMonster_Roar_Sheet_1: -4509711374207766270
+      HeartMonster_Roar_Sheet_10: 306391980564344014
+      HeartMonster_Roar_Sheet_11: -2423955999637738728
+      HeartMonster_Roar_Sheet_2: 1751630179101897224
+      HeartMonster_Roar_Sheet_3: -4610357600662609023
+      HeartMonster_Roar_Sheet_4: 4036831340606110888
+      HeartMonster_Roar_Sheet_5: -3767104727359943952
+      HeartMonster_Roar_Sheet_6: -8790451526191826541
+      HeartMonster_Roar_Sheet_7: 7956438751616945746
+      HeartMonster_Roar_Sheet_8: -897063255976753326
+      HeartMonster_Roar_Sheet_9: -6416285343246543629
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

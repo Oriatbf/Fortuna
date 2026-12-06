@@ -29,6 +29,16 @@ public class BossVeinSleep : MonoBehaviour
     [SerializeField] private string wakeSfx = "BossWake";      // 깨어날 때 소리 (AudioLoader 이름)
     [SerializeField, Range(0f, 4f)] private float wakeVolume = 1f;
 
+    [Header("자는 동안 맞았을 때 (공격 불가)")]
+    [Tooltip("자는 동안 공에 맞으면 나는 '공격 불가' 소리 (AudioLoader 이름, 비우면 없음)")]
+    [SerializeField] private string immuneSfx = "BossImmune";
+    [SerializeField, Range(0f, 4f)] private float immuneVolume = 1f;
+    [Tooltip("소리가 너무 자주 겹치지 않게 하는 최소 간격(초)")]
+    [SerializeField] private float immuneSfxCooldown = 0.15f;
+    [Tooltip("자는 동안 맞으면 머리 위에 띄울 글자 (비우면 없음)")]
+    [SerializeField] private string immuneText = "";
+    private float nextImmuneSfxTime;
+
     [Header("혈관이 끊길 때 보스가 밀려나는 것 방지")]
     [SerializeField] private float pinSeconds = 1f;            // 혈관이 끊긴 뒤 이 시간 동안 보스를 끊기기 직전 자리에 붙잡아 둠 (0이면 끔)
 
@@ -94,6 +104,7 @@ public class BossVeinSleep : MonoBehaviour
         if (sleep == null) sleep = gameObject.AddComponent<EnemySleep>();
         sleep.Locked = true;
         health.Invulnerable = true;
+        health.InvulnerableHit += OnHitWhileSleeping;
 
         // 움찔하며 흔들 대상: 그림이 붙은 자식(Visual). 보스 루트는 절대 흔들지 않음 (루트를 흔들면 보스가 옮겨짐)
         if (animator != null && animator.transform != transform) visual = animator.transform;
@@ -152,6 +163,7 @@ public class BossVeinSleep : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (health != null) health.InvulnerableHit -= OnHitWhileSleeping;
         if (heartNodePuzzle != null) heartNodePuzzle.Solved -= OnPuzzleSolved;
         if (tethers != null) foreach (HeartTether t in tethers) if (t != null) t.Cut -= OnTetherCut;
         if (veins == null) return;
@@ -212,7 +224,12 @@ public class BossVeinSleep : MonoBehaviour
     private IEnumerator WakeRoutine()
     {
         waking = true;
-        yield return new WaitForSeconds(delayBeforeWake);
+        // 컷씬이 붙어 있으면: 카메라가 보스로 이동 + 레터박스 등장 (그 시간만큼 기다리는 것을 대신함)
+        // (보스가 자는 동안 EnemySleep이 컴포넌트를 꺼 두므로 enabled 대신 Play Cutscene 체크 칸으로 판단)
+        BossWakeCutscene cutscene = GetComponent<BossWakeCutscene>();
+        if (cutscene != null && !cutscene.PlayCutscene) cutscene = null;
+        if (cutscene != null) yield return cutscene.Intro();
+        else yield return new WaitForSeconds(delayBeforeWake);
 
         if (animator == null)
             Debug.LogWarning("[BossVeinSleep] Animator를 못 찾았어요. 눈 뜨는 연출이 나오지 않아요.", this);
@@ -241,13 +258,32 @@ public class BossVeinSleep : MonoBehaviour
 
         yield return new WaitForSeconds(wakeAnimTime);
 
+        // 컷씬: 포효 → 레터박스가 빠지면서 동시에 깨어남(체력바 등장)
+        if (cutscene != null)
+        {
+            yield return cutscene.Roar(animator);
+            cutscene.Outro(this);
+        }
+
         health.Invulnerable = false;
         sleep.Unlock();   // 이때부터 BossController 등이 켜져 패턴 시작, 체력바도 나타남
     }
 
+    // 자는 동안(깨어나기 전) 맞으면 '공격 불가' 소리
+    private void OnHitWhileSleeping(EnemyHealth h)
+    {
+        if (waking || sleep == null || !sleep.Locked) return;
+        if (Time.time < nextImmuneSfxTime) return;
+        nextImmuneSfxTime = Time.time + immuneSfxCooldown;
+        if (!string.IsNullOrEmpty(immuneSfx) && immuneVolume > 0f && AudioManager.Inst != null)
+            AudioManager.Inst.PlaySFX(immuneSfx, Random.Range(0.95f, 1.05f), immuneVolume);
+        if (!string.IsNullOrEmpty(immuneText))
+            EnemyHealth.Popup(immuneText, transform.position + Vector3.up * 1.5f, new Color(0.75f, 0.8f, 0.9f));
+    }
+
     private void PlayWakeSound()
     {
-        if (string.IsNullOrEmpty(wakeSfx) || wakeVolume <= 0f) return;
+        if (string.IsNullOrEmpty(wakeSfx) || wakeVolume <= 0f || AudioManager.Inst == null) return;
         AudioManager.Inst.PlaySFX(wakeSfx, 1f, wakeVolume); // 볼륨 1 초과는 겹쳐 재생
     }
 }

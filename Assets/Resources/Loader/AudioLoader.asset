@@ -124,3 +124,6 @@ MonoBehaviour:
   - audioName: BossEmerge
     clip: {fileID: 8300000, guid: 0425bc678782d2848b92f9a65e25041a, type: 3}
     audioType: 1
+  - audioName: BossRoar
+    clip: {fileID: 8300000, guid: bcf6e5510a2056d438d680068730238f, type: 3}
+    audioType: 1
