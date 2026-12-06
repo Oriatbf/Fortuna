@@ -16,7 +16,7 @@ public abstract class StatusEffect : ScriptableObject
     public bool unlimitedStacks;
 
     public int StackCap => unlimitedStacks ? int.MaxValue : maxStacks;
-    [Tooltip("끄면 duration초 동안 유지 (화상). 켜면 duration 무시하고 틱마다 스택이 1씩 줄다가 0이 되면 끝남 (독)")]
+    [Tooltip("끄면 duration초 동안 유지 (화상). 켜면 duration 무시하고 틱마다 스택이 절반(내림)으로 줄다가 0이 되면 끝남 (독)")]
     public bool stackIsDuration;
 
     // 걸려 있는 동안 적 이동속도 배율 (StatusHolder.SpeedMultiplier에서 곱해짐)
