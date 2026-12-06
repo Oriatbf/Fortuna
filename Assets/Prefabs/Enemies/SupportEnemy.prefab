@@ -428,6 +428,6 @@ MonoBehaviour:
   blinkTime: 0.6
   beamColor: {r: 1, g: 0.85, b: 0.4, a: 0.8}
   beamWidth: 0.08
-  castSfx: SupportEnemyBuff
-  shieldSfx: 
+  castSfx: SupportEnemyCast
+  shieldSfx: SupportEnemyBuff
   volume: 1
