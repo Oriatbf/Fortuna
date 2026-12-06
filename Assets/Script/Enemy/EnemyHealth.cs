@@ -103,6 +103,7 @@ public class EnemyHealth : MonoBehaviour
         if (dead) return;
         dead = true;
         Died?.Invoke(this);
+        if (EndingComic.IsBoss(this)) EndingComic.BossDied(); // 보스를 다 잡으면 승리 만화
 
         // 체력을 공유하는 분신들도 함께 죽음
         foreach (EnemyHealth f in followers.ToArray())

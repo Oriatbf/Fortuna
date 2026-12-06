@@ -35,7 +35,8 @@ public class ChargeAssembly : MonoBehaviour
     {
         Clear();
         complete = false;
-        if (cells == null || cells.Count == 0 || !prefab.TryGetComponent(out SpriteRenderer body)) return;
+        cells = Ball.OrPlain(cells); // 조각이 없으면 한 칸짜리 정사각형이 모임 (공과 같은 모양)
+        if (!prefab.TryGetComponent(out SpriteRenderer body)) return;
 
         float size = prefab.ShapeCellSize;
         var lying = new List<BallPiece>(BallPiece.Lying);

@@ -38,7 +38,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
     // 플레이어 조작(이동/발사)을 막아야 하는지: 인벤토리나 디버그 콘솔이 열려 있을 때
     // static이라 씬에 인벤토리가 없어도 Inst 에러 없이 바로 확인 가능
-    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen || FragmentPicker.IsOpen || SettingUI.IsOpen;
+    public static bool BlocksPlayerInput => isAnyOpen || T_DebugConsole.IsOpen || FragmentPicker.IsOpen || SettingUI.IsOpen || EndingComic.IsPlaying;
     private static bool isAnyOpen;
 
     public FragmentData[] PlacedFragments => placed.Values.Distinct().ToArray(); // 격자판에 설치된 조각 (능력 발동 대상)

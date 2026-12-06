@@ -16,13 +16,12 @@ MonoBehaviour:
   description: "[\uBD84\uC5F4 + \uD295\uAE40\uD69F\uC218 \uC99D\uAC00 \uC9DD] 4\uBC88\uC9F8 \uD295\uAE40\uB9C8\uB2E4 \uBD84\uC5F4\uD558\uACE0 \uD295\uAE40 +1 (\uC774\uBBF8 \uBD84\uC5F4\uD55C \uACF5\uB3C4 \uD55C \uBC88 \uB354)"
   color: {r: 1, g: 0.9, b: 0.2, a: 1}
   pattern: {fileID: 0}
-  cellCount: 5
+  cellCount: 4
   cells:
   - {x: 1, y: 0}
   - {x: 0, y: 1}
   - {x: 1, y: 1}
   - {x: 2, y: 1}
-  - {x: 1, y: 2}
   trigger: 3
   conditions:
   - {fileID: 11400000, guid: 3793b28c366d4fa38aa3ef556d5a17e5, type: 2}

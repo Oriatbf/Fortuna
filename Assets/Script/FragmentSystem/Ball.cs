@@ -200,6 +200,27 @@ public class Ball : MonoBehaviour
     [SerializeField] private float shapeCellSize = 0.1875f;
     public float ShapeCellSize => shapeCellSize; // 차징 연출(ChargeAssembly)이 같은 크기로 모양을 맞춤
 
+    private static FragmentData _plainPiece;
+    private static readonly Color PlainColor = new(0.93f, 0.89f, 0.85f); // 뼈빛 흰색 (UITheme.Text)
+
+    /// <summary>
+    /// 조각을 하나도 안 붙였으면 조각 한 칸짜리 정사각형 모양을 돌려줌 (효과 없는 기본 조각).
+    /// 공(Init)과 차징 연출(ChargeAssembly)이 같이 써서, 붙인 조각이 있을 때와 똑같이 모이고 흩어짐
+    /// </summary>
+    public static IReadOnlyDictionary<Vector2Int, FragmentData> OrPlain(IReadOnlyDictionary<Vector2Int, FragmentData> shape)
+    {
+        if (shape != null && shape.Count > 0) return shape;
+        if (_plainPiece == null)
+        {
+            _plainPiece = ScriptableObject.CreateInstance<FragmentData>();
+            _plainPiece.name = _plainPiece.displayName = "기본 조각";
+            _plainPiece.cells = new[] { Vector2Int.zero };
+            _plainPiece.color = PlainColor;
+            _plainPiece.hideFlags = HideFlags.HideAndDontSave;
+        }
+        return new Dictionary<Vector2Int, FragmentData> { { Vector2Int.zero, _plainPiece } };
+    }
+
    [Tooltip("공에 붙는 포인트 라이트 세기. 바닥/벽(DarkFantasyToon)에 빛 웅덩이가 생김. 0이면 빛 없음")]
    [SerializeField] private float lightIntensity = 2f;
    [SerializeField] private float lightRange = 3f;
@@ -309,6 +330,7 @@ public class Ball : MonoBehaviour
     public void Init(BallContext ctx, Vector2 dir, FragmentData[] fragments = null, float launchSpeed = -1f,
        IReadOnlyDictionary<Vector2Int, FragmentData> shape = null)
     {
+        shape = OrPlain(shape); // 조각이 없으면 한 칸짜리 정사각형
         BuildShape(shape);
         _ballContext = ctx;
         this.dir = dir.normalized;

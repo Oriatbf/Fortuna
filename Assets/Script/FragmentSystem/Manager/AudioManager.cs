@@ -9,13 +9,15 @@ using Object = UnityEngine.Object;
 public class AudioManager : Singleton<AudioManager>
 {
     private AudioCaster _audioCaster;
+    [Tooltip("시작할 때 게임 BGM을 틀지 (타이틀처럼 배경음이 없는 씬은 끔)")]
+    [SerializeField] private bool playBgmOnStart = true;
     
  
     private static readonly List<RaycastResult> _uiHits = new();
 
     private void Start()
     {
-        PlayBGM("BGM");
+        if (playBgmOnStart) PlayBGM("BGM");
     }
 
     // 모든 UI 버튼 클릭에 공통 효과음("UIClick") 재생. 각 버튼에 따로 달지 않고
