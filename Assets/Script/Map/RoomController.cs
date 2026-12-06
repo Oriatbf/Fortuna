@@ -35,8 +35,11 @@ public class RoomController : MonoBehaviour
     [Tooltip("SinkDown 선택 시 바닥 아래로 가라앉는 깊이")]
     public float doorSinkDistance = 2.5f;
 
+    [Tooltip("방 클리어 시 보상 상자 스폰 여부 (MapGenerator에서 자동 설정)")]
+    public bool spawnRewardChest = true;
     [Header("보상 상자 스폰 위치")]
     [Tooltip("출구 문 X/Z 중심 및 방 바닥 Y 기준 상자 스폰 오프셋 (기본값: 문 앞쪽 2.5m)")]
+    
     public Vector3 chestOffsetFromDoor = new Vector3(0f, 0f, -5.0f);
 
     [Header("출구 이동 콜라이더 크기 조절")]
@@ -591,7 +594,8 @@ public class RoomController : MonoBehaviour
             if (MinimapManager.Inst != null)
                 MinimapManager.Inst.MarkRoomCleared(gridPos);
 
-            PoolManager.Inst.Spawn<Chest>("Chest", GetChestSpawnPosition(), Quaternion.identity);
+            if (spawnRewardChest)
+                PoolManager.Inst.Spawn<Chest>("Chest", GetChestSpawnPosition(), Quaternion.identity);
             GiveComboGold();
         }
 

@@ -275,7 +275,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FragmentSpawnManager
   fragmentSpawnSpread: 3
   fragmentScale: 0.3
-  starterPicks: 2
+  starterPicks: 1
   starterChoices: 3
   pickupRadius: 0.5
   popHeight: 1.5
@@ -2647,6 +2647,10 @@ PrefabInstance:
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].minEnemiesPerRoom
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[0].spawnChestInCombatRoom
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].enemyPrefabs.Array.size

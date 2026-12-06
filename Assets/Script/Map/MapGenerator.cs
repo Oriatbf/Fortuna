@@ -21,6 +21,10 @@ public class StageSetting
     [Header("전투방 하나당 스폰될 최소/최대 마리수")]
     public int minEnemiesPerRoom = 2;
     public int maxEnemiesPerRoom = 4;
+
+    [Header("일반 전투방 보상 상자 설정")]
+    [Tooltip("체크 시 이 스테이지의 일반 전투방 클리어 후 보상 상자가 스폰됩니다.")]
+    public bool spawnChestInCombatRoom = true;
 }
 
 public class MapGenerator : MonoBehaviour
@@ -190,7 +194,7 @@ public class MapGenerator : MonoBehaviour
     {
         bool hasShop = roomObj.GetComponentInChildren<ShopController>(true) != null;
 
-        // 1. 방 타입 및 전투/보스 여부 정리
+        // 1. 방 타입, 전투 여부 및 상자 스폰 여부 정리
         if (ctrl != null)
         {
             ctrl.isEndRoom = isLastRoom;
@@ -198,19 +202,23 @@ public class MapGenerator : MonoBehaviour
             if (isLastRoom)
             {
                 ctrl.roomType = RoomType.End;
+                ctrl.spawnRewardChest = true;
             }
             else if (hasShop || ctrl.roomType == RoomType.Shop)
             {
                 ctrl.roomType = RoomType.Shop;
                 ctrl.isCombatRoom = false;
+                ctrl.spawnRewardChest = false;
             }
             else if (isFirstRoom && !ctrl.isCombatRoom)
             {
                 ctrl.roomType = RoomType.Start;
+                ctrl.spawnRewardChest = false;
             }
             else if (ctrl.isCombatRoom)
             {
                 ctrl.roomType = RoomType.Combat;
+                ctrl.spawnRewardChest = setting.spawnChestInCombatRoom;
             }
         }
 
@@ -306,19 +314,18 @@ public class MapGenerator : MonoBehaviour
             enemy.transform.SetParent(roomObj.transform, true);
             spawnedObjects.Add(enemy);
 
-            if (i < elites) MakeElite(enemy); // 자리는 무작위로 뽑으니 앞쪽부터 엘리트여도 위치는 섞임
+            if (i < elites) MakeElite(enemy);
             if (ctrl != null) ctrl.AddEnemy(enemy);
         }
     }
 
-    // 새 그림 없이 강한 적: 더 크고 붉고 체력이 많음
     private void MakeElite(GameObject enemy)
     {
         enemy.name += " (엘리트)";
         enemy.transform.localScale *= eliteScale;
         EnemyHealth hp = enemy.GetComponent<EnemyHealth>();
         if (hp != null) hp.MultiplyMaxHealth(eliteHealthMultiplier);
-        SpriteRenderer body = EnemyHitFlash.FindBodySprite(enemy); // 맞을 때 번쩍임은 위에 겹치는 그림이라 이 색을 덮어쓰지 않음
+        SpriteRenderer body = EnemyHitFlash.FindBodySprite(enemy);
         if (body != null) body.color *= eliteTint;
     }
 
