@@ -175,6 +175,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3297451019516054225, guid: 2fb76425dea8b1d49919542ce81f7fdd, type: 3}
+      propertyPath: blinkBody
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -863,7 +867,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6249246825151558653, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
       propertyPath: m_LocalPosition.x

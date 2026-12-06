@@ -28,6 +28,17 @@ public class BombEnemy3D : MonoBehaviour
     [SerializeField] private float blinkSpeedEnd = 10f;     // 깜빡임 속도 (초당 횟수): 폭발 직전
     [SerializeField] private float zoneHeight = 0.03f;      // 범위 원을 바닥보다 살짝 띄우는 높이 (바닥과 겹쳐 깜빡이지 않게)
 
+    [Header("사운드 (AudioLoader 이름, 비우면 없음)")]
+    [SerializeField] private string explosionSfx = "BombExplosion";
+    [Tooltip("카운트다운 소리. 폭발할 때까지 반복해서 재생되고, 폭발이 가까워질수록 점점 빨라짐")]
+    [SerializeField] private string countdownSfx = "BombCountDown";
+    [SerializeField] private float countdownIntervalStart = 0.5f;   // 처음 반복 간격(초)
+    [SerializeField] private float countdownIntervalEnd = 0.12f;    // 폭발 직전 반복 간격(초)
+    [Tooltip("카운트다운 음높이: 처음 → 폭발 직전 (점점 높아지며 긴장감). 둘 다 1이면 그대로")]
+    [SerializeField] private Vector2 countdownPitch = new Vector2(1f, 1.3f);
+    [SerializeField, Range(0f, 2f)] private float countdownVolume = 1f;
+
+
     private Rigidbody rb;
     private EnemyChase3D chase;         // 평소 이동을 담당 (폭발 준비 중에는 꺼둠)
     private EnemyAnimation enemyAnim;
@@ -38,6 +49,7 @@ public class BombEnemy3D : MonoBehaviour
     private State state = State.Chase;
     private float stateStartTime;
     private float blinkPhase;
+    private float nextCountdownTime;
 
     private GameObject zone;            // 폭발 범위를 보여주는 원
     private SpriteRenderer zoneRenderer;
@@ -111,12 +123,14 @@ public class BombEnemy3D : MonoBehaviour
         state = State.Fuse;
         stateStartTime = Time.time;
         blinkPhase = 0f;
+        nextCountdownTime = Time.time;   // 멈추자마자 첫 소리
 
         if (chase != null) chase.enabled = false;   // 평소 이동을 끄고
         rb.linearVelocity = Vector3.zero;           // 제자리에 멈춤
 
         // 폭탄 설치 -> 도망 모션 재생 (이 시간 동안은 피격 모션이 끼어들지 않고, 바라보는 방향도 고정)
         if (enemyAnim != null) enemyAnim.PlayAttack(fuseTime);
+
 
         // 폭발 범위를 보여주는 원을 바닥에 눕혀서 만듦
         zone = new GameObject("BlastZone");
@@ -152,13 +166,28 @@ public class BombEnemy3D : MonoBehaviour
             if (sprite != null) sprite.color = Color.Lerp(originalColor, warningColor, blink);
         }
 
+        // 카운트다운 소리 반복: 폭발이 가까워질수록 간격이 짧아지고 음이 높아짐
+        if (t < 1f && Time.time >= nextCountdownTime)
+        {
+            PlaySfx(countdownSfx, Mathf.Lerp(countdownPitch.x, countdownPitch.y, t), countdownVolume);
+            nextCountdownTime = Time.time + Mathf.Max(0.03f, Mathf.Lerp(countdownIntervalStart, countdownIntervalEnd, t));
+        }
+
         if (t >= 1f) Explode();
+    }
+
+    private static void PlaySfx(string sfxName, float pitch = 1f, float volume = 1f)
+    {
+        if (string.IsNullOrEmpty(sfxName) || volume <= 0f || AudioManager.Inst == null) return;
+        AudioManager.Inst.PlaySFX(sfxName, pitch, volume);
     }
 
     private void Explode()
     {
         state = State.Explode;
         stateStartTime = Time.time;
+
+        PlaySfx(explosionSfx);
 
         // 폭발 범위 안의 플레이어에게 피해를 줌
         foreach (Collider col in Physics.OverlapSphere(transform.position, explosionRadius, ~0, QueryTriggerInteraction.Ignore))

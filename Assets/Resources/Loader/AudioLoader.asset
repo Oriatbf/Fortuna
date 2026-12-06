@@ -106,3 +106,9 @@ MonoBehaviour:
   - audioName: ChargingEnemyDash
     clip: {fileID: 8300000, guid: 2b21ef916f6943c439b71a7c74568878, type: 3}
     audioType: 1
+  - audioName: BombExplosion
+    clip: {fileID: 8300000, guid: edc4b4476e7ac064a9f5703494cf54d5, type: 3}
+    audioType: 1
+  - audioName: BombCountDown
+    clip: {fileID: 8300000, guid: 96f20fa551cab4f469b6cf74a74b0369, type: 3}
+    audioType: 1
