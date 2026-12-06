@@ -202,7 +202,7 @@ MonoBehaviour:
   blinkCount: 4
   blinkInterval: 0.05
   popClip: {fileID: 0}
-  popSfxName: 
+  popSfxName: EnemyPopDeath
   popVolume: 1
   effectHeight: 0.6
   popShake: 0

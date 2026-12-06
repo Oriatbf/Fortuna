@@ -93,7 +93,9 @@ MonoBehaviour:
   - {fileID: 6811868831042614289, guid: 498f62bf9b889ce478d6dd8de46328ca, type: 3}
   idleFps: 6
   breakFps: 14
-  breakClip: {fileID: 0}
+  protectedTint: {r: 0.45, g: 0.42, b: 0.5, a: 1}
+  protectedPulseSpeed: 3
+  breakClip: {fileID: 8300000, guid: 1d74880bed4586644a16a79a2d9dc8af, type: 3}
   breakVolume: 1
 --- !u!54 &2919883334640648795
 Rigidbody:

@@ -22,8 +22,14 @@ public class TailGem : MonoBehaviour
     [SerializeField] private float protectedPulseSpeed = 3f;
 
     [Header("소리 (비워 두면 무음)")]
-    [SerializeField] private AudioClip breakClip;
+    [Tooltip("AudioLoader 목록에 적은 이름. AudioManager로 재생해서 설정 화면의 효과음 볼륨이 적용됨")]
+    [SerializeField] private string breakSoundName = "GemBreak";
+    [Tooltip("1 = 원래 크기. 1보다 크면 같은 소리를 겹쳐서 더 크게")]
     [SerializeField, Range(0f, 2f)] private float breakVolume = 1f;
+    [Tooltip("소리 음높이. 1 = 원래")]
+    [SerializeField, Range(0.5f, 2f)] private float breakPitch = 1f;
+    [Tooltip("(선택) 목록에서 이름을 못 찾을 때만 대신 재생할 소리")]
+    [SerializeField] private AudioClip breakClip;
 
     public event Action<TailGem> Broken;
     public SpriteRenderer Renderer => sr;
@@ -108,11 +114,40 @@ public class TailGem : MonoBehaviour
         if (health != null) health.Invulnerable = !exposedFlag || protectedFlag;
     }
 
+    // 프로젝트 공통 방식(AudioManager)으로 효과음 재생. 이름이 목록에 없으면 Break Clip을 직접 재생
+    private void PlayBreakSound()
+    {
+        if (!string.IsNullOrEmpty(breakSoundName) && AudioManager.Inst != null)
+        {
+            var caster = AudioManager.Inst.GetAudioCaster();
+            if (caster != null && caster.GetClip(breakSoundName) != null)
+            {
+                AudioManager.Inst.PlaySFX(breakSoundName, breakPitch, breakVolume);
+                return;
+            }
+            if (caster != null) Debug.LogWarning($"[TailGem] AudioLoader 목록에 '{breakSoundName}' 소리가 없습니다.", this);
+        }
+        if (breakClip != null) PlaySound2D(breakClip, breakVolume);
+    }
+
+    // 화면 어디서 깨져도 같은 크기로 들리는 2D 소리 (PlayClipAtPoint는 3D라서 카메라가 멀면 거의 안 들림)
+    private static void PlaySound2D(AudioClip clip, float volume)
+    {
+        var go = new GameObject("TailGem_BreakSound");
+        var src = go.AddComponent<AudioSource>();
+        src.clip = clip;
+        src.volume = volume;
+        src.spatialBlend = 0f;      // 0 = 2D (거리와 상관없이 같은 크기)
+        src.playOnAwake = false;
+        src.Play();
+        Destroy(go, clip.length + 0.1f);
+    }
+
     private void OnDied(EnemyHealth h)
     {
         if (sr != null && breakFrames != null && breakFrames.Length > 0)
             SpriteFrameEffect.Spawn(breakFrames, breakFps, visual.position, visual.rotation, visual.lossyScale, sr);
-        if (breakClip != null) AudioSource.PlayClipAtPoint(breakClip, transform.position, breakVolume);
+        PlayBreakSound();
         Broken?.Invoke(this);
     }
 }

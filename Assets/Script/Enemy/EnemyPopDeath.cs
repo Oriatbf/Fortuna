@@ -20,7 +20,7 @@ public class EnemyPopDeath : MonoBehaviour
     [Header("3) 터짐")]
     [Tooltip("터지는 소리 파일. 비워 두면 아래 SFX 이름을 AudioManager에서 찾음")]
     [SerializeField] private AudioClip popClip;
-    [SerializeField] private string popSfxName = "";       // AudioManager에 등록된 효과음 이름 (비워 두면 소리 없음)
+    [SerializeField] private string popSfxName = "EnemyPopDeath";       // AudioManager에 등록된 효과음 이름 (비워 두면 소리 없음)
     [SerializeField, Range(0f, 1f)] private float popVolume = 1f;
     [SerializeField] private float effectHeight = 0.6f;    // 이펙트가 터지는 높이 (발 기준, 몸 크기에 비례)
     [SerializeField] private float popShake = 0f;          // 터질 때 화면 흔들림 (0이면 없음)

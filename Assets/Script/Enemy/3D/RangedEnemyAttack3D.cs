@@ -25,6 +25,7 @@ public class RangedEnemyAttack3D : MonoBehaviour
     [SerializeField] private int projectileCount = 1;       // 한 번에 쏘는 투사체 수 (1이면 한 발)
     [Tooltip("투사체가 퍼지는 전체 각도. 360이면 사방으로 고르게 발사")]
     [SerializeField][Range(0f, 360f)] private float spreadAngle = 30f;
+    [SerializeField] private string rangedEnemyAttackSfx = "RangedEnemyAttack";
 
     private PlayerHealth target;
     private Collider targetCol;
@@ -106,6 +107,7 @@ public class RangedEnemyAttack3D : MonoBehaviour
 
     private void Fire(Vector2 baseDirection)
     {
+        AudioManager.Inst.PlaySFX(rangedEnemyAttackSfx);
         int count = Mathf.Max(1, projectileCount);
         Vector3 baseDir = new Vector3(baseDirection.x, 0f, baseDirection.y);
 

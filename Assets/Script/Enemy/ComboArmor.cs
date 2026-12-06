@@ -20,8 +20,14 @@ public class ComboArmor : MonoBehaviour
     [SerializeField] private string blockText = "막음!";
     [SerializeField] private Color blockTextColor = new Color(0.75f, 0.85f, 1f);
     [SerializeField] private float textHeight = 1.5f;              // 머리 위 높이
-    [SerializeField] private string blockSfx = "";                 // 막는 소리 (AudioLoader 이름, 비우면 없음)
+    [SerializeField] private string blockSfx = "EnemyBlock";                 // 막는 소리 (AudioLoader 이름, 비우면 없음)
     [SerializeField, Range(0f, 4f)] private float blockVolume = 1f;
+    [Tooltip("막는 소리 음높이 (1 = 원래). 매번 이 범위 안에서 살짝 달라져 반복해도 덜 지루함")]
+    [SerializeField] private Vector2 blockPitchRange = new Vector2(0.95f, 1.05f);
+    [Tooltip("막는 소리가 겹쳐서 너무 시끄럽지 않게 하는 최소 간격(초)")]
+    [SerializeField] private float blockSfxCooldown = 0.08f;
+    [Tooltip("켜면 막을 때마다 Console에 소리 재생 과정을 적음 (소리가 안 날 때 원인 찾기용. 다 되면 끄기)")]
+    [SerializeField] private bool logSound = true;
     [SerializeField] private float popupCooldown = 0.2f;           // 글자가 너무 자주 뜨지 않게(초)
 
     private EnemyHealth health;
@@ -29,6 +35,7 @@ public class ComboArmor : MonoBehaviour
     private Animator animator;
     private float nextBlockAnimTime;
     private float nextPopupTime;
+    private float nextSfxTime;
 
     public int BlockUpToCombo => blockUpToCombo;
     public int ComboGainOnBlock => comboGainOnBlock;
@@ -61,13 +68,28 @@ public class ComboArmor : MonoBehaviour
     // 막았을 때 Ball이 부름
     public void OnBlocked(int combo)
     {
+        PlayBlockSfx();   // 막을 때마다 소리 (글자 쿨타임과 상관없이)
         PlayBlockAnim();
         if (Time.time < nextPopupTime) return;
         nextPopupTime = Time.time + popupCooldown;
 
         if (!string.IsNullOrEmpty(blockText))
             EnemyHealth.Popup(blockText, transform.position + Vector3.up * textHeight, blockTextColor);
-        if (!string.IsNullOrEmpty(blockSfx) && blockVolume > 0f)
-            AudioManager.Inst.PlaySFX(blockSfx, 1f, blockVolume);
+    }
+
+    // 막는 소리 한 번 (AudioLoader 목록의 blockSfx 이름)
+    private void PlayBlockSfx()
+    {
+        if (logSound) Debug.Log($"[ComboArmor] 막음 → 소리 재생 시도: '{blockSfx}' (볼륨 {blockVolume})", this);
+        if (string.IsNullOrEmpty(blockSfx)) { if (logSound) Debug.LogWarning("[ComboArmor] Block Sfx 이름 칸이 비어 있습니다.", this); return; }
+        if (blockVolume <= 0f) { if (logSound) Debug.LogWarning("[ComboArmor] Block Volume이 0입니다.", this); return; }
+        if (Time.time < nextSfxTime) return;
+        nextSfxTime = Time.time + blockSfxCooldown;
+        if (AudioManager.Inst == null) { Debug.LogWarning("[ComboArmor] AudioManager를 찾지 못했습니다.", this); return; }
+        var caster = AudioManager.Inst.GetAudioCaster();
+        if (caster != null && caster.GetClip(blockSfx) == null)
+            Debug.LogWarning($"[ComboArmor] AudioLoader 목록에 '{blockSfx}' 이름이 없거나 Clip 칸이 비어 있습니다.", this);
+        float pitch = Random.Range(Mathf.Min(blockPitchRange.x, blockPitchRange.y), Mathf.Max(blockPitchRange.x, blockPitchRange.y));
+        AudioManager.Inst.PlaySFX(blockSfx, pitch, blockVolume);
     }
 }

@@ -390,6 +390,7 @@ MonoBehaviour:
   damage: 1
   hitDelay: 0.3
   attackDuration: 0.6
+  attackSfx: EnemyAttack
 --- !u!114 &8146444496671963627
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -407,7 +408,7 @@ MonoBehaviour:
   blinkCount: 4
   blinkInterval: 0.05
   popClip: {fileID: 0}
-  popSfxName: 
+  popSfxName: EnemyPopDeath
   popVolume: 1
   effectHeight: 0.6
   popShake: 0

@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Audio;
 
 // 창자 보스: 녹색 액체 광선 공격 (3D 버전: 바닥 X-Z 평면. 각도 0 = +x, 90 = +z(화면 위쪽/안쪽))
 //   준비 동작(기 모으기) -> 광선 3초 이상 분사(플레이어 방향으로 천천히 따라 돎) -> 마무리 동작
@@ -103,7 +104,22 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private Vector2 cooldownRange = new Vector2(4f, 7f);   // 공격 사이 쉬는 시간
     [SerializeField] private float attackRange = 14f;        // 이 거리 안에 플레이어가 있을 때만 공격
 
-    [Header("소리 (비워 두면 무음)")]
+    [Header("소리 - AudioLoader 목록의 이름 (비우면 그 소리 없음)")]
+    [Tooltip("준비 동작(기 모으기) 시작할 때. 빔·부채꼴 공격 둘 다")]
+    [SerializeField] private string windupSfx = "BossWindup";
+    [Tooltip("빔이 입에서 뿜어져 나오는 순간 한 번")]
+    [SerializeField] private string beamFireSfx = "BossBeam";
+    [SerializeField, Range(0f, 2f)] private float beamFireVolume = 1f;
+    [Tooltip("빔을 쏘는 동안 계속 반복되는 소리 (목록에 SFX로 등록)")]
+    [SerializeField] private string sprayLoopSfx = "BossBeamLoop";
+    [Tooltip("빔이 끝날 때")]
+    [SerializeField] private string endSfx = "BossBeamEnd";
+    [Tooltip("부채꼴 투사체를 한 번 쏠 때마다")]
+    [SerializeField] private string fanShootSfx = "BossFanShoot";
+    [Tooltip("(선택) 반복 소리를 효과음 볼륨 설정에 맞추려면 AudioMixer의 SFX 그룹을 넣음")]
+    [SerializeField] private AudioMixerGroup sfxMixerGroup;
+
+    [Header("소리 - 예비 (위 이름을 목록에서 못 찾을 때만 씀)")]
     [SerializeField] private AudioClip windupClip;
     [SerializeField, Range(0f, 2f)] private float windupVolume = 0.8f;
     [SerializeField] private AudioClip sprayLoopClip;        // 분사하는 동안 반복 재생
@@ -267,7 +283,7 @@ public class IntestineBeamAttack : MonoBehaviour
         int loop = Mathf.Max(1, loopCount);
 
         // ---- 1) 준비 동작 ----
-        if (windupClip != null) AudioSource.PlayClipAtPoint(windupClip, transform.position, windupVolume);
+        PlaySfx(windupSfx, windupClip, windupVolume);
         for (int i = 0; i < windup; i++)
         {
             SetAttackFrame(i);
@@ -280,6 +296,7 @@ public class IntestineBeamAttack : MonoBehaviour
         // ---- 2) 광선 분사 (3초 이상) ----
         float duration = Mathf.Max(3f, sprayDuration);
         float t = 0f, nextDamage = 0f;
+        PlaySfx(beamFireSfx, null, beamFireVolume);
         StartLoopSound();
         recoilBase = sr.transform.position; recoilActive = true; splashContact = false;
         mouthLift = MouthWorld() - Gut3D.W(MouthGround(), PlaneY);   // 반동으로 몸이 움직여도 광선이 바닥에서 뜬 높이는 처음 값 유지
@@ -312,7 +329,7 @@ public class IntestineBeamAttack : MonoBehaviour
         RestoreRecoil();
         HideBeam();
         StopLoopSound();
-        if (endClip != null) AudioSource.PlayClipAtPoint(endClip, transform.position, endVolume);
+        PlaySfx(endSfx, endClip, endVolume);
 
         // ---- 4) 마무리 동작 ----
         for (int i = windup + loop; attackFrames != null && i < attackFrames.Length; i++)
@@ -351,7 +368,7 @@ public class IntestineBeamAttack : MonoBehaviour
         float fps = useFanArt ? fanFps : attackFps;
 
         // 1) 준비 동작 (몸을 움츠리며 기 모으기)
-        if (windupClip != null) AudioSource.PlayClipAtPoint(windupClip, transform.position, windupVolume);
+        PlaySfx(windupSfx, windupClip, windupVolume);
         for (int i = 0; i < windup; i++)
         {
             if (useFanArt) SetFanFrame(i); else SetAttackFrame(i);
@@ -426,7 +443,7 @@ public class IntestineBeamAttack : MonoBehaviour
             if (ep != null) ep.Launch(Gut3D.Dir3(dir), fanSpeed, fanDamage);
             else Debug.LogWarning("[IntestineBeamAttack] Fan Projectile Prefab에 RangedEnemyProjectile3D 스크립트가 없습니다. (3D 투사체 프리팹을 넣어 주세요)", go);
         }
-        if (fanShootClip != null) AudioSource.PlayClipAtPoint(fanShootClip, transform.position, fanShootVolume);
+        PlaySfx(fanShootSfx, fanShootClip, fanShootVolume);
     }
 
     // 부채꼴의 중심 각도: 몸이 향한 방향 또는 플레이어 방향(구멍에서 나온 경우 정면 기준 ±Max Aim Angle 안으로 제한)
@@ -736,15 +753,6 @@ public class IntestineBeamAttack : MonoBehaviour
         telegraph.sortingOrder = sr.sortingOrder;
         telegraph.enabled = false;
 
-        if (sprayLoopClip != null)
-        {
-            loopSource = root.AddComponent<AudioSource>();
-            loopSource.clip = sprayLoopClip;
-            loopSource.loop = true;
-            loopSource.volume = sprayVolume;
-            loopSource.spatialBlend = 0f;
-            loopSource.playOnAwake = false;
-        }
         root.SetActive(false);
     }
 
@@ -768,7 +776,43 @@ public class IntestineBeamAttack : MonoBehaviour
 
     private void StartLoopSound()
     {
-        if (loopSource != null && !loopSource.isPlaying) loopSource.Play();
+        if (loopSource == null)
+        {
+            AudioClip clip = FindSfxClip(sprayLoopSfx);
+            if (clip == null) clip = sprayLoopClip;
+            if (clip == null) return;
+            loopSource = gameObject.AddComponent<AudioSource>();
+            loopSource.clip = clip;
+            loopSource.loop = true;
+            loopSource.volume = Mathf.Clamp01(sprayVolume);
+            loopSource.spatialBlend = 0f;   // 2D: 카메라 거리와 상관없이 같은 크기
+            loopSource.playOnAwake = false;
+            if (sfxMixerGroup != null) loopSource.outputAudioMixerGroup = sfxMixerGroup;
+        }
+        if (!loopSource.isPlaying) loopSource.Play();
+    }
+
+    // AudioLoader 목록에서 이름으로 소리 파일 찾기 (없으면 null)
+    private static AudioClip FindSfxClip(string sfxName)
+    {
+        if (string.IsNullOrEmpty(sfxName) || AudioManager.Inst == null) return null;
+        var caster = AudioManager.Inst.GetAudioCaster();
+        return caster != null ? caster.GetClip(sfxName) : null;
+    }
+
+    // 효과음 재생. 목록에 이름이 없으면 예비 소리 파일을 2D로 재생
+    private void PlaySfx(string sfxName, AudioClip fallback, float volume)
+    {
+        if (FindSfxClip(sfxName) != null) { AudioManager.Inst.PlaySFX(sfxName, 1f, volume); return; }
+        if (!string.IsNullOrEmpty(sfxName) && fallback == null)
+            Debug.LogWarning($"[IntestineBeamAttack] AudioLoader 목록에 '{sfxName}' 소리가 없습니다.", this);
+        if (fallback == null) return;
+        var go = new GameObject("BossSfx_" + fallback.name);
+        var src = go.AddComponent<AudioSource>();
+        src.clip = fallback; src.volume = Mathf.Clamp01(volume); src.spatialBlend = 0f;
+        if (sfxMixerGroup != null) src.outputAudioMixerGroup = sfxMixerGroup;
+        src.Play();
+        Destroy(go, fallback.length + 0.1f);
     }
 
     private void StopLoopSound()

@@ -102,7 +102,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3171023178302823596}
   - component: {fileID: 9156474623483412248}
-  - component: {fileID: 9128512275650678167}
+  - component: {fileID: 1358101437737854078}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -185,7 +185,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!95 &9128512275650678167
+--- !u!95 &1358101437737854078
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -230,7 +230,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3093944523588796167
 Transform:
   m_ObjectHideFlags: 0
@@ -388,7 +388,7 @@ MonoBehaviour:
   blinkCount: 4
   blinkInterval: 0.05
   popClip: {fileID: 0}
-  popSfxName: 
+  popSfxName: EnemyPopDeath
   popVolume: 1
   effectHeight: 0.6
   popShake: 0
@@ -428,6 +428,6 @@ MonoBehaviour:
   blinkTime: 0.6
   beamColor: {r: 1, g: 0.85, b: 0.4, a: 0.8}
   beamWidth: 0.08
-  castSfx: 
+  castSfx: SupportEnemyBuff
   shieldSfx: 
   volume: 1

@@ -13,6 +13,8 @@ public class IntestineHeadFlash : MonoBehaviour, IBallHitReceiver
     private SpriteRenderer overlay;   // 그 위에 겹치는 흰색 그림
     private Coroutine routine;
 
+    [SerializeField] private string blockSfx = "EnemyBlock";
+
     private void Awake()
     {
         source = EnemyHitFlash.FindBodySprite(gameObject);
@@ -35,6 +37,7 @@ public class IntestineHeadFlash : MonoBehaviour, IBallHitReceiver
         }
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(FlashRoutine());
+        AudioManager.Inst.PlaySFX(blockSfx);
     }
 
     private void OnDisable()

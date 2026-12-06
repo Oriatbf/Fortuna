@@ -38,7 +38,7 @@ public class EnemyShieldCaster : MonoBehaviour
     [SerializeField] private float beamWidth = 0.08f;
 
     [Header("소리 (AudioLoader 이름, 비우면 없음)")]
-    [SerializeField] private string castSfx = "";
+    [SerializeField] private string castSfx = "SupportEnemyBuff";
     [SerializeField] private string shieldSfx = "";
     [SerializeField, Range(0f, 4f)] private float volume = 1f;
 

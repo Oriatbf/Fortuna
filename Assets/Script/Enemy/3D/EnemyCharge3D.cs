@@ -24,6 +24,9 @@ public class EnemyCharge3D : MonoBehaviour
     [SerializeField] private bool tintOnWindup = false;   // 예고 중에 색을 붉게 바꿀지 (그림으로 예고하면 끄기)
     [SerializeField] private Color windupColor = Color.red;
 
+    [Header("사운드")]
+    [SerializeField] private string dashSfx = "ChargingEnemyDash";
+
     private static readonly int WindupTrigger = Animator.StringToHash("Windup");
     private static readonly int DashTrigger = Animator.StringToHash("Dash");
     private static readonly int RecoverTrigger = Animator.StringToHash("Recover");
@@ -162,6 +165,7 @@ public class EnemyCharge3D : MonoBehaviour
         // 돌진하는 동안 그림이 뒤집히지 않게 방향 고정 (돌진 시작 시점의 좌우로)
         if (enemyAnim != null) enemyAnim.LockFacing(dashTime + recoverTime);
         if (animator != null && hasDash) animator.SetTrigger(DashTrigger);
+        AudioManager.Inst.PlaySFX(dashSfx);
     }
 
     private void EndDash()

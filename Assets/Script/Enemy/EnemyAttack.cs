@@ -15,6 +15,7 @@ public class EnemyAttack : MonoBehaviour
     [Header("공격 모션 타이밍 (시간 = 프레임 수 ÷ 애니메이션 Samples)")]
     [SerializeField] private float hitDelay = 0.3f;        // 모션이 시작되고 실제로 피해가 들어가는 시점 (붉은 베기 이펙트가 나오는 프레임)
     [SerializeField] private float attackDuration = 0.6f;  // 공격 모션 전체 길이 (이 동안 멈춤)
+    [SerializeField] private string attackSfx = "EnemyAttack";
 
     private PlayerHealth target;
     private float nextAttackTime;
@@ -68,6 +69,8 @@ public class EnemyAttack : MonoBehaviour
 
         // 모션이 휘두르는 순간까지 기다림
         yield return new WaitForSeconds(hitDelay);
+
+        AudioManager.Inst.PlaySFX(attackSfx);
 
         // 피해가 들어가는 순간: 아직 범위 안에 있을 때만 맞음 (그 사이에 피하면 안 맞음)
         if (target != null && DistanceToTarget() <= attackRange)

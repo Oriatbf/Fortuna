@@ -301,10 +301,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5438778167303954451, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
-      propertyPath: freezePose
-      value: 
-      objectReference: {fileID: -368949876291699047, guid: d205bd3deeb5fd34286f355dc7b5695f, type: 3}
+    - target: {fileID: 5507669587994671133, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      propertyPath: castSfx
+      value: SupportEnemyCast
+      objectReference: {fileID: 0}
+    - target: {fileID: 5507669587994671133, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
+      propertyPath: shieldSfx
+      value: SupportEnemyBuff
+      objectReference: {fileID: 0}
     - target: {fileID: 7348576859538243881, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
       propertyPath: m_Name
       value: SupportEnemy
@@ -313,53 +317,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 9156474623483412248, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 5275141792580746929, guid: 3519c97c68c60ec42843ca55304487e7, type: 3}
-    - target: {fileID: 9156474623483412248, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
-      propertyPath: m_Color.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9156474623483412248, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
-      propertyPath: m_Color.r
-      value: 1
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 3426870413982735550, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 90540128}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
---- !u!1 &90540127 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3426870413982735550, guid: 84a76380c1d02074eabdf3608c1c4f9d, type: 3}
-  m_PrefabInstance: {fileID: 90540126}
-  m_PrefabAsset: {fileID: 0}
---- !u!95 &90540128
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 90540127}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 2a9a5912237eecc448f36b3584375967, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &148223732
 GameObject:
   m_ObjectHideFlags: 0
@@ -901,7 +863,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2187413465987240959, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6249246825151558653, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
       propertyPath: m_LocalPosition.x
@@ -941,6 +903,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6249246825151558653, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504944033239911242, guid: c7f7dc3111797f74b9f7d8e3d3267568, type: 3}
+      propertyPath: tintOnWindup
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -2688,18 +2654,6 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 5881979493909491474, guid: afdcf5347332f9842b6863731890a418, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5881979493909491474, guid: afdcf5347332f9842b6863731890a418, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5881979493909491474, guid: afdcf5347332f9842b6863731890a418, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5881979493909491474, guid: afdcf5347332f9842b6863731890a418, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.34965
       objectReference: {fileID: 0}
@@ -2737,10 +2691,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5881979493909491474, guid: afdcf5347332f9842b6863731890a418, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7828072614307258426, guid: afdcf5347332f9842b6863731890a418, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8134416583086006255, guid: afdcf5347332f9842b6863731890a418, type: 3}
@@ -3607,6 +3557,10 @@ PrefabInstance:
     - target: {fileID: 4554764875466971097, guid: 4d9e640e21a3aa74c934a7404b77386a, type: 3}
       propertyPath: m_Name
       value: IntestineBossDirector
+      objectReference: {fileID: 0}
+    - target: {fileID: 4554764875466971097, guid: 4d9e640e21a3aa74c934a7404b77386a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6781650227240426522, guid: 4d9e640e21a3aa74c934a7404b77386a, type: 3}
       propertyPath: m_LocalPosition.x

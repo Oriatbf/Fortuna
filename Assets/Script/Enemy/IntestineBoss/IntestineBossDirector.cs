@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // 창자 보스 전체를 지휘하는 스크립트 (보스 프리팹의 루트에 붙임) - 3D 버전 (바닥 X-Z 평면)
 //   - 구멍 중 하나에서 보스가, 나머지 중 하나에서 꼬리가 나와서 한동안 있다가 들어감 -> 반복
@@ -8,6 +9,8 @@ using UnityEngine;
 //   - 루트에는 EnemyHealth(최대 체력 1)와 StatusHolder가 필요함 (방 클리어 판정용). 공에 맞지는 않음.
 //   - 방 크기: 보스룸의 'Wall' 오브젝트 아래 벽들의 범위로 자동 계산 (못 찾으면 Room Inner Size 사용)
 //   - 루트의 높이(Y) = 보스/꼬리/벌레가 서는 높이. 다른 적의 루트 높이와 같게 두세요
+// 카메라가 플레이어를 따라 움직인 '뒤에' 굴 마스크를 맞추도록 늦게 실행 (CameraFollowing보다 나중)
+[DefaultExecutionOrder(10000)]
 [RequireComponent(typeof(EnemyHealth))]
 public class IntestineBossDirector : MonoBehaviour
 {
@@ -438,11 +441,22 @@ public class IntestineBossDirector : MonoBehaviour
     private void OnEnable()
     {
         if (!dying && loop == null) loop = StartCoroutine(Loop());
+        RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+    }
+
+    // 화면을 그리기 직전, 이번 프레임의 최종 카메라 위치로 굴 마스크를 다시 맞춤.
+    // (마스크는 카메라 바로 앞에 붙어 있어서, 카메라가 한 프레임만 늦게 반영돼도 크게 어긋나 깜빡임)
+    private void OnBeginCameraRendering(ScriptableRenderContext ctx, Camera cam)
+    {
+        if (cam != Camera.main) return;
+        PlaceCut(bossCut, curBossHole);
+        PlaceCut(tailCut, curTailHole);
     }
 
     // 잠들었다 깨어나는 경우에 대비해, 꺼질 때 반복을 끊음 (죽는 연출은 따로 돌아감)
     private void OnDisable()
     {
+        RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
         if (sludgeZone != null) sludgeZone.HideNow();
         if (dying) return;
         if (loop != null) { StopCoroutine(loop); loop = null; }

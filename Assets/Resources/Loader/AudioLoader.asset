@@ -76,3 +76,33 @@ MonoBehaviour:
   - audioName: Lightning
     clip: {fileID: 8300000, guid: 22e5409c2c5d42e887830d65e89d5eb3, type: 3}
     audioType: 1
+  - audioName: GemBreak
+    clip: {fileID: 8300000, guid: 1d74880bed4586644a16a79a2d9dc8af, type: 3}
+    audioType: 1
+  - audioName: EnemyAttack
+    clip: {fileID: 8300000, guid: 323e15cfe809e114ab92c9f4b25e8bc2, type: 3}
+    audioType: 1
+  - audioName: BossBeamLoop
+    clip: {fileID: 8300000, guid: a652877b012108e41871f867ada9f176, type: 3}
+    audioType: 1
+  - audioName: EnemyBlock
+    clip: {fileID: 8300000, guid: b7b5a6156961bac44a67504d42ce6fcf, type: 3}
+    audioType: 1
+  - audioName: TankEnemyAttack
+    clip: {fileID: 8300000, guid: 8b23b175a78d6b5458322e3a6c9905d0, type: 3}
+    audioType: 1
+  - audioName: EnemyPopDeath
+    clip: {fileID: 8300000, guid: 7c47b20bb9874304a809dc5580d403ba, type: 3}
+    audioType: 1
+  - audioName: RangedEnemyAttack
+    clip: {fileID: 8300000, guid: a652877b012108e41871f867ada9f176, type: 3}
+    audioType: 1
+  - audioName: SupportEnemyBuff
+    clip: {fileID: 8300000, guid: cfce0cea076109f478783201b2a9f57f, type: 3}
+    audioType: 1
+  - audioName: SupportEnemyCast
+    clip: {fileID: 8300000, guid: 6cf9c85b5a3b88c468b21b9d21250adf, type: 3}
+    audioType: 1
+  - audioName: ChargingEnemyDash
+    clip: {fileID: 8300000, guid: 2b21ef916f6943c439b71a7c74568878, type: 3}
+    audioType: 1
