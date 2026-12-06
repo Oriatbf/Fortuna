@@ -741,15 +741,15 @@ MonoBehaviour:
   roomIconPrefab: {fileID: 6084816799007926319, guid: 0606d4a114dbe6d48aa99eb66453ed33, type: 3}
   iconSpacing: 65
   clipPadding: 6
-  unvisitedBgColor: {r: 0.3, g: 0.24, b: 0.32, a: 1}
+  unvisitedBgColor: {r: 0.40679196, g: 0.36245105, b: 0.4245283, a: 1}
   currentBgColor: {r: 0.85, g: 0.15, b: 0.25, a: 1}
   clearedBgColor: {r: 0.028301895, g: 0.026566401, b: 0.026566401, a: 0.6862745}
   clearedIconColor: {r: 0.18035778, g: 0.18035777, b: 0.1981132, a: 1}
-  startRoomIcon: {fileID: 21300000, guid: 8efe1eb3d24a1d64c836170813973b39, type: 3}
-  combatRoomIcon: {fileID: 21300000, guid: bc7d01d692364574ba6bd46369d57802, type: 3}
-  shopRoomIcon: {fileID: 21300000, guid: 8dc35f8c7b595a447973da098a954e5b, type: 3}
-  bossRoomIcon: {fileID: 21300000, guid: 8a2318e11df73d742b327aedc0c35063, type: 3}
-  innerIconRatio: 0.85
+  startRoomIcon: {fileID: 21300000, guid: 191c568dfacedb54392b76e5359e9376, type: 3}
+  combatRoomIcon: {fileID: 21300000, guid: 7c0a3d72a9e806b458b3c70d4dcb0bbb, type: 3}
+  shopRoomIcon: {fileID: 21300000, guid: 951da63bcadd69240a3f9027df452b44, type: 3}
+  bossRoomIcon: {fileID: 21300000, guid: 26fac2884d596e149957c981859d2200, type: 3}
+  innerIconRatio: 0.65
   playerIcon: {fileID: 3935453880165929103}
 --- !u!114 &7897721873131489572
 MonoBehaviour:
