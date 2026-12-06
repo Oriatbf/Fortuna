@@ -2642,11 +2642,11 @@ PrefabInstance:
       objectReference: {fileID: 4554764875466971097, guid: 4d9e640e21a3aa74c934a7404b77386a, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].maxEnemiesPerRoom
-      value: 0
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].minEnemiesPerRoom
-      value: 0
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].enemyPrefabs.Array.size
