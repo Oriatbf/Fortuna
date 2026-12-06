@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: KeyE_Player
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindingCondition
   key: 304
-  cooldown: 5
+  cooldown: 10
   origin: 1

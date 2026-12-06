@@ -29,5 +29,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c7db26b183064a56ae66ba0277265cb7, type: 2}
   alwaysEffects:
   - {fileID: 11400000, guid: 3ffb98f851a08d840b2382f331709642, type: 2}
-  fragmentValueRarity: 0
   weight: 1

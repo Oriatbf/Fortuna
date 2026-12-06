@@ -4948,7 +4948,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7bc59bd426a1184e987779a9027db00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  enemyMaxHealth: 10
+  enemyMaxHealth: 700
   destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &6808407508677318742

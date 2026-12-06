@@ -25,5 +25,4 @@ MonoBehaviour:
   conditions: []
   effects:
   - {fileID: 11400000, guid: 9ecff7f501014b8e9abd1caad687004c, type: 2}
-  fragmentValueRarity: 0
   weight: 1
