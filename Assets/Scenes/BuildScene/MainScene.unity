@@ -275,7 +275,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FragmentSpawnManager
   fragmentSpawnSpread: 3
   fragmentScale: 0.3
-  starterPicks: 2
+  starterPicks: 1
   starterChoices: 3
   pickupRadius: 0.5
   popHeight: 1.5
@@ -2649,6 +2649,10 @@ PrefabInstance:
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[0].spawnChestInCombatRoom
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].enemyPrefabs.Array.size
       value: 5
       objectReference: {fileID: 0}
@@ -2663,7 +2667,7 @@ PrefabInstance:
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[1]'
       value: 
-      objectReference: {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
+      objectReference: {fileID: 4447130413325600153, guid: 510b79bd4587e554697d6a6cf83a685d, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[2]'
       value: 
@@ -2675,7 +2679,7 @@ PrefabInstance:
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[4]'
       value: 
-      objectReference: {fileID: 4447130413325600153, guid: 510b79bd4587e554697d6a6cf83a685d, type: 3}
+      objectReference: {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[5]'
       value: 
@@ -2692,6 +2696,14 @@ PrefabInstance:
       propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[8]'
       value: 
       objectReference: {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[1].roomPrefabs.Array.data[1]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: 510b79bd4587e554697d6a6cf83a685d, type: 3}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: 'stageSettings.Array.data[1].roomPrefabs.Array.data[4]'
+      value: 
+      objectReference: {fileID: 4447130413325600153, guid: 8e3598819c69db141970d5f1c617ce0f, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[0].enemyPrefabs.Array.data[4]'
       value: 

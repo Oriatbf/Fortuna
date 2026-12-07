@@ -22,6 +22,9 @@ public class BloodGlob : MonoBehaviour
     // 이 투사체를 던진 적 (포탑 등). 떨어져서 만든 장판에도 그대로 넘겨줌. 보스가 던진 것은 비어 있음
     public GameObject Owner { get; set; }
 
+    // 크기 배율: 덩어리, 착지 표시, 장판(피해 범위)이 같이 커짐. Launch 전에 정함
+    public float Scale { get; set; } = 1f;
+
     private static readonly List<BloodGlob> all = new List<BloodGlob>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -51,6 +54,7 @@ public class BloodGlob : MonoBehaviour
         target = targetPos;
         flightTime = Mathf.Max(0.05f, time);
         launched = true;
+        transform.localScale *= Scale;
 
         FaceFlightDirection();
         CreateMarker();
@@ -85,7 +89,7 @@ public class BloodGlob : MonoBehaviour
         go.transform.position = target + Vector3.up * markerLift;
         go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // 바닥(XZ 평면)에 눕힘
         Vector3 s = puddleSr.transform.lossyScale;               // 장판 그림이 실제로 보이는 크기
-        go.transform.localScale = new Vector3(s.x, s.y, 1f);
+        go.transform.localScale = new Vector3(s.x * Scale, s.y * Scale, 1f);
 
         marker = go.AddComponent<SpriteRenderer>();
         marker.sprite = puddleSr.sprite;
@@ -126,6 +130,7 @@ public class BloodGlob : MonoBehaviour
         {
             BloodPuddle puddle = Instantiate(puddlePrefab, target + Vector3.up * markerLift, puddlePrefab.transform.rotation);
             puddle.Owner = Owner;   // 던진 적이 죽으면 이 장판도 사라지게
+            puddle.MultiplyScale(Scale);
         }
 
         if (marker != null) Destroy(marker.gameObject);

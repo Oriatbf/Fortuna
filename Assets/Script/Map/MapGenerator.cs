@@ -21,6 +21,10 @@ public class StageSetting
     [Header("전투방 하나당 스폰될 최소/최대 마리수")]
     public int minEnemiesPerRoom = 2;
     public int maxEnemiesPerRoom = 4;
+
+    [Header("일반 전투방 보상 상자 설정")]
+    [Tooltip("체크 시 이 스테이지의 일반 전투방 클리어 후 보상 상자가 스폰됩니다.")]
+    public bool spawnChestInCombatRoom = true;
 }
 
 public class MapGenerator : MonoBehaviour
@@ -45,6 +49,14 @@ public class MapGenerator : MonoBehaviour
     public float eliteHealthMultiplier = 3f;
     public float eliteScale = 1.35f;
     public Color eliteTint = new Color(1f, 0.45f, 0.45f);
+    [Tooltip("원거리 엘리트: 투사체 크기 배율 (맞는 판정도 같이 커짐)")]
+    public float eliteProjectileScale = 1.8f;
+    [Tooltip("근접 엘리트: 이동(돌진) 속도 배율")]
+    public float eliteSpeedMultiplier = 1.5f;
+    [Tooltip("폭탄 엘리트: 폭발 범위 배율")]
+    public float eliteBombRadiusMultiplier = 1.6f;
+    [Tooltip("서포트 엘리트: 한 번에 보호막을 거는 적 수")]
+    public int eliteShieldTargets = 2;
 
     [Header("공용 스폰 프리팹")]
     public GameObject playerPrefab;
@@ -190,7 +202,7 @@ public class MapGenerator : MonoBehaviour
     {
         bool hasShop = roomObj.GetComponentInChildren<ShopController>(true) != null;
 
-        // 1. 방 타입 및 전투/보스 여부 정리
+        // 1. 방 타입, 전투 여부 및 상자 스폰 여부 정리
         if (ctrl != null)
         {
             ctrl.isEndRoom = isLastRoom;
@@ -198,19 +210,23 @@ public class MapGenerator : MonoBehaviour
             if (isLastRoom)
             {
                 ctrl.roomType = RoomType.End;
+                ctrl.spawnRewardChest = true;
             }
             else if (hasShop || ctrl.roomType == RoomType.Shop)
             {
                 ctrl.roomType = RoomType.Shop;
                 ctrl.isCombatRoom = false;
+                ctrl.spawnRewardChest = false;
             }
             else if (isFirstRoom && !ctrl.isCombatRoom)
             {
                 ctrl.roomType = RoomType.Start;
+                ctrl.spawnRewardChest = false;
             }
             else if (ctrl.isCombatRoom)
             {
                 ctrl.roomType = RoomType.Combat;
+                ctrl.spawnRewardChest = setting.spawnChestInCombatRoom;
             }
         }
 
@@ -306,20 +322,32 @@ public class MapGenerator : MonoBehaviour
             enemy.transform.SetParent(roomObj.transform, true);
             spawnedObjects.Add(enemy);
 
-            if (i < elites) MakeElite(enemy); // 자리는 무작위로 뽑으니 앞쪽부터 엘리트여도 위치는 섞임
+            if (i < elites) MakeElite(enemy);
             if (ctrl != null) ctrl.AddEnemy(enemy);
         }
     }
 
-    // 새 그림 없이 강한 적: 더 크고 붉고 체력이 많음
     private void MakeElite(GameObject enemy)
     {
         enemy.name += " (엘리트)";
         enemy.transform.localScale *= eliteScale;
         EnemyHealth hp = enemy.GetComponent<EnemyHealth>();
         if (hp != null) hp.MultiplyMaxHealth(eliteHealthMultiplier);
-        SpriteRenderer body = EnemyHitFlash.FindBodySprite(enemy); // 맞을 때 번쩍임은 위에 겹치는 그림이라 이 색을 덮어쓰지 않음
+        SpriteRenderer body = EnemyHitFlash.FindBodySprite(enemy);
         if (body != null) body.color *= eliteTint;
+
+        // 엘리트 능력: 적 종류에 따라 하나씩 강해짐
+        RangedEnemyAttack3D ranged = enemy.GetComponent<RangedEnemyAttack3D>();
+        LobEnemyAttack3D lob = enemy.GetComponent<LobEnemyAttack3D>();
+        if (ranged != null || lob != null)                                                                             // 원거리/터렛: 투사체 크기
+        {
+            if (ranged != null) ranged.ProjectileScale = eliteProjectileScale;
+            if (lob != null) lob.ProjectileScale = eliteProjectileScale;
+        }
+        else if (enemy.TryGetComponent(out BombEnemy3D bomb)) bomb.MultiplyExplosionRadius(eliteBombRadiusMultiplier);  // 폭탄: 폭발 범위
+        else if (enemy.TryGetComponent(out EnemyShieldCaster caster)) caster.TargetCount = eliteShieldTargets;         // 서포트: 보호막 여러 명
+        else if (!enemy.TryGetComponent(out ComboArmor _) && enemy.TryGetComponent(out StatusHolder status))           // 나머지(근접/돌진): 속도. 탱크(ComboArmor)는 제외
+            status.BaseSpeedMultiplier = eliteSpeedMultiplier;
     }
 
     /// <summary>

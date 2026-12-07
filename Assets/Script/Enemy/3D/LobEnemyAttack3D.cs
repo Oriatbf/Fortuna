@@ -51,6 +51,9 @@ public class LobEnemyAttack3D : MonoBehaviour
     private float nextAttackTime;
     private bool attacking;
 
+    // 투사체(피 덩어리, 착지 표시, 장판) 크기 배율 (터렛 엘리트면 MapGenerator가 키움)
+    public float ProjectileScale { get; set; } = 1f;
+
     private void Awake()
     {
         anim = GetComponent<EnemyAnimation>();
@@ -164,6 +167,7 @@ public class LobEnemyAttack3D : MonoBehaviour
     {
         BloodGlob glob = Instantiate(projectilePrefab, SpawnPoint(), Quaternion.identity);
         glob.Owner = gameObject;   // 이 적이 죽으면 지울 수 있게 표시
+        glob.Scale = ProjectileScale;
         glob.Launch(landPos, flightTime);
     }
 

@@ -106,6 +106,13 @@ public class BloodPuddle : MonoBehaviour
     }
 
     // 지금 바로 서서히 사라지기 시작 (time초 뒤 완전히 사라짐). 사라지는 중에는 피해 없음
+    // 장판 크기(피해 범위) 배율. Awake에서 기억한 원래 크기도 같이 바꿈
+    public void MultiplyScale(float multiplier)
+    {
+        baseScale *= multiplier;
+        transform.localScale *= multiplier;
+    }
+
     public void FadeOutNow(float time)
     {
         time = Mathf.Max(0.01f, time);

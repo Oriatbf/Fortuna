@@ -158,12 +158,15 @@ public class StatusHolder : MonoBehaviour
 
     public int GetStacks(StatusEffect def) => statuses.Find(x => x.def == def)?.stacks ?? 0;
 
-    // 모든 상태이상의 이동속도 배율을 곱한 값 (얼음 등). 적 이동 코드에서 속도에 곱해서 쓰면 됨
+    // 상태이상과 상관없는 기본 이동속도 배율 (근접 엘리트면 MapGenerator가 올림)
+    public float BaseSpeedMultiplier { get; set; } = 1f;
+
+    // 기본 배율 × 모든 상태이상의 이동속도 배율 (얼음 등). 적 이동 코드에서 속도에 곱해서 쓰면 됨
     public float SpeedMultiplier
     {
         get
         {
-            float m = 1f;
+            float m = BaseSpeedMultiplier;
             foreach (var s in statuses) m *= s.def.GetSpeedMultiplier(s); // 만료되면 목록에서 빠지니까 자동으로 1로 돌아옴
             return m;
         }
