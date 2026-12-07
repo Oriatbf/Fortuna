@@ -45,6 +45,9 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private Sprite maskSprite;               // BossMask_Square (비우면 코드가 흰 사각형을 만들어 씀)
     [Tooltip("자르는 선을 방 안쪽(+)/벽 쪽(-)으로 미세 조절 (몸이 입구보다 앞에서 잘리면 음수, 굴 뒤로 삐져나오면 양수)")]
     [SerializeField] private float burrowMaskAdjust = 0f;
+    [Tooltip("자르는 선을 굴 입구의 어느 높이에 맞출지 (굴 높이 대비). 0 = 바닥, 1 = 굴 꼭대기. " +
+             "위쪽 벽 굴에서 몸과 굴 사이가 비면 올리고, 아래쪽 벽 굴에서 몸이 굴 위에 그려져도 올림")]
+    [SerializeField, Range(0f, 1.2f)] private float burrowMaskHeight = 0.7f;
     [Tooltip("켜면 마스크가 가리는 영역을 반투명 빨간색으로 보여 줌 (위치 확인용. 확인 후 끄세요)")]
     [SerializeField] private bool showMaskArea = false;
 
@@ -102,6 +105,13 @@ public class IntestineBossDirector : MonoBehaviour
     [Header("오물 바다 (빔 공격 중 반대편 절반이 데미지 구역이 됨)")]
     [SerializeField] private bool useSludgeZone = true;
     [SerializeField] private IntestineSludgeZone sludgeZone;
+    [Tooltip("켜면 반대편 절반 + 보스 머리와 가장 가까운 옆 구멍에서도 마그마가 나와 맵의 3/4를 덮음 (보스에게서 가장 먼 1/4만 안전)")]
+    [SerializeField] private bool extraQuarterZone = true;
+    [Tooltip("켜면 3/4 덮기는 2페이즈부터만 (1페이즈는 예전처럼 반대편 절반만). 끄면 처음부터 3/4")]
+    [SerializeField] private bool quarterZoneOnlyInPhase2 = true;
+    [Tooltip("두 마그마 구역이 맞닿는 곳을 이만큼 겹쳐서 틈이 안 생기게 함(유닛)")]
+    [SerializeField] private float quarterOverlap = 0.6f;
+    private IntestineSludgeZone sludgeZone2;   // 1/4 구역용 (코드로 자동 생성, 설정은 sludgeZone에서 복사)
 
     [Header("빔을 쏘는 벽")]
     [Tooltip("켜면 빔은 위쪽(안쪽)/아래쪽(카메라 쪽) 벽 구멍에서만 쏨 (세로로 긴 방). 끄면 예전처럼 좌우 벽에서만")]
@@ -155,6 +165,11 @@ public class IntestineBossDirector : MonoBehaviour
         bugSpawner = GetComponent<IntestineBugSpawner>();
         if (useSludgeZone && sludgeZone == null) sludgeZone = GetComponent<IntestineSludgeZone>();
         if (useSludgeZone && sludgeZone == null) sludgeZone = gameObject.AddComponent<IntestineSludgeZone>();
+        if (useSludgeZone && sludgeZone != null)
+        {
+            sludgeZone2 = gameObject.AddComponent<IntestineSludgeZone>();
+            sludgeZone2.CopySettingsFrom(sludgeZone);
+        }
 
         if ((boss != null && !boss.gameObject.scene.IsValid()) || (tail != null && !tail.gameObject.scene.IsValid()))
         {
@@ -347,7 +362,9 @@ public class IntestineBossDirector : MonoBehaviour
         if (dbg != null && dbg.gameObject.activeSelf != showMaskArea) dbg.gameObject.SetActive(showMaskArea);
 
         float dist = (h.HasModel ? h.MouthDistance : 0f) + burrowMaskAdjust;
-        float y = h.HasModel ? BodyY : WallTopY;
+        // 굴: 바닥이 아니라 굴 입구 높이에 선을 맞춤 → 화면에서 굴 입구 윗부분을 따라 잘림
+        // (위쪽 벽 굴은 입구 구멍 안까지 몸이 보이고, 아래쪽 벽 굴은 굴 둔덕이 몸을 가림)
+        float y = h.HasModel ? h.ModelFloorY + h.ModelHeight * burrowMaskHeight : WallTopY;
         Vector2 dir = h.Direction;
         Vector2 g = Gut3D.G(h.transform.position) + dir * dist;      // 입구 선 위의 한 점 (바닥 좌표)
         Vector3 p = Gut3D.W(g, y);
@@ -469,6 +486,7 @@ public class IntestineBossDirector : MonoBehaviour
     {
         RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
         if (sludgeZone != null) sludgeZone.HideNow();
+        if (sludgeZone2 != null) sludgeZone2.HideNow();
         if (dying) return;
         if (loop != null) { StopCoroutine(loop); loop = null; }
         if (boss != null) boss.gameObject.SetActive(false);
@@ -525,25 +543,50 @@ public class IntestineBossDirector : MonoBehaviour
             {
                 bossAttack.SetRoomBounds(Room);
                 bool zoneOn = !useFan && sludgeZone != null;
+                bool quarterOn = zoneOn && extraQuarterZone && sludgeZone2 != null && (!quarterZoneOnlyInPhase2 || InPhase2);   // 1페이즈: 1/2, 2페이즈: 3/4
                 if (zoneOn)
                 {
                     sludgeZone.SurfaceY = FloorY + 0.03f;
+                    if (sludgeZone2 != null) sludgeZone2.SurfaceY = FloorY + 0.03f;
                     Vector2 rc = Room.center;
-                    if (IsSideWall(bossHole))
+                    bool side = IsSideWall(bossHole);
+                    bool bossFar = bossHole.transform.position.z >= rc.y;
+                    bool bossRight = bossHole.transform.position.x >= rc.x;
+                    Rect half = side ? SludgeRect(bossHole) : SludgeRectVertical(bossHole);
+                    Rect quarter = BossQuarter(bossHole);
+                    Vector3[] outline = quarterOn ? LOutline(SafeQuarter(bossHole, side)) : null;
+                    int layer = bossHole.SortingLayerId;
+
+                    // ① 경고: 3/4 전체를 한 번에 (테두리는 L자 하나, 1/4 구역은 줄무늬만)
+                    if (quarterOn)
+                    {
+                        if (side) StartCoroutine(sludgeZone2.Warn(quarter, layer, bossRight, true, null, false));   // 세로 모드: 왼쪽 변이 가운데 선인지
+                        else StartCoroutine(sludgeZone2.Warn(quarter, layer, bossFar, false, null, false));
+                    }
+                    if (side) yield return sludgeZone.Warn(half, layer, !bossFar, false, outline);
+                    else yield return sludgeZone.Warn(half, layer, !bossRight, true, outline);
+                    if (dying) break;
+
+                    // ② 마그마: 두 곳에서 동시에. 맞닿는 곳은 살짝 겹치고 선을 안 그림
+                    if (quarterOn)
+                    {
+                        Rect qMesh = QuarterMeshRect(quarter, side, bossRight, bossFar);
+                        sludgeZone.SuppressEdgesIn(Expand(quarter, 0.5f));
+                        sludgeZone2.SuppressEdgesIn(Expand(half, 0.5f));
+                        if (side) StartCoroutine(sludgeZone2.Activate(bossFar, QuarterOriginX(bossHole, quarter), qMesh));
+                        else StartCoroutine(sludgeZone2.Activate(bossRight, QuarterOriginZ(bossHole, quarter), qMesh));
+                    }
+                    else sludgeZone.SuppressEdgesIn(new Rect());
+
+                    if (side)
                     {
                         // 좌우 벽 빔: 방을 가로로 나눈 반대쪽 절반, 보스 쪽 벽에서 옆으로 퍼짐
-                        bool bossFar = bossHole.transform.position.z >= rc.y;
-                        yield return sludgeZone.Warn(SludgeRect(bossHole), bossHole.SortingLayerId, !bossFar);
-                        if (dying) break;
                         bool fromRight = bossHole.transform.position.x > rc.x;
                         yield return sludgeZone.Activate(fromRight, SludgeOriginZ(bossHole));
                     }
                     else
                     {
                         // 위/아래 벽 빔: 방을 세로로 나눈 반대쪽 절반, 보스 쪽 벽에서 앞뒤로 퍼짐
-                        bool bossRight = bossHole.transform.position.x >= rc.x;
-                        yield return sludgeZone.Warn(SludgeRectVertical(bossHole), bossHole.SortingLayerId, !bossRight, true);
-                        if (dying) break;
                         bool fromFar = bossHole.transform.position.z >= rc.y;
                         yield return sludgeZone.Activate(fromFar, SludgeOriginX(bossHole));
                     }
@@ -552,7 +595,11 @@ public class IntestineBossDirector : MonoBehaviour
                 yield return null;
                 float guard = 0f;
                 while (bossAttack.IsAttacking && guard < 20f) { guard += Time.deltaTime; yield return null; }
-                if (zoneOn) yield return sludgeZone.Deactivate();
+                if (zoneOn)
+                {
+                    if (quarterOn) StartCoroutine(sludgeZone2.Deactivate());
+                    yield return sludgeZone.Deactivate();
+                }
                 if (i < attacksPerAppearance - 1) yield return new WaitForSeconds(attackGap);
             }
             yield return new WaitForSeconds(holdAfterAttack);
@@ -581,6 +628,88 @@ public class IntestineBossDirector : MonoBehaviour
             if (right == bossRight && far != bossFar) return h.transform.position.z;
         }
         return c.y + (bossFar ? -1f : 1f) * Room.height * 0.25f;
+    }
+
+    // ---- 3/4 덮기: 보스 머리가 있는 1/4 구역 (가장 가까운 옆 구멍에서 마그마가 나옴) ----
+    private Rect BossQuarter(BossHole bossHole)
+    {
+        Rect r = Room; Vector2 c = r.center;
+        bool right = bossHole.transform.position.x >= c.x, far = bossHole.transform.position.z >= c.y;
+        return new Rect(right ? c.x : r.xMin, far ? c.y : r.yMin, r.width * 0.5f, r.height * 0.5f);
+    }
+
+    // 안전하게 남는 1/4 (마그마가 덮지 않는 곳)
+    private Rect SafeQuarter(BossHole bossHole, bool side)
+    {
+        Rect r = Room; Vector2 c = r.center;
+        bool right = bossHole.transform.position.x >= c.x, far = bossHole.transform.position.z >= c.y;
+        // 위/아래 벽 빔: 보스와 같은 좌우, 반대쪽 앞뒤 / 좌우 벽 빔: 보스 반대쪽 좌우, 같은 앞뒤
+        bool sRight = side ? !right : right;
+        bool sFar = side ? far : !far;
+        return new Rect(sRight ? c.x : r.xMin, sFar ? c.y : r.yMin, r.width * 0.5f, r.height * 0.5f);
+    }
+
+    // 방 전체에서 안전 1/4을 뺀 L자 모양의 테두리 점들 (경고 테두리 하나로 3/4를 감쌈)
+    private Vector3[] LOutline(Rect safe)
+    {
+        Rect r = Room; Vector2 c = r.center;
+        float y = FloorY + 0.05f;
+        var corners = new Vector2[] { new Vector2(r.xMin, r.yMin), new Vector2(r.xMin, r.yMax), new Vector2(r.xMax, r.yMax), new Vector2(r.xMax, r.yMin) };
+        Vector2 sc = new Vector2(safe.center.x >= c.x ? r.xMax : r.xMin, safe.center.y >= c.y ? r.yMax : r.yMin);   // 안전 구역의 방 모서리
+        var pts = new System.Collections.Generic.List<Vector3>();
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 p = corners[i];
+            if ((p - sc).sqrMagnitude > 1e-4f) { pts.Add(new Vector3(p.x, y, p.y)); continue; }
+            Vector2 prev = corners[(i + 3) % 4], next = corners[(i + 1) % 4];
+            Vector2 a = Mathf.Approximately(prev.x, p.x) ? new Vector2(p.x, c.y) : new Vector2(c.x, p.y);   // 이전 변 위의 꺾이는 점
+            Vector2 b = Mathf.Approximately(next.x, p.x) ? new Vector2(p.x, c.y) : new Vector2(c.x, p.y);   // 다음 변 위의 꺾이는 점
+            pts.Add(new Vector3(a.x, y, a.y));
+            pts.Add(new Vector3(c.x, y, c.y));
+            pts.Add(new Vector3(b.x, y, b.y));
+        }
+        return pts.ToArray();
+    }
+
+    // 1/4 구역의 마그마는 절반 구역 쪽으로 조금 더 넓혀 겹침 (가운데 물결선과 사이에 틈이 안 생기게)
+    private Rect QuarterMeshRect(Rect q, bool side, bool bossRight, bool bossFar)
+    {
+        float ov = quarterOverlap + (sludgeZone != null ? sludgeZone.EdgeWobble : 0f);
+        if (!side)   // 위/아래 벽 빔: 절반 구역은 좌우 반대편 → 가로(x)로 넓힘
+            return bossRight ? Rect.MinMaxRect(q.xMin - ov, q.yMin, q.xMax, q.yMax) : Rect.MinMaxRect(q.xMin, q.yMin, q.xMax + ov, q.yMax);
+        return bossFar ? Rect.MinMaxRect(q.xMin, q.yMin - ov, q.xMax, q.yMax) : Rect.MinMaxRect(q.xMin, q.yMin, q.xMax, q.yMax + ov);
+    }
+
+    private static Rect Expand(Rect r, float m) => Rect.MinMaxRect(r.xMin - m, r.yMin - m, r.xMax + m, r.yMax + m);
+
+    // 위/아래 벽 빔일 때: 1/4 마그마가 나오는 옆벽 구멍의 z (보스 머리와 같은 좌우 벽에서 가장 가까운 구멍). 없으면 1/4 구역 가운데
+    private float QuarterOriginZ(BossHole bossHole, Rect quarter)
+    {
+        Vector2 c = Room.center; Vector3 bp = bossHole.transform.position;
+        bool bossRight = bp.x >= c.x;
+        BossHole best = null; float bd = float.MaxValue;
+        foreach (BossHole h in holes)
+        {
+            if (h == null || !IsSideWall(h) || (h.transform.position.x >= c.x) != bossRight) continue;
+            float d = (h.transform.position - bp).sqrMagnitude;
+            if (d < bd) { bd = d; best = h; }
+        }
+        return best != null ? best.transform.position.z : quarter.center.y;
+    }
+
+    // 좌우 벽 빔일 때: 1/4 마그마가 나오는 위/아래 벽 구멍의 x (보스 머리와 같은 앞뒤 벽에서 가장 가까운 구멍). 없으면 1/4 구역 가운데
+    private float QuarterOriginX(BossHole bossHole, Rect quarter)
+    {
+        Vector2 c = Room.center; Vector3 bp = bossHole.transform.position;
+        bool bossFar = bp.z >= c.y;
+        BossHole best = null; float bd = float.MaxValue;
+        foreach (BossHole h in holes)
+        {
+            if (h == null || IsSideWall(h) || (h.transform.position.z >= c.y) != bossFar) continue;
+            float d = (h.transform.position - bp).sqrMagnitude;
+            if (d < bd) { bd = d; best = h; }
+        }
+        return best != null ? best.transform.position.x : quarter.center.x;
     }
 
     // 보스 머리가 나온 반대쪽 절반 (방 가운데 가로선 기준. 바닥 좌표 x, z)
@@ -757,6 +886,7 @@ public class IntestineBossDirector : MonoBehaviour
         if (dying && deathStarted) return;
         dying = true;
         if (sludgeZone != null) sludgeZone.HideNow();
+        if (sludgeZone2 != null) sludgeZone2.HideNow();
         deathStarted = true;
         if (loop != null) { StopCoroutine(loop); loop = null; }
         StopAllCoroutines();

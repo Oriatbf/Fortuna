@@ -96,6 +96,7 @@ public class IntestineSludgeZone : MonoBehaviour
     private float startX, dir;
     private readonly List<Bubble> bubbles = new List<Bubble>();
     private class Bubble { public SpriteRenderer sr; public float t0; }
+    private static float lastSharedHit = -999f;
 
     private void OnDestroy()
     {
@@ -112,15 +113,22 @@ public class IntestineSludgeZone : MonoBehaviour
     // ---------------- 외부에서 부르는 것 ----------------
     // 1) 경고 표시. midlineAtBottom = 구역의 아래쪽 변이 방 가운데 선임 (보스가 아래쪽에서 나와 구역이 위 절반일 때 true)
     // verticalMode = true면 세로 모드: midlineAtBottom은 '구역의 왼쪽 변(x 작은 쪽)이 방 가운데 선'이라는 뜻
-    public IEnumerator Warn(Rect worldRect, int sortingLayerId, bool midlineAtBottom, bool verticalMode = false)
+    // borderOutline: 테두리를 이 점들로 그림 (여러 구역을 하나의 L자 경고로 보일 때). showBorder = false면 테두리 없음
+    public IEnumerator Warn(Rect worldRect, int sortingLayerId, bool midlineAtBottom, bool verticalMode = false,
+                            Vector3[] borderOutline = null, bool showBorder = true)
     {
         this.midlineAtBottom = midlineAtBottom;
         vertical = verticalMode;
         Build(worldRect, sortingLayerId);
+        if (borderOutline != null && borderOutline.Length >= 2)
+        {
+            border.positionCount = borderOutline.Length;
+            border.SetPositions(borderOutline);
+        }
         damaging = false; visible = true; meshOn = false;
         SetMeshVisible(false);
         warnSr.gameObject.SetActive(true);
-        border.gameObject.SetActive(true);
+        border.gameObject.SetActive(showBorder);
         for (float t = 0f; t < warningTime; t += Time.deltaTime)
         {
             // 점점 빨리 깜빡임
@@ -139,8 +147,14 @@ public class IntestineSludgeZone : MonoBehaviour
     // 2) 오물이 벽의 구멍에서 쏟아져 반대쪽 벽까지 퍼짐 + 피해 시작.
     //    가로 모드: fromRight = 구멍이 오른쪽 벽, originWorldY = 구멍의 z
     //    세로 모드: fromRight = 구멍이 안쪽(위) 벽, originWorldY = 구멍의 x
-    public IEnumerator Activate(bool fromRight, float originWorldY)
+    //    meshWorldRect: (선택) 오물이 실제로 덮을 사각형. 다른 구역과 살짝 겹쳐 틈이 안 생기게 경고보다 넓힐 때 사용
+    public IEnumerator Activate(bool fromRight, float originWorldY, Rect? meshWorldRect = null)
     {
+        if (meshWorldRect.HasValue)
+        {
+            Rect w = meshWorldRect.Value;
+            rect = vertical ? new Rect(w.y, w.x, w.height, w.width) : w;
+        }
         originY = Mathf.Clamp(originWorldY, rect.yMin, rect.yMax);
         if (!visible) yield break;
         damaging = true; dmgTimer = enterGrace;
@@ -176,6 +190,28 @@ public class IntestineSludgeZone : MonoBehaviour
         HideNow();
     }
 
+    // 이 사각형(월드 x, z) 안에 있는 가장자리 선은 그리지 않음: 옆 구역과 맞닿은 곳에 선이 생기지 않게. width 0이면 끔
+    public void SuppressEdgesIn(Rect worldRect) { suppressRect = worldRect; }
+    private Rect suppressRect;
+    private bool Suppressed(Vector3 p) => suppressRect.width > 0f && suppressRect.Contains(new Vector2(p.x, p.z));
+
+    // 다른 구역(같은 보스의 두 번째 오물 구역)이 Inspector 설정을 그대로 쓰도록 복사
+    public void CopySettingsFrom(IntestineSludgeZone s)
+    {
+        if (s == null || s == this) return;
+        sludgeTexture = s.sludgeTexture; tileWorldSize = s.tileWorldSize; sludgeTint = s.sludgeTint;
+        bubbleFrames = s.bubbleFrames; bubbleFps = s.bubbleFps; bubbleInterval = s.bubbleInterval; maxBubbles = s.maxBubbles;
+        inkColor = s.inkColor; edgeLightColor = s.edgeLightColor; showInkLine = s.showInkLine; showEdgeLight = s.showEdgeLight;
+        inkWidth = s.inkWidth; edgeLightWidth = s.edgeLightWidth; sortingOrder = s.sortingOrder;
+        glowPulseSpeed = s.glowPulseSpeed; glowPulseAmount = s.glowPulseAmount; flowSpeed = s.flowSpeed;
+        warningTile = s.warningTile; warningColor = s.warningColor; borderColor = s.borderColor; borderWidth = s.borderWidth;
+        warningFadeOut = s.warningFadeOut; edgeWobble = s.edgeWobble; frontRoughness = s.frontRoughness;
+        warningTime = s.warningTime; spreadTime = s.spreadTime; fadeOutTime = s.fadeOutTime;
+        damage = s.damage; damageInterval = s.damageInterval; enterGrace = s.enterGrace; bubbleTilt = s.bubbleTilt;
+    }
+
+    public float EdgeWobble => edgeWobble;
+
     // 즉시 없앰 (보스가 죽거나 꺼질 때)
     public void HideNow()
     {
@@ -200,7 +236,12 @@ public class IntestineSludgeZone : MonoBehaviour
         if (InsideSludge(ToInternal(Gut3D.G(player.transform.position))))
         {
             dmgTimer -= Time.deltaTime;
-            if (dmgTimer <= 0f) { player.TakeDamage(damage); dmgTimer = damageInterval; }
+            if (dmgTimer <= 0f)
+            {
+                // 두 구역이 겹친 곳에서 한꺼번에 두 번 맞지 않게: 모든 오물 구역이 피해 간격을 함께 씀
+                if (Time.time - lastSharedHit >= damageInterval * 0.9f) { player.TakeDamage(damage); lastSharedHit = Time.time; }
+                dmgTimer = damageInterval;
+            }
         }
         else dmgTimer = enterGrace;   // 나갔다 들어오면 다시 잠깐 여유
     }
@@ -282,12 +323,14 @@ public class IntestineSludgeZone : MonoBehaviour
         {
             if (rowL[j] < 0.08f) continue;
             Vector3 p = verts[j * (NX + 1) + NX];
+            if (Suppressed(p)) continue;   // 옆 구역과 맞닿은 곳은 선 없음
             ink.Add(p + Vector3.up * 0.01f); lite.Add(p - ToWorld3(dir * 0.22f, 0f, 0f) + Vector3.up * 0.01f);
         }
         if (rowL[NY] >= 0.08f)
             for (int i = NX - 1; i >= 0; i--)
             {
                 Vector3 p = verts[NY * (NX + 1) + i];
+                if (Suppressed(p)) continue;
                 ink.Add(p + Vector3.up * 0.01f); lite.Add(p + ToWorld3(0f, inward * 0.22f, 0.01f));
             }
         inkLine.positionCount = ink.Count; inkLine.SetPositions(ink.ToArray());
@@ -336,10 +379,10 @@ public class IntestineSludgeZone : MonoBehaviour
         }
         if (flowSpeed != Vector2.zero && mesh != null && meshVerts != null && meshUvs != null && meshVerts.Length == mesh.vertexCount)
         {
-            Vector2 step = flowSpeed * Time.deltaTime;
-            uvOffset += step;
-            if (uvOffset.x > 100f || uvOffset.x < -100f) uvOffset.x %= 1f;
-            if (uvOffset.y > 100f || uvOffset.y < -100f) uvOffset.y %= 1f;
+            // 흐름 위치를 시간으로 정함: 두 구역이 겹쳐도 무늬가 똑같이 이어짐
+            Vector2 target = new Vector2(Mathf.Repeat(flowSpeed.x * Time.time, 1f), Mathf.Repeat(flowSpeed.y * Time.time, 1f));
+            Vector2 step = target - uvOffset;
+            uvOffset = target;
             for (int i = 0; i < meshUvs.Length; i++) meshUvs[i] += step;
             mesh.uv = meshUvs;
         }
@@ -424,6 +467,7 @@ public class IntestineSludgeZone : MonoBehaviour
         PlaceWarning();
         border.sortingLayerID = layerId; border.sortingOrder = sortingOrder + 2;
         border.startWidth = border.endWidth = borderWidth;
+        border.positionCount = 4;
         Vector2 c = worldRect.center, h = worldRect.size * 0.5f;
         border.SetPosition(0, new Vector3(c.x - h.x, SurfaceY + 0.02f, c.y - h.y));
         border.SetPosition(1, new Vector3(c.x - h.x, SurfaceY + 0.02f, c.y + h.y));

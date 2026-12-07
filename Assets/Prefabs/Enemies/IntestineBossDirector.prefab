@@ -165,6 +165,7 @@ MonoBehaviour:
   useMask: 1
   maskSprite: {fileID: 21300000, guid: c76c13bb496c5614cb936c080ba83ac8, type: 3}
   burrowMaskAdjust: 0
+  burrowMaskHeight: 0.7
   showMaskArea: 0
   startDelay: 1.5
   emergeTime: 0.9
@@ -183,7 +184,7 @@ MonoBehaviour:
   tailYOffset: 0
   bossSideOffset: -0.3
   tailSideOffset: -0.3
-  phase2Ratio: 0.5
+  phase2Ratio: 0.9
   phase2Clip: {fileID: 0}
   deathDuration: 2.2
   effects: {fileID: 0}
@@ -196,6 +197,9 @@ MonoBehaviour:
   retractClip: {fileID: 0}
   useSludgeZone: 1
   sludgeZone: {fileID: 0}
+  extraQuarterZone: 1
+  quarterZoneOnlyInPhase2: 1
+  quarterOverlap: 0.6
   beamFromEndWalls: 1
   blockTailOnBossSide: 1
 --- !u!114 &569033182038760306
@@ -336,7 +340,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: trackDelay
-      value: 2.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: trackSpeed
@@ -356,7 +360,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: trackPlayer
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: fanAlternate
@@ -383,6 +387,14 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: phase2TrackDelay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: phase2TrackSpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: telegraphColor.a
       value: 0.4509804
       objectReference: {fileID: 0}
@@ -396,6 +408,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: telegraphColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: phase2AimAtPlayer
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}

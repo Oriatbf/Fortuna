@@ -55,6 +55,12 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private bool phase2TrackPlayer = true;            // 2페이즈에서는 Track Player가 꺼져 있어도 광선이 플레이어를 따라옴
     [Tooltip("2페이즈에서 광선이 일직선으로 나가다가 이 시간(초) 뒤부터 플레이어를 따라 돎 (1페이즈의 Track Delay와 별개)")]
     [SerializeField] private float phase2TrackDelay = 1.5f;
+    [Tooltip("2페이즈: 준비할 때부터 플레이어를 겨냥해서, 처음부터 플레이어 쪽으로 쏨")]
+    [SerializeField] private bool phase2AimAtPlayer = true;
+    [Tooltip("2페이즈: 쏘자마자 바로 플레이어를 따라옴 (켜면 Phase2 Track Delay를 무시)")]
+    [SerializeField] private bool phase2TrackFromStart = true;
+    [Tooltip("2페이즈에서 광선이 플레이어를 따라 도는 속도 (도/초). 클수록 피하기 어려움")]
+    [SerializeField] private float phase2TrackSpeed = 35f;
     public bool Phase2 { get; private set; }
     public void SetPhase2(bool on) { Phase2 = on; }
 
@@ -278,7 +284,8 @@ public class IntestineBeamAttack : MonoBehaviour
             sr.flipX = artFacesLeft ? playerOnRight : !playerOnRight;
         }
 
-        float aim = AngleToPlayer();
+        bool aimP2 = Phase2 && phase2AimAtPlayer;                  // 2페이즈: 처음부터 플레이어를 겨냥
+        float aim = AngleToPlayer(aimP2);
         int windup = Mathf.Clamp(windupCount, 1, attackFrames != null ? attackFrames.Length : 1);
         int loop = Mathf.Max(1, loopCount);
 
@@ -287,7 +294,7 @@ public class IntestineBeamAttack : MonoBehaviour
         for (int i = 0; i < windup; i++)
         {
             SetAttackFrame(i);
-            aim = AngleToPlayer();                                 // 준비 중에는 계속 플레이어를 겨냥
+            aim = AngleToPlayer(aimP2);                            // 준비 중에는 계속 플레이어를 겨냥 (예고선도 그 방향)
             if (showTelegraph && i >= windup - 3) ShowTelegraph(aim);
             yield return new WaitForSeconds(1f / attackFps);
         }
@@ -304,8 +311,12 @@ public class IntestineBeamAttack : MonoBehaviour
         {
             SetAttackFrame(windup + (int)(t * attackFps) % loop);   // 분사 루프 동작
 
-            if ((trackPlayer || (Phase2 && phase2TrackPlayer)) && trackSpeed > 0f && t >= (Phase2 ? phase2TrackDelay : trackDelay))   // 처음 Track Delay 초는 처음 방향 그대로, 그 뒤부터 플레이어를 따라 돎
-                aim = Mathf.MoveTowardsAngle(aim, AngleToPlayer(true), trackSpeed * Time.deltaTime);
+            // 처음 Track Delay 초는 처음 방향 그대로, 그 뒤부터 플레이어를 따라 돎 (2페이즈는 바로 따라올 수 있음)
+            bool p2Track = Phase2 && phase2TrackPlayer;
+            float delay = p2Track ? (phase2TrackFromStart ? 0f : phase2TrackDelay) : trackDelay;
+            float speed = p2Track ? phase2TrackSpeed : trackSpeed;
+            if ((trackPlayer || p2Track) && speed > 0f && t >= delay)
+                aim = Mathf.MoveTowardsAngle(aim, AngleToPlayer(true), speed * Time.deltaTime);
 
             ApplyRecoil(aim, t, 1f);                                 // 반동으로 뒤로 밀림
             float extend = extendTime > 0f ? Mathf.SmoothStep(0f, 1f, t / extendTime) : 1f;
@@ -800,7 +811,7 @@ public class IntestineBeamAttack : MonoBehaviour
         return caster != null ? caster.GetClip(sfxName) : null;
     }
 
-    // 효과음 재생. 목록에 이름이 없으면 예비 소리 파일을 2D로 재생
+    // 효과음: 프로젝트 공통 방식(AudioManager)으로 재생. 목록에 이름이 없으면 예비 소리 파일을 2D로 재생
     private void PlaySfx(string sfxName, AudioClip fallback, float volume)
     {
         if (FindSfxClip(sfxName) != null) { AudioManager.Inst.PlaySFX(sfxName, 1f, volume); return; }

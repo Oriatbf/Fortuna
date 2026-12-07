@@ -26,6 +26,8 @@ public class BossHole : MonoBehaviour
     public bool HasModel => model != null;
     // 구멍 위치에서 굴 입구(방 안쪽 끝)까지의 바닥 거리. 굴이 없으면 0
     public float MouthDistance { get; private set; }
+    public float ModelHeight { get; private set; }            // 굴 모델 높이 (바닥에서 꼭대기까지)
+    public float ModelFloorY => float.IsNaN(modelFloorY) ? transform.position.y : modelFloorY;
     private float modelFloorY = float.NaN;   // Director가 알려준 바닥 높이 (모르면 구멍 높이)
 
     private Vector2 inward = Vector2.right;    // 구멍에서 방 안쪽으로 나오는 방향 (바닥 좌표: x, z)
@@ -85,7 +87,7 @@ public class BossHole : MonoBehaviour
         // 굴 입구가 구멍에서 방 안쪽으로 얼마나 나와 있는지 (메시 모서리 8개를 지금 위치/크기로 옮겨서 계산)
         // (Renderer.bounds는 이번 프레임에 옮긴 위치를 아직 반영하지 않을 수 있어서 쓰지 않음)
         Vector3 d = Gut3D.Dir3(Direction);
-        float best = 0f;
+        float best = 0f, top = floorY;
         foreach (MeshFilter mf in model.GetComponentsInChildren<MeshFilter>())
         {
             if (mf.sharedMesh == null) continue;
@@ -94,11 +96,14 @@ public class BossHole : MonoBehaviour
             for (int i = 0; i < 8; i++)
             {
                 Vector3 corner = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-                float along = Vector3.Dot(m.MultiplyPoint3x4(corner) - transform.position, d);
+                Vector3 wc = m.MultiplyPoint3x4(corner);
+                float along = Vector3.Dot(wc - transform.position, d);
                 best = Mathf.Max(best, along);
+                top = Mathf.Max(top, wc.y);
             }
         }
         MouthDistance = best;
+        ModelHeight = top - floorY;
     }
 
     private void Awake()
