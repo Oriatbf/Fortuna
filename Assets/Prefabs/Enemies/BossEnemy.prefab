@@ -4971,10 +4971,10 @@ MonoBehaviour:
   spawnFromBodyCenter: 1
   spawnCenterOffset: {x: 0, y: 0}
   startDelay: 1.5
-  restBetweenPatterns: 2
+  restBetweenPatterns: 1
   avoidSamePatternTwice: 1
   ringWindup: 1
-  ringBullets: 16
+  ringBullets: 25
   ringWaves: 4
   ringInterval: 0.6
   ringColor: {r: 1, g: 0.9, b: 0.2, a: 1}
@@ -4984,7 +4984,7 @@ MonoBehaviour:
   spiralDuration: 4
   spiralFireInterval: 0.08
   spiralAngleStep: 17
-  spiralArms: 2
+  spiralArms: 4
   spiralColor: {r: 0.3, g: 0.9, b: 1, a: 1}
   spiralShotSfx: BossRingAttack
   spiralShotVolume: 0.4
