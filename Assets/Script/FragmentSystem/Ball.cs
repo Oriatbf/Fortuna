@@ -588,14 +588,52 @@ public class Ball : MonoBehaviour
         return normal != Vector2.zero;
     }
 
+    [Header("튕김 보정 (반사 방향 근처의 적 쪽으로 살짝 꺾음)")]
+    [Tooltip("적이 1마리 남았을 때: 반사 방향에서 이 각도 안에 적이 있으면 그 적 쪽으로 꺾음")]
+    [SerializeField] private float assistAngleSingle = 35f;
+    [Tooltip("적이 5마리 이상일 때의 보정 각도. 적이 많으면 원래 반사각 위주")]
+    [SerializeField] private float assistAngleCrowd = 8f;
+    [Tooltip("꺾는 비율 (1이면 적 정중앙으로, 0.5면 그 절반만)")]
+    [SerializeField, Range(0f, 1f)] private float assistStrength = 0.85f;
+    [Tooltip("이 거리(월드 단위)보다 먼 적은 보정하지 않음")]
+    [SerializeField] private float assistRange = 18f;
+
     private void Bounce(Vector2 wallNormal)
     {
 
-        // 입사각 = 반사각
+        // 입사각 = 반사각, 그다음 근처 적 쪽으로 살짝 보정
         dir = Vector2.Reflect(dir, wallNormal).normalized;
+        dir = AssistAim(transform.localPosition, dir, wallNormal);
         _ballContext.curBounceCnt += 1; // 튕긴 횟수 ("N번째 튕김마다" 조건용). 콤보와는 따로 셈
         _ballContext.leftBounceCnt -= 1;
         Fire(BallEventType.Bounce);
+    }
+
+    // 반사 방향에서 cone 안에 있는 가장 가까운 각도의 적 쪽으로 꺾음. 적이 적을수록 cone이 넓음 (1마리 남으면 잡기 쉽게)
+    // 방금 맞힌 적은 빼고(같은 적에 바로 다시 박히지 않게), 꺾은 방향이 벽 쪽이면 원래 반사각
+    // ponytail: 튕길 때마다 적을 전부 훑음. 적이 수백 마리면 방(RoomController)의 적 목록을 쓰게 바꾸면 됨
+    private Vector2 AssistAim(Vector2 pos, Vector2 reflected, Vector2 wallNormal)
+    {
+        int alive = 0;
+        float bestAngle = float.MaxValue;
+        Vector2 bestDir = reflected;
+        foreach (EnemyHealth e in FindObjectsByType<EnemyHealth>()) // 꺼진 방의 적은 비활성이라 안 잡힘
+        {
+            if (e.IsDead || e.Invulnerable) continue;
+            alive++;
+            if (e == _ballContext.target) continue;
+            Vector2 to = Ground3D.ToGround(e.transform.position) - pos;
+            float d = to.magnitude;
+            if (d < 0.01f || d > assistRange) continue;
+            float angle = Vector2.Angle(reflected, to);
+            if (angle < bestAngle) { bestAngle = angle; bestDir = to / d; }
+        }
+        if (alive == 0 || bestAngle == float.MaxValue) return reflected;
+
+        float cone = Mathf.Lerp(assistAngleSingle, assistAngleCrowd, Mathf.InverseLerp(1f, 5f, alive));
+        if (bestAngle > cone) return reflected;
+        Vector2 aimed = Vector3.RotateTowards(reflected, bestDir, bestAngle * assistStrength * Mathf.Deg2Rad, 0f);
+        return Vector2.Dot(aimed, wallNormal) < 0.15f ? reflected : aimed.normalized;
     }
 
     // 맞기 전 콤보로 때리고(최소 1) 콤보 +2. 이 타격으로 죽으면 콤보 +3 + 처치 이벤트

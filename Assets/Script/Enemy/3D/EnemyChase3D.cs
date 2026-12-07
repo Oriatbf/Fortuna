@@ -7,7 +7,7 @@ using UnityEngine;
 public class EnemyChase3D : MonoBehaviour
 {
     [Header("이동")]
-    [SerializeField] private float moveSpeed = 2.5f;     // 이동 속도
+    private float moveSpeed = 3.5f;     // 이동 속도
     [SerializeField] private float stopDistance = 0.1f;  // 이 거리 안으로 들어오면 멈춤 (떨림 방지)
 
     [Header("적끼리 뭉침 방지")]

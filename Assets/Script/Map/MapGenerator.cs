@@ -49,6 +49,14 @@ public class MapGenerator : MonoBehaviour
     public float eliteHealthMultiplier = 3f;
     public float eliteScale = 1.35f;
     public Color eliteTint = new Color(1f, 0.45f, 0.45f);
+    [Tooltip("원거리 엘리트: 투사체 크기 배율 (맞는 판정도 같이 커짐)")]
+    public float eliteProjectileScale = 1.8f;
+    [Tooltip("근접 엘리트: 이동(돌진) 속도 배율")]
+    public float eliteSpeedMultiplier = 1.5f;
+    [Tooltip("폭탄 엘리트: 폭발 범위 배율")]
+    public float eliteBombRadiusMultiplier = 1.6f;
+    [Tooltip("서포트 엘리트: 한 번에 보호막을 거는 적 수")]
+    public int eliteShieldTargets = 2;
 
     [Header("공용 스폰 프리팹")]
     public GameObject playerPrefab;
@@ -327,6 +335,18 @@ public class MapGenerator : MonoBehaviour
         if (hp != null) hp.MultiplyMaxHealth(eliteHealthMultiplier);
         SpriteRenderer body = EnemyHitFlash.FindBodySprite(enemy);
         if (body != null) body.color *= eliteTint;
+
+        // 엘리트 능력: 적 종류에 따라 하나씩 강해짐
+        RangedEnemyAttack3D ranged = enemy.GetComponent<RangedEnemyAttack3D>();
+        LobEnemyAttack3D lob = enemy.GetComponent<LobEnemyAttack3D>();
+        if (ranged != null || lob != null)                                                                             // 원거리/터렛: 투사체 크기
+        {
+            if (ranged != null) ranged.ProjectileScale = eliteProjectileScale;
+            if (lob != null) lob.ProjectileScale = eliteProjectileScale;
+        }
+        else if (enemy.TryGetComponent(out BombEnemy3D bomb)) bomb.MultiplyExplosionRadius(eliteBombRadiusMultiplier);  // 폭탄: 폭발 범위
+        else if (enemy.TryGetComponent(out EnemyShieldCaster caster)) caster.TargetCount = eliteShieldTargets;         // 서포트: 보호막 여러 명
+        else if (enemy.TryGetComponent(out StatusHolder status)) status.BaseSpeedMultiplier = eliteSpeedMultiplier;    // 나머지(근접/돌진): 속도
     }
 
     /// <summary>

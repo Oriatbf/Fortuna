@@ -5,16 +5,18 @@ using UnityEngine;
 // 전투 중 천장에서 떨어지는 잔해 (RoomController가 Spawn으로 만듦)
 // 1) 떨어질 자리에 그림자가 커지며 예고 → 2) 바위가 떨어짐, 범위 안 플레이어에게 피해
 // 3) 한동안 Wall 레이어 장애물로 남음 (플레이어/적이 막히고 공이 튕김) → 4) 가라앉으며 사라짐
-// ponytail: 프리팹 없이 기본 큐브/실린더로 만든 임시 모양. 잔해 그림이 생기면 프리팹 필드로 바꾸면 됨
+// 바위 모양은 Resources/Debris의 프리팹(용암 균열 바위) 중 하나를 무작위로. 프리팹은 바닥 가운데가 피벗, 바닥 지름 1,
+// 충돌체(convex MeshCollider)는 꺼진 채로 저장돼 있음. 프리팹이 없으면 기본 큐브
 public class FallingDebris : MonoBehaviour
 {
     private static readonly List<FallingDebris> all = new List<FallingDebris>();
+    private static GameObject[] rockPrefabs;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() { all.Clear(); }
+    private static void ResetStatics() { all.Clear(); rockPrefabs = null; }
 
-    private const float FallHeight = 12f;
-    private const float FallTime = 0.3f;
+    private const float FallHeight = 20f;
+    private const float FallTime = 0.1f;
     private const float SinkTime = 0.5f;
 
     private Vector3 ground;
@@ -57,10 +59,8 @@ public class FallingDebris : MonoBehaviour
         }
 
         // 2) 낙하 (점점 빨라짐)
-        Transform rock = MakePart(PrimitiveType.Cube, new Color(0.35f, 0.3f, 0.28f));
-        rock.rotation = Quaternion.Euler(Random.Range(-15f, 15f), Random.Range(0f, 360f), Random.Range(-15f, 15f));
-        rock.localScale = new Vector3(size, size * Random.Range(0.6f, 0.9f), size) * 0.8f;
-        Vector3 rest = ground + Vector3.up * rock.localScale.y * 0.5f;
+        Transform rock = MakeRock(out float height);
+        Vector3 rest = ground + Vector3.up * (rock.GetComponent<MeshCollider>() != null ? 0f : height * 0.5f); // 프리팹은 피벗이 바닥, 큐브는 가운데
         for (float t = 0f; t < FallTime; t += Time.deltaTime)
         {
             float p = t / FallTime;
@@ -80,7 +80,8 @@ public class FallingDebris : MonoBehaviour
 
         // 3) 장애물로 남음 (Wall 레이어 = 공의 wallMask라 공도 튕김)
         Collider rockCol = rock.GetComponent<Collider>();
-        rock.gameObject.layer = LayerMask.NameToLayer("Wall");
+        int wall = LayerMask.NameToLayer("Wall");
+        foreach (Transform t in rock.GetComponentsInChildren<Transform>()) t.gameObject.layer = wall;
         rockCol.enabled = true;
         yield return new WaitForSeconds(stayTime);
 
@@ -88,10 +89,30 @@ public class FallingDebris : MonoBehaviour
         rockCol.enabled = false;
         for (float t = 0f; t < SinkTime; t += Time.deltaTime)
         {
-            rock.position = rest + Vector3.down * rock.localScale.y * (t / SinkTime);
+            rock.position = rest + Vector3.down * height * (t / SinkTime);
             yield return null;
         }
         Destroy(gameObject);
+    }
+
+    // 용암 균열 바위 프리팹 하나 (크기 = size 근처, 방향 무작위). height: 바위 높이 (가라앉을 거리)
+    private Transform MakeRock(out float height)
+    {
+        rockPrefabs ??= Resources.LoadAll<GameObject>("Debris");
+        if (rockPrefabs.Length == 0)
+        {
+            Transform cube = MakePart(PrimitiveType.Cube, new Color(0.35f, 0.3f, 0.28f));
+            cube.rotation = Quaternion.Euler(Random.Range(-15f, 15f), Random.Range(0f, 360f), Random.Range(-15f, 15f));
+            cube.localScale = new Vector3(size, size * Random.Range(0.6f, 0.9f), size) * 0.8f;
+            height = cube.localScale.y;
+            return cube;
+        }
+        GameObject prefab = rockPrefabs[Random.Range(0, rockPrefabs.Length)];
+        Transform rock = Instantiate(prefab, transform).transform;
+        rock.rotation = Quaternion.Euler(Random.Range(-4f, 4f), Random.Range(0f, 360f), Random.Range(-4f, 4f)); // 바닥이 평평해서 살짝만 기울임
+        rock.localScale = Vector3.one * size * Random.Range(0.8f, 0.95f);
+        height = rock.GetComponent<Renderer>().bounds.size.y;
+        return rock;
     }
 
     private Transform MakePart(PrimitiveType type, Color color)

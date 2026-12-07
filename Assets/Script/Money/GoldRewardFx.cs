@@ -49,12 +49,11 @@ public class GoldRewardFx : MonoBehaviour
         var cg = group.GetComponent<CanvasGroup>();
 
         var amount = NewText(group, $"+{gold}", 56f, Vector2.zero);
-        amount.enableVertexGradient = true;   // 위는 밝은 금, 아래는 짙은 호박색
-        amount.colorGradient = new VertexGradient(new Color(1f, 0.93f, 0.62f), new Color(1f, 0.93f, 0.62f),
-                                                  new Color(0.86f, 0.5f, 0.16f), new Color(0.86f, 0.5f, 0.16f));
+        amount.color = new Color(1f, 0.85f, 0.4f);  // 단색 금색 (그라데이션 없이 깔끔하게)
+        amount.fontStyle = FontStyles.Bold;         // 숫자만 굵게
         var title = NewText(group, $"MAX COMBO {combo}", 20f, new Vector2(0f, 40f));
-        title.color = new Color(0.86f, 0.62f, 0.5f);
-        title.characterSpacing = 8f;
+        title.color = new Color(1f, 1f, 1f, 0.8f);  // 옅은 흰색
+        title.characterSpacing = 2f;
 
         for (float t = 0f; t < TextHold + TextFade; t += Time.unscaledDeltaTime)
         {
@@ -141,19 +140,20 @@ public class GoldRewardFx : MonoBehaviour
         text.rectTransform.anchoredPosition = pos;
         if (font != null) text.font = font;
         text.fontSize = size;
-        text.fontStyle = FontStyles.Bold;
+        text.fontStyle = FontStyles.Normal;
         text.alignment = TextAlignmentOptions.Center;
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.raycastTarget = false;
         text.text = s;
-        // 검붉은 테두리 + 뒤에 번지는 핏빛 그림자 (이 글자만의 머티리얼)
-        text.outlineWidth = 0.22f;
-        text.outlineColor = new Color32(45, 6, 12, 255);
+        // 심플하게: 얇은 어두운 테두리 + 아래로 살짝 떨어진 옅은 그림자 (이 글자만의 머티리얼)
+        text.outlineWidth = 0.1f;
+        text.outlineColor = new Color32(20, 14, 18, 255);
         var mat = text.fontMaterial;
         mat.EnableKeyword(ShaderUtilities.Keyword_Underlay);
-        mat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.35f, 0.02f, 0.05f, 0.85f));
-        mat.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.7f);
-        mat.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.4f);
+        mat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0f, 0f, 0f, 0.45f));
+        mat.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.25f);
+        mat.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0f);
+        mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.6f);
         return text;
     }
 
@@ -181,7 +181,7 @@ public class GoldRewardFx : MonoBehaviour
 
         var fx = go.AddComponent<GoldRewardFx>();
         fx.root = (RectTransform)go.transform;
-        fx.font = Resources.Load<TMP_FontAsset>("Fonts/CinzelDecorative SDF");   // 없으면 TMP 기본 글꼴
+        fx.font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");   // 장식 없는 기본 산세리프 (TextMeshPro 기본 글꼴)
         fx.coin = Resources.Load<Sprite>("UI/GoldRuneCoin");
         if (glowSprite == null) glowSprite = MakeGlow();
         return fx;

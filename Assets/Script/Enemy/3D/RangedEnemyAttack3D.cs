@@ -36,6 +36,9 @@ public class RangedEnemyAttack3D : MonoBehaviour
     private float nextAttackTime;
     private bool attacking;
 
+    // 투사체 크기 배율 (원거리 엘리트면 MapGenerator가 키움)
+    public float ProjectileScale { get; set; } = 1f;
+
     private void Awake()
     {
         anim = GetComponent<EnemyAnimation>();
@@ -121,6 +124,7 @@ public class RangedEnemyAttack3D : MonoBehaviour
                 ? targetCol.bounds.center.y                      // 플레이어 몸 중심 높이
                 : transform.position.y + muzzleHeight;           // 적 기준 높이
             RangedEnemyProjectile3D p = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
+            p.transform.localScale *= ProjectileScale;   // 콜라이더도 같이 커짐
             p.Launch(dir, projectileSpeed, damage);
         }
     }

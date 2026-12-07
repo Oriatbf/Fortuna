@@ -4,8 +4,8 @@ using UnityEngine;
 
 // 보호막 사제: 주변에서 '현재 체력이 가장 낮은 적'에게 몇 초간 무적 보호막을 씌움 (적 루트에 붙임)
 // 흐름
-//  1) 쿨타임마다 범위 안의 적 중에서 대상 고르기 (체력이 가장 낮은 적)
-//  2) 시전 모션 + 사제에서 대상까지 빛줄기 (Cast Time 동안) → 이때 사제나 대상을 공격하면 막을 수 있음
+//  1) 쿨타임마다 범위 안의 적 중에서 대상 고르기 (체력이 낮은 순으로 TargetCount명. 보통 1명, 엘리트면 2명)
+//  2) 시전 모션 + 사제에서 대상마다 빛줄기 (Cast Time 동안) → 이때 사제나 대상을 공격하면 막을 수 있음
 //  3) 대상에게 보호막(ShieldBuff): Shield Duration 동안 모든 피해 무시
 //  4) 사제가 죽으면 사제가 건 보호막이 모두 바로 깨짐
 // 이동은 EnemyChase3D로 함 (Surround Radius를 크게 하면 플레이어와 거리를 두고 뒤에 머묾)
@@ -45,10 +45,13 @@ public class EnemyShieldCaster : MonoBehaviour
     private EnemyHealth health;
     private EnemyAnimation anim;
     private SpriteRenderer sprite;
-    private LineRenderer beam;
+    private readonly List<LineRenderer> beams = new List<LineRenderer>(); // 대상마다 빛줄기 하나 (필요할 때 만듦)
     private float nextCastTime;
     private bool casting;
     private readonly List<ShieldBuff> given = new List<ShieldBuff>();
+
+    // 한 번에 보호막을 거는 적 수 (서포트 엘리트면 MapGenerator가 늘림)
+    public int TargetCount { get; set; } = 1;
 
     private void Awake()
     {
@@ -56,7 +59,6 @@ public class EnemyShieldCaster : MonoBehaviour
         anim = GetComponent<EnemyAnimation>();
         sprite = GetComponentInChildren<SpriteRenderer>();
         if (health != null) health.Died += OnDied;
-        CreateBeam();
     }
 
     // 깨어날 때(EnemySleep이 다시 켤 때) 바로 쓰지 않게
@@ -65,7 +67,7 @@ public class EnemyShieldCaster : MonoBehaviour
     private void OnDisable()
     {
         casting = false;
-        if (beam != null) beam.enabled = false;
+        HideBeams(0);
     }
 
     private void OnDestroy()
@@ -78,7 +80,7 @@ public class EnemyShieldCaster : MonoBehaviour
     {
         StopAllCoroutines();
         casting = false;
-        if (beam != null) beam.enabled = false;
+        HideBeams(0);
         BreakAll();
     }
 
@@ -95,18 +97,17 @@ public class EnemyShieldCaster : MonoBehaviour
         if (casting || Time.time < nextCastTime) return;
         if (health != null && health.IsDead) return;
 
-        EnemyHealth target = FindTarget();
-        if (target == null) { nextCastTime = Time.time + retryInterval; return; }
+        List<EnemyHealth> targets = FindTargets();
+        if (targets.Count == 0) { nextCastTime = Time.time + retryInterval; return; }
 
         nextCastTime = Time.time + cooldown;
-        StartCoroutine(CastRoutine(target));
+        StartCoroutine(CastRoutine(targets));
     }
 
-    // 범위 안에서 체력이 가장 낮은 적
-    private EnemyHealth FindTarget()
+    // 범위 안에서 체력이 낮은 순으로 TargetCount명
+    private List<EnemyHealth> FindTargets()
     {
-        EnemyHealth best = null;
-        float bestValue = float.MaxValue;
+        List<EnemyHealth> list = new List<EnemyHealth>();
         Vector3 me = transform.position;
 
         foreach (EnemyHealth e in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
@@ -121,13 +122,16 @@ public class EnemyShieldCaster : MonoBehaviour
             Vector3 d = e.transform.position - me; d.y = 0f;
             if (d.magnitude > castRange) continue;
 
-            float v = useHealthRatio ? e.HealthRatio : e.CurrentHealth;
-            if (v < bestValue) { bestValue = v; best = e; }
+            list.Add(e);
         }
-        return best;
+        list.Sort((a, b) => HealthValue(a).CompareTo(HealthValue(b)));
+        if (list.Count > TargetCount) list.RemoveRange(TargetCount, list.Count - TargetCount);
+        return list;
     }
 
-    private IEnumerator CastRoutine(EnemyHealth target)
+    private float HealthValue(EnemyHealth e) => useHealthRatio ? e.HealthRatio : e.CurrentHealth;
+
+    private IEnumerator CastRoutine(List<EnemyHealth> targets)
     {
         casting = true;
         if (anim != null) anim.PlayAttack(castTime);   // 시전 모션 = Animator의 Attack
@@ -136,27 +140,45 @@ public class EnemyShieldCaster : MonoBehaviour
         float t = 0f;
         while (t < castTime)
         {
-            // 시전 중에 대상이 죽거나 다른 보호막을 받으면 취소
-            if (target == null || target.IsDead || target.Invulnerable) { EndCast(); yield break; }
-            UpdateBeam(target, t / castTime);
+            // 시전 중에 죽거나 다른 보호막을 받은 대상은 빠짐. 모두 빠지면 취소
+            targets.RemoveAll(e => e == null || e.IsDead || e.Invulnerable);
+            if (targets.Count == 0) { EndCast(); yield break; }
+            HideBeams(targets.Count);
+            for (int i = 0; i < targets.Count; i++) UpdateBeam(Beam(i), targets[i], t / castTime);
             t += Time.deltaTime;
             yield return null;
         }
 
-        if (target != null && !target.IsDead && !target.Invulnerable)
+        bool shielded = false;
+        foreach (EnemyHealth target in targets)
         {
+            if (target == null || target.IsDead || target.Invulnerable) continue;
             ShieldBuff b = ShieldBuff.Apply(target, this, shieldDuration, shieldColor, shieldSprite, shieldSize, shieldTilt, blinkTime);
             if (!given.Contains(b)) given.Add(b);
-            given.RemoveAll(x => x == null);
-            PlaySfx(shieldSfx);
+            shielded = true;
         }
+        given.RemoveAll(x => x == null);
+        if (shielded) PlaySfx(shieldSfx);
         EndCast();
     }
 
     private void EndCast()
     {
         casting = false;
-        if (beam != null) beam.enabled = false;
+        HideBeams(0);
+    }
+
+    private LineRenderer Beam(int i)
+    {
+        while (beams.Count <= i) beams.Add(CreateBeam());
+        return beams[i];
+    }
+
+    // from번째 빛줄기부터 끝까지 숨김
+    private void HideBeams(int from)
+    {
+        for (int i = from; i < beams.Count; i++)
+            if (beams[i] != null) beams[i].enabled = false;
     }
 
     private Vector3 Center(Component c)
@@ -165,11 +187,11 @@ public class EnemyShieldCaster : MonoBehaviour
         return sr != null ? sr.bounds.center : c.transform.position + Vector3.up;
     }
 
-    private void CreateBeam()
+    private LineRenderer CreateBeam()
     {
         GameObject go = new GameObject("ShieldBeam");
         go.transform.SetParent(transform, false);
-        beam = go.AddComponent<LineRenderer>();
+        LineRenderer beam = go.AddComponent<LineRenderer>();
         beam.positionCount = 2;
         beam.useWorldSpace = true;
         beam.numCapVertices = 4;
@@ -181,10 +203,11 @@ public class EnemyShieldCaster : MonoBehaviour
             beam.sortingOrder = sprite.sortingOrder + 10;
         }
         beam.enabled = false;
+        return beam;
     }
 
     // progress 0→1: 빛줄기가 점점 굵고 진해짐
-    private void UpdateBeam(EnemyHealth target, float progress)
+    private void UpdateBeam(LineRenderer beam, EnemyHealth target, float progress)
     {
         if (beam == null) return;
         beam.enabled = true;

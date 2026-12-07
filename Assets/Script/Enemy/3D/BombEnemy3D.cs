@@ -56,6 +56,9 @@ public class BombEnemy3D : MonoBehaviour
 
     private static Sprite circleSprite; // 코드로 만든 흰색 원 그림 (모든 폭탄이 공유)
 
+    // 폭발 범위를 배율만큼 키움 (폭탄 엘리트면 MapGenerator가 부름). 범위 표시 원도 같이 커짐
+    public void MultiplyExplosionRadius(float multiplier) => explosionRadius *= multiplier;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();

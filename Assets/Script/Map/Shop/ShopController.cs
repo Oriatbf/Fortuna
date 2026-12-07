@@ -7,7 +7,8 @@ public class ShopController : MonoBehaviour
 {
     [Header("상점 가격 설정")]
     public int potionPrice = 30;
-    public int fragmentPrice = 100;
+    [Tooltip("조각 가격 = 이 값 × 조각 칸 수")]
+    public int fragmentPricePerCell = 15;
 
     [Header("진열대 감지 반경 (3D 월드 단위)")]
     public float interactRadius = 1.5f;
@@ -78,7 +79,8 @@ public class ShopController : MonoBehaviour
                     ShopItemStand stand = spawnPoint.GetComponent<ShopItemStand>();
                     if (stand == null) stand = spawnPoint.gameObject.AddComponent<ShopItemStand>();
 
-                    stand.Setup(newlySpawned.gameObject, fragmentPrice, interactRadius);
+                    int cells = newlySpawned.data != null && newlySpawned.data.cells != null ? newlySpawned.data.cells.Length : 1;
+                    stand.Setup(newlySpawned.gameObject, fragmentPricePerCell * Mathf.Max(1, cells), interactRadius);
                 }
             }
         }
