@@ -2695,7 +2695,7 @@ PrefabInstance:
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[8]'
       value: 
-      objectReference: {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
+      objectReference: {fileID: 4447130413325600153, guid: 7a5368bc7f54e1f4c8560507fd70a830, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[1].roomPrefabs.Array.data[1]'
       value: 
