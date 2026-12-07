@@ -5,11 +5,21 @@ using _Project.Pooling;
 public enum RoomType { Start, Combat, Shop, End }
 
 [System.Serializable]
+public class StageRoomEntry
+{
+    [Tooltip("생성할 방 프리팹")]
+    public GameObject roomPrefab;
+
+    [Tooltip("체크 시 이 방을 클리어할 때 보상 상자가 스폰됩니다. (같은 프리팹이어도 칸마다 개별 설정 가능)")]
+    public bool spawnChest = true;
+}
+
+[System.Serializable]
 public class StageSetting
 {
-    [Header("이 스테이지에 순서대로 생성할 방 프리팹 목록")]
-    [Tooltip("0번(시작방)부터 마지막(보스방)까지 입력한 순서대로 일렬 생성됩니다.")]
-    public GameObject[] roomPrefabs;
+    [Header("이 스테이지에 순서대로 생성할 방 목록")]
+    [Tooltip("0번(시작방)부터 마지막(보스방)까지 입력한 순서대로 생성되며, 칸마다 상자 스폰 여부를 개별 설정할 수 있습니다.")]
+    public StageRoomEntry[] rooms;
 
     [Header("이 스테이지의 보스 프리팹")]
     [Tooltip("마지막 방(보스방)의 BossSpawnPoint에 소환될 보스 프리팹")]
@@ -21,10 +31,6 @@ public class StageSetting
     [Header("전투방 하나당 스폰될 최소/최대 마리수")]
     public int minEnemiesPerRoom = 2;
     public int maxEnemiesPerRoom = 4;
-
-    [Header("일반 전투방 보상 상자 설정")]
-    [Tooltip("체크 시 이 스테이지의 일반 전투방 클리어 후 보상 상자가 스폰됩니다.")]
-    public bool spawnChestInCombatRoom = true;
 }
 
 public class MapGenerator : MonoBehaviour
@@ -40,7 +46,7 @@ public class MapGenerator : MonoBehaviour
     public Vector3 roomSpacing = new Vector3(0f, 30f, 0f);
 
     [Header("스테이지별 방 순서, 보스 및 난이도 설정")]
-    [Tooltip("원하는 스테이지 개수만큼 Size를 입력하고, 각 스테이지 안에 방 프리팹과 보스를 설정해주세요.")]
+    [Tooltip("원하는 스테이지 개수만큼 Size를 입력하고, 각 스테이지 안에 방 프리팹과 상자 여부를 설정해주세요.")]
     public StageSetting[] stageSettings;
 
     [Header("엘리트 (일반 전투방마다 1마리)")]
@@ -49,14 +55,6 @@ public class MapGenerator : MonoBehaviour
     public float eliteHealthMultiplier = 3f;
     public float eliteScale = 1.35f;
     public Color eliteTint = new Color(1f, 0.45f, 0.45f);
-    [Tooltip("원거리 엘리트: 투사체 크기 배율 (맞는 판정도 같이 커짐)")]
-    public float eliteProjectileScale = 1.8f;
-    [Tooltip("근접 엘리트: 이동(돌진) 속도 배율")]
-    public float eliteSpeedMultiplier = 1.5f;
-    [Tooltip("폭탄 엘리트: 폭발 범위 배율")]
-    public float eliteBombRadiusMultiplier = 1.6f;
-    [Tooltip("서포트 엘리트: 한 번에 보호막을 거는 적 수")]
-    public int eliteShieldTargets = 2;
 
     [Header("공용 스폰 프리팹")]
     public GameObject playerPrefab;
@@ -111,21 +109,21 @@ public class MapGenerator : MonoBehaviour
         int stageIndex = Mathf.Clamp(currentStage - 1, 0, stageSettings.Length - 1);
         StageSetting currentSetting = stageSettings[stageIndex];
 
-        if (currentSetting.roomPrefabs == null || currentSetting.roomPrefabs.Length == 0)
+        if (currentSetting.rooms == null || currentSetting.rooms.Length == 0)
         {
-            Debug.LogWarning($"[MapGenerator] Stage {currentStage}의 Room Prefabs 목록이 비어 있습니다.");
+            Debug.LogWarning($"[MapGenerator] Stage {currentStage}의 Rooms 목록이 비어 있습니다.");
             return;
         }
 
-        // 비어있지 않은 프리팹만 입력된 순서대로 수집
-        List<GameObject> orderedPrefabs = new List<GameObject>();
-        for (int i = 0; i < currentSetting.roomPrefabs.Length; i++)
+        // 비어있지 않은 방 항목만 입력된 순서대로 수집
+        List<StageRoomEntry> validEntries = new List<StageRoomEntry>();
+        for (int i = 0; i < currentSetting.rooms.Length; i++)
         {
-            if (currentSetting.roomPrefabs[i] != null)
-                orderedPrefabs.Add(currentSetting.roomPrefabs[i]);
+            if (currentSetting.rooms[i] != null && currentSetting.rooms[i].roomPrefab != null)
+                validEntries.Add(currentSetting.rooms[i]);
         }
 
-        if (orderedPrefabs.Count == 0)
+        if (validEntries.Count == 0)
         {
             Debug.LogWarning($"[MapGenerator] Stage {currentStage}에 유효한 방 프리팹이 없습니다.");
             return;
@@ -135,10 +133,11 @@ public class MapGenerator : MonoBehaviour
         List<RoomController> controllers = new List<RoomController>();
         GameObject playerRoomObj = null;
 
-        for (int i = 0; i < orderedPrefabs.Count; i++)
+        for (int i = 0; i < validEntries.Count; i++)
         {
+            StageRoomEntry entry = validEntries[i];
             Vector3 spawnPos = roomSpacing * i;
-            GameObject roomObj = Instantiate(orderedPrefabs[i], spawnPos, Quaternion.identity);
+            GameObject roomObj = Instantiate(entry.roomPrefab, spawnPos, Quaternion.identity);
 
             if (mapParent != null)
             {
@@ -152,7 +151,7 @@ public class MapGenerator : MonoBehaviour
             controllers.Add(ctrl);
 
             bool isFirstRoom = (i == 0);
-            bool isLastRoom = (i == orderedPrefabs.Count - 1);
+            bool isLastRoom = (i == validEntries.Count - 1);
 
             if (isFirstRoom)
             {
@@ -160,7 +159,7 @@ public class MapGenerator : MonoBehaviour
                 startRoomController = ctrl;
             }
 
-            SetupRoomContents(roomObj, ctrl, spawnPos, isFirstRoom, isLastRoom, currentSetting);
+            SetupRoomContents(roomObj, ctrl, spawnPos, isFirstRoom, isLastRoom, entry.spawnChest, currentSetting);
         }
 
         Physics.SyncTransforms();
@@ -198,35 +197,33 @@ public class MapGenerator : MonoBehaviour
         Vector3 centerPos,
         bool isFirstRoom,
         bool isLastRoom,
+        bool spawnChest,
         StageSetting setting)
     {
         bool hasShop = roomObj.GetComponentInChildren<ShopController>(true) != null;
 
-        // 1. 방 타입, 전투 여부 및 상자 스폰 여부 정리
+        // 1. 방 타입, 전투 여부 및 해당 칸의 상자 스폰 여부 적용
         if (ctrl != null)
         {
             ctrl.isEndRoom = isLastRoom;
+            ctrl.spawnRewardChest = spawnChest;
 
             if (isLastRoom)
             {
                 ctrl.roomType = RoomType.End;
-                ctrl.spawnRewardChest = true;
             }
             else if (hasShop || ctrl.roomType == RoomType.Shop)
             {
                 ctrl.roomType = RoomType.Shop;
                 ctrl.isCombatRoom = false;
-                ctrl.spawnRewardChest = false;
             }
             else if (isFirstRoom && !ctrl.isCombatRoom)
             {
                 ctrl.roomType = RoomType.Start;
-                ctrl.spawnRewardChest = false;
             }
             else if (ctrl.isCombatRoom)
             {
                 ctrl.roomType = RoomType.Combat;
-                ctrl.spawnRewardChest = setting.spawnChestInCombatRoom;
             }
         }
 
@@ -335,24 +332,8 @@ public class MapGenerator : MonoBehaviour
         if (hp != null) hp.MultiplyMaxHealth(eliteHealthMultiplier);
         SpriteRenderer body = EnemyHitFlash.FindBodySprite(enemy);
         if (body != null) body.color *= eliteTint;
-
-        // 엘리트 능력: 적 종류에 따라 하나씩 강해짐
-        RangedEnemyAttack3D ranged = enemy.GetComponent<RangedEnemyAttack3D>();
-        LobEnemyAttack3D lob = enemy.GetComponent<LobEnemyAttack3D>();
-        if (ranged != null || lob != null)                                                                             // 원거리/터렛: 투사체 크기
-        {
-            if (ranged != null) ranged.ProjectileScale = eliteProjectileScale;
-            if (lob != null) lob.ProjectileScale = eliteProjectileScale;
-        }
-        else if (enemy.TryGetComponent(out BombEnemy3D bomb)) bomb.MultiplyExplosionRadius(eliteBombRadiusMultiplier);  // 폭탄: 폭발 범위
-        else if (enemy.TryGetComponent(out EnemyShieldCaster caster)) caster.TargetCount = eliteShieldTargets;         // 서포트: 보호막 여러 명
-        else if (!enemy.TryGetComponent(out ComboArmor _) && enemy.TryGetComponent(out StatusHolder status))           // 나머지(근접/돌진): 속도. 탱크(ComboArmor)는 제외
-            status.BaseSpeedMultiplier = eliteSpeedMultiplier;
     }
 
-    /// <summary>
-    /// 지정된 적 프리팹들이 편중되지 않고 한 바퀴씩 고르게 나오도록 셔플 백에서 추출
-    /// </summary>
     private GameObject GetNextBalancedEnemy(List<GameObject> validPrefabs)
     {
         if (validPrefabs == null || validPrefabs.Count == 0) return null;
