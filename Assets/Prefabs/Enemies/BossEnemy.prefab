@@ -4975,7 +4975,7 @@ MonoBehaviour:
   avoidSamePatternTwice: 1
   ringWindup: 1
   ringBullets: 25
-  ringWaves: 4
+  ringWaves: 5
   ringInterval: 0.6
   ringColor: {r: 1, g: 0.9, b: 0.2, a: 1}
   ringSfx: BossSpiralAttack_Heavy
@@ -4983,7 +4983,7 @@ MonoBehaviour:
   spiralWindup: 1
   spiralDuration: 4
   spiralFireInterval: 0.08
-  spiralAngleStep: 17
+  spiralAngleStep: 10
   spiralArms: 4
   spiralColor: {r: 0.3, g: 0.9, b: 1, a: 1}
   spiralShotSfx: BossRingAttack

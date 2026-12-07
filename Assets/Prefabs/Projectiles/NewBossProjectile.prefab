@@ -135,7 +135,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangedEnemyProjectile3D
   passThroughWalls: 0
-  lifetime: 5
+  lifetime: 6
   faceDirection: 0
   debugLog: 0
 --- !u!135 &-9158047587706827178
