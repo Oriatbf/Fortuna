@@ -118,3 +118,18 @@ MonoBehaviour:
   - audioName: DebrisImpact
     clip: {fileID: 8300000, guid: 2795487b190247ff977519db98bac3ed, type: 3}
     audioType: 1
+  - audioName: BossBeam
+    clip: {fileID: 8300000, guid: 6b80e34df3a687d46bc219b207df3f0f, type: 3}
+    audioType: 1
+  - audioName: BossRoar
+    clip: {fileID: 8300000, guid: bcf6e5510a2056d438d680068730238f, type: 3}
+    audioType: 1
+  - audioName: BossEmerge
+    clip: {fileID: 8300000, guid: 0425bc678782d2848b92f9a65e25041a, type: 3}
+    audioType: 1
+  - audioName: BossRetract
+    clip: {fileID: 8300000, guid: 0c3feb7d6947629419c6c80683bfb9c8, type: 3}
+    audioType: 1
+  - audioName: BossBeamFire
+    clip: {fileID: 8300000, guid: 1c3a89fc7ef64264c963328748532e96, type: 3}
+    audioType: 1
