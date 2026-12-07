@@ -50,6 +50,8 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField, Range(0f, 1.2f)] private float burrowMaskHeight = 0.7f;
     [Tooltip("켜면 마스크가 가리는 영역을 반투명 빨간색으로 보여 줌 (위치 확인용. 확인 후 끄세요)")]
     [SerializeField] private bool showMaskArea = false;
+    [Tooltip("보스 머리를 꼬리보다 이만큼 높은 그리기 순서로 둠. 머리 마스크는 머리만, 꼬리 마스크는 꼬리만 자르게 순서로 나눔 (서로의 마스크에 잘리지 않게)")]
+    [SerializeField] private int bossOrderBoost = 20;
 
     [Header("등장 컷씬 (같은 오브젝트에 BossWakeCutscene을 붙이면 사용)")]
     [Tooltip("켜면 처음 등장할 때 컷씬: 레터박스 → 오른쪽 벽 위쪽 구멍에서 머리가 나옴(머리 포커스) → 포효 → 레터박스가 빠지며 카메라가 플레이어에게")]
@@ -354,12 +356,25 @@ public class IntestineBossDirector : MonoBehaviour
     {
         PlaceCut(bossCut, curBossHole);
         PlaceCut(tailCut, curTailHole);
+        // 마스크마다 자를 대상을 그리기 순서 범위로 제한: 머리 마스크 → 머리(+반짝임)만, 꼬리 마스크 → 꼬리와 보석만
+        if (bossSr != null) LimitCut(bossCut, bossSr.sortingLayerID, bossSr.sortingOrder, bossSr.sortingOrder + 2);
+        if (tail != null && tail.Body != null)
+            LimitCut(tailCut, tail.Body.sortingLayerID, tail.Body.sortingOrder, tail.Body.sortingOrder + Mathf.Max(3, bossOrderBoost - 3));
         // 다른 곳에서 바뀌어도 항상 '마스크 바깥만 보이게' 유지
         if (bossCut != null)
         {
             if (bossSr != null) bossSr.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
             if (tail != null && tail.Body != null) tail.Body.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
         }
+    }
+
+    // 마스크가 [from, to] 그리기 순서의 그림만 자르게 함 (같은 정렬 레이어 안에서)
+    private static void LimitCut(SpriteMask m, int layerId, int from, int to)
+    {
+        if (m == null) return;
+        m.isCustomRangeActive = true;
+        m.backSortingLayerID = layerId; m.backSortingOrder = from - 1;   // 뒤쪽 경계는 포함 안 됨
+        m.frontSortingLayerID = layerId; m.frontSortingOrder = to;
     }
 
     // 구멍 h의 입구 선(굴이 있으면 굴 입구, 없으면 벽 윗선)에서 벽 쪽 화면 전체를 덮는 사각형.
@@ -549,7 +564,7 @@ public class IntestineBossDirector : MonoBehaviour
             PrepareBody(tail.transform, tailHole, tailYOffset);
             FitHeadCollider(bossHole);
 
-            bossSr.sortingOrder = bossHole.BodyOrder;
+            bossSr.sortingOrder = bossHole.BodyOrder + bossOrderBoost;
             curBossHole = bossHole; curTailHole = tailHole;
             SpriteMaskInteraction mi = bossCut != null ? SpriteMaskInteraction.VisibleOutsideMask : SpriteMaskInteraction.None;
             bossSr.maskInteraction = mi;
