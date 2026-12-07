@@ -55,6 +55,23 @@ public class RoomController : MonoBehaviour
     [Header("콤보 보상")]
     private int goldPerCombo = 1;
 
+    [Header("전투 중 떨어지는 잔해")]
+    [Tooltip("켜면 전투 중 플레이어 근처에 잔해가 떨어짐 (예고 그림자 → 낙하 피해 → 잠시 장애물로 남음)")]
+    public bool useDebris = true;
+    [Tooltip("잔해가 떨어지는 간격(초) 최소~최대")]
+    public Vector2 debrisInterval = new Vector2(2.5f, 4.5f);
+    [Tooltip("플레이어 주변 이 반경 안에 떨어짐")]
+    public float debrisRadius = 5f;
+    [Tooltip("잔해 크기 (지름)")]
+    public float debrisSize = 1.6f;
+    [Tooltip("떨어지기 전 그림자 예고 시간(초). 길수록 피하기 쉬움")]
+    public float debrisWarnTime = 1.0f;
+    [Tooltip("떨어진 뒤 장애물로 남는 시간(초)")]
+    public float debrisStayTime = 6f;
+    public int debrisDamage = 1;
+
+    private float nextDebrisTime;
+
     private RoomController nextRoom;
     private BoxCollider exitSensorBox;
     private Vector3 exitWorldCenter;
@@ -526,6 +543,7 @@ public class RoomController : MonoBehaviour
 
         SetExitOpen(false);
         isFighting = true;
+        nextDebrisTime = Time.time + debrisInterval.y;   // 들어오자마자 떨어지지 않게
         Ball.BestCombo = 0;
 
         foreach (GameObject enemy in enemies)
@@ -597,6 +615,13 @@ public class RoomController : MonoBehaviour
             if (spawnRewardChest)
                 PoolManager.Inst.Spawn<Chest>("Chest", GetChestSpawnPosition(), Quaternion.identity);
             GiveComboGold();
+            FallingDebris.ClearAll();
+        }
+
+        if (useDebris && isFighting && !isCleared && player != null && Time.time >= nextDebrisTime)
+        {
+            nextDebrisTime = Time.time + Random.Range(debrisInterval.x, debrisInterval.y);
+            TryDropDebris();
         }
 
         if (HasExitDestination && hasExitSensor && player != null && (!isCombatRoom || isCleared))
@@ -608,6 +633,23 @@ public class RoomController : MonoBehaviour
             {
                 MovePlayerToNextRoom(player.gameObject);
             }
+        }
+    }
+
+    // 플레이어 주변 빈 바닥을 골라 잔해를 떨어뜨림. 벽 안/벽 너머(방 밖)는 피함
+    private void TryDropDebris()
+    {
+        int wallMask = LayerMask.GetMask("Wall");
+        Vector3 from = player.position + Vector3.up * 0.5f;
+        for (int i = 0; i < 6; i++)
+        {
+            Vector2 r = Random.insideUnitCircle * debrisRadius;
+            Vector3 ground = new Vector3(player.position.x + r.x, player.position.y, player.position.z + r.y);
+            Vector3 check = ground + Vector3.up * 0.5f;
+            if (Physics.Linecast(from, check, wallMask)) continue;                       // 벽 너머
+            if (Physics.CheckSphere(check, debrisSize * 0.5f, wallMask)) continue;       // 벽/다른 잔해와 겹침
+            FallingDebris.Spawn(ground, debrisSize, debrisWarnTime, debrisStayTime, debrisDamage);
+            return;
         }
     }
 
