@@ -66,6 +66,8 @@ public class BossWakeCutscene : MonoBehaviour
     [SerializeField] private float focusLineFlicker = 0.05f;
     [Tooltip("집중선 중심의 높이 (보스 발밑에서 위로 몇 칸). 보스 몸 가운데쯤")]
     [SerializeField] private float focusLineCenterHeight = 1.5f;
+    [Tooltip("집중선 중심을 화면에서 더 옮김 (화면 높이 대비 비율). Y: + 위로 / - 아래로, X: + 오른쪽 / - 왼쪽. 예: Y 0.05 = 화면 높이의 5%만큼 위로")]
+    [SerializeField] private Vector2 focusLineScreenOffset = Vector2.zero;
 
     [Header("컷씬 동안 막을 것")]
     [SerializeField] private bool lockPlayerMovement = true;
@@ -85,6 +87,7 @@ public class BossWakeCutscene : MonoBehaviour
     {
         if (logSound) Debug.Log("[BossWakeCutscene] ① 컷씬 시작 (카메라 이동 + 레터박스)", this);
         LockControls(true);
+        running = true;
         cam = Camera.main;
         CameraFollowing.FocusOn(FocusPosition());
 
@@ -102,10 +105,20 @@ public class BossWakeCutscene : MonoBehaviour
         SetZoom(1f);
     }
 
+    // 다른 스크립트가 카메라 중심을 직접 정함 (창자 보스: 머리가 나오는 구멍 → 나온 머리). 컷씬 중이면 카메라도 바로 그쪽으로
+    private Vector3? focusOverride;
+    private bool running;
+    public void SetFocus(Vector3 worldPos)
+    {
+        focusOverride = worldPos;
+        if (running) CameraFollowing.FocusOn(FocusPosition());
+    }
+    private Vector3 FocusBase => focusOverride ?? (focusPoint != null ? focusPoint.position : transform.position);
+
     // 카메라가 비출 바닥 위치 = 보스(또는 Focus Point) + 화면 기준 오프셋 (바닥 평면 XZ 위에서 화면의 오른쪽/위쪽 방향으로)
     private Vector3 FocusPosition()
     {
-        Vector3 p = focusPoint != null ? focusPoint.position : transform.position;
+        Vector3 p = FocusBase;
         if (focusOffset == Vector2.zero) return p;
         Camera c = cam != null ? cam : Camera.main;
         Vector3 right = Vector3.right, up = Vector3.forward;   // 카메라가 없으면 월드 X / Z
@@ -234,9 +247,9 @@ public class BossWakeCutscene : MonoBehaviour
         if (lineRoot == null) return;
         if (cam != null)
         {
-            Vector3 world = (focusPoint != null ? focusPoint.position : transform.position) + Vector3.up * focusLineCenterHeight;
+            Vector3 world = FocusBase + Vector3.up * focusLineCenterHeight;
             Vector3 sp = cam.WorldToScreenPoint(world);
-            lineRoot.anchoredPosition = new Vector2(sp.x, sp.y);
+            lineRoot.anchoredPosition = new Vector2(sp.x, sp.y) + focusLineScreenOffset * Screen.height;
         }
         int seed = focusLineFlicker > 0f ? 1 + (int)(t / focusLineFlicker) % 4 : 1;   // 선 배치가 바뀌며 깜빡임
         if (seed != lineSeed) LayoutLines(seed);
@@ -348,6 +361,7 @@ public class BossWakeCutscene : MonoBehaviour
     {
         CameraFollowing.ReleaseFocus();
         LockControls(false);
+        running = false;
         if (host != null && host.isActiveAndEnabled) host.StartCoroutine(OutroRoutine());
         else { dollyK = 0f; SetZoom(0f); HookDolly(false); DestroyBars(); }
     }

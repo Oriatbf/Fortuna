@@ -79,6 +79,7 @@ GameObject:
   - component: {fileID: 569033182038760306}
   - component: {fileID: 4155492840984717058}
   - component: {fileID: 9198789709425794764}
+  - component: {fileID: 3831840338975104112}
   m_Layer: 9
   m_Name: IntestineBossDirector
   m_TagString: Untagged
@@ -167,6 +168,11 @@ MonoBehaviour:
   burrowMaskAdjust: 0
   burrowMaskHeight: 0.7
   showMaskArea: 0
+  playIntroCutscene: 1
+  introStartDelay: 0.4
+  introHoleSide: {x: 1, y: 1}
+  introEmergeTime: 1.4
+  introFocusDistance: 1.5
   startDelay: 1.5
   emergeTime: 0.9
   holdBeforeAttack: 0.3
@@ -305,7 +311,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IntestineBugSpawner
   bugPrefab: {fileID: 7789765083424921862, guid: c1a5b42bf6723984c8f559f60dab9f59, type: 3}
   spawnInterval: 15
-  firstDelay: 3
+  firstDelay: 6
   bugsPerSpawn: 2
   maxAlive: 8
   avoidSameHole: 1
@@ -320,6 +326,44 @@ MonoBehaviour:
   director: {fileID: 0}
   killBugsOnBossDeath: 1
   bugParent: {fileID: 0}
+--- !u!114 &3831840338975104112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4554764875466971097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29acfdc25e6373e4ebb0b92332250658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossWakeCutscene
+  playCutscene: 1
+  focusPoint: {fileID: 0}
+  focusOffset: {x: 0, y: 0}
+  introTime: 1
+  zoomAmount: 5
+  barHeight: 0.12
+  barColor: {r: 0, g: 0, b: 0, a: 1}
+  outroTime: 0.5
+  dollyOutDistance: 3
+  dollyOutTime: 0.45
+  roarDelay: 0.25
+  roarSfx: BossRoar
+  roarVolume: 1
+  roarTrigger: Roar
+  roarTime: 1.2
+  roarShake: 0.6
+  logSound: 1
+  showFocusLines: 1
+  focusLineTint: {r: 1, g: 0.95, b: 0.9, a: 0.75}
+  focusLineInnerRadius: 0.32
+  focusLineCount: 110
+  focusLineFlicker: 0.05
+  focusLineCenterHeight: 1.5
+  focusLineScreenOffset: {x: 0, y: 0}
+  lockPlayerMovement: 1
+  disableDuringCutscene: []
 --- !u!1001 &4564660488971377458
 PrefabInstance:
   m_ObjectHideFlags: 0

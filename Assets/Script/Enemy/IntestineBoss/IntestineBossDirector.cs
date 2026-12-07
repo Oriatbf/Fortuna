@@ -51,6 +51,19 @@ public class IntestineBossDirector : MonoBehaviour
     [Tooltip("켜면 마스크가 가리는 영역을 반투명 빨간색으로 보여 줌 (위치 확인용. 확인 후 끄세요)")]
     [SerializeField] private bool showMaskArea = false;
 
+    [Header("등장 컷씬 (같은 오브젝트에 BossWakeCutscene을 붙이면 사용)")]
+    [Tooltip("켜면 처음 등장할 때 컷씬: 레터박스 → 오른쪽 벽 위쪽 구멍에서 머리가 나옴(머리 포커스) → 포효 → 레터박스가 빠지며 카메라가 플레이어에게")]
+    [SerializeField] private bool playIntroCutscene = true;
+    [Tooltip("방에 들어오고 컷씬이 시작되기까지 시간(초)")]
+    [SerializeField] private float introStartDelay = 0.4f;
+    [Tooltip("머리가 나오는 구멍: 오른쪽(+)/왼쪽(-) 벽, 위쪽(+)/아래쪽(-). 기본 (1, 1) = 오른쪽 벽 위쪽")]
+    [SerializeField] private Vector2Int introHoleSide = new Vector2Int(1, 1);
+    [Tooltip("컷씬에서 머리가 나오는 시간(초). 평소보다 조금 천천히 나오면 더 박력 있음")]
+    [SerializeField] private float introEmergeTime = 1.4f;
+    [Tooltip("카메라가 비출 곳: 구멍 입구에서 방 안쪽으로 이만큼 앞(칸). 컷씬 내내 이 자리에 고정")]
+    [SerializeField] private float introFocusDistance = 1.5f;
+    private bool introDone;
+
     [Header("타이밍 (초)")]
     [SerializeField] private float startDelay = 1.5f;
     [SerializeField] private float emergeTime = 0.9f;
@@ -498,7 +511,10 @@ public class IntestineBossDirector : MonoBehaviour
 
     private IEnumerator Loop()
     {
-        yield return new WaitForSeconds(startDelay);
+        BossWakeCutscene introCut = playIntroCutscene && !introDone ? GetComponent<BossWakeCutscene>() : null;
+        if (introCut != null && !introCut.PlayCutscene) introCut = null;
+        if (introCut == null) introDone = true;
+        yield return new WaitForSeconds(introDone ? startDelay : introStartDelay);
 
         while (!dying)
         {
@@ -518,6 +534,13 @@ public class IntestineBossDirector : MonoBehaviour
                 bossHole = PickHole(h => true, lastBossHole);
                 if (bossAttack.HasFanAttack) useFan = true;
             }
+            // 등장 컷씬: 첫 등장은 정해진 구멍(기본 오른쪽 벽 위쪽)에서. 옆벽이라 빔 대신 부채꼴 공격으로 이어짐
+            bool doIntro = !introDone;
+            if (doIntro)
+            {
+                BossHole ih = FindIntroHole();
+                if (ih != null) { bossHole = ih; if (bossAttack.HasFanAttack) useFan = true; }
+            }
             BossHole tailHole = PickHole(h => h != bossHole && !SamePlace(h, bossHole) && TailAllowed(bossHole, h), lastTailHole);
             if (tailHole == null) tailHole = PickHole(h => h != bossHole && !SamePlace(h, bossHole), lastTailHole);
             lastBossHole = bossHole; lastTailHole = tailHole;
@@ -533,9 +556,28 @@ public class IntestineBossDirector : MonoBehaviour
             tail.Setup(tailHole.FacingRight, mi, tailHole.BodyOrder);
             bossAttack.LockFacing(bossHole.FacingRight, bossHole.BodyRotation);
 
+            // ① 컷씬: 레터박스 + 카메라가 머리가 나올 구멍을 비춤
+            if (doIntro && introCut != null)
+            {
+                introCut.SetFocus(Gut3D.W(Gut3D.G(bossHole.transform.position) + bossHole.Direction * introFocusDistance, BodyY));   // 구멍 앞 고정
+                yield return introCut.Intro();
+            }
+
+            float et = doIntro ? Mathf.Max(emergeTime, introEmergeTime) : emergeTime;
             Play(emergeSfx, emergeClip);
-            if (effects != null) effects.Play(emergeTime, bodyScale, bossHole, tailHole);
-            yield return Move(bossHole, tailHole, 0f, 1f, emergeTime);
+            if (effects != null) effects.Play(et, bodyScale, bossHole, tailHole);
+            yield return Move(bossHole, tailHole, 0f, 1f, et);   // 카메라는 구멍 앞에 고정된 채 머리가 나옴
+
+            // ② 컷씬: 포효 → 레터박스가 빠지며 카메라가 플레이어에게
+            if (doIntro)
+            {
+                if (introCut != null)
+                {
+                    yield return introCut.Roar(null);
+                    introCut.Outro(this);
+                }
+                introDone = true;
+            }
             tail.SetExposed(true);
 
             yield return new WaitForSeconds(holdBeforeAttack);
@@ -743,6 +785,30 @@ public class IntestineBossDirector : MonoBehaviour
             if (far == bossFar && right != bossRight) return h.transform.position.x;
         }
         return c.x + (bossRight ? -1f : 1f) * Room.width * 0.25f;
+    }
+
+    // 등장 컷씬 구멍: introHoleSide 쪽 옆벽(좌/우)에서 위/아래 쪽에 있는 구멍
+    private BossHole FindIntroHole()
+    {
+        if (holes == null) return null;
+        Vector2 c = Room.center;
+        BossHole best = null; float bestScore = float.MinValue;
+        foreach (BossHole h in holes)
+        {
+            if (h == null || !IsSideWall(h)) continue;
+            Vector3 p = h.transform.position;
+            if ((p.x >= c.x) != (introHoleSide.x >= 0)) continue;
+            float score = (p.z - c.y) * (introHoleSide.y >= 0 ? 1f : -1f);   // 위쪽이면 z가 클수록
+            if (score > bestScore) { bestScore = score; best = h; }
+        }
+        return best;
+    }
+
+    // 머리 그림 아래 바닥 지점 (카메라가 비출 곳)
+    private Vector3 HeadFocus()
+    {
+        if (bossSr == null) return boss != null ? boss.position : transform.position;
+        return Gut3D.OnPlaneUnder(bossSr.bounds.center, BodyY);
     }
 
     private BossHole PickHole(System.Predicate<BossHole> allowed, BossHole avoid)
