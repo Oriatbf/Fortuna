@@ -31,6 +31,7 @@ public class T_DebugConsole : MonoBehaviour
     static void Bootstrap()
     {
         IsOpen = false; // Domain Reload가 꺼져 있어서 static 값을 직접 초기화
+        PlayerHealth.Invincible = false;
         if (FindAnyObjectByType<T_DebugConsole>() == null)
             new GameObject("DebugConsole").AddComponent<T_DebugConsole>();
     }
@@ -46,6 +47,7 @@ public class T_DebugConsole : MonoBehaviour
                 .Where(f => f != null)
                 .ToList();
 #endif
+        if (fragmentTemplates.Count == 0) fragmentTemplates = Resources.LoadAll<FragmentData>("Fragments").ToList(); // 개발 빌드
         Register("help", "help : 명령어 목록", _ =>
         {
             foreach (var c in commands.Values) Print(c.usage);
@@ -64,9 +66,64 @@ public class T_DebugConsole : MonoBehaviour
 
     void Update()
     {
+        CheckCheatKeys();
         if (!Input.GetKeyDown(KeyCode.BackQuote)) return;
         IsOpen = !IsOpen;
         input = "";
+    }
+
+    // ───────────────────────── 치트키 ─────────────────────────
+    // F1: 조각 묶음 → 인벤토리 / F2: 무적 켜고 끄기 / F3: 다음 방 / F4: 다음 챕터
+
+    // 등 뒤 사격, 분열, 튕김횟수++, 콤보++, 추가 화상 딜, 흡혈 독(독 회복)
+    static readonly string[] cheatFragments = { "BackShot", "Split", "IncreaseBounce2", "ComboUp2", "FireExtraDamage", "VenomDrain" };
+
+    void CheckCheatKeys()
+    {
+        if (Input.GetKeyDown(KeyCode.F1))
+        {
+            foreach (var n in cheatFragments) SpawnFragments(new[] { n });
+            Notice("조각 6개 → 인벤토리");
+        }
+        if (Input.GetKeyDown(KeyCode.F2))
+        {
+            PlayerHealth.Invincible = !PlayerHealth.Invincible;
+            Notice(PlayerHealth.Invincible ? "무적 ON" : "무적 OFF");
+        }
+        if (Input.GetKeyDown(KeyCode.F3)) SkipRoom();
+        if (Input.GetKeyDown(KeyCode.F4)) SkipChapter();
+    }
+
+    // 지금 방(켜져 있는 방 중 플레이어와 가장 가까운 것)에서 적이 남아 있어도 다음 방으로. 마지막(보스) 방이면 다음 챕터
+    void SkipRoom()
+    {
+        var player = GameObject.FindWithTag("Player");
+        if (player == null) { Notice("플레이어가 없음"); return; }
+        var room = FindObjectsByType<RoomController>(FindObjectsSortMode.None)
+            .OrderBy(r => (r.transform.position - player.transform.position).sqrMagnitude)
+            .FirstOrDefault();
+        if (room == null) { Notice("방이 없음"); return; }
+        FallingDebris.ClearAll();
+        room.MovePlayerToNextRoom(player, force: true);
+        Notice("스테이지 스킵");
+    }
+
+    void SkipChapter()
+    {
+        var mapGen = FindAnyObjectByType<MapGenerator>();
+        if (mapGen == null) { Notice("MapGenerator가 없음"); return; }
+        if (mapGen.currentStage >= mapGen.maxStage) { Notice("마지막 챕터"); return; }
+        FallingDebris.ClearAll();
+        mapGen.GoToNextStage();
+        Notice($"챕터 스킵 → {mapGen.currentStage}챕터");
+    }
+
+    // 콘솔 로그 + 플레이어 머리 위에 잠깐 글자
+    void Notice(string msg)
+    {
+        Print(msg);
+        var player = GameObject.FindWithTag("Player");
+        if (player != null) EnemyHealth.Popup(msg, player.transform.position + Vector3.up * 2f, Color.yellow);
     }
 
     // ───────────────────────── 명령어 ─────────────────────────

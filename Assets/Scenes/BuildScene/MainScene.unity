@@ -2635,7 +2635,7 @@ PrefabInstance:
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].bossPrefab
       value: 
-      objectReference: {fileID: 7979164445201253073, guid: 450cff92863d6554ba803cbbce17246a, type: 3}
+      objectReference: {fileID: 4554764875466971097, guid: 4d9e640e21a3aa74c934a7404b77386a, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[1].bossPrefab
       value: 
@@ -2649,7 +2649,15 @@ PrefabInstance:
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[0].roomPrefabs.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: stageSettings.Array.data[0].spawnChestInCombatRoom
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
+      propertyPath: stageSettings.Array.data[1].spawnChestInCombatRoom
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
@@ -2667,7 +2675,7 @@ PrefabInstance:
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[1]'
       value: 
-      objectReference: {fileID: 4447130413325600153, guid: 510b79bd4587e554697d6a6cf83a685d, type: 3}
+      objectReference: {fileID: 4447130413325600153, guid: a8d36a47cb6d81441bd2c208feeb456e, type: 3}
     - target: {fileID: 6499608392851972948, guid: 50ebc99ebc257a243ab8acd1795e194b, type: 3}
       propertyPath: 'stageSettings.Array.data[0].roomPrefabs.Array.data[2]'
       value: 

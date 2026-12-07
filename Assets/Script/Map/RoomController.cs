@@ -458,10 +458,11 @@ public class RoomController : MonoBehaviour
         return transform.position + chestOffsetFromDoor;
     }
 
-    public void MovePlayerToNextRoom(GameObject playerObj)
+    // force: 적이 남아 있어도 이동 (치트 F3)
+    public void MovePlayerToNextRoom(GameObject playerObj, bool force = false)
     {
         if (!HasExitDestination || playerObj == null || isTransitioning) return;
-        if (!AreAllEnemiesDead()) return;
+        if (!force && !AreAllEnemiesDead()) return;
         if (ScreenFader.Inst != null && ScreenFader.Inst.IsFading) return;
         if (Time.unscaledTime - lastMoveTime < 0.4f) return;
 
