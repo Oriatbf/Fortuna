@@ -31,6 +31,10 @@ public class IntestineBugSpawner : MonoBehaviour
     [SerializeField] private float spread = 0.8f;               // 여러 마리일 때 서로 벌어지는 간격 (구멍 폭 방향)
     [SerializeField] private float staggerTime = 0.2f;          // 여러 마리가 이 간격으로 차례로 나옴 (초)
     [SerializeField] private float popInTime = 0.25f;           // 나올 때 작게 시작해 커지는 시간 (0 = 바로 나타남)
+    [Tooltip("켜면 벌레를 바닥 표면 위에 세움: 벌레의 가장 낮은 부분(콜라이더, 없으면 그림)이 바닥에 닿도록 높이를 맞춤")]
+    [SerializeField] private bool snapToFloor = true;
+    [Tooltip("바닥에서 살짝 띄우는 높이 (바닥과 겹쳐 깜빡이면 조금 올리기)")]
+    [SerializeField] private float floorClearance = 0.02f;
 
     [Header("기타")]
     [Tooltip("비우면 같은 오브젝트의 IntestineBossDirector에서 구멍 목록을 가져오고, 없으면 씬의 BossHole을 모두 찾음")]
@@ -127,11 +131,38 @@ public class IntestineBugSpawner : MonoBehaviour
             // 가운데를 기준으로 좌우로 번갈아 퍼짐
             float k = i - (count - 1) * 0.5f;
             Vector2 pos = basePos + side * (k * spread);
-            GameObject bug = Instantiate(bugPrefab, Gut3D.W(pos, y), bugPrefab.transform.rotation, bugParent);   // 프리팹 회전 유지 (Visual 구조)
+            // 바닥에 맞춘 높이를 한 번 재 두고, 그 다음부터는 처음부터 그 높이에 만듦 (만든 뒤 옮기면 Rigidbody가 원래 자리로 되돌릴 수 있음)
+            float spawnY = snapToFloor && floorLift.HasValue ? y + floorLift.Value : y;
+            GameObject bug = Instantiate(bugPrefab, Gut3D.W(pos, spawnY), bugPrefab.transform.rotation, bugParent);   // 프리팹 회전 유지 (Visual 구조)
+            if (snapToFloor && !floorLift.HasValue) floorLift = SnapToFloor(bug);
             alive.Add(bug);
             if (popInTime > 0f) StartCoroutine(PopIn(bug.transform));
             if (i < count - 1 && staggerTime > 0f) yield return new WaitForSeconds(staggerTime);
         }
+    }
+
+    private float? floorLift;   // 소환 높이(Director 높이)에서 바닥에 서는 높이까지 올려야 하는 양 (처음 한 번 잼)
+
+    // 벌레의 가장 낮은 곳이 바닥 표면(Director의 FloorY)에 닿도록 올림/내림. 올린 양을 돌려줌
+    private float SnapToFloor(GameObject bug)
+    {
+        float spawnY = bug.transform.position.y;
+        float floor = director != null ? director.FloorY : bug.transform.position.y;
+        Physics.SyncTransforms();   // 방금 만든 콜라이더의 위치를 바로 반영
+        float minY = float.MaxValue;
+        foreach (Collider c in bug.GetComponentsInChildren<Collider>())
+            if (c.enabled && !c.isTrigger) minY = Mathf.Min(minY, c.bounds.min.y);
+        if (minY == float.MaxValue)   // 콜라이더가 없으면 그림 기준
+            foreach (Renderer r in bug.GetComponentsInChildren<Renderer>())
+                minY = Mathf.Min(minY, r.bounds.min.y);
+        if (minY == float.MaxValue) return 0f;
+        float delta = floor + floorClearance - minY;
+        Vector3 p = bug.transform.position + Vector3.up * delta;
+        bug.transform.position = p;
+        Rigidbody rb = bug.GetComponent<Rigidbody>();
+        if (rb != null) rb.position = p;   // Rigidbody 자리도 같이 옮김 (높이 고정(Freeze Y)이면 옮기지 않으면 원래 높이로 돌아감)
+        Physics.SyncTransforms();
+        return p.y - spawnY;
     }
 
     private IEnumerator PopIn(Transform t)

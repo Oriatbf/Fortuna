@@ -184,7 +184,7 @@ MonoBehaviour:
   tailYOffset: 0
   bossSideOffset: -0.3
   tailSideOffset: -0.3
-  phase2Ratio: 0.9
+  phase2Ratio: 0.5
   phase2Clip: {fileID: 0}
   deathDuration: 2.2
   effects: {fileID: 0}
@@ -315,6 +315,8 @@ MonoBehaviour:
   spread: 0.8
   staggerTime: 0.2
   popInTime: 0.25
+  snapToFloor: 1
+  floorClearance: 0.02
   director: {fileID: 0}
   killBugsOnBossDeath: 1
   bugParent: {fileID: 0}
