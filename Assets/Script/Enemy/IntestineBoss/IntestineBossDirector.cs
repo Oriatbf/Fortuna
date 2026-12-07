@@ -5,7 +5,8 @@ using UnityEngine.Rendering;
 
 // 창자 보스 전체를 지휘하는 스크립트 (보스 프리팹의 루트에 붙임) - 3D 버전 (바닥 X-Z 평면)
 //   - 구멍 중 하나에서 보스가, 나머지 중 하나에서 꼬리가 나와서 한동안 있다가 들어감 -> 반복
-//   - 보스는 나온 동안 광선/부채꼴 투사체를 쏨. 꼬리의 보석을 전부 부수면 보스가 죽음 (체력바 없음)
+//   - 보스는 나온 동안 광선/부채꼴 투사체를 쏨. 꼬리의 보석을 전부 부수면 3페이즈
+//   - 3페이즈: 머리만 나오고 머리를 때려 체력을 깎음 (심장보스 체력바). 구멍들에서 용암 장판 + 화면이 흔들리며 잔해
 //   - 루트에는 EnemyHealth(최대 체력 1)와 StatusHolder가 필요함 (방 클리어 판정용). 공에 맞지는 않음.
 //   - 방 크기: 보스룸의 'Wall' 오브젝트 아래 벽들의 범위로 자동 계산 (못 찾으면 Room Inner Size 사용)
 //   - 루트의 높이(Y) = 보스/꼬리/벌레가 서는 높이. 다른 적의 루트 높이와 같게 두세요
@@ -94,6 +95,31 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private AudioClip phase2Clip;
     private IntestineBugSpawner bugSpawner;
     public bool InPhase2 { get; private set; }
+
+    [Header("3페이즈 (꼬리 보석을 전부 부수면 진입: 머리만 나오고, 머리를 때려 체력을 깎음)")]
+    [Tooltip("3페이즈 머리 체력 (심장보스 체력바로 보여 줌)")]
+    [Min(1)][SerializeField] private int phase3Health = 300;
+    [Tooltip("3페이즈에 들어갈 때 소리 (AudioLoader 목록 이름)")]
+    [SerializeField] private string phase3Sfx = "BossPhase2";
+    [Tooltip("머리가 나와 있는 시간(초). 이 동안 용암 장판과 잔해가 쏟아짐")]
+    [SerializeField] private float phase3HoldTime = 6f;
+    [SerializeField] private float phase3HiddenTime = 1f;
+    [Tooltip("한 번에 용암이 나오는 구멍 수 (머리가 나온 구멍은 빼고 무작위)")]
+    [SerializeField] private int phase3LavaCount = 2;
+    [Tooltip("구멍 하나에서 나오는 용암 장판 크기: x = 벽을 따라 폭, y = 방 안쪽으로 길이")]
+    [SerializeField] private Vector2 phase3LavaSize = new Vector2(4f, 6f);
+    [Tooltip("용암이 다 퍼진 뒤 남아 있는 시간(초)")]
+    [SerializeField] private float phase3LavaStay = 2.5f;
+    [Tooltip("잔해가 떨어지는 동안 계속 화면이 흔들리는 세기 (초당)")]
+    [SerializeField] private float phase3Rumble = 0.6f;
+    [SerializeField] private float phase3DebrisInterval = 1.2f;   // 잔해 한 무리가 떨어지는 간격(초)
+    [SerializeField] private int phase3DebrisPerWave = 3;         // 한 무리에 떨어지는 잔해 수 (방 여기저기)
+    [SerializeField] private float phase3DebrisSize = 1.6f;
+    [SerializeField] private float phase3DebrisWarn = 1f;
+    [SerializeField] private float phase3DebrisStay = 4f;
+    [SerializeField] private int phase3DebrisDamage = 1;
+    public bool InPhase3 { get; private set; }
+    private readonly List<IntestineSludgeZone> lavaZones = new List<IntestineSludgeZone>();
 
     [Header("사망 연출")]
     [SerializeField] private float deathDuration = 2.2f;
@@ -496,7 +522,7 @@ public class IntestineBossDirector : MonoBehaviour
 
     private void OnEnable()
     {
-        if (!dying && loop == null) loop = StartCoroutine(Loop());
+        if (!dying && loop == null) loop = StartCoroutine(InPhase3 ? Phase3Loop(false) : Loop());
         RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
     }
 
@@ -515,6 +541,7 @@ public class IntestineBossDirector : MonoBehaviour
         RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
         if (sludgeZone != null) sludgeZone.HideNow();
         if (sludgeZone2 != null) sludgeZone2.HideNow();
+        foreach (IntestineSludgeZone z in lavaZones) z.HideNow();
         if (dying) return;
         if (loop != null) { StopCoroutine(loop); loop = null; }
         if (boss != null) boss.gameObject.SetActive(false);
@@ -931,11 +958,11 @@ public class IntestineBossDirector : MonoBehaviour
         {
             float e = Mathf.SmoothStep(from, to, t / time);
             SetPose(boss, bossHole, e, bossYOffset);
-            SetPose(tail.transform, tailHole, e, tailYOffset);
+            if (tailHole != null) SetPose(tail.transform, tailHole, e, tailYOffset);   // 3페이즈: 머리만
             yield return null;
         }
         SetPose(boss, bossHole, to, bossYOffset);
-        SetPose(tail.transform, tailHole, to, tailYOffset);
+        if (tailHole != null) SetPose(tail.transform, tailHole, to, tailYOffset);
     }
 
     // ---------------- 죽음 ----------------
@@ -955,11 +982,155 @@ public class IntestineBossDirector : MonoBehaviour
         Debug.Log("[IntestineBossDirector] 2페이즈 진입", this);
     }
 
+    // 꼬리 보석을 전부 부숨 → 3페이즈 (죽음은 3페이즈 머리 체력이 0이 될 때)
     private void OnAllGemsBroken()
     {
-        if (dying) return;
-        health.Invulnerable = false;
-        health.Kill();    // EnemyHealth가 BeginDeath()를 부르고, 방 클리어 판정(IsDead)도 처리
+        if (dying || InPhase3) return;
+        EnterPhase3();
+    }
+
+    // ---------------- 3페이즈 ----------------
+    private void EnterPhase3()
+    {
+        InPhase3 = true;
+        if (loop != null) { StopCoroutine(loop); loop = null; }
+        StopAllCoroutines();   // 진행 중이던 마그마 경고/퍼짐도 끊음
+        if (sludgeZone != null) sludgeZone.HideNow();
+        if (sludgeZone2 != null) sludgeZone2.HideNow();
+        if (bossAttack != null) { bossAttack.enabled = false; bossAttack.enabled = true; }   // 쏘던 빔을 끊음 (OnDisable이 숨김)
+
+        // 체력: 루트 EnemyHealth(심장보스 체력바가 보는 것)를 3페이즈 체력으로 채움
+        health.MultiplyMaxHealth(phase3Health / (float)health.MaxHealth);
+
+        // 머리가 공에 맞으면 피해: 머리에 EnemyHealth를 붙이고 루트와 체력을 공유 (Ball은 맞은 Rigidbody의 EnemyHealth를 때림)
+        IntestineHeadFlash flash = boss.GetComponent<IntestineHeadFlash>();
+        if (flash != null) Destroy(flash);   // IBallHitReceiver가 남아 있으면 Ball이 피해 대신 반짝임만 줌
+        Transform hitT = boss;
+        foreach (Collider c in boss.GetComponentsInChildren<Collider>(true))
+            if (!c.isTrigger) { hitT = c.attachedRigidbody != null ? c.attachedRigidbody.transform : c.transform; break; }
+        EnemyHealth head = hitT.GetComponent<EnemyHealth>();
+        if (head == null) head = hitT.gameObject.AddComponent<EnemyHealth>();
+        head.JoinMaster(health);
+
+        Debug.Log("[IntestineBossDirector] 3페이즈 진입", this);
+        loop = StartCoroutine(Phase3Loop(true));
+    }
+
+    private IEnumerator Phase3Loop(bool intro)
+    {
+        if (intro)
+        {
+            // 머리와 꼬리가 들어가고, 화면이 크게 흔들리며 3페이즈 시작. 꼬리는 다시 안 나옴
+            tail.SetExposed(false);
+            Play(retractSfx, retractClip);
+            if (effects != null) effects.Play(retractTime, bodyScale, lastBossHole, lastTailHole);
+            if (lastBossHole != null) yield return Move(lastBossHole, lastTailHole, 1f, 0f, retractTime);
+            boss.gameObject.SetActive(false);
+            tail.gameObject.SetActive(false);
+            curTailHole = null;
+            Play(phase3Sfx, phase2Clip);
+            CameraFollowing.Shake(0.6f);
+            yield return new WaitForSeconds(phase3HiddenTime);
+        }
+
+        while (!dying)
+        {
+            if (holes == null || holes.Length < 2 || boss == null) yield break;
+            BossHole bh = PickHole(h => true, lastBossHole);
+            lastBossHole = bh;
+            PrepareBody(boss, bh, bossYOffset);
+            bossSr.sortingOrder = bh.BodyOrder + bossOrderBoost;
+            bossSr.maskInteraction = bossCut != null ? SpriteMaskInteraction.VisibleOutsideMask : SpriteMaskInteraction.None;
+            curBossHole = bh;
+            if (bossAttack != null) bossAttack.LockFacing(bh.FacingRight, bh.BodyRotation);
+
+            Play(emergeSfx, emergeClip);
+            if (effects != null) effects.Play(emergeTime, bodyScale, bh);
+            yield return Move(bh, null, 0f, 1f, emergeTime);
+
+            // 패턴: 여러 구멍에서 용암 장판 + 화면이 흔들리며 방 여기저기에 잔해 (그동안 머리를 때릴 수 있음)
+            StartLavaWave(bh);
+            yield return DebrisRain(phase3HoldTime);
+
+            Play(retractSfx, retractClip);
+            if (effects != null) effects.Play(retractTime, bodyScale, bh);
+            yield return Move(bh, null, 1f, 0f, retractTime);
+            boss.gameObject.SetActive(false);
+            yield return new WaitForSeconds(phase3HiddenTime);
+        }
+    }
+
+    // 머리가 나온 구멍을 뺀 구멍 중 phase3LavaCount개에서 용암이 쏟아짐
+    private void StartLavaWave(BossHole headHole)
+    {
+        if (sludgeZone == null) return;
+        var pool = new List<BossHole>();
+        foreach (BossHole h in holes)
+            if (h != null && h != headHole && !SamePlace(h, headHole)) pool.Add(h);
+        int n = Mathf.Min(phase3LavaCount, pool.Count);
+        for (int i = 0; i < n; i++)
+        {
+            if (lavaZones.Count <= i)
+            {
+                IntestineSludgeZone z = gameObject.AddComponent<IntestineSludgeZone>();
+                z.CopySettingsFrom(sludgeZone);
+                lavaZones.Add(z);
+            }
+            int k = Random.Range(0, pool.Count);
+            StartCoroutine(LavaFromHole(lavaZones[i], pool[k]));
+            pool.RemoveAt(k);
+        }
+    }
+
+    // 구멍 앞에 (폭 x 길이) 장판: 경고 → 구멍에서 쏟아져 퍼짐 → 잠시 남음 → 사라짐 (1, 2페이즈 마그마와 같은 것)
+    private IEnumerator LavaFromHole(IntestineSludgeZone z, BossHole h)
+    {
+        Rect r = Room;
+        Vector2 p = Gut3D.G(h.transform.position), d = h.Direction;
+        bool side = IsSideWall(h);
+        float w = phase3LavaSize.x * 0.5f, len = phase3LavaSize.y;
+        Rect a = side
+            ? Rect.MinMaxRect(d.x > 0f ? r.xMin : r.xMax - len, p.y - w, d.x > 0f ? r.xMin + len : r.xMax, p.y + w)
+            : Rect.MinMaxRect(p.x - w, d.y > 0f ? r.yMin : r.yMax - len, p.x + w, d.y > 0f ? r.yMin + len : r.yMax);
+        a = Rect.MinMaxRect(Mathf.Max(a.xMin, r.xMin), Mathf.Max(a.yMin, r.yMin), Mathf.Min(a.xMax, r.xMax), Mathf.Min(a.yMax, r.yMax));
+
+        z.SurfaceY = FloorY + 0.03f;
+        yield return z.Warn(a, h.SortingLayerId, false, !side);
+        if (dying) yield break;
+        yield return z.Activate(side ? d.x < 0f : d.y < 0f, side ? p.y : p.x);   // 오른쪽 벽 / 안쪽(위) 벽에서 나옴
+        yield return new WaitForSeconds(phase3LavaStay);
+        yield return z.Deactivate();
+    }
+
+    // time초 동안 화면이 계속 흔들리고, phase3DebrisInterval마다 방 여기저기에 잔해가 떨어짐
+    private IEnumerator DebrisRain(float time)
+    {
+        float next = 0f;
+        for (float t = 0f; t < time && !dying; t += Time.deltaTime)
+        {
+            CameraFollowing.Shake(phase3Rumble * Time.deltaTime);
+            if (t >= next)
+            {
+                next += Mathf.Max(0.1f, phase3DebrisInterval);
+                for (int i = 0; i < phase3DebrisPerWave; i++) DropDebris();
+            }
+            yield return null;
+        }
+    }
+
+    // 방 안 아무 데나 (벽/다른 잔해와 겹치면 다시 고름. RoomController.TryDropDebris와 같은 방식)
+    private void DropDebris()
+    {
+        Rect r = Room;
+        float m = phase3DebrisSize * 0.6f;
+        int wallMask = LayerMask.GetMask("Wall");
+        for (int i = 0; i < 6; i++)
+        {
+            Vector3 ground = Gut3D.W(new Vector2(Random.Range(r.xMin + m, r.xMax - m), Random.Range(r.yMin + m, r.yMax - m)), FloorY);
+            if (Physics.CheckSphere(ground + Vector3.up * 0.5f, phase3DebrisSize * 0.5f, wallMask)) continue;
+            FallingDebris.Spawn(ground, phase3DebrisSize, phase3DebrisWarn, phase3DebrisStay, phase3DebrisDamage);
+            return;
+        }
     }
 
     public void BeginDeath()
@@ -968,6 +1139,7 @@ public class IntestineBossDirector : MonoBehaviour
         dying = true;
         if (sludgeZone != null) sludgeZone.HideNow();
         if (sludgeZone2 != null) sludgeZone2.HideNow();
+        foreach (IntestineSludgeZone z in lavaZones) z.HideNow();
         deathStarted = true;
         if (loop != null) { StopCoroutine(loop); loop = null; }
         StopAllCoroutines();

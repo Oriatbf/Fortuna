@@ -4949,7 +4949,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7bc59bd426a1184e987779a9027db00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  enemyMaxHealth: 700
+  enemyMaxHealth: 500
   destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &6808407508677318742
@@ -5203,6 +5203,7 @@ MonoBehaviour:
   focusLineCount: 110
   focusLineFlicker: 0.05
   focusLineCenterHeight: 4
+  focusLineScreenOffset: {x: 0, y: 0}
   lockPlayerMovement: 1
   disableDuringCutscene: []
 --- !u!1001 &223640657786456564

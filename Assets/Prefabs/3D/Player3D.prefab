@@ -292,6 +292,9 @@ MonoBehaviour:
   maxSpeed: 30
   minChargeToFire: 1
   autoFire: 1
+  attackFxFps: 18
+  attackFxScale: 1.3
+  attackFxForward: 0.5
 --- !u!114 &6455491628135662784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -306,9 +309,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChargeGauge
   gaugePrefab: {fileID: 4351034211657507384, guid: 09e318127670fe44a90957835bf91c7b, type: 3}
   offset: {x: 0, y: 0.9}
-  size: {x: 1.2, y: 0.18}
-  padding: 0.03
-  backColor: {r: 0, g: 0, b: 0, a: 0.7}
+  offset3D: {x: 0, y: 1.3}
   lowColor: {r: 1, g: 0.83, b: 0.42, a: 1}
   fullColor: {r: 0.86, g: 0.17, b: 0.27, a: 1}
   blockedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -371,7 +372,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.2
+  m_Radius: 0.1
   m_Height: 0.8
   m_Direction: 1
   m_Center: {x: 0, y: 0.4, z: 0}

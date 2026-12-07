@@ -52,7 +52,7 @@ public class FallingDebris : MonoBehaviour
     private IEnumerator Start()
     {
         // 1) 예고 그림자 (점점 커짐)
-        Transform shadow = MakePart(PrimitiveType.Cylinder, new Color(0.08f, 0.04f, 0.04f));
+        Transform shadow = MakePart(PrimitiveType.Cylinder, new Color(0.9f, 0.08f, 0.05f));   // 빨간 예고
         shadow.position = ground + Vector3.up * 0.02f;
         for (float t = 0f; t < warnTime; t += Time.deltaTime)
         {

@@ -163,6 +163,7 @@ public class EnemyHealth : MonoBehaviour
 
         // 창자 보스는 스스로 퇴장 연출(구멍으로 들어감)을 하고 지움
         IntestineBossDirector gut = GetComponent<IntestineBossDirector>();
+        if (gut == null && master != null) gut = master.GetComponent<IntestineBossDirector>();   // 3페이즈 머리 (원본 = 보스 루트): 바로 사라지지 않고 퇴장 연출을 따라감
         if (gut != null)
         {
             gut.BeginDeath();

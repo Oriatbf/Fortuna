@@ -117,6 +117,18 @@ public class BossHealthBar : MonoBehaviour
                         SetVisible(true);
                         break;
                     }
+                    // 창자 보스(2챕터)는 3페이즈(머리 체력)부터 보여 줌
+                    if (!bossWasFound)
+                        foreach (IntestineBossDirector gut in FindObjectsByType<IntestineBossDirector>(FindObjectsSortMode.None))
+                        {
+                            if (!gut.InPhase3 || gut.IsDying) continue;
+                            boss = gut.GetComponent<EnemyHealth>();
+                            bossWasFound = true;
+                            shown = trailShown = lastTarget = 1f;
+                            hideTime = -1f;
+                            SetVisible(true);
+                            break;
+                        }
                 }
             }
             return;

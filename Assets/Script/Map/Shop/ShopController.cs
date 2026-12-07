@@ -8,7 +8,7 @@ public class ShopController : MonoBehaviour
     [Header("상점 가격 설정")]
     public int potionPrice = 30;
     [Tooltip("조각 가격 = 이 값 × 조각 칸 수")]
-    public int fragmentPricePerCell = 15;
+    public int fragmentPricePerCell = 12;
 
     [Header("진열대 감지 반경 (3D 월드 단위)")]
     public float interactRadius = 1.5f;

@@ -168,6 +168,7 @@ MonoBehaviour:
   burrowMaskAdjust: 0
   burrowMaskHeight: 0.7
   showMaskArea: 0
+  bossOrderBoost: 20
   playIntroCutscene: 1
   introStartDelay: 0.4
   introHoleSide: {x: 1, y: 1}
@@ -192,6 +193,20 @@ MonoBehaviour:
   tailSideOffset: -0.3
   phase2Ratio: 0.5
   phase2Clip: {fileID: 0}
+  phase3Health: 500
+  phase3Sfx: BossPhase2
+  phase3HoldTime: 6
+  phase3HiddenTime: 1
+  phase3LavaCount: 2
+  phase3LavaSize: {x: 4, y: 6}
+  phase3LavaStay: 2.5
+  phase3Rumble: 0.6
+  phase3DebrisInterval: 1.2
+  phase3DebrisPerWave: 3
+  phase3DebrisSize: 1.6
+  phase3DebrisWarn: 1
+  phase3DebrisStay: 4
+  phase3DebrisDamage: 1
   deathDuration: 2.2
   effects: {fileID: 0}
   emergeSfx: BossEmerge
