@@ -106,8 +106,8 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private float phase3HiddenTime = 1f;
     [Tooltip("한 번에 용암이 나오는 구멍 수 (머리가 나온 구멍은 빼고 무작위)")]
     [SerializeField] private int phase3LavaCount = 2;
-    [Tooltip("구멍 하나에서 나오는 용암 장판 크기: x = 벽을 따라 폭, y = 방 안쪽으로 길이")]
-    [SerializeField] private Vector2 phase3LavaSize = new Vector2(4f, 6f);
+    [Tooltip("구멍 하나에서 나오는 용암 장판의 폭 (벽을 따라). 길이는 구멍에서 반대편 벽까지 끝까지")]
+    [SerializeField] private float phase3LavaWidth = 4f;
     [Tooltip("용암이 다 퍼진 뒤 남아 있는 시간(초)")]
     [SerializeField] private float phase3LavaStay = 2.5f;
     [Tooltip("잔해가 떨어지는 동안 계속 화면이 흔들리는 세기 (초당)")]
@@ -1082,16 +1082,16 @@ public class IntestineBossDirector : MonoBehaviour
         }
     }
 
-    // 구멍 앞에 (폭 x 길이) 장판: 경고 → 구멍에서 쏟아져 퍼짐 → 잠시 남음 → 사라짐 (1, 2페이즈 마그마와 같은 것)
+    // 구멍에서 반대편 벽까지 폭 phase3LavaWidth의 띠 장판: 경고 → 구멍에서 쏟아져 퍼짐 → 잠시 남음 → 사라짐 (1, 2페이즈 마그마와 같은 것)
     private IEnumerator LavaFromHole(IntestineSludgeZone z, BossHole h)
     {
         Rect r = Room;
         Vector2 p = Gut3D.G(h.transform.position), d = h.Direction;
         bool side = IsSideWall(h);
-        float w = phase3LavaSize.x * 0.5f, len = phase3LavaSize.y;
+        float w = phase3LavaWidth * 0.5f;
         Rect a = side
-            ? Rect.MinMaxRect(d.x > 0f ? r.xMin : r.xMax - len, p.y - w, d.x > 0f ? r.xMin + len : r.xMax, p.y + w)
-            : Rect.MinMaxRect(p.x - w, d.y > 0f ? r.yMin : r.yMax - len, p.x + w, d.y > 0f ? r.yMin + len : r.yMax);
+            ? Rect.MinMaxRect(r.xMin, p.y - w, r.xMax, p.y + w)    // 좌우 벽 구멍: 방을 가로질러
+            : Rect.MinMaxRect(p.x - w, r.yMin, p.x + w, r.yMax);   // 위아래 벽 구멍: 방을 세로질러
         a = Rect.MinMaxRect(Mathf.Max(a.xMin, r.xMin), Mathf.Max(a.yMin, r.yMin), Mathf.Min(a.xMax, r.xMax), Mathf.Min(a.yMax, r.yMax));
 
         z.SurfaceY = FloorY + 0.03f;

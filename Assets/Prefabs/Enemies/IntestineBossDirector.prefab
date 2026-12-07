@@ -400,8 +400,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: extendTime
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: trackDelay
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: trackSpeed
@@ -441,7 +445,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: sprayDuration
-      value: 3.5
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: damageInterval
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: fanAimAtPlayer
@@ -1107,11 +1115,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8953670189359824769, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
       propertyPath: gemCount
-      value: 10
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 8953670189359824769, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
       propertyPath: gemStart
       value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8953670189359824769, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
+      propertyPath: gemProtectTime
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 8953670189359824769, guid: 941fb008d1df7bd4db41b80f96341237, type: 3}
       propertyPath: idleFrames.Array.size

@@ -9,7 +9,9 @@ public class StatusHolder : MonoBehaviour
 {
     // ponytail: 적마다 Update. 적이 수백 마리면 전역 매니저가 Tick(dt)를 부르게 바꾸면 됨
     private readonly List<StatusInstance> statuses = new();
-    private EnemyHealth enemy;
+    // 처음 쓸 때 찾음: 코드로 EnemyHealth를 붙이면 RequireComponent로 이 컴포넌트가 먼저 붙어서 Awake 땐 아직 없음 (창자 보스 3페이즈 머리)
+    private EnemyHealth _enemy;
+    private EnemyHealth enemy => _enemy != null ? _enemy : _enemy = GetComponent<EnemyHealth>();
     private StatusVisuals visuals; // 몸에 보이는 효과 (불꽃/거품/얼음)
     private bool is3D; // 3D 물리(Rigidbody나 Collider)가 있으면 3D 씬 (Y축이 위)
     private Renderer body; // 3D: 몸 그림 (Visual). 화면에서 이 그림 바로 아래에 아이콘을 둠
@@ -29,7 +31,6 @@ public class StatusHolder : MonoBehaviour
 
     void Awake()
     {
-        enemy = GetComponent<EnemyHealth>();
         if (!TryGetComponent(out visuals)) visuals = gameObject.AddComponent<StatusVisuals>();
         // 움직이지 않는 보스(심장 보스)는 Rigidbody 없이 Collider만 있어서 Collider도 봄. 2D 적은 Collider2D라 해당 없음
         is3D = GetComponent<Rigidbody>() != null || GetComponent<Collider>() != null;

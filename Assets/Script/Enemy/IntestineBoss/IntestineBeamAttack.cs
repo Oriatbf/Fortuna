@@ -30,7 +30,7 @@ public class IntestineBeamAttack : MonoBehaviour
     [Header("광선 설정")]
     [SerializeField] private Vector2 mouthOffset = new Vector2(-1.97f, -0.16f);   // 보스 그림 중심에서 입까지 (왼쪽을 볼 때 기준)
     [SerializeField] private float maxLength = 12f;          // 광선 최대 길이
-    [SerializeField] private float sprayDuration = 3.5f;     // 분사 시간(초). 3초 미만으로는 내려가지 않음
+    [SerializeField] private float sprayDuration = 3f;     // 분사 시간(초). 3초 미만으로는 내려가지 않음
     [SerializeField] private float extendTime = 0.3f;        // 광선이 뻗어 나가는 시간
     [SerializeField] private float retractTime = 0.25f;      // 광선이 줄어드는 시간
     [Tooltip("끄면 플레이어를 겨냥하지 않고, 구멍에서 나온 방향 그대로 반대편 벽을 향해 일직선으로 쏨")]
@@ -48,6 +48,8 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private float damageInterval = 0.5f;    // 닿아 있는 동안 피해를 주는 간격(초)
     [SerializeField] private float hitWidthScale = 0.7f;     // 판정 폭 = 그림 폭 x 이 값 (너무 억울하지 않게 조금 좁게)
     [SerializeField] private bool showTelegraph = true;      // 발사 직전에 가는 예고선 표시
+    [Tooltip("준비 동작이 끝난 뒤 마지막 자세로 멈춰 예고선을 더 보여 주는 시간(초). 예고선이 보이는 전체 시간 = 준비 동작 마지막 3장(약 0.25초) + 이 값")]
+    [SerializeField] private float telegraphHold = 0.75f;
     [SerializeField] private Color telegraphColor = new Color(1f, 0.35f, 0.08f, 0.45f);
 
     [Header("2페이즈 (보석이 절반 이하가 되면 Director가 켬)")]
@@ -298,6 +300,14 @@ public class IntestineBeamAttack : MonoBehaviour
             if (showTelegraph && i >= windup - 3) ShowTelegraph(aim);
             yield return new WaitForSeconds(1f / attackFps);
         }
+        // 마지막 준비 자세로 멈춘 채 예고선을 더 보여 줌 (계속 플레이어를 겨냥)
+        if (showTelegraph)
+            for (float h = 0f; h < telegraphHold; h += Time.deltaTime)
+            {
+                aim = AngleToPlayer(aimP2);
+                ShowTelegraph(aim);
+                yield return null;
+            }
         HideTelegraph();
 
         // ---- 2) 광선 분사 (3초 이상) ----
