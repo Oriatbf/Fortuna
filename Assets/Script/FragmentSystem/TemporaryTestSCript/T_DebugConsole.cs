@@ -73,7 +73,7 @@ public class T_DebugConsole : MonoBehaviour
     }
 
     // ───────────────────────── 치트키 ─────────────────────────
-    // F1: 조각 묶음 → 인벤토리 / F2: 무적 켜고 끄기 / F3: 다음 방 / F4: 다음 챕터
+    // F1: 조각 묶음 → 인벤토리 / F2: 무적 켜고 끄기 / F3: 다음 방 / F4: 다음 챕터 / F5: 게임 클리어 (승리 만화)
 
     // 등 뒤 사격, 분열, 튕김횟수++, 콤보++, 추가 화상 딜, 흡혈 독(독 회복)
     static readonly string[] cheatFragments = { "BackShot", "Split", "IncreaseBounce2", "ComboUp2", "FireExtraDamage", "VenomDrain" };
@@ -92,6 +92,7 @@ public class T_DebugConsole : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.F3)) SkipRoom();
         if (Input.GetKeyDown(KeyCode.F4)) SkipChapter();
+        if (Input.GetKeyDown(KeyCode.F5)) { Print("게임 클리어"); EndingComic.Victory(); }
     }
 
     // 지금 방(켜져 있는 방 중 플레이어와 가장 가까운 것)에서 적이 남아 있어도 다음 방으로. 마지막(보스) 방이면 다음 챕터

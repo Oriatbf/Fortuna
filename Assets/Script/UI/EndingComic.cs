@@ -52,6 +52,15 @@ public class EndingComic : MonoBehaviour
         c.StartCoroutine(c.Play(false));
     }
 
+    // 보스와 상관없이 바로 승리 만화 → 타이틀 (치트 F5)
+    public static void Victory()
+    {
+        if (IsPlaying) return;
+        EndingComic c = Spawn();
+        IsPlaying = c.owner = true;
+        c.StartCoroutine(c.Play(true));
+    }
+
     private static EndingComic Spawn() => new GameObject("EndingComic").AddComponent<EndingComic>();
 
     // 한 프레임 뒤에 살아 있는 보스가 남았는지 봄 (체력을 공유하는 분신은 같은 프레임에 뒤따라 죽음)
