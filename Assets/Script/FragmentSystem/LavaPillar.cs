@@ -95,6 +95,9 @@ public class LavaPool : MonoBehaviour
 
     // 모든 용암이 같이 씀: 대상마다 다음에 맞을 수 있는 시각 (겹친 용암에 두 번 맞지 않게)
     private static readonly Dictionary<Object, float> nextHit = new();
+    // 대상이 마지막으로 용암 안에 있던 시각. 이만큼 끊기면 나갔다고 보고, 다시 들어오면 tickInterval을 처음부터 버텨야 맞음
+    private static readonly Dictionary<Object, float> lastInside = new();
+    private const float LeaveGrace = 0.1f;
     private static EnemyHealth[] enemies;
     private static int enemiesFrame = -1;
 
@@ -106,7 +109,7 @@ public class LavaPool : MonoBehaviour
     private PlayerHealth player;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => nextHit.Clear();
+    private static void ResetStatics() { nextHit.Clear(); lastInside.Clear(); }
 
     public static LavaPool Spawn(Vector3 at, float radius, float lifetime, float tickInterval, int damage)
     {
@@ -168,8 +171,12 @@ public class LavaPool : MonoBehaviour
                 e.TakeDamage(damage, DamageColor);
     }
 
+    // 용암 안에 있는 대상마다 매 프레임 부름. 들어오자마자는 안 맞고, tickInterval(1초) 이상 머물러야 맞음
     private bool Ready(Object target)
     {
+        bool entered = !lastInside.TryGetValue(target, out float seen) || Time.time - seen > LeaveGrace;
+        lastInside[target] = Time.time;
+        if (entered) { nextHit[target] = Time.time + tickInterval; return false; }
         if (nextHit.TryGetValue(target, out float t) && Time.time < t) return false;
         nextHit[target] = Time.time + tickInterval;
         return true;

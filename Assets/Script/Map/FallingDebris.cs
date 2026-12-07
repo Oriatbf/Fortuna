@@ -18,6 +18,9 @@ public class FallingDebris : MonoBehaviour
     private const float FallHeight = 20f;
     private const float FallTime = 0.1f;
     private const float SinkTime = 0.5f;
+    private const float LandShake = 0.45f;   // 착지 화면 흔들림 (플레이어 피격 0.5와 비슷하게 묵직하게)
+
+    private static Material dustMat;         // 흙먼지/돌 부스러기용 (반투명). 불티는 LavaFx.ParticleMaterial(가산)
 
     private Vector3 ground;
     private float size, warnTime, stayTime;
@@ -70,8 +73,10 @@ public class FallingDebris : MonoBehaviour
         rock.position = rest;
         Destroy(shadow.gameObject);
 
-        // 착지: 범위 안 플레이어 피해
-        CameraFollowing.Shake(0.2f);
+        // 착지: 화면 흔들림 + 이펙트 + 범위 안 플레이어 피해
+        CameraFollowing.Shake(LandShake);
+        ImpactFx();
+        AudioManager.Inst.PlaySFX("DebrisImpact", Random.Range(0.9f, 1.1f));   // 여러 개 떨어져도 단조롭지 않게 음높이 조금씩
         foreach (Collider c in Physics.OverlapSphere(ground + Vector3.up * 0.5f, size * 0.6f))
         {
             PlayerHealth hp = c.GetComponentInParent<PlayerHealth>();
@@ -113,6 +118,63 @@ public class FallingDebris : MonoBehaviour
         rock.localScale = Vector3.one * size * Random.Range(0.8f, 0.95f);
         height = rock.GetComponent<Renderer>().bounds.size.y;
         return rock;
+    }
+
+    // 착지 이펙트: 바닥을 따라 퍼지는 흙먼지 + 위로 튀었다 떨어지는 돌 부스러기 + 용암 균열 바위의 불티
+    private void ImpactFx()
+    {
+        if (dustMat == null)
+        {
+            dustMat = new Material(Shader.Find("Sprites/Default")) { name = "DebrisDust" };
+            dustMat.mainTexture = StatusZone.Disc.texture;
+        }
+        Burst(dustMat, ParticleSystemShapeType.Circle, 18, new Color(0.45f, 0.39f, 0.35f, 0.6f),
+              new Vector2(0.6f, 1.1f) * size, new Vector2(1.5f, 3.5f), new Vector2(0.5f, 0.9f), 0f, 1.8f);
+        Burst(dustMat, ParticleSystemShapeType.Hemisphere, 12, new Color(0.28f, 0.24f, 0.22f),
+              new Vector2(0.08f, 0.18f) * size, new Vector2(4f, 7f), new Vector2(0.6f, 0.9f), 2.5f, 1f);
+        Burst(LavaFx.ParticleMaterial, ParticleSystemShapeType.Hemisphere, 16, new Color(1f, 0.6f, 0.15f),
+              new Vector2(0.05f, 0.12f), new Vector2(3f, 6f), new Vector2(0.3f, 0.6f), 1.2f, 0.4f);
+    }
+
+    // 착지 자리에서 한 번 터지는 파티클. endSize: 수명 끝 크기 배율 (먼지는 퍼지며 커지고, 부스러기/불티는 작아짐)
+    private void Burst(Material mat, ParticleSystemShapeType shapeType, int count, Color color,
+                       Vector2 startSize, Vector2 speed, Vector2 life, float gravity, float endSize)
+    {
+        var go = new GameObject("DebrisImpact");
+        go.transform.SetPositionAndRotation(ground + Vector3.up * 0.1f, Quaternion.Euler(-90f, 0f, 0f)); // 로컬 Z = 위, 로컬 XY = 바닥
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        var main = ps.main;
+        main.loop = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(life.x, life.y);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(speed.x, speed.y);
+        main.startSize = new ParticleSystem.MinMaxCurve(startSize.x, startSize.y);
+        main.startColor = color;
+        main.gravityModifier = gravity;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+
+        var shape = ps.shape;
+        shape.shapeType = shapeType;
+        shape.radius = size * 0.4f;
+
+        var col = ps.colorOverLifetime;
+        col.enabled = true;
+        col.color = LavaFx.Gradient(Color.white, Color.white, 1f, 0f); // 점점 투명해짐
+
+        var sz = ps.sizeOverLifetime;
+        sz.enabled = true;
+        sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, endSize));
+
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = mat;
+        r.sortingOrder = 4;
+
+        ps.Emit(count);
+        Destroy(go, life.y + 0.1f);
     }
 
     private Transform MakePart(PrimitiveType type, Color color)

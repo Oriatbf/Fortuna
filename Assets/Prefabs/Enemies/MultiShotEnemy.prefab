@@ -168,7 +168,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7bc59bd426a1184e987779a9027db00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  enemyMaxHealth: 10
+  enemyMaxHealth: 18
   destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &5179915966572543318
@@ -264,7 +264,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87b7d7665bd2714419fe9534cd7418fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase3D
-  moveSpeed: 2.5
   stopDistance: 0.1
   separationRadius: 0.9
   separationStrength: 1.5
@@ -304,6 +303,7 @@ MonoBehaviour:
   stopWhileAttacking: 1
   projectileCount: 4
   spreadAngle: 30
+  rangedEnemyAttackSfx: RangedEnemyAttack
 --- !u!114 &6605304797090912233
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -346,7 +346,8 @@ public class MapGenerator : MonoBehaviour
         }
         else if (enemy.TryGetComponent(out BombEnemy3D bomb)) bomb.MultiplyExplosionRadius(eliteBombRadiusMultiplier);  // 폭탄: 폭발 범위
         else if (enemy.TryGetComponent(out EnemyShieldCaster caster)) caster.TargetCount = eliteShieldTargets;         // 서포트: 보호막 여러 명
-        else if (enemy.TryGetComponent(out StatusHolder status)) status.BaseSpeedMultiplier = eliteSpeedMultiplier;    // 나머지(근접/돌진): 속도
+        else if (!enemy.TryGetComponent(out ComboArmor _) && enemy.TryGetComponent(out StatusHolder status))           // 나머지(근접/돌진): 속도. 탱크(ComboArmor)는 제외
+            status.BaseSpeedMultiplier = eliteSpeedMultiplier;
     }
 
     /// <summary>

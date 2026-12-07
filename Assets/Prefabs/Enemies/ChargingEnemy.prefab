@@ -68,7 +68,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7bc59bd426a1184e987779a9027db00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  enemyMaxHealth: 10
+  enemyMaxHealth: 15
   destroyDelay: 2
   Status: {fileID: 0}
 --- !u!114 &2112399527229626266
@@ -149,7 +149,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87b7d7665bd2714419fe9534cd7418fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase3D
-  moveSpeed: 2.5
   stopDistance: 0.1
   separationRadius: 0.9
   separationStrength: 1.5
@@ -185,6 +184,7 @@ MonoBehaviour:
   damage: 2
   tintOnWindup: 0
   windupColor: {r: 1, g: 0, b: 0, a: 1}
+  dashSfx: ChargingEnemyDash
 --- !u!114 &6635681424781397862
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -115,3 +115,6 @@ MonoBehaviour:
   - audioName: RangedEnemyAttack
     clip: {fileID: 8300000, guid: a652877b012108e41871f867ada9f176, type: 3}
     audioType: 1
+  - audioName: DebrisImpact
+    clip: {fileID: 8300000, guid: 2795487b190247ff977519db98bac3ed, type: 3}
+    audioType: 1
