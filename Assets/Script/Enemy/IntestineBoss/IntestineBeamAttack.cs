@@ -50,6 +50,12 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private bool showTelegraph = true;      // 발사 직전에 가는 예고선 표시
     [Tooltip("준비 동작이 끝난 뒤 마지막 자세로 멈춰 예고선을 더 보여 주는 시간(초). 예고선이 보이는 전체 시간 = 준비 동작 마지막 3장(약 0.25초) + 이 값")]
     [SerializeField] private float telegraphHold = 0.75f;
+    [Tooltip("예고선이 플레이어를 따라 도는 속도(도/초). 작을수록 늦게 따라와서 피하기 쉬움. 0이면 즉시 따라감 (플레이어를 겨냥할 때만: 2페이즈 등)")]
+    [SerializeField] private float telegraphTurnSpeed = 70f;
+    [Tooltip("발사 직전 이 시간(초) 동안은 예고선이 멈추고 깜빡임 → 이때 옆으로 피하면 빔을 피할 수 있음")]
+    [SerializeField] private float telegraphLockTime = 0.35f;
+    [Tooltip("멈춘 예고선이 깜빡이는 속도 (초당 횟수)")]
+    [SerializeField] private float telegraphBlinkRate = 12f;
     [SerializeField] private Color telegraphColor = new Color(1f, 0.35f, 0.08f, 0.45f);
 
     [Header("2페이즈 (보석이 절반 이하가 되면 Director가 켬)")]
@@ -291,23 +297,31 @@ public class IntestineBeamAttack : MonoBehaviour
         int windup = Mathf.Clamp(windupCount, 1, attackFrames != null ? attackFrames.Length : 1);
         int loop = Mathf.Max(1, loopCount);
 
-        // ---- 1) 준비 동작 ----
+        // ---- 1) 준비 동작 + 예고선 ----
+        // 예고선은 플레이어를 '천천히' 따라 돌고(Telegraph Turn Speed), 발사 직전(Lock Time)에는 멈춰서 깜빡임.
+        // 빔은 멈춘 예고선 방향으로 나가므로, 깜빡일 때 옆으로 움직이면 피할 수 있음
         PlaySfx(windupSfx, windupClip, windupVolume);
-        for (int i = 0; i < windup; i++)
+        float fps = Mathf.Max(0.01f, attackFps);
+        float windupTime = windup / fps;
+        float total = windupTime + (showTelegraph ? Mathf.Max(0f, telegraphHold) : 0f);
+        float teleStart = Mathf.Max(0f, windupTime - 3f / fps);           // 예전처럼 준비 동작 마지막 3장부터 보임
+        float lockAt = total - Mathf.Clamp(telegraphLockTime, 0f, total);
+        for (float wt = 0f; wt < total; wt += Time.deltaTime)
         {
-            SetAttackFrame(i);
-            aim = AngleToPlayer(aimP2);                            // 준비 중에는 계속 플레이어를 겨냥 (예고선도 그 방향)
-            if (showTelegraph && i >= windup - 3) ShowTelegraph(aim);
-            yield return new WaitForSeconds(1f / attackFps);
-        }
-        // 마지막 준비 자세로 멈춘 채 예고선을 더 보여 줌 (계속 플레이어를 겨냥)
-        if (showTelegraph)
-            for (float h = 0f; h < telegraphHold; h += Time.deltaTime)
+            SetAttackFrame(Mathf.Min(windup - 1, (int)(wt * fps)));
+            if (wt < lockAt)
             {
-                aim = AngleToPlayer(aimP2);
-                ShowTelegraph(aim);
-                yield return null;
+                float target = AngleToPlayer(aimP2);
+                aim = telegraphTurnSpeed > 0f ? Mathf.MoveTowardsAngle(aim, target, telegraphTurnSpeed * Time.deltaTime) : target;
             }
+            if (showTelegraph && wt >= teleStart)
+            {
+                ShowTelegraph(aim);
+                if (wt >= lockAt && telegraphBlinkRate > 0f)          // 멈춘 뒤: 깜빡이며 곧 발사됨을 알림
+                    telegraph.enabled = ((int)((wt - lockAt) * telegraphBlinkRate * 2f)) % 2 == 0;
+            }
+            yield return null;
+        }
         HideTelegraph();
 
         // ---- 2) 광선 분사 (3초 이상) ----
