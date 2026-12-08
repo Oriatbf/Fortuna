@@ -6,7 +6,8 @@ using UnityEngine;
 // 1) 떨어질 자리에 그림자가 커지며 예고 → 2) 바위가 떨어짐, 범위 안 플레이어에게 피해
 // 3) 한동안 Wall 레이어 장애물로 남음 (플레이어/적이 막히고 공이 튕김) → 4) 가라앉으며 사라짐
 // 바위 모양은 Resources/Debris의 프리팹(용암 균열 바위) 중 하나를 무작위로. 프리팹은 바닥 가운데가 피벗, 바닥 지름 1,
-// 충돌체(convex MeshCollider)는 꺼진 채로 저장돼 있음. 프리팹이 없으면 기본 큐브
+// 충돌체(convex MeshCollider)는 꺼진 채로 저장돼 있음.
+// 기본 도형(CreatePrimitive)은 쓰지 않음: URP 기본 재질은 에디터 전용이라 빌드에서 보라색이 됨
 public class FallingDebris : MonoBehaviour
 {
     private static readonly List<FallingDebris> all = new List<FallingDebris>();
@@ -52,18 +53,24 @@ public class FallingDebris : MonoBehaviour
     private IEnumerator Start()
     {
         // 1) 예고 그림자 (점점 커짐)
-        Transform shadow = MakePart(PrimitiveType.Cylinder, new Color(0.9f, 0.08f, 0.05f));   // 빨간 예고
-        shadow.position = ground + Vector3.up * 0.02f;
+        // 기본 도형(CreatePrimitive)의 기본 재질은 빌드에서 셰이더가 빠져 보라색이 됨 → 스프라이트 기본 재질은 항상 들어감
+        var shadowSr = new GameObject("Warning").AddComponent<SpriteRenderer>();
+        shadowSr.sprite = StatusZone.Disc;
+        shadowSr.color = new Color(0.9f, 0.08f, 0.05f, 0.85f);   // 빨간 예고
+        shadowSr.sortingOrder = 2;
+        Transform shadow = shadowSr.transform;
+        shadow.SetParent(transform, false);
+        shadow.SetPositionAndRotation(ground + Vector3.up * 0.02f, Quaternion.Euler(90f, 0f, 0f)); // 바닥(XZ)에 눕힘
         for (float t = 0f; t < warnTime; t += Time.deltaTime)
         {
             float s = Mathf.Lerp(0.2f, 1f, t / warnTime) * size;
-            shadow.localScale = new Vector3(s, 0.005f, s);
+            shadow.localScale = new Vector3(s, s, 1f);
             yield return null;
         }
 
         // 2) 낙하 (점점 빨라짐)
         Transform rock = MakeRock(out float height);
-        Vector3 rest = ground + Vector3.up * (rock.GetComponent<MeshCollider>() != null ? 0f : height * 0.5f); // 프리팹은 피벗이 바닥, 큐브는 가운데
+        Vector3 rest = ground; // 프리팹 피벗이 바닥
         for (float t = 0f; t < FallTime; t += Time.deltaTime)
         {
             float p = t / FallTime;
@@ -104,14 +111,6 @@ public class FallingDebris : MonoBehaviour
     private Transform MakeRock(out float height)
     {
         rockPrefabs ??= Resources.LoadAll<GameObject>("Debris");
-        if (rockPrefabs.Length == 0)
-        {
-            Transform cube = MakePart(PrimitiveType.Cube, new Color(0.35f, 0.3f, 0.28f));
-            cube.rotation = Quaternion.Euler(Random.Range(-15f, 15f), Random.Range(0f, 360f), Random.Range(-15f, 15f));
-            cube.localScale = new Vector3(size, size * Random.Range(0.6f, 0.9f), size) * 0.8f;
-            height = cube.localScale.y;
-            return cube;
-        }
         GameObject prefab = rockPrefabs[Random.Range(0, rockPrefabs.Length)];
         Transform rock = Instantiate(prefab, transform).transform;
         rock.rotation = Quaternion.Euler(Random.Range(-4f, 4f), Random.Range(0f, 360f), Random.Range(-4f, 4f)); // 바닥이 평평해서 살짝만 기울임
@@ -175,15 +174,5 @@ public class FallingDebris : MonoBehaviour
 
         ps.Emit(count);
         Destroy(go, life.y + 0.1f);
-    }
-
-    private Transform MakePart(PrimitiveType type, Color color)
-    {
-        GameObject go = GameObject.CreatePrimitive(type);
-        go.transform.SetParent(transform, true);
-        Collider col = go.GetComponent<Collider>();
-        if (type == PrimitiveType.Cylinder) Destroy(col); else col.enabled = false;
-        go.GetComponent<Renderer>().material.color = color;
-        return go.transform;
     }
 }

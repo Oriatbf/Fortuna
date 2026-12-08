@@ -1267,6 +1267,9 @@ MonoBehaviour:
   boss: {fileID: 0}
   fillImage: {fileID: 172888760359687569}
   root: {fileID: 0}
+  frameImage: {fileID: 0}
+  gutFrameSprite: {fileID: 2187463070569042277, guid: 1a0f2723153cf2c4395c82fd7b57a558, type: 3}
+  gutFillSprite: {fileID: 2713072380486003665, guid: 4a055c01fa2ace54bb3af8d93bea2aa0, type: 3}
   blinkDuration: 3
   blinkInterval: 0.15
   fillSpeed: 1.5
