@@ -229,6 +229,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   playBgmOnStart: 1
+  bgmName: BGM
 --- !u!4 &152494268
 Transform:
   m_ObjectHideFlags: 0
