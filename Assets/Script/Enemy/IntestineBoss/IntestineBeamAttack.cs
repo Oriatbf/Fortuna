@@ -822,9 +822,17 @@ public class IntestineBeamAttack : MonoBehaviour
             loopSource.volume = Mathf.Clamp01(sprayVolume);
             loopSource.spatialBlend = 0f;   // 2D: 카메라 거리와 상관없이 같은 크기
             loopSource.playOnAwake = false;
-            if (sfxMixerGroup != null) loopSource.outputAudioMixerGroup = sfxMixerGroup;
+            loopSource.outputAudioMixerGroup = SfxGroup();
         }
         if (!loopSource.isPlaying) loopSource.Play();
+    }
+
+    // 직접 트는 소리도 효과음 볼륨 설정을 따르게: 넣어 둔 그룹이 없으면 AudioCaster의 SFX 그룹
+    private AudioMixerGroup SfxGroup()
+    {
+        if (sfxMixerGroup != null) return sfxMixerGroup;
+        var caster = AudioManager.Inst != null ? AudioManager.Inst.GetAudioCaster() : null;
+        return caster != null ? caster.SfxGroup : null;
     }
 
     // AudioLoader 목록에서 이름으로 소리 파일 찾기 (없으면 null)
@@ -845,7 +853,7 @@ public class IntestineBeamAttack : MonoBehaviour
         var go = new GameObject("BossSfx_" + fallback.name);
         var src = go.AddComponent<AudioSource>();
         src.clip = fallback; src.volume = Mathf.Clamp01(volume); src.spatialBlend = 0f;
-        if (sfxMixerGroup != null) src.outputAudioMixerGroup = sfxMixerGroup;
+        src.outputAudioMixerGroup = SfxGroup();
         src.Play();
         Destroy(go, fallback.length + 0.1f);
     }

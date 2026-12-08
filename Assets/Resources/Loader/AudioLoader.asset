@@ -133,3 +133,6 @@ MonoBehaviour:
   - audioName: BossBeamFire
     clip: {fileID: 8300000, guid: 1c3a89fc7ef64264c963328748532e96, type: 3}
     audioType: 1
+  - audioName: MainBGM
+    clip: {fileID: 8300000, guid: 92b20bd5130e1cb4da12cc500a3c81aa, type: 3}
+    audioType: 0

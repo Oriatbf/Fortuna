@@ -840,7 +840,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e97d4bbbc664f26449a13508db7a6436, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
-  playBgmOnStart: 0
+  playBgmOnStart: 1
+  bgmName: MainBGM
 --- !u!4 &1771295664
 Transform:
   m_ObjectHideFlags: 0
