@@ -488,6 +488,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: slamTriggerRadius
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: telegraphLockTime
       value: 0.3
       objectReference: {fileID: 0}
@@ -547,6 +551,10 @@ PrefabInstance:
       propertyPath: 'fanFrames.Array.data[9]'
       value: 
       objectReference: {fileID: -5056236903017448104, guid: 14b51f1edddd9084292ee5f2b5c181fd, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: slamUpFrames.Array.size
+      value: 19
+      objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: 'fanFrames.Array.data[10]'
       value: 
@@ -864,6 +872,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: -4882720127913204716, guid: adf6d2b292d988d46a250b91075b28e9, type: 3}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: slamDownFrames.Array.size
+      value: 19
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: 'attackFrames.Array.data[0]'
       value: 
       objectReference: {fileID: -2862695337653648678, guid: 5b2248cd362f7f24b827691025075fa0, type: 3}
@@ -904,6 +916,46 @@ PrefabInstance:
       value: 
       objectReference: {fileID: -1328539921313508395, guid: 5b2248cd362f7f24b827691025075fa0, type: 3}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[0]'
+      value: 
+      objectReference: {fileID: -6846855385164418687, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[1]'
+      value: 
+      objectReference: {fileID: 5024609109295794536, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[2]'
+      value: 
+      objectReference: {fileID: -5684727552413502532, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[3]'
+      value: 
+      objectReference: {fileID: -2538656842970167910, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[4]'
+      value: 
+      objectReference: {fileID: 1603297154038093689, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[5]'
+      value: 
+      objectReference: {fileID: -7735427979955859238, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[6]'
+      value: 
+      objectReference: {fileID: 6278577793264758193, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[7]'
+      value: 
+      objectReference: {fileID: 1686280323538471964, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[8]'
+      value: 
+      objectReference: {fileID: 4904046309089386371, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[9]'
+      value: 
+      objectReference: {fileID: -2936500444785999558, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: 'attackFrames.Array.data[10]'
       value: 
       objectReference: {fileID: 5263852408517447061, guid: 5b2248cd362f7f24b827691025075fa0, type: 3}
@@ -936,6 +988,42 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 7330289915006061945, guid: 5b2248cd362f7f24b827691025075fa0, type: 3}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[10]'
+      value: 
+      objectReference: {fileID: -274616898402531009, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[11]'
+      value: 
+      objectReference: {fileID: 4600131950862997428, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[12]'
+      value: 
+      objectReference: {fileID: -1444784684040019419, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[13]'
+      value: 
+      objectReference: {fileID: 3970806881449773874, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[14]'
+      value: 
+      objectReference: {fileID: -6482501926748281294, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[15]'
+      value: 
+      objectReference: {fileID: 4001544226989538036, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[16]'
+      value: 
+      objectReference: {fileID: 4942036461147740918, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[17]'
+      value: 
+      objectReference: {fileID: 8924771817986800902, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamUpFrames.Array.data[18]'
+      value: 
+      objectReference: {fileID: 4209342913169012177, guid: 5d1e836e0792207d1a4ebe0c0a0a5886, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: 'beamBodyFrames.Array.data[0]'
       value: 
       objectReference: {fileID: -9180794425107395211, guid: c44d5a402b005284288b5febce9bcdc6, type: 3}
@@ -967,6 +1055,46 @@ PrefabInstance:
       propertyPath: 'beamBodyFrames.Array.data[7]'
       value: 
       objectReference: {fileID: 899559407, guid: c44d5a402b005284288b5febce9bcdc6, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[0]'
+      value: 
+      objectReference: {fileID: 7615266736285804993, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[1]'
+      value: 
+      objectReference: {fileID: 4559683347297306301, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[2]'
+      value: 
+      objectReference: {fileID: -6687112426505571744, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[3]'
+      value: 
+      objectReference: {fileID: -3244270866586982170, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[4]'
+      value: 
+      objectReference: {fileID: 3536989460227793615, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[5]'
+      value: 
+      objectReference: {fileID: -152400649427039887, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[6]'
+      value: 
+      objectReference: {fileID: 3921365779081006708, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[7]'
+      value: 
+      objectReference: {fileID: -910827394599773095, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[8]'
+      value: 
+      objectReference: {fileID: 3846585920761710651, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[9]'
+      value: 
+      objectReference: {fileID: -5032005528796541537, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: splashColors.Array.data[0].b
       value: 0.078431375
@@ -1003,6 +1131,42 @@ PrefabInstance:
       propertyPath: splashColors.Array.data[2].r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[10]'
+      value: 
+      objectReference: {fileID: -6127278648044637529, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[11]'
+      value: 
+      objectReference: {fileID: 5493183471606385208, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[12]'
+      value: 
+      objectReference: {fileID: 6073436274482468223, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[13]'
+      value: 
+      objectReference: {fileID: 4584214741377206367, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[14]'
+      value: 
+      objectReference: {fileID: -7421218429538956437, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[15]'
+      value: 
+      objectReference: {fileID: 8774890061068378278, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[16]'
+      value: 
+      objectReference: {fileID: 6591841161727813235, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[17]'
+      value: 
+      objectReference: {fileID: -8008590829708536895, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'slamDownFrames.Array.data[18]'
+      value: 
+      objectReference: {fileID: -5179654216108838568, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
     - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1050,6 +1214,10 @@ PrefabInstance:
     - target: {fileID: 5899567772306388013, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: m_Layer
       value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5899567772306388013, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
