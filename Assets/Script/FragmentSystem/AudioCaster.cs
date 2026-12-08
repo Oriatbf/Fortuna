@@ -100,6 +100,9 @@ namespace _Project.Script.Caster
         // 이름으로 클립 찾기 (길이가 필요할 때: 보스 소환 기 모으기 소리를 예고 시간에 맞춰 늘이기 등)
         public AudioClip GetClip(string audioName) => FindData(audioName)?.clip;
 
+        // 직접 만든 AudioSource(반복 소리 등)도 효과음 볼륨 설정을 따르게 할 때 씀
+        public AudioMixerGroup SfxGroup => sfxSource != null ? sfxSource.outputAudioMixerGroup : null;
+
         // 이름의 대소문자가 달라도 찾음 (UIClick / UICLick)
         private AudioLoader.AudioData FindData(string audioName) =>
             _audioDatas.Find(a => string.Equals(a.audioName, audioName, StringComparison.OrdinalIgnoreCase));

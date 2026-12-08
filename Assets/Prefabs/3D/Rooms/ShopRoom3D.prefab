@@ -316,7 +316,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopController
   potionPrice: 15
-  fragmentPrice: 40
+  fragmentPricePerCell: 12
   interactRadius: 1.5
   potionPrefab: {fileID: 1474148617366101347, guid: 19bbb13d867fbe44492618bf556f05e4, type: 3}
   potionSpawnPoint: {fileID: 8088170033426622222}
