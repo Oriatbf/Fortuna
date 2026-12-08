@@ -98,6 +98,11 @@ public class IntestineSludgeZone : MonoBehaviour
     private class Bubble { public SpriteRenderer sr; public float t0; }
     private static float lastSharedHit = -999f;
 
+    // 프로젝트가 '도메인 리로드 끄기'(Enter Play Mode Options)로 설정되어 있어서 static 값이 플레이 사이에 남음.
+    // 남아 있으면 이전 플레이의 마지막 피해 시각(예: 300초)이 그대로 있어서, 새 플레이에서 Time.time이 그 값을 넘을 때까지 마그마 피해가 안 들어감 → 플레이 시작마다 초기화
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() { lastSharedHit = -999f; }
+
     private void OnDestroy()
     {
         if (warnSr != null) Destroy(warnSr.gameObject);
@@ -239,6 +244,7 @@ public class IntestineSludgeZone : MonoBehaviour
             if (dmgTimer <= 0f)
             {
                 // 두 구역이 겹친 곳에서 한꺼번에 두 번 맞지 않게: 모든 오물 구역이 피해 간격을 함께 씀
+                if (lastSharedHit > Time.time) lastSharedHit = -999f;   // 혹시 이전 플레이 값이 남아 있으면 버림
                 if (Time.time - lastSharedHit >= damageInterval * 0.9f) { player.TakeDamage(damage); lastSharedHit = Time.time; }
                 dmgTimer = damageInterval;
             }

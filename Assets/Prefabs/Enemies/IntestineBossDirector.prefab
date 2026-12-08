@@ -195,17 +195,17 @@ MonoBehaviour:
   phase2Clip: {fileID: 0}
   phase3Health: 500
   phase3Sfx: BossPhase2
-  phase3HoldTime: 6
+  phase3HoldTime: 5
   phase3HiddenTime: 1
-  phase3LavaCount: 2
-  phase3LavaWidth: 4
+  phase3LavaCount: 4
+  phase3LavaWidth: 6
   phase3LavaStay: 2.5
-  phase3Rumble: 0.6
+  phase3Rumble: 0.3
   phase3DebrisInterval: 1.2
-  phase3DebrisPerWave: 3
+  phase3DebrisPerWave: 6
   phase3DebrisSize: 1.6
   phase3DebrisWarn: 1
-  phase3DebrisStay: 4
+  phase3DebrisStay: 3
   phase3DebrisDamage: 1
   deathDuration: 2.2
   effects: {fileID: 0}
