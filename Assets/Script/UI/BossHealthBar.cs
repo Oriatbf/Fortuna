@@ -11,6 +11,11 @@ public class BossHealthBar : MonoBehaviour
     [SerializeField] private Image fillImage;      // 빨간 채움 이미지
     [SerializeField] private GameObject root;      // 켜고 끌 대상 (비워두면 이 오브젝트 전체)
 
+    [Header("창자 보스용 그림 (비워두면 기본 그림 그대로)")]
+    [SerializeField] private Image frameImage;        // 틀 그림 Image (비워두면 이 오브젝트의 Image)
+    [SerializeField] private Sprite gutFrameSprite;   // 창자 보스 틀 (BossHealthBar_Frame_Gut)
+    [SerializeField] private Sprite gutFillSprite;    // 창자 보스 채움 (BossHealthBar_Fill_Magma)
+
     [Header("2페이즈 진입 연출 (체력이 절반이 되면 채움이 깜빡임)")]
     [SerializeField] private float blinkDuration = 3f;       // 깜빡이는 시간(초)
     [SerializeField] private float blinkInterval = 0.15f;    // 켜졌다 꺼지는 간격(초). 작을수록 빠르게 깜빡임
@@ -36,10 +41,15 @@ public class BossHealthBar : MonoBehaviour
     private BossController bossController;
     private Coroutine blinkRoutine;
     private bool bossWasFound;       // 보스를 한 번이라도 찾았는지 (삭제된 뒤에도 기억하기 위해)
+    private Sprite defaultFrameSprite;   // 처음에 들어 있던 틀 그림 (심장/슬라임 보스용)
+    private Sprite defaultFillSprite;    // 처음에 들어 있던 채움 그림
 
     private void Awake()
     {
         if (root == null) root = gameObject;
+        if (frameImage == null) frameImage = GetComponent<Image>();
+        if (frameImage != null) defaultFrameSprite = frameImage.sprite;
+        if (fillImage != null) defaultFillSprite = fillImage.sprite;
 
         // 채움 이미지를 가로로 줄어드는 방식으로 자동 설정
         if (fillImage != null)
@@ -100,6 +110,7 @@ public class BossHealthBar : MonoBehaviour
                     bossWasFound = true;
                     shown = trailShown = lastTarget = 1f;
                     hideTime = -1f;
+                    ApplySkin(false);
                     SetVisible(true);
                 }
                 else if (found == null)
@@ -114,6 +125,7 @@ public class BossHealthBar : MonoBehaviour
                         bossWasFound = true;
                         shown = trailShown = lastTarget = 1f;
                         hideTime = -1f;
+                        ApplySkin(false);
                         SetVisible(true);
                         break;
                     }
@@ -126,6 +138,7 @@ public class BossHealthBar : MonoBehaviour
                             bossWasFound = true;
                             shown = trailShown = lastTarget = 1f;
                             hideTime = -1f;
+                            ApplySkin(true);
                             SetVisible(true);
                             break;
                         }
@@ -210,6 +223,31 @@ public class BossHealthBar : MonoBehaviour
 
         fillImage.sprite = normal;   // 끝나면 반드시 원래 색으로
         blinkRoutine = null;
+    }
+
+    // 보스 종류에 맞춰 틀과 채움 그림을 바꿈 (gut = 창자 보스)
+    private void ApplySkin(bool gut)
+    {
+        // 깜빡이는 중이었다면 멈춤 (깜빡임이 예전 그림으로 되돌려 놓지 않도록)
+        if (blinkRoutine != null) { StopCoroutine(blinkRoutine); blinkRoutine = null; }
+
+        Sprite frame = gut && gutFrameSprite != null ? gutFrameSprite : defaultFrameSprite;
+        Sprite fill = gut && gutFillSprite != null ? gutFillSprite : defaultFillSprite;
+
+        if (frameImage != null && frame != null) frameImage.sprite = frame;
+        if (fillImage != null && fill != null)
+        {
+            fillImage.sprite = fill;
+            fillImage.fillAmount = 1f;
+        }
+        // 흰 바도 새 채움 모양에 맞춘 흰 그림으로 바꿈
+        if (trailImage != null && fill != null)
+        {
+            Sprite white = EnemyHitFlash.GetWhiteSprite(fill);
+            trailImage.sprite = white != null ? white : fill;
+            trailImage.color = trailColor;
+            trailImage.fillAmount = 1f;
+        }
     }
 
     private void SetVisible(bool visible)

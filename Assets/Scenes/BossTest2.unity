@@ -1474,6 +1474,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 996011426769701079, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: gutFillSprite
+      value: 
+      objectReference: {fileID: 2713072380486003665, guid: 4a055c01fa2ace54bb3af8d93bea2aa0, type: 3}
+    - target: {fileID: 996011426769701079, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
+      propertyPath: gutFrameSprite
+      value: 
+      objectReference: {fileID: 2187463070569042277, guid: 1a0f2723153cf2c4395c82fd7b57a558, type: 3}
     - target: {fileID: 4071241611550743846, guid: 7b3e9f1c2d4a4e6b8c0f1a2b3c4d5e6f, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
