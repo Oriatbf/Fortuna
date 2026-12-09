@@ -26,7 +26,7 @@ public class T_DebugConsole : MonoBehaviour
     private bool moveCaretToEnd;    // Tab으로 완성한 뒤 커서를 끝으로
     private GUIStyle labelStyle, inputStyle, selectedStyle, hintStyle;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // ponytail: 치트키가 모든 빌드에서 켜짐. 출시 전에 #if UNITY_EDITOR || DEVELOPMENT_BUILD 로 다시 감싸기
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
     {
@@ -35,7 +35,6 @@ public class T_DebugConsole : MonoBehaviour
         if (FindAnyObjectByType<T_DebugConsole>() == null)
             new GameObject("DebugConsole").AddComponent<T_DebugConsole>();
     }
-#endif
 
     void Awake()
     {
