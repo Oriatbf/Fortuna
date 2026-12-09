@@ -122,7 +122,20 @@ public class IntestineBossDirector : MonoBehaviour
     private readonly List<IntestineSludgeZone> lavaZones = new List<IntestineSludgeZone>();
 
     [Header("사망 연출")]
+    [Tooltip("잔해 연출을 안 할 때(끄거나 머리가 숨어 있을 때) 구멍으로 들어가는 시간(초)")]
     [SerializeField] private float deathDuration = 2.2f;
+    [Tooltip("켜면 3페이즈 머리가 죽을 때 몸부림치다가 천장 잔해에 깔려 사라짐. 끄면 예전처럼 구멍으로 들어감")]
+    [SerializeField] private bool crushOnDeath = true;
+    [Tooltip("머리가 몸부림치며 반짝이는 시간(초). 이 동안 머리 주위로 작은 잔해가 떨어짐")]
+    [SerializeField] private float deathStruggleTime = 1.4f;
+    [SerializeField] private float deathShake = 0.15f;          // 몸부림 흔들림 폭(칸)
+    [SerializeField] private int deathDebrisCount = 5;          // 몸부림 동안 머리 주위에 떨어지는 작은 잔해 수
+    [SerializeField] private float deathDebrisRadius = 2.5f;    // 작은 잔해가 떨어지는 범위 (머리에서 칸)
+    [Tooltip("마지막에 머리를 덮치는 큰 잔해 지름. 머리가 가려질 만큼 크게")]
+    [SerializeField] private float deathFinalDebrisSize = 3.5f;
+    [SerializeField] private float deathDebrisWarn = 0.5f;      // 잔해 예고 그림자 시간(초)
+    [Tooltip("잔해가 남아 있는 시간(초). 가라앉은 뒤 보스가 지워짐")]
+    [SerializeField] private float deathDebrisStay = 1.5f;
 
     [Header("연출 (흙 튀김 + 화면 떨림 + 흙가루. 비우면 자동으로 붙음)")]
     [SerializeField] private IntestineBossEffects effects;
@@ -161,7 +174,8 @@ public class IntestineBossDirector : MonoBehaviour
     [Header("꼬리 배치 규칙")]
     [SerializeField] private bool blockTailOnBossSide = true;
 
-    public float DeathDuration => deathDuration;
+    // EnemyHealth가 이 시간 뒤 보스를 지움. 잔해 연출은 마지막 잔해가 가라앉을 때까지 (지워지면 방 클리어가 남은 잔해를 치움)
+    public float DeathDuration => crushOnDeath && InPhase3 ? deathStruggleTime + deathDebrisWarn + deathDebrisStay + 1f : deathDuration;
     public IReadOnlyList<BossHole> Holes => holes;
     public bool IsDying => dying;
 
@@ -464,6 +478,7 @@ public class IntestineBossDirector : MonoBehaviour
     {
         if (bossCut != null) Destroy(bossCut.gameObject);
         if (tailCut != null) Destroy(tailCut.gameObject);
+        if (deathFocus) CameraFollowing.ReleaseFocus();   // 죽는 연출 도중 지워져도 카메라가 플레이어에게 돌아감
     }
 
     // ---------------- 보스 머리 콜라이더 ----------------
@@ -1119,16 +1134,25 @@ public class IntestineBossDirector : MonoBehaviour
     }
 
     // 방 안 아무 데나 (벽/다른 잔해와 겹치면 다시 고름. RoomController.TryDropDebris와 같은 방식)
-    private void DropDebris()
+    // near를 주면 그 주위 radius 안에만, 피해 없이 (죽는 연출)
+    private void DropDebris(Vector3? near = null, float radius = 0f)
     {
         Rect r = Room;
         float m = phase3DebrisSize * 0.6f;
+        r = Rect.MinMaxRect(r.xMin + m, r.yMin + m, r.xMax - m, r.yMax - m);
+        if (near.HasValue)
+        {
+            Vector2 c = Gut3D.G(near.Value);
+            r = Rect.MinMaxRect(Mathf.Max(r.xMin, c.x - radius), Mathf.Max(r.yMin, c.y - radius),
+                                Mathf.Min(r.xMax, c.x + radius), Mathf.Min(r.yMax, c.y + radius));
+        }
         int wallMask = LayerMask.GetMask("Wall");
         for (int i = 0; i < 6; i++)
         {
-            Vector3 ground = Gut3D.W(new Vector2(Random.Range(r.xMin + m, r.xMax - m), Random.Range(r.yMin + m, r.yMax - m)), FloorY);
+            Vector3 ground = Gut3D.W(new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)), FloorY);
             if (Physics.CheckSphere(ground + Vector3.up * 0.5f, phase3DebrisSize * 0.5f, wallMask)) continue;
-            FallingDebris.Spawn(ground, phase3DebrisSize, phase3DebrisWarn, phase3DebrisStay, phase3DebrisDamage);
+            if (near.HasValue) FallingDebris.Spawn(ground, phase3DebrisSize, deathDebrisWarn, deathDebrisStay, 0);
+            else FallingDebris.Spawn(ground, phase3DebrisSize, phase3DebrisWarn, phase3DebrisStay, phase3DebrisDamage);
             return;
         }
     }
@@ -1151,6 +1175,11 @@ public class IntestineBossDirector : MonoBehaviour
     private IEnumerator DeathRoutine()
     {
         if (bossAttack != null) bossAttack.enabled = false;
+        if (crushOnDeath && InPhase3 && boss != null && boss.gameObject.activeInHierarchy && bossSr != null)
+        {
+            yield return CrushDeath();
+            yield break;
+        }
         if (tail != null) tail.SetExposed(false);
 
         Play(retractSfx, retractClip);
@@ -1173,6 +1202,49 @@ public class IntestineBossDirector : MonoBehaviour
         }
         if (boss != null) boss.gameObject.SetActive(false);
         if (tail != null) tail.gameObject.SetActive(false);
+    }
+
+    // 3페이즈 죽음: 카메라가 머리를 비추고, 머리가 몸부림치며 반짝이는 동안 주위로 잔해가 쏟아짐
+    // → 큰 잔해가 머리 위로 떨어지고, 닿는 순간 머리가 사라짐 (잔해 밑에 깔린 것처럼)
+    private bool deathFocus;
+    private IEnumerator CrushDeath()
+    {
+        Vector3 head = boss.position;
+        Vector3 under = Gut3D.OnPlaneUnder(bossSr.bounds.center, FloorY);   // 화면에서 머리가 보이는 자리 바로 아래 바닥
+        CameraFollowing.FocusOn(under);
+        deathFocus = true;
+        Play(retractSfx, retractClip);
+        if (effects != null && lastBossHole != null) effects.Play(deathStruggleTime, bodyScale * 1.2f, lastBossHole);
+        EnemyHitFlash flash = boss.GetComponentInChildren<EnemyHitFlash>(true);   // 3페이즈 머리의 EnemyHealth가 붙인 것
+
+        int dropped = 0;
+        float nextFlash = 0f;
+        for (float t = 0f; t < deathStruggleTime; t += Time.deltaTime)
+        {
+            boss.position = head + Gut3D.Dir3(Random.insideUnitCircle * deathShake);
+            CameraFollowing.Shake(phase3Rumble * Time.deltaTime);
+            if (flash != null && t >= nextFlash) { flash.Flash(); nextFlash = t + 0.18f; }
+            if (dropped < deathDebrisCount && t >= deathStruggleTime * dropped / deathDebrisCount)
+            {
+                dropped++;
+                DropDebris(under, deathDebrisRadius);
+            }
+            yield return null;
+        }
+
+        // ponytail: 0.1초 = FallingDebris의 낙하 시간(FallTime). 바꾸면 같이 바꾸기
+        FallingDebris.Spawn(under, deathFinalDebrisSize, deathDebrisWarn, deathDebrisStay, 0);
+        for (float t = 0f; t < deathDebrisWarn + 0.1f; t += Time.deltaTime)
+        {
+            boss.position = head + Gut3D.Dir3(Random.insideUnitCircle * deathShake);
+            yield return null;
+        }
+        boss.gameObject.SetActive(false);
+        CameraFollowing.Shake(0.8f);
+
+        yield return new WaitForSeconds(deathDebrisStay * 0.5f);
+        CameraFollowing.ReleaseFocus();
+        deathFocus = false;
     }
 
     // 구멍 안쪽(벽 쪽)으로 d만큼 (앞뒤 방향은 화면 보정)

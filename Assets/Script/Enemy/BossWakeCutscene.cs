@@ -73,8 +73,11 @@ public class BossWakeCutscene : MonoBehaviour
     [SerializeField] private bool lockPlayerMovement = true;
     [Tooltip("컷씬 동안 꺼 둘 컴포넌트 (공 발사 스크립트 등). 끝나면 원래대로 켜짐")]
     [SerializeField] private Behaviour[] disableDuringCutscene;
+    [Tooltip("컷씬 동안 조각판 UI(InventoryCanvas)를 숨김. 카메라에 붙은 UI라 돌리 아웃 때 화면 속에 떠서 보스와 겹침")]
+    [SerializeField] private bool hideFragmentUI = true;
 
     private Canvas canvas;
+    private Canvas fragmentCanvas;   // 숨겨 둔 조각판 UI (끝나면 다시 켬)
     private RectTransform topBar, bottomBar;
     private Camera cam;
     private float baseFov, baseSize;
@@ -428,6 +431,7 @@ public class BossWakeCutscene : MonoBehaviour
     {
         HookDolly(false);
         DestroyBars();
+        if (fragmentCanvas != null) fragmentCanvas.enabled = true;   // 컷씬 도중 보스가 사라져도 조각판 UI는 돌아옴
         dollyK = 0f;
         if (cam != null) SetZoom(0f);
     }
@@ -443,6 +447,17 @@ public class BossWakeCutscene : MonoBehaviour
     // ---------------- 조작 잠금 ----------------
     private void LockControls(bool locked)
     {
+        if (hideFragmentUI)
+        {
+            if (locked)
+            {
+                InventoryCanvas inv = FindAnyObjectByType<InventoryCanvas>();
+                fragmentCanvas = inv != null && inv.canvas != null && inv.canvas.enabled ? inv.canvas : null;
+                if (fragmentCanvas != null) fragmentCanvas.enabled = false;
+            }
+            else if (fragmentCanvas != null) { fragmentCanvas.enabled = true; fragmentCanvas = null; }
+        }
+
         if (lockPlayerMovement)
         {
             if (playerMove == null) playerMove = FindAnyObjectByType<PlayerMovement>();

@@ -84,6 +84,7 @@ public class FallingDebris : MonoBehaviour
         CameraFollowing.Shake(LandShake);
         ImpactFx();
         AudioManager.Inst.PlaySFX("DebrisImpact", Random.Range(0.9f, 1.1f));   // 여러 개 떨어져도 단조롭지 않게 음높이 조금씩
+        if (damage > 0)   // 0이면 연출용 (보스 사망 등): 맞아도 피격 반응 없음
         foreach (Collider c in Physics.OverlapSphere(ground + Vector3.up * 0.5f, size * 0.6f))
         {
             PlayerHealth hp = c.GetComponentInParent<PlayerHealth>();
