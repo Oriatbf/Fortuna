@@ -427,6 +427,16 @@ public class BossWakeCutscene : MonoBehaviour
         canvas = null; topBar = bottomBar = null; lineRoot = null; lineRects = null; lineImages = null;
     }
 
+    // 컷씬 도중 보스가 죽어 이 컴포넌트가 꺼지면 (치트 스킵 등) 조작/카메라/레터박스를 바로 되돌림
+    private void OnDisable()
+    {
+        if (!running) return;
+        running = false;
+        CameraFollowing.ReleaseFocus();
+        LockControls(false);
+        dollyK = 0f; SetZoom(0f); HookDolly(false); DestroyBars();
+    }
+
     private void OnDestroy()
     {
         HookDolly(false);

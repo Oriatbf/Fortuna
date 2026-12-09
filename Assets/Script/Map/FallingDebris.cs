@@ -26,9 +26,11 @@ public class FallingDebris : MonoBehaviour
     private Vector3 ground;
     private float size, warnTime, stayTime;
     private int damage;
+    private bool drawAbove;
+    private int aboveLayer, aboveOrder;
 
     // ground: 떨어질 바닥 위치(y = 바닥 높이), size: 바위 지름
-    public static void Spawn(Vector3 ground, float size, float warnTime, float stayTime, int damage)
+    public static FallingDebris Spawn(Vector3 ground, float size, float warnTime, float stayTime, int damage)
     {
         FallingDebris d = new GameObject("FallingDebris").AddComponent<FallingDebris>();
         d.transform.position = ground;
@@ -37,6 +39,17 @@ public class FallingDebris : MonoBehaviour
         d.warnTime = warnTime;
         d.stayTime = stayTime;
         d.damage = damage;
+        return d;
+    }
+
+    // 바위와 착지 먼지를 이 스프라이트(보스 등)보다 위에 그림.
+    // 바위는 불투명 재질이라 원래 스프라이트보다 먼저 그려져 sortingOrder가 안 먹음 → 반투명 순서(3000)로 옮겨서 정렬을 따르게 함
+    public void DrawAbove(SpriteRenderer sr)
+    {
+        if (sr == null) return;
+        drawAbove = true;
+        aboveLayer = sr.sortingLayerID;
+        aboveOrder = sr.sortingOrder + 2;   // +1은 보스 반짝임(HitFlash)
     }
 
     // 방 클리어/이동 시 남은 잔해 정리
@@ -48,7 +61,11 @@ public class FallingDebris : MonoBehaviour
     }
 
     private void Awake() => all.Add(this);
-    private void OnDestroy() => all.Remove(this);
+    private void OnDestroy()
+    {
+        all.Remove(this);
+        if (drawAbove) foreach (Renderer r in GetComponentsInChildren<Renderer>()) Destroy(r.material);   // DrawAbove로 복제한 재질
+    }
 
     private IEnumerator Start()
     {
@@ -117,6 +134,13 @@ public class FallingDebris : MonoBehaviour
         rock.rotation = Quaternion.Euler(Random.Range(-4f, 4f), Random.Range(0f, 360f), Random.Range(-4f, 4f)); // 바닥이 평평해서 살짝만 기울임
         rock.localScale = Vector3.one * size * Random.Range(0.8f, 0.95f);
         height = rock.GetComponent<Renderer>().bounds.size.y;
+        if (drawAbove)
+            foreach (Renderer r in rock.GetComponentsInChildren<Renderer>())
+            {
+                r.material.renderQueue = 3000;   // 이 바위만 복제 재질 (OnDestroy에서 지움)
+                r.sortingLayerID = aboveLayer;
+                r.sortingOrder = aboveOrder;
+            }
         return rock;
     }
 
@@ -172,6 +196,7 @@ public class FallingDebris : MonoBehaviour
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = mat;
         r.sortingOrder = 4;
+        if (drawAbove) { r.sortingLayerID = aboveLayer; r.sortingOrder = aboveOrder + 1; }   // 먼지도 보스 위로
 
         ps.Emit(count);
         Destroy(go, life.y + 0.1f);

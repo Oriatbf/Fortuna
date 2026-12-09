@@ -95,10 +95,13 @@ public class T_DebugConsole : MonoBehaviour
     }
 
     // 지금 방(켜져 있는 방 중 플레이어와 가장 가까운 것)에서 적이 남아 있어도 다음 방으로. 마지막(보스) 방이면 다음 챕터
+    // 살아 있는 보스가 있으면 먼저 보스를 죽임 (사망 연출이 나옴). 한 번 더 누르면 다음 방/챕터
     void SkipRoom()
     {
         var player = GameObject.FindWithTag("Player");
         if (player == null) { Notice("플레이어가 없음"); return; }
+        var boss = FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None).FirstOrDefault(e => EndingComic.IsBoss(e) && !e.IsDead);
+        if (boss != null) { boss.Kill(); Notice("보스 처치"); return; }
         var room = FindObjectsByType<RoomController>(FindObjectsSortMode.None)
             .OrderBy(r => (r.transform.position - player.transform.position).sqrMagnitude)
             .FirstOrDefault();
