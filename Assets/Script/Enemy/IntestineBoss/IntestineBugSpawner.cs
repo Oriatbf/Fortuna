@@ -47,13 +47,27 @@ public class IntestineBugSpawner : MonoBehaviour
     private bool stopped;
     private Coroutine loop;
 
+    private EnemyHealth bossHealth;   // 보스 루트 체력 (3페이즈 머리도 이것과 체력을 공유)
+
     private void Awake()
     {
         if (director == null) director = GetComponent<IntestineBossDirector>();
+        // 보스가 죽는 순간 바로 벌레를 정리함.
+        // (보스가 죽으면 EnemyHealth가 루트의 다른 스크립트를 모두 끄므로, 이 스크립트의 반복 확인만으로는 정리가 안 됨)
+        bossHealth = director != null ? director.GetComponent<EnemyHealth>() : GetComponent<EnemyHealth>();
+        if (bossHealth != null) bossHealth.Died += OnBossDied;
     }
+
+    private void OnDestroy()
+    {
+        if (bossHealth != null) bossHealth.Died -= OnBossDied;
+    }
+
+    private void OnBossDied(EnemyHealth _) => OnBossDeath();
 
     private void OnEnable()
     {
+        if (bossHealth != null && bossHealth.IsDead) return;   // 죽은 뒤 다시 켜져도 소환하지 않음
         stopped = false;
         if (loop == null) loop = StartCoroutine(Loop());
     }
@@ -61,6 +75,7 @@ public class IntestineBugSpawner : MonoBehaviour
     private void OnDisable()
     {
         if (loop != null) { StopCoroutine(loop); loop = null; }
+        if (!stopped && director != null && director.IsDying) OnBossDeath();   // 혹시 죽는 신호를 놓쳤어도 정리
     }
 
     private IEnumerator Loop()
@@ -185,7 +200,9 @@ public class IntestineBugSpawner : MonoBehaviour
 
     private void OnBossDeath()
     {
+        if (stopped && alive.Count == 0) return;   // 이미 정리함
         stopped = true;
+        if (loop != null) { StopCoroutine(loop); loop = null; }   // 소환 도중이면 더 나오지 않게 (소환은 반복 루프 안에서 돌아감)
         if (!killBugsOnBossDeath) return;
         Prune();
         foreach (GameObject b in alive)

@@ -65,12 +65,8 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private float introEmergeTime = 1.4f;
     [Tooltip("카메라가 비출 곳: 구멍 입구에서 방 안쪽으로 이만큼 앞(칸). 컷씬 내내 이 자리에 고정")]
     [SerializeField] private float introFocusDistance = 1.5f;
-    [Tooltip("포효할 때 천장이 흔들려 머리 주위로 떨어지는 잔해 수 (0이면 없음). 컷씬용이라 피해 없음")]
-    [SerializeField] private int introDebrisCount = 6;
-    [SerializeField] private float introDebrisTime = 1f;                        // 잔해가 다 떨어지는 데 걸리는 시간(초). 포효와 함께 시작
-    [SerializeField] private Vector2 introDebrisRange = new Vector2(2f, 6f);    // 머리에서 이 거리 사이(칸)에 떨어짐. 머리를 덮지 않게 최소 거리
-    [SerializeField] private float introDebrisWarn = 0.3f;                      // 예고 그림자 시간(초)
-    [SerializeField] private float introDebrisStay = 2f;                        // 남아 있는 시간(초). 컷씬이 끝나도 잠깐 장애물로 남음
+    [Tooltip("켜면 포효 소리에 맞춰 빔 발사 모션을 함 (그림만, 실제 빔 없음). 포효 소리가 날 때 분사 동작이 시작되고, 포효 시간(Roar Time) 동안 이어짐")]
+    [SerializeField] private bool introRoarBeamMotion = true;
     private bool introDone;
 
     [Header("타이밍 (초)")]
@@ -102,6 +98,13 @@ public class IntestineBossDirector : MonoBehaviour
     private IntestineBugSpawner bugSpawner;
     public bool InPhase2 { get; private set; }
 
+    [Header("페이즈 전환 어지러움 (1→2, 2→3페이즈에서 머리가 어지러워했다가 정신을 차림. 그림은 보스 머리의 IntestineBeamAttack에 넣음)")]
+    [SerializeField] private bool dizzyOnPhaseChange = true;
+    [Tooltip("어지러워하는 시간(초). 반복 그림은 한 바퀴(18장 ÷ 12fps = 1.5초) 단위로 끝까지 재생되므로 실제로는 1.5초 단위로 올림. 그 뒤 정신 차리는 동작(약 1.2초)")]
+    [SerializeField] private float dizzyTime = 3f;
+    [Tooltip("1→2페이즈: 정신을 차린 뒤 구멍으로 들어가기 전까지 기다리는 시간(초)")]
+    [SerializeField] private float holdAfterDizzy = 0.4f;
+
     [Header("3페이즈 (꼬리 보석을 전부 부수면 진입: 머리만 나오고, 머리를 때려 체력을 깎음)")]
     [Tooltip("3페이즈 머리 체력 (심장보스 체력바로 보여 줌)")]
     [Min(1)][SerializeField] private int phase3Health = 300;
@@ -124,24 +127,17 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private float phase3DebrisWarn = 1f;
     [SerializeField] private float phase3DebrisStay = 4f;
     [SerializeField] private int phase3DebrisDamage = 1;
+    [Tooltip("켜면 3페이즈에서 머리가 나와 있는 동안 가끔 빔/부채꼴 공격 모션을 함 (그림만, 실제 공격 없음)")]
+    [SerializeField] private bool phase3Motions = true;
+    [Tooltip("모션 사이 대기 시간(초) 범위. 나온 직후에도 이만큼 기다린 뒤 시작")]
+    [SerializeField] private Vector2 phase3MotionDelay = new Vector2(0.8f, 2.2f);
+    [Tooltip("모션을 할 때 부채꼴 모션을 고를 확률 (나머지는 빔 모션)")]
+    [SerializeField, Range(0f, 1f)] private float phase3FanMotionChance = 0.5f;
     public bool InPhase3 { get; private set; }
     private readonly List<IntestineSludgeZone> lavaZones = new List<IntestineSludgeZone>();
 
     [Header("사망 연출")]
-    [Tooltip("잔해 연출을 안 할 때(끄거나 1, 2페이즈) 구멍으로 들어가는 시간(초)")]
     [SerializeField] private float deathDuration = 2.2f;
-    [Tooltip("켜면 3페이즈에서 죽을 때 머리가 몸부림치다가 천장 잔해에 깔려 사라짐 (머리가 숨어 있으면 구멍에서 나온 뒤). 끄거나 1, 2페이즈면 예전처럼 구멍으로 들어감")]
-    [SerializeField] private bool crushOnDeath = true;
-    [Tooltip("머리가 몸부림치며 반짝이는 시간(초). 이 동안 머리 주위로 작은 잔해가 떨어짐")]
-    [SerializeField] private float deathStruggleTime = 1.4f;
-    [SerializeField] private float deathShake = 0.15f;          // 몸부림 흔들림 폭(칸)
-    [SerializeField] private int deathDebrisCount = 5;          // 몸부림 동안 머리 주위에 떨어지는 작은 잔해 수
-    [SerializeField] private float deathDebrisRadius = 2.5f;    // 작은 잔해가 떨어지는 범위 (머리에서 칸)
-    [Tooltip("마지막에 머리를 덮치는 큰 잔해 지름. 머리가 가려질 만큼 크게")]
-    [SerializeField] private float deathFinalDebrisSize = 3.5f;
-    [SerializeField] private float deathDebrisWarn = 0.5f;      // 잔해 예고 그림자 시간(초)
-    [Tooltip("잔해가 남아 있는 시간(초). 가라앉은 뒤 보스가 지워짐")]
-    [SerializeField] private float deathDebrisStay = 1.5f;
 
     [Header("연출 (흙 튀김 + 화면 떨림 + 흙가루. 비우면 자동으로 붙음)")]
     [SerializeField] private IntestineBossEffects effects;
@@ -180,8 +176,7 @@ public class IntestineBossDirector : MonoBehaviour
     [Header("꼬리 배치 규칙")]
     [SerializeField] private bool blockTailOnBossSide = true;
 
-    // EnemyHealth가 이 시간 뒤 보스를 지움. 잔해 연출은 마지막 잔해가 가라앉을 때까지 (지워지면 방 클리어가 남은 잔해를 치움)
-    public float DeathDuration => crushOnDeath && InPhase3 ? emergeTime + deathStruggleTime + deathDebrisWarn + deathDebrisStay + 1f : deathDuration;
+    public float DeathDuration => deathDuration;
     public IReadOnlyList<BossHole> Holes => holes;
     public bool IsDying => dying;
 
@@ -484,7 +479,6 @@ public class IntestineBossDirector : MonoBehaviour
     {
         if (bossCut != null) Destroy(bossCut.gameObject);
         if (tailCut != null) Destroy(tailCut.gameObject);
-        if (deathFocus) CameraFollowing.ReleaseFocus();   // 죽는 연출 도중 지워져도 카메라가 플레이어에게 돌아감
     }
 
     // ---------------- 보스 머리 콜라이더 ----------------
@@ -563,6 +557,7 @@ public class IntestineBossDirector : MonoBehaviour
         if (sludgeZone != null) sludgeZone.HideNow();
         if (sludgeZone2 != null) sludgeZone2.HideNow();
         foreach (IntestineSludgeZone z in lavaZones) z.HideNow();
+        if (dizzyLocked) SetDizzyLock(false);   // 어지러움 도중에 꺼져도 무적이 남지 않게
         if (dying) return;
         if (loop != null) { StopCoroutine(loop); loop = null; }
         if (boss != null) boss.gameObject.SetActive(false);
@@ -572,12 +567,13 @@ public class IntestineBossDirector : MonoBehaviour
     // ---------------- 반복: 구멍 고르기 -> 나오기 -> 공격 -> 들어가기 ----------------
     private bool lastFan; private int sameCount;
 
-    private IEnumerator Loop()
+    // resume = 어지러움 등으로 끊겼다가 이어갈 때 (처음 대기 없이 바로 다음 등장)
+    private IEnumerator Loop(bool resume = false)
     {
         BossWakeCutscene introCut = playIntroCutscene && !introDone ? GetComponent<BossWakeCutscene>() : null;
         if (introCut != null && !introCut.PlayCutscene) introCut = null;
         if (introCut == null) introDone = true;
-        yield return new WaitForSeconds(introDone ? startDelay : introStartDelay);
+        if (!resume) yield return new WaitForSeconds(introDone ? startDelay : introStartDelay);
 
         while (!dying)
         {
@@ -636,9 +632,19 @@ public class IntestineBossDirector : MonoBehaviour
             {
                 if (introCut != null)
                 {
-                    if (introDebrisCount > 0) StartCoroutine(IntroDebris());
+                    // 포효 소리가 나는 순간 입을 크게 벌리고 분사 동작이 시작되도록 빔 모션(그림만)을 맞춰 재생
+                    bool motion = introRoarBeamMotion && bossAttack.HasBeamMotion;
+                    float lead = motion ? bossAttack.BeamWindupTime - introCut.RoarDelay : 0f;   // + = 포효 단계보다 먼저 준비 동작 시작
+                    Coroutine roarMotion = null;
+                    if (motion)
+                    {
+                        roarMotion = StartCoroutine(IntroRoarMotion(Mathf.Max(0f, -lead), introCut.RoarTime));
+                        if (lead > 0f) yield return new WaitForSeconds(lead);
+                    }
                     yield return introCut.Roar(null);
                     introCut.Outro(this);
+                    // 마무리 동작이 끝날 때까지 기다림 (모션 도중에 첫 공격을 부르면 공격이 건너뛰어짐)
+                    while (introMotionPlaying) yield return null;
                 }
                 introDone = true;
             }
@@ -710,15 +716,31 @@ public class IntestineBossDirector : MonoBehaviour
             }
             yield return new WaitForSeconds(holdAfterAttack);
 
-            tail.SetExposed(false);
-            Play(retractSfx, retractClip);
-            if (effects != null) effects.Play(retractTime, bodyScale, bossHole, tailHole);
-            yield return Move(bossHole, tailHole, 1f, 0f, retractTime);
-            boss.gameObject.SetActive(false);
-            tail.gameObject.SetActive(false);
+            yield return RetractBoth(bossHole, tailHole);
 
             yield return new WaitForSeconds(hiddenTime);
         }
+    }
+
+    // 등장 컷씬 포효: delay초 뒤 빔 모션(준비 → 분사 sprayTime초 → 마무리)
+    private bool introMotionPlaying;
+    private IEnumerator IntroRoarMotion(float delay, float sprayTime)
+    {
+        introMotionPlaying = true;
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        yield return bossAttack.PlayMotion(false, sprayTime);
+        introMotionPlaying = false;
+    }
+
+    // 머리와 꼬리가 구멍으로 들어감
+    private IEnumerator RetractBoth(BossHole bossHole, BossHole tailHole)
+    {
+        tail.SetExposed(false);
+        Play(retractSfx, retractClip);
+        if (effects != null) effects.Play(retractTime, bodyScale, bossHole, tailHole);
+        yield return Move(bossHole, tailHole, 1f, 0f, retractTime);
+        boss.gameObject.SetActive(false);
+        tail.gameObject.SetActive(false);
     }
 
     // 오물이 쏟아져 나오는 구멍의 z: 보스와 같은 쪽 벽에서, 오물 구역(반대쪽 절반)에 있는 구멍. 없으면 구역의 한가운데
@@ -1002,6 +1024,52 @@ public class IntestineBossDirector : MonoBehaviour
         if (bugSpawner != null) bugSpawner.SetPhase2(true);
         Play(phase2Sfx, phase2Clip);
         Debug.Log("[IntestineBossDirector] 2페이즈 진입", this);
+
+        // 어지러움: 하던 반복(공격/마그마)을 끊고 → 어지러워했다가 정신 차림 → 들어가서 반복을 이어감
+        if (CanDizzy() && !InPhase3)
+        {
+            if (loop != null) { StopCoroutine(loop); loop = null; }
+            HideSludgeZones();
+            loop = StartCoroutine(Phase2DizzyRoutine(curBossHole, curTailHole));
+        }
+    }
+
+    // 머리가 완전히 나와 있을 때만 (보석은 머리/꼬리가 나와 있을 때만 깨지므로 페이즈가 바뀌는 순간엔 보통 나와 있음)
+    private bool CanDizzy() =>
+        dizzyOnPhaseChange && !dying && bossAttack != null && bossAttack.HasDizzy &&
+        boss != null && boss.gameObject.activeInHierarchy && curBossHole != null;
+
+    // 어지러워하는 동안은 꼬리 보석과 (3페이즈) 머리가 맞아도 피해를 받지 않음 (공은 튕겨 나감)
+    private IEnumerator DizzyRoutine()
+    {
+        SetDizzyLock(true);
+        yield return bossAttack.Dizzy(dizzyTime);
+        SetDizzyLock(false);
+    }
+
+    private void SetDizzyLock(bool on)
+    {
+        dizzyLocked = on;
+        if (tail != null) tail.SetLocked(on);
+        if (headHealth != null) headHealth.Invulnerable = on;
+    }
+    private bool dizzyLocked;
+    private EnemyHealth headHealth;   // 3페이즈 머리 (공에 맞는 것. 루트와 체력 공유)
+
+    private void HideSludgeZones()
+    {
+        if (sludgeZone != null) sludgeZone.HideNow();
+        if (sludgeZone2 != null) sludgeZone2.HideNow();
+    }
+
+    private IEnumerator Phase2DizzyRoutine(BossHole bossHole, BossHole tailHole)
+    {
+        yield return DizzyRoutine();
+        yield return new WaitForSeconds(holdAfterDizzy);
+        if (dying) yield break;
+        yield return RetractBoth(bossHole, tailHole);
+        yield return new WaitForSeconds(hiddenTime);
+        loop = StartCoroutine(Loop(true));   // 처음 대기 없이 다음 등장부터 이어감
     }
 
     // 꼬리 보석을 전부 부숨 → 3페이즈 (죽음은 3페이즈 머리 체력이 0이 될 때)
@@ -1017,6 +1085,7 @@ public class IntestineBossDirector : MonoBehaviour
         InPhase3 = true;
         if (loop != null) { StopCoroutine(loop); loop = null; }
         StopAllCoroutines();   // 진행 중이던 마그마 경고/퍼짐도 끊음
+        if (dizzyLocked) SetDizzyLock(false);   // 혹시 어지러움 도중에 끊겼으면 무적을 풂
         if (sludgeZone != null) sludgeZone.HideNow();
         if (sludgeZone2 != null) sludgeZone2.HideNow();
         if (bossAttack != null) { bossAttack.enabled = false; bossAttack.enabled = true; }   // 쏘던 빔을 끊음 (OnDisable이 숨김)
@@ -1033,6 +1102,7 @@ public class IntestineBossDirector : MonoBehaviour
         EnemyHealth head = hitT.GetComponent<EnemyHealth>();
         if (head == null) head = hitT.gameObject.AddComponent<EnemyHealth>();
         head.JoinMaster(health);
+        headHealth = head;
 
         Debug.Log("[IntestineBossDirector] 3페이즈 진입", this);
         loop = StartCoroutine(Phase3Loop(true));
@@ -1042,6 +1112,9 @@ public class IntestineBossDirector : MonoBehaviour
     {
         if (intro)
         {
+            // 머리가 어지러워했다가 정신을 차림
+            if (CanDizzy()) yield return DizzyRoutine();
+
             // 머리와 꼬리가 들어가고, 화면이 크게 흔들리며 3페이즈 시작. 꼬리는 다시 안 나옴
             tail.SetExposed(false);
             Play(retractSfx, retractClip);
@@ -1072,13 +1145,30 @@ public class IntestineBossDirector : MonoBehaviour
 
             // 패턴: 여러 구멍에서 용암 장판 + 화면이 흔들리며 방 여기저기에 잔해 (그동안 머리를 때릴 수 있음)
             StartLavaWave(bh);
+            Coroutine motions = phase3Motions && bossAttack != null ? StartCoroutine(Phase3Motions(phase3HoldTime)) : null;
             yield return DebrisRain(phase3HoldTime);
+            if (motions != null) StopCoroutine(motions);
+            if (bossAttack != null) bossAttack.EndMotion();   // 혹시 모션 도중이면 대기 그림으로 돌려놓고 들어감
 
             Play(retractSfx, retractClip);
             if (effects != null) effects.Play(retractTime, bodyScale, bh);
             yield return Move(bh, null, 1f, 0f, retractTime);
             boss.gameObject.SetActive(false);
             yield return new WaitForSeconds(phase3HiddenTime);
+        }
+    }
+
+    // 머리가 나와 있는 time초 동안: 잠깐 쉬고 → 빔 또는 부채꼴 모션 (그림만) → 반복. 들어갈 때까지 끝낼 수 있는 모션만 함
+    private IEnumerator Phase3Motions(float time)
+    {
+        float end = Time.time + time;
+        while (!dying)
+        {
+            yield return new WaitForSeconds(Random.Range(phase3MotionDelay.x, Mathf.Max(phase3MotionDelay.x, phase3MotionDelay.y)));
+            bool fan = bossAttack.HasFanMotion && (!bossAttack.HasBeamMotion || Random.value < phase3FanMotionChance);
+            if (!fan && !bossAttack.HasBeamMotion) yield break;
+            if (Time.time + bossAttack.MotionDuration(fan) > end) yield break;   // 들어가기 전에 못 끝내면 하지 않음
+            yield return bossAttack.PlayMotion(fan);
         }
     }
 
@@ -1155,34 +1245,6 @@ public class IntestineBossDirector : MonoBehaviour
         }
     }
 
-    // 연출용 잔해 (피해 없음): center에서 inner~outer 거리, 방 안 아무 데나. 방 밖/벽/다른 잔해와 겹치면 다시 고름
-    private void DropDebrisAround(Vector3 center, float inner, float outer, float warn, float stay)
-    {
-        Rect r = Room;
-        float m = phase3DebrisSize * 0.6f;
-        int wallMask = LayerMask.GetMask("Wall");
-        for (int i = 0; i < 10; i++)
-        {
-            Vector2 p = Gut3D.G(center) + Random.insideUnitCircle.normalized * Random.Range(inner, outer);
-            if (p.x < r.xMin + m || p.x > r.xMax - m || p.y < r.yMin + m || p.y > r.yMax - m) continue;
-            Vector3 ground = Gut3D.W(p, FloorY);
-            if (Physics.CheckSphere(ground + Vector3.up * 0.5f, phase3DebrisSize * 0.5f, wallMask)) continue;
-            FallingDebris.Spawn(ground, phase3DebrisSize, warn, stay, 0);
-            return;
-        }
-    }
-
-    // 등장 컷씬 포효: 천장이 흔들려 머리 주위로 잔해가 떨어짐
-    private IEnumerator IntroDebris()
-    {
-        Vector3 head = Gut3D.OnPlaneUnder(bossSr.bounds.center, FloorY);   // 화면에서 머리가 보이는 자리 바로 아래 바닥
-        for (int i = 0; i < introDebrisCount && !dying; i++)
-        {
-            DropDebrisAround(head, introDebrisRange.x, introDebrisRange.y, introDebrisWarn, introDebrisStay);
-            yield return new WaitForSeconds(introDebrisTime / introDebrisCount);
-        }
-    }
-
     public void BeginDeath()
     {
         if (dying && deathStarted) return;
@@ -1201,11 +1263,6 @@ public class IntestineBossDirector : MonoBehaviour
     private IEnumerator DeathRoutine()
     {
         if (bossAttack != null) bossAttack.enabled = false;
-        if (crushOnDeath && InPhase3 && boss != null && bossSr != null && holes != null && holes.Length > 0)
-        {
-            yield return CrushDeath();
-            yield break;
-        }
         if (tail != null) tail.SetExposed(false);
 
         Play(retractSfx, retractClip);
@@ -1228,62 +1285,6 @@ public class IntestineBossDirector : MonoBehaviour
         }
         if (boss != null) boss.gameObject.SetActive(false);
         if (tail != null) tail.gameObject.SetActive(false);
-    }
-
-    // 3페이즈 죽음: (머리가 숨어 있으면 구멍에서 나옴) 카메라가 머리를 비추고, 머리가 몸부림치며 반짝이는 동안 주위로 잔해가 쏟아짐
-    // → 큰 잔해가 머리 위로 떨어지고, 닿는 순간 머리가 사라짐 (잔해 밑에 깔린 것처럼)
-    private bool deathFocus;
-    private IEnumerator CrushDeath()
-    {
-        if (!boss.gameObject.activeInHierarchy)
-        {
-            BossHole bh = lastBossHole != null ? lastBossHole : PickHole(h => true, null);
-            lastBossHole = curBossHole = bh;
-            PrepareBody(boss, bh, bossYOffset);
-            bossSr.sortingOrder = bh.BodyOrder + bossOrderBoost;
-            bossSr.maskInteraction = bossCut != null ? SpriteMaskInteraction.VisibleOutsideMask : SpriteMaskInteraction.None;
-            foreach (Collider c in boss.GetComponentsInChildren<Collider>()) c.enabled = false;   // 숨어 있어서 사망 때 안 꺼진 콜라이더 (공이 튕기지 않게)
-            Play(emergeSfx, emergeClip);
-            if (effects != null) effects.Play(emergeTime, bodyScale, bh);
-            yield return Move(bh, null, 0f, 1f, emergeTime);
-        }
-
-        Vector3 head = boss.position;
-        Vector3 under = Gut3D.OnPlaneUnder(bossSr.bounds.center, FloorY);   // 화면에서 머리가 보이는 자리 바로 아래 바닥
-        CameraFollowing.FocusOn(under);
-        deathFocus = true;
-        Play(retractSfx, retractClip);
-        if (effects != null && lastBossHole != null) effects.Play(deathStruggleTime, bodyScale * 1.2f, lastBossHole);
-        EnemyHitFlash flash = boss.GetComponentInChildren<EnemyHitFlash>(true);   // 3페이즈 머리의 EnemyHealth가 붙인 것
-
-        int dropped = 0;
-        float nextFlash = 0f;
-        for (float t = 0f; t < deathStruggleTime; t += Time.deltaTime)
-        {
-            boss.position = head + Gut3D.Dir3(Random.insideUnitCircle * deathShake);
-            CameraFollowing.Shake(phase3Rumble * Time.deltaTime);
-            if (flash != null && t >= nextFlash) { flash.Flash(); nextFlash = t + 0.18f; }
-            if (dropped < deathDebrisCount && t >= deathStruggleTime * dropped / deathDebrisCount)
-            {
-                dropped++;
-                DropDebrisAround(under, 0f, deathDebrisRadius, deathDebrisWarn, deathDebrisStay);
-            }
-            yield return null;
-        }
-
-        // ponytail: 0.1초 = FallingDebris의 낙하 시간(FallTime). 바꾸면 같이 바꾸기
-        FallingDebris.Spawn(under, deathFinalDebrisSize, deathDebrisWarn, deathDebrisStay, 0).DrawAbove(bossSr);   // 머리를 덮도록 보스 위에 그림
-        for (float t = 0f; t < deathDebrisWarn + 0.1f; t += Time.deltaTime)
-        {
-            boss.position = head + Gut3D.Dir3(Random.insideUnitCircle * deathShake);
-            yield return null;
-        }
-        boss.gameObject.SetActive(false);
-        CameraFollowing.Shake(0.8f);
-
-        yield return new WaitForSeconds(deathDebrisStay * 0.5f);
-        CameraFollowing.ReleaseFocus();
-        deathFocus = false;
     }
 
     // 구멍 안쪽(벽 쪽)으로 d만큼 (앞뒤 방향은 화면 보정)

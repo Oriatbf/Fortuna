@@ -1,0 +1,614 @@
+fileFormatVersion: 2
+guid: 52043d94548be2b8c7956f5c10f3c4ca
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7615266736285804993
+    second: Gut_Line_HeadSlam_Down_Sheet_0
+  - first:
+      213: 4559683347297306301
+    second: Gut_Line_HeadSlam_Down_Sheet_1
+  - first:
+      213: -6687112426505571744
+    second: Gut_Line_HeadSlam_Down_Sheet_2
+  - first:
+      213: -3244270866586982170
+    second: Gut_Line_HeadSlam_Down_Sheet_3
+  - first:
+      213: 3536989460227793615
+    second: Gut_Line_HeadSlam_Down_Sheet_4
+  - first:
+      213: -152400649427039887
+    second: Gut_Line_HeadSlam_Down_Sheet_5
+  - first:
+      213: 3921365779081006708
+    second: Gut_Line_HeadSlam_Down_Sheet_6
+  - first:
+      213: -910827394599773095
+    second: Gut_Line_HeadSlam_Down_Sheet_7
+  - first:
+      213: 3846585920761710651
+    second: Gut_Line_HeadSlam_Down_Sheet_8
+  - first:
+      213: -5032005528796541537
+    second: Gut_Line_HeadSlam_Down_Sheet_9
+  - first:
+      213: -6127278648044637529
+    second: Gut_Line_HeadSlam_Down_Sheet_10
+  - first:
+      213: 5493183471606385208
+    second: Gut_Line_HeadSlam_Down_Sheet_11
+  - first:
+      213: 6073436274482468223
+    second: Gut_Line_HeadSlam_Down_Sheet_12
+  - first:
+      213: 4584214741377206367
+    second: Gut_Line_HeadSlam_Down_Sheet_13
+  - first:
+      213: -7421218429538956437
+    second: Gut_Line_HeadSlam_Down_Sheet_14
+  - first:
+      213: 8774890061068378278
+    second: Gut_Line_HeadSlam_Down_Sheet_15
+  - first:
+      213: 6591841161727813235
+    second: Gut_Line_HeadSlam_Down_Sheet_16
+  - first:
+      213: -8008590829708536895
+    second: Gut_Line_HeadSlam_Down_Sheet_17
+  - first:
+      213: -5179654216108838568
+    second: Gut_Line_HeadSlam_Down_Sheet_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1016
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0ea69ac3bcccc64105f1443fa2b6f28
+      internalID: 7615266736285804993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1016
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b9338272282543ca1c51014e101ab09
+      internalID: 4559683347297306301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1016
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1c6ae01c012317d2a63187b910d57a9
+      internalID: -6687112426505571744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1016
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af108eb481f917cc4f4a3cf3caf87934
+      internalID: -3244270866586982170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1016
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a14536f87a40133d24de75046583f0b6
+      internalID: 3536989460227793615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 2240
+        y: 1016
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18e7c6bdbdfc5fe1547479974d2121d2
+      internalID: -152400649427039887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 2688
+        y: 1016
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0a225b460f70aaa2b47baaf45bbef1c
+      internalID: 3921365779081006708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 508
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9a90329de27a9223fe194c50ea1ec6b
+      internalID: -910827394599773095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 508
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b5c85398575b3a402761e0c5efed730
+      internalID: 3846585920761710651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 508
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63c26972a33303fc71caf0f8bc226176
+      internalID: -5032005528796541537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 508
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fc71d9108403b44ec385261c216313e
+      internalID: -6127278648044637529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 508
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb881af00f62704b4b77ea3d03a3f92b
+      internalID: 5493183471606385208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 2240
+        y: 508
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7ce3caec7ced36690af65786de95df7
+      internalID: 6073436274482468223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 2688
+        y: 508
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 333715954db6d4f71d5b2b9a18fbf626
+      internalID: 4584214741377206367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e67bab2821cdb9f0d104c90ada409a0e
+      internalID: -7421218429538956437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d675b127c23eb07399ce611301e4b1c3
+      internalID: 8774890061068378278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_16
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3aa140891e8be0a463dd0a6e6aa99a1
+      internalID: 6591841161727813235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 0
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c678c48087b2f748684fe2b4bfafaf03
+      internalID: -8008590829708536895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_HeadSlam_Down_Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 0
+        width: 448
+        height: 508
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75b53381094d81922721b8f437b1a3fd
+      internalID: -5179654216108838568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f3e4a76f93be50d3c6a9c42316f1f4fe
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Gut_Line_HeadSlam_Down_Sheet_0: 7615266736285804993
+      Gut_Line_HeadSlam_Down_Sheet_1: 4559683347297306301
+      Gut_Line_HeadSlam_Down_Sheet_10: -6127278648044637529
+      Gut_Line_HeadSlam_Down_Sheet_11: 5493183471606385208
+      Gut_Line_HeadSlam_Down_Sheet_12: 6073436274482468223
+      Gut_Line_HeadSlam_Down_Sheet_13: 4584214741377206367
+      Gut_Line_HeadSlam_Down_Sheet_14: -7421218429538956437
+      Gut_Line_HeadSlam_Down_Sheet_15: 8774890061068378278
+      Gut_Line_HeadSlam_Down_Sheet_16: 6591841161727813235
+      Gut_Line_HeadSlam_Down_Sheet_17: -8008590829708536895
+      Gut_Line_HeadSlam_Down_Sheet_18: -5179654216108838568
+      Gut_Line_HeadSlam_Down_Sheet_2: -6687112426505571744
+      Gut_Line_HeadSlam_Down_Sheet_3: -3244270866586982170
+      Gut_Line_HeadSlam_Down_Sheet_4: 3536989460227793615
+      Gut_Line_HeadSlam_Down_Sheet_5: -152400649427039887
+      Gut_Line_HeadSlam_Down_Sheet_6: 3921365779081006708
+      Gut_Line_HeadSlam_Down_Sheet_7: -910827394599773095
+      Gut_Line_HeadSlam_Down_Sheet_8: 3846585920761710651
+      Gut_Line_HeadSlam_Down_Sheet_9: -5032005528796541537
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

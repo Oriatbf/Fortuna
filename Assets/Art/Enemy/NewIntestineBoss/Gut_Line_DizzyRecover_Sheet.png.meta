@@ -1,0 +1,484 @@
+fileFormatVersion: 2
+guid: bc0027130eb44e149b801ab629fd5376
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5284156062917656776
+    second: Gut_Line_DizzyRecover_Sheet_0
+  - first:
+      213: -4025604215491306637
+    second: Gut_Line_DizzyRecover_Sheet_1
+  - first:
+      213: 1325306548490717363
+    second: Gut_Line_DizzyRecover_Sheet_2
+  - first:
+      213: -8436303535969249363
+    second: Gut_Line_DizzyRecover_Sheet_3
+  - first:
+      213: -3379396480328570374
+    second: Gut_Line_DizzyRecover_Sheet_4
+  - first:
+      213: -6346721574178194711
+    second: Gut_Line_DizzyRecover_Sheet_5
+  - first:
+      213: 7000720056436353544
+    second: Gut_Line_DizzyRecover_Sheet_6
+  - first:
+      213: 986709445568083466
+    second: Gut_Line_DizzyRecover_Sheet_7
+  - first:
+      213: 1046863813295791596
+    second: Gut_Line_DizzyRecover_Sheet_8
+  - first:
+      213: 5132069392928081255
+    second: Gut_Line_DizzyRecover_Sheet_9
+  - first:
+      213: -4744221442762274205
+    second: Gut_Line_DizzyRecover_Sheet_10
+  - first:
+      213: -5432451016169682800
+    second: Gut_Line_DizzyRecover_Sheet_11
+  - first:
+      213: 7145541860235604971
+    second: Gut_Line_DizzyRecover_Sheet_12
+  - first:
+      213: -1702007397689035254
+    second: Gut_Line_DizzyRecover_Sheet_13
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 208
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29a54539d68073a70d677f1821f74203
+      internalID: -5284156062917656776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 208
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6e813cc97d9b26a058f560ba8e351e1
+      internalID: -4025604215491306637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 208
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46c06ff950db1f9798576bc2016a8236
+      internalID: 1325306548490717363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 208
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87edaefc6a09c2c2065000df38dad09c
+      internalID: -8436303535969249363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 208
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4581fa2bb5603a80217e41d1e0445dfe
+      internalID: -3379396480328570374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 2240
+        y: 208
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e9c95c1d8145811cca949f0683b52f9
+      internalID: -6346721574178194711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 2688
+        y: 208
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d303542e0acc07d6dbce0077fc25e65
+      internalID: 7000720056436353544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13fc95548791c3c58c1e7395d8e9c949
+      internalID: 986709445568083466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be557e70641707b5b02e859309ea1ef0
+      internalID: 1046863813295791596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9dc9c63d04506b0bb5f5ec13075ccdf
+      internalID: 5132069392928081255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 0
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d08b443d18078539f2f1f624df2a9b87
+      internalID: -4744221442762274205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 0
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b524dcbe2b30d1f6fb22407d8ad5b5ee
+      internalID: -5432451016169682800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 2240
+        y: 0
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ece9b846ed46793d6fc84fca4ba22c9
+      internalID: 7145541860235604971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gut_Line_DizzyRecover_Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 2688
+        y: 0
+        width: 448
+        height: 208
+      alignment: 9
+      pivot: {x: 0.536, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd6ef3ba92d9fb92e3dfd00a803fd1a5
+      internalID: -1702007397689035254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e61399816603ac83c0c7424ab5850215
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Gut_Line_DizzyRecover_Sheet_0: -5284156062917656776
+      Gut_Line_DizzyRecover_Sheet_1: -4025604215491306637
+      Gut_Line_DizzyRecover_Sheet_10: -4744221442762274205
+      Gut_Line_DizzyRecover_Sheet_11: -5432451016169682800
+      Gut_Line_DizzyRecover_Sheet_12: 7145541860235604971
+      Gut_Line_DizzyRecover_Sheet_13: -1702007397689035254
+      Gut_Line_DizzyRecover_Sheet_2: 1325306548490717363
+      Gut_Line_DizzyRecover_Sheet_3: -8436303535969249363
+      Gut_Line_DizzyRecover_Sheet_4: -3379396480328570374
+      Gut_Line_DizzyRecover_Sheet_5: -6346721574178194711
+      Gut_Line_DizzyRecover_Sheet_6: 7000720056436353544
+      Gut_Line_DizzyRecover_Sheet_7: 986709445568083466
+      Gut_Line_DizzyRecover_Sheet_8: 1046863813295791596
+      Gut_Line_DizzyRecover_Sheet_9: 5132069392928081255
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

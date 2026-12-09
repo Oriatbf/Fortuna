@@ -96,6 +96,47 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private AudioClip fanShootClip;
     [SerializeField, Range(0f, 2f)] private float fanShootVolume = 0.7f;
 
+    [Header("머리 후려치기 (빔 공격 중 플레이어가 머리 옆에 오면 빔을 멈추고 후려침)")]
+    [Tooltip("Gut_Line_HeadSlam_Down_Sheet 19장: 머리를 그림 아래쪽으로 휘둘러 내려침. Up/Down 둘 다 넣어야 이 공격을 씀")]
+    [SerializeField] private Sprite[] slamDownFrames;
+    [Tooltip("Gut_Line_HeadSlam_Up_Sheet 19장: 머리를 그림 위쪽으로 휘둘러 내려침")]
+    [SerializeField] private Sprite[] slamUpFrames;
+    [SerializeField] private float slamFps = 12f;
+    [Tooltip("몇 번째 장(0부터)에서 내려치는지 (번쩍! 하는 장). 이 순간에 피해 판정. 그 전 장들이 예고 역할")]
+    [SerializeField] private int slamHitFrame = 9;
+    [Header("보스 옆 구역: 보스가 있는 쪽 절반 방에서, 구멍 벽부터 입 높이까지. 이 안에 들어오면 후려치고, 내려치는 순간 이 안에 있으면 피해. 씬에서 보스를 선택하면 주황 사각형으로 보임")]
+    [Tooltip("입에서 앞(빔 쪽)으로 이만큼(바닥 유닛)까지 구역에 포함. 0이면 딱 입 높이까지, 음수면 입보다 뒤에서 끝남")]
+    [SerializeField] private float slamFrontReach = 0.5f;
+    [Tooltip("방 범위를 모를 때만 씀: 입에서 뒤(구멍 쪽)로 이만큼까지")]
+    [SerializeField] private float slamBackReach = 6f;
+    [Tooltip("방 범위를 모를 때만 씀: 몸 옆으로(양쪽 각각) 이만큼까지")]
+    [SerializeField] private float slamSideReach = 4f;
+    [SerializeField] private int slamDamage = 1;              // 체력 1 = 하트 반 칸
+    [Tooltip("빔 준비 동작을 시작하고 이 시간(초)이 지난 뒤부터 후려치기를 할 수 있음")]
+    [SerializeField] private float slamCheckDelay = 0.2f;
+    [SerializeField] private float slamShake = 0.5f;          // 내려칠 때 화면 흔들림 (0 = 없음)
+    [Tooltip("내려치는 순간 소리 (AudioLoader 목록 이름)")]
+    [SerializeField] private string slamSfx = "DebrisImpact";
+    [SerializeField, Range(0f, 2f)] private float slamVolume = 1f;
+
+    [Header("어지러움 (페이즈가 바뀔 때 Director가 부름)")]
+    [Tooltip("Gut_Line_Dizzy_Sheet 18장: 눈이 빙글빙글 돌고 별이 도는 반복 동작")]
+    [SerializeField] private Sprite[] dizzyFrames;
+    [Tooltip("Gut_Line_DizzyRecover_Sheet 14장: 머리를 털고 정신을 차리는 동작 (한 번 재생)")]
+    [SerializeField] private Sprite[] dizzyRecoverFrames;
+    [SerializeField] private float dizzyFps = 12f;
+    [SerializeField] private float dizzyRecoverFps = 12f;
+    [Tooltip("어지러워하기 시작할 때 소리 (AudioLoader 목록 이름, 비우면 없음)")]
+    [SerializeField] private string dizzySfx = "";
+    [Tooltip("정신을 차릴 때 소리 (AudioLoader 목록 이름, 비우면 없음)")]
+    [SerializeField] private string dizzyRecoverSfx = "";
+
+    [Header("모션만 재생 (3페이즈에서 Director가 부름: 빔/투사체 없이 그림만)")]
+    [Tooltip("빔 모션: 분사 루프 동작을 보여 주는 시간(초)")]
+    [SerializeField] private float motionSprayTime = 1.2f;
+    [Tooltip("부채꼴 모션: 토하는 동작을 몇 번 반복할지")]
+    [Min(1)][SerializeField] private int motionFanVolleys = 2;
+
     [Header("반동 (빔을 쏠 때 뒤로 밀려남)")]
     [SerializeField] private float recoilDistance = 0.6f;     // 빔 반대 방향으로 밀려나는 거리(유닛). 0이면 반동 없음
     [SerializeField] private float recoilKickTime = 0.12f;    // 밀려나는 데 걸리는 시간 (짧을수록 퍽! 하고 밀림)
@@ -146,6 +187,7 @@ public class IntestineBeamAttack : MonoBehaviour
 
     public bool IsAttacking => attacking;
     public bool HasFanAttack => fanProjectilePrefab != null;
+    public bool HasSlamAttack => slamDownFrames != null && slamDownFrames.Length > 0 && slamUpFrames != null && slamUpFrames.Length > 0;
     public bool AutoAttack { get => autoAttack; set => autoAttack = value; }
 
     // 방 범위를 알려주면 광선이 그 범위의 끝(반대편 벽)까지 닿음. (벽 충돌 마스크가 없어도 방 밖으로 나가지 않음)
@@ -233,6 +275,7 @@ public class IntestineBeamAttack : MonoBehaviour
         // 죽거나 잠들면 공격을 끊고 광선을 숨김
         StopAllCoroutines();
         attacking = false;
+        motionPlaying = false;
         RestoreRecoil();
         HideBeam();
     }
@@ -306,8 +349,18 @@ public class IntestineBeamAttack : MonoBehaviour
         float total = windupTime + (showTelegraph ? Mathf.Max(0f, telegraphHold) : 0f);
         float teleStart = Mathf.Max(0f, windupTime - 3f / fps);           // 예전처럼 준비 동작 마지막 3장부터 보임
         float lockAt = total - Mathf.Clamp(telegraphLockTime, 0f, total);
+        float attackStart = Time.time;
+        bool slamUp = false;
         for (float wt = 0f; wt < total; wt += Time.deltaTime)
         {
+            // 플레이어가 머리 옆에 오면 빔을 접고 머리로 후려침
+            if (SlamReady(attackStart) && PlayerBesideHead(out slamUp))
+            {
+                HideTelegraph();
+                yield return SlamRoutine(slamUp);
+                FinishAttack();
+                yield break;
+            }
             SetAttackFrame(Mathf.Min(windup - 1, (int)(wt * fps)));
             if (wt < lockAt)
             {
@@ -333,6 +386,15 @@ public class IntestineBeamAttack : MonoBehaviour
         mouthLift = MouthWorld() - Gut3D.W(MouthGround(), PlaneY);   // 반동으로 몸이 움직여도 광선이 바닥에서 뜬 높이는 처음 값 유지
         while (t < duration)
         {
+            // 분사 중에도 플레이어가 머리 옆에 오면 빔을 끊고 후려침
+            if (SlamReady(attackStart) && PlayerBesideHead(out slamUp))
+            {
+                RestoreRecoil();
+                HideBeam();          // 광선 + 반복 소리 끔
+                yield return SlamRoutine(slamUp);
+                FinishAttack();
+                yield break;
+            }
             SetAttackFrame(windup + (int)(t * attackFps) % loop);   // 분사 루프 동작
 
             // 처음 Track Delay 초는 처음 방향 그대로, 그 뒤부터 플레이어를 따라 돎 (2페이즈는 바로 따라올 수 있음)
@@ -354,6 +416,14 @@ public class IntestineBeamAttack : MonoBehaviour
         float r = 0f;
         while (r < retractTime)
         {
+            if (SlamReady(attackStart) && PlayerBesideHead(out slamUp))
+            {
+                RestoreRecoil();
+                HideBeam();
+                yield return SlamRoutine(slamUp);
+                FinishAttack();
+                yield break;
+            }
             float k = 1f - Mathf.SmoothStep(0f, 1f, r / retractTime);
             float dummy = float.MaxValue;   // 줄어드는 동안은 피해 없음
             ApplyRecoil(aim, t, k);                                  // 줄어드는 만큼 제자리로 돌아옴
@@ -373,8 +443,210 @@ public class IntestineBeamAttack : MonoBehaviour
             yield return new WaitForSeconds(1f / attackFps);
         }
 
+        FinishAttack();
+    }
+
+    // ---------------- 모션만 재생 (공격 없음) ----------------
+    private bool motionPlaying;
+    public bool HasFanMotion => fanFrames != null && fanFrames.Length >= fanWindupCount + fanCycleCount + 1;
+    public bool HasBeamMotion => attackFrames != null && attackFrames.Length > 0;
+
+    // 모션 한 번에 걸리는 시간(초)
+    public float MotionDuration(bool fan)
+    {
+        if (fan)
+            return (fanFrames.Length + fanCycleCount * (motionFanVolleys - 1)) / Mathf.Max(0.01f, fanFps);
+        int windup = Mathf.Clamp(windupCount, 1, attackFrames.Length);
+        int ending = Mathf.Max(0, attackFrames.Length - windup - Mathf.Max(1, loopCount));
+        return (windup + ending) / Mathf.Max(0.01f, attackFps) + motionSprayTime;
+    }
+
+    // 빔 모션에서 준비 동작이 끝나고 분사 동작(입을 크게 벌림)이 시작되기까지 시간(초)
+    public float BeamWindupTime => HasBeamMotion ? Mathf.Clamp(windupCount, 1, attackFrames.Length) / Mathf.Max(0.01f, attackFps) : 0f;
+
+    // 빔(fan = false) 또는 부채꼴(fan = true) 공격의 그림만 재생. 빔/투사체/소리/피해 없음
+    // sprayTime: 빔 모션의 분사 동작 시간(초). 음수면 Motion Spray Time
+    public IEnumerator PlayMotion(bool fan, float sprayTime = -1f)
+    {
+        if (sprayTime < 0f) sprayTime = motionSprayTime;
+        if (attacking) yield break;   // 다른 동작 중이면 건너뜀
+        attacking = true;             // 그동안 대기 동작을 멈춤
+        motionPlaying = true;
+
+        if (fan && HasFanMotion)
+        {
+            float wait = 1f / Mathf.Max(0.01f, fanFps);
+            for (int i = 0; i < fanWindupCount; i++) { SetFanFrame(i); yield return new WaitForSeconds(wait); }
+            for (int v = 0; v < motionFanVolleys; v++)
+                for (int c = 0; c < fanCycleCount; c++) { SetFanFrame(fanWindupCount + c); yield return new WaitForSeconds(wait); }
+            for (int i = fanWindupCount + fanCycleCount; i < fanFrames.Length; i++) { SetFanFrame(i); yield return new WaitForSeconds(wait); }
+        }
+        else if (HasBeamMotion)
+        {
+            float fps = Mathf.Max(0.01f, attackFps);
+            int windup = Mathf.Clamp(windupCount, 1, attackFrames.Length);
+            int loop = Mathf.Max(1, loopCount);
+            for (int i = 0; i < windup; i++) { SetAttackFrame(i); yield return new WaitForSeconds(1f / fps); }
+            for (float t = 0f; t < sprayTime; t += Time.deltaTime) { SetAttackFrame(windup + (int)(t * fps) % loop); yield return null; }
+            for (int i = windup + loop; i < attackFrames.Length; i++) { SetAttackFrame(i); yield return new WaitForSeconds(1f / fps); }
+        }
+
+        EndMotion();
+    }
+
+    // 모션을 끝내고 대기 동작으로 (Director가 도중에 끊을 때도 부름)
+    public void EndMotion()
+    {
+        if (!motionPlaying) return;
+        motionPlaying = false;
+        attacking = false;
+        idleTime = 0f;
+        if (idleFrames != null && idleFrames.Length > 0) sr.sprite = idleFrames[0];
+    }
+
+    // ---------------- 어지러움 ----------------
+    public bool HasDizzy => dizzyFrames != null && dizzyFrames.Length > 0;
+
+    // 하던 공격(빔/부채꼴/후려치기)을 바로 끊고 광선을 숨김
+    public void Interrupt()
+    {
+        StopAllCoroutines();
+        RestoreRecoil();
+        HideBeam();
+        attacking = false;
+        motionPlaying = false;
+    }
+
+    // 어지러워했다가(반복 그림을 dizzyTime초 이상, 한 바퀴 단위로) 정신을 차림. Director가 yield return으로 기다림
+    public IEnumerator Dizzy(float dizzyTime)
+    {
+        Interrupt();
+        attacking = true;   // 그동안 대기 동작과 자동 공격을 멈춤
+        PlaySfx(dizzySfx, null, 1f);
+
+        if (HasDizzy)
+        {
+            float wait = 1f / Mathf.Max(0.01f, dizzyFps);
+            float t = 0f;
+            int i = 0;
+            // 바퀴 중간에 끊기면 정신 차리는 그림과 이어지지 않으므로, 시간이 지나도 한 바퀴는 끝까지
+            while (t < dizzyTime || i % dizzyFrames.Length != 0)
+            {
+                sr.sprite = dizzyFrames[i % dizzyFrames.Length];
+                i++;
+                t += wait;
+                yield return new WaitForSeconds(wait);
+            }
+        }
+
+        if (dizzyRecoverFrames != null && dizzyRecoverFrames.Length > 0)
+        {
+            PlaySfx(dizzyRecoverSfx, null, 1f);
+            float wait = 1f / Mathf.Max(0.01f, dizzyRecoverFps);
+            foreach (Sprite s in dizzyRecoverFrames)
+            {
+                sr.sprite = s;
+                yield return new WaitForSeconds(wait);
+            }
+        }
+
+        idleTime = 0f;   // 대기 동작은 처음 장부터 (정신 차린 마지막 장과 이어짐)
+        if (idleFrames != null && idleFrames.Length > 0) sr.sprite = idleFrames[0];
+        FinishAttack();
+    }
+
+    private void FinishAttack()
+    {
         attacking = false;
         nextAttackTime = Time.time + Random.Range(cooldownRange.x, cooldownRange.y);
+    }
+
+    // ---------------- 머리 후려치기 ----------------
+    private bool SlamReady(float attackStart) => HasSlamAttack && Time.time - attackStart >= slamCheckDelay;
+
+    // 머리 옆 구역의 기준: 입 아래 바닥 점(origin), 몸이 향한 방향(fwd), 몸 옆 방향(side, 그림 위쪽이 +)
+    private void HeadFrame(out Vector2 origin, out Vector2 fwd, out Vector2 side)
+    {
+        origin = MouthGround();
+        bool right = facingLocked ? lockedFacingRight : (artFacesLeft ? sr.flipX : !sr.flipX);
+        fwd = Gut3D.Dir2(StraightAngle(right));
+        side = new Vector2(-fwd.y, fwd.x);
+        // 그림의 위쪽이 바닥에서 어느 쪽인지 (위/아래 벽에서 그림이 돌아가 있어도 맞게)
+        if (Vector2.Dot(side, Gut3D.G(sr.transform.up)) < 0f) side = -side;
+    }
+
+    // 보스 옆 구역의 범위 (입 기준 좌표: along = 몸 방향, lateral = 옆 방향)
+    //   - 앞쪽 끝: 입에서 slamFrontReach만큼 앞
+    //   - 뒤쪽 끝: 방 벽(구멍 쪽)
+    //   - 옆: 방을 몸 방향으로 가르는 가운데 선 ~ 보스 쪽 벽 (= 보스가 있는 쪽 절반. 반대쪽 절반은 마그마)
+    private void HeadZone(out Vector2 origin, out Vector2 fwd, out Vector2 side,
+                          out float alongMin, out float latMin, out float latMax)
+    {
+        HeadFrame(out origin, out fwd, out side);
+        if (!hasBounds)
+        {
+            alongMin = -slamBackReach; latMin = -slamSideReach; latMax = slamSideReach;
+            return;
+        }
+        // 방 네 모서리를 입 기준 좌표로 바꿔서 범위를 구함 (몸 방향은 항상 벽과 나란해서 직사각형이 됨)
+        alongMin = float.MaxValue; float rLatMin = float.MaxValue, rLatMax = float.MinValue;
+        Vector2[] corners = { new Vector2(bounds.xMin, bounds.yMin), new Vector2(bounds.xMin, bounds.yMax),
+                              new Vector2(bounds.xMax, bounds.yMin), new Vector2(bounds.xMax, bounds.yMax) };
+        foreach (Vector2 c in corners)
+        {
+            Vector2 d = c - origin;
+            alongMin = Mathf.Min(alongMin, Vector2.Dot(d, fwd));
+            float l = Vector2.Dot(d, side);
+            rLatMin = Mathf.Min(rLatMin, l); rLatMax = Mathf.Max(rLatMax, l);
+        }
+        float mid = Vector2.Dot(bounds.center - origin, side);   // 가운데 선
+        if (mid >= 0f) { latMin = rLatMin; latMax = mid; }       // 가운데 선이 그림 위쪽 → 보스 쪽 절반은 아래쪽 벽까지
+        else { latMin = mid; latMax = rLatMax; }
+    }
+
+    // 플레이어가 보스 옆 구역 안에 있는가. lateral > 0 = 그림 위쪽, < 0 = 그림 아래쪽 (몸 중심선 기준)
+    private bool PlayerInHeadZone(out float lateral)
+    {
+        lateral = 0f;
+        FindPlayer();
+        if (player == null) return false;
+        HeadZone(out Vector2 origin, out Vector2 fwd, out Vector2 side, out float alongMin, out float latMin, out float latMax);
+        Vector2 p = Gut3D.G(player.position) - origin;
+        float along = Vector2.Dot(p, fwd);
+        lateral = Vector2.Dot(p, side);
+        return along <= slamFrontReach && along >= alongMin && lateral >= latMin && lateral <= latMax;
+    }
+
+    // 플레이어가 머리 옆에 있는가. up = 플레이어가 그림 위쪽에 있음 (Up 그림을 씀)
+    private bool PlayerBesideHead(out bool up)
+    {
+        bool inside = PlayerInHeadZone(out float lateral);
+        up = lateral > 0f;
+        return inside;
+    }
+
+    // 후려치기 그림을 끝까지 재생하고, 내려치는 장에서 피해 판정
+    private IEnumerator SlamRoutine(bool up)
+    {
+        Sprite[] frames = up ? slamUpFrames : slamDownFrames;
+        float wait = 1f / Mathf.Max(0.01f, slamFps);
+        int hitAt = Mathf.Clamp(slamHitFrame, 0, frames.Length - 1);
+        for (int i = 0; i < frames.Length; i++)
+        {
+            sr.sprite = frames[i];
+            if (i == hitAt) SlamImpact(up);
+            yield return new WaitForSeconds(wait);
+        }
+    }
+
+    private void SlamImpact(bool up)
+    {
+        PlaySfx(slamSfx, null, slamVolume);
+        if (slamShake > 0f) CameraFollowing.Shake(slamShake);
+        // 내려치는 순간에도 구역 안, 휘두른 쪽(머리 바로 앞뒤 0.5는 양쪽 다 맞음)에 있으면 피해. 예고(0~8장) 동안 구역 밖으로 나가면 피할 수 있음
+        if (playerHealth == null || !PlayerInHeadZone(out float lateral)) return;
+        if ((up ? lateral : -lateral) >= -0.5f)
+            playerHealth.TakeDamage(slamDamage);
     }
 
 
@@ -885,5 +1157,15 @@ public class IntestineBeamAttack : MonoBehaviour
         bool right = artFacesLeft ? sr.flipX : !sr.flipX;
         Vector2 fwd = Gut3D.Dir2(StraightAngle(right));
         Gizmos.DrawLine(m, m + Gut3D.Dir3(fwd) * maxLength);
+
+        // 후려치기: 보스 옆 구역 (주황 사각형). 몸 중심선 위쪽 = Up 그림, 아래쪽 = Down 그림
+        // (플레이 중에는 방 범위로 계산한 실제 구역, 에디터에서는 Back/Side Reach로 계산한 대략의 구역)
+        HeadZone(out Vector2 o, out Vector2 f, out Vector2 s, out float aMin, out float lMin, out float lMax);
+        float y = transform.position.y;
+        Vector3 P(float a, float l) => Gut3D.W(o + f * a + s * l, y);
+        Gizmos.color = new Color(1f, 0.6f, 0.1f);
+        Vector3 c0 = P(slamFrontReach, lMax), c1 = P(aMin, lMax), c2 = P(aMin, lMin), c3 = P(slamFrontReach, lMin);
+        Gizmos.DrawLine(c0, c1); Gizmos.DrawLine(c1, c2); Gizmos.DrawLine(c2, c3); Gizmos.DrawLine(c3, c0);
+        Gizmos.DrawLine(P(slamFrontReach, 0f), P(aMin, 0f));
     }
 }

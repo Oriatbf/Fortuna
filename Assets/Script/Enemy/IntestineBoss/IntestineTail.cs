@@ -112,6 +112,12 @@ public class IntestineTail : MonoBehaviour
         if (gems.Count == 0) AllGemsBroken?.Invoke();
     }
 
+    // 보스가 어지러워하는 동안 보석이 깨지지 않게 함 (Director가 부름)
+    public void SetLocked(bool on)
+    {
+        foreach (TailGem g in gems) if (g != null) g.SetLocked(on);
+    }
+
     // 꼬리가 밖으로 나와 있을 때만 보석을 맞힐 수 있음
     public void SetExposed(bool value)
     {
