@@ -193,6 +193,9 @@ MonoBehaviour:
   tailSideOffset: -0.3
   phase2Ratio: 0.5
   phase2Clip: {fileID: 0}
+  dizzyOnPhaseChange: 1
+  dizzyTime: 3
+  holdAfterDizzy: 0.4
   phase3Health: 500
   phase3Sfx: BossPhase2
   phase3HoldTime: 5
@@ -409,7 +412,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: trackSpeed
-      value: 18
+      value: 22
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: aimAtPlayer
@@ -506,6 +509,10 @@ PrefabInstance:
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: idleFrames.Array.size
       value: 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: dizzyFrames.Array.size
+      value: 18
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: attackFrames.Array.size
@@ -720,6 +727,46 @@ PrefabInstance:
       value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[0]'
+      value: 
+      objectReference: {fileID: -241606323263212611, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8218885300635323688, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[2]'
+      value: 
+      objectReference: {fileID: -1281701525015661256, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[3]'
+      value: 
+      objectReference: {fileID: -8997232591225618851, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2169790673610582744, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[5]'
+      value: 
+      objectReference: {fileID: 6840286911905775131, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[6]'
+      value: 
+      objectReference: {fileID: 3351666733170762750, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[7]'
+      value: 
+      objectReference: {fileID: -3620047935503887216, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[8]'
+      value: 
+      objectReference: {fileID: 4591461671570192732, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[9]'
+      value: 
+      objectReference: {fileID: 4663011540576818746, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: 'idleFrames.Array.data[10]'
       value: 
       objectReference: {fileID: 5848847321319903497, guid: adf6d2b292d988d46a250b91075b28e9, type: 3}
@@ -915,6 +962,38 @@ PrefabInstance:
       propertyPath: 'attackFrames.Array.data[9]'
       value: 
       objectReference: {fileID: -1328539921313508395, guid: 5b2248cd362f7f24b827691025075fa0, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[10]'
+      value: 
+      objectReference: {fileID: -2264139985402033369, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[11]'
+      value: 
+      objectReference: {fileID: 6428418915840512140, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[12]'
+      value: 
+      objectReference: {fileID: -9153576837617863554, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[13]'
+      value: 
+      objectReference: {fileID: 8975429900563475996, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[14]'
+      value: 
+      objectReference: {fileID: -4766504505549917610, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[15]'
+      value: 
+      objectReference: {fileID: -9016301168574237475, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[16]'
+      value: 
+      objectReference: {fileID: -6847876172022127178, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyFrames.Array.data[17]'
+      value: 
+      objectReference: {fileID: 4029535071015197235, guid: 41922a79f22ad8b45866c2ee73f55c21, type: 3}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: 'slamUpFrames.Array.data[0]'
       value: 
@@ -1132,6 +1211,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: dizzyRecoverFrames.Array.size
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: 'slamDownFrames.Array.data[10]'
       value: 
       objectReference: {fileID: -6127278648044637529, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
@@ -1167,6 +1250,62 @@ PrefabInstance:
       propertyPath: 'slamDownFrames.Array.data[18]'
       value: 
       objectReference: {fileID: -5179654216108838568, guid: 52043d94548be2b8c7956f5c10f3c4ca, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[0]'
+      value: 
+      objectReference: {fileID: -5284156062917656776, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[1]'
+      value: 
+      objectReference: {fileID: -4025604215491306637, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[2]'
+      value: 
+      objectReference: {fileID: 1325306548490717363, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[3]'
+      value: 
+      objectReference: {fileID: -8436303535969249363, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[4]'
+      value: 
+      objectReference: {fileID: -3379396480328570374, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[5]'
+      value: 
+      objectReference: {fileID: -6346721574178194711, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[6]'
+      value: 
+      objectReference: {fileID: 7000720056436353544, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[7]'
+      value: 
+      objectReference: {fileID: 986709445568083466, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[8]'
+      value: 
+      objectReference: {fileID: 1046863813295791596, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[9]'
+      value: 
+      objectReference: {fileID: 5132069392928081255, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[10]'
+      value: 
+      objectReference: {fileID: -4744221442762274205, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[11]'
+      value: 
+      objectReference: {fileID: -5432451016169682800, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[12]'
+      value: 
+      objectReference: {fileID: 7145541860235604971, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
+    - target: {fileID: 285907543586895978, guid: b0157582ba294c344a55bf18985907f1, type: 3}
+      propertyPath: 'dizzyRecoverFrames.Array.data[13]'
+      value: 
+      objectReference: {fileID: -1702007397689035254, guid: bc0027130eb44e149b801ab629fd5376, type: 3}
     - target: {fileID: 4542145192174537100, guid: b0157582ba294c344a55bf18985907f1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

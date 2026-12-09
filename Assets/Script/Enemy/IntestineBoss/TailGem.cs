@@ -41,6 +41,7 @@ public class TailGem : MonoBehaviour
     private float animTime;
     private bool exposedFlag;
     private bool protectedFlag;
+    private bool lockedFlag;    // 보스가 어지러워하는 동안 (깨지지 않음, 보호 상태처럼 어둡게 보임)
     private Color baseColor = Color.white;
     public bool IsProtected => protectedFlag;
 
@@ -71,7 +72,7 @@ public class TailGem : MonoBehaviour
         if (sr == null || idleFrames == null || idleFrames.Length == 0) return;
         animTime += Time.deltaTime * idleFps;
         sr.sprite = idleFrames[(int)animTime % idleFrames.Length];
-        if (protectedFlag)
+        if (protectedFlag || lockedFlag)
         {
             float k = protectedPulseSpeed > 0f ? 0.5f + 0.5f * Mathf.Sin(Time.time * protectedPulseSpeed) : 0f;
             sr.color = Color.Lerp(protectedTint, Color.Lerp(protectedTint, baseColor, 0.35f), k);
@@ -105,13 +106,21 @@ public class TailGem : MonoBehaviour
     public void SetProtected(bool on)
     {
         protectedFlag = on;
-        if (!on && sr != null) sr.color = baseColor;
+        if (!on && !lockedFlag && sr != null) sr.color = baseColor;
+        ApplyInvulnerable();
+    }
+
+    // 보스가 어지러워하는 동안 깨지지 않게 함 (공은 그대로 튕겨 나감). IntestineTail이 부름
+    public void SetLocked(bool on)
+    {
+        lockedFlag = on;
+        if (!on && !protectedFlag && sr != null) sr.color = baseColor;
         ApplyInvulnerable();
     }
 
     private void ApplyInvulnerable()
     {
-        if (health != null) health.Invulnerable = !exposedFlag || protectedFlag;
+        if (health != null) health.Invulnerable = !exposedFlag || protectedFlag || lockedFlag;
     }
 
     // 프로젝트 공통 방식(AudioManager)으로 효과음 재생. 이름이 목록에 없으면 Break Clip을 직접 재생

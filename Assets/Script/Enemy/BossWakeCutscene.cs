@@ -39,6 +39,7 @@ public class BossWakeCutscene : MonoBehaviour
     [SerializeField] private float dollyOutTime = 0.45f;
     [Tooltip("돌리 아웃이 시작되고 몇 초 뒤에 포효(소리 + 흔들림)를 시작할지")]
     [SerializeField] private float roarDelay = 0.25f;
+    public float RoarDelay => Mathf.Max(0f, roarDelay);   // Roar() 시작부터 포효 소리까지 (창자 보스가 빔 모션 타이밍을 맞추는 데 씀)
 
     [Header("포효")]
     [Tooltip("포효 소리 (AudioLoader 이름, 비우면 없음)")]
@@ -48,6 +49,7 @@ public class BossWakeCutscene : MonoBehaviour
     [SerializeField] private string roarTrigger = "Roar";
     [Tooltip("포효하는 시간(초). 이 동안 화면이 흔들림")]
     [SerializeField] private float roarTime = 1.2f;
+    public float RoarTime => roarTime;
     [Tooltip("화면 흔들림 세기 (0~1)")]
     [SerializeField, Range(0f, 1f)] private float roarShake = 0.6f;
 

@@ -119,6 +119,24 @@ public class IntestineBeamAttack : MonoBehaviour
     [SerializeField] private string slamSfx = "DebrisImpact";
     [SerializeField, Range(0f, 2f)] private float slamVolume = 1f;
 
+    [Header("어지러움 (페이즈가 바뀔 때 Director가 부름)")]
+    [Tooltip("Gut_Line_Dizzy_Sheet 18장: 눈이 빙글빙글 돌고 별이 도는 반복 동작")]
+    [SerializeField] private Sprite[] dizzyFrames;
+    [Tooltip("Gut_Line_DizzyRecover_Sheet 14장: 머리를 털고 정신을 차리는 동작 (한 번 재생)")]
+    [SerializeField] private Sprite[] dizzyRecoverFrames;
+    [SerializeField] private float dizzyFps = 12f;
+    [SerializeField] private float dizzyRecoverFps = 12f;
+    [Tooltip("어지러워하기 시작할 때 소리 (AudioLoader 목록 이름, 비우면 없음)")]
+    [SerializeField] private string dizzySfx = "";
+    [Tooltip("정신을 차릴 때 소리 (AudioLoader 목록 이름, 비우면 없음)")]
+    [SerializeField] private string dizzyRecoverSfx = "";
+
+    [Header("모션만 재생 (3페이즈에서 Director가 부름: 빔/투사체 없이 그림만)")]
+    [Tooltip("빔 모션: 분사 루프 동작을 보여 주는 시간(초)")]
+    [SerializeField] private float motionSprayTime = 1.2f;
+    [Tooltip("부채꼴 모션: 토하는 동작을 몇 번 반복할지")]
+    [Min(1)][SerializeField] private int motionFanVolleys = 2;
+
     [Header("반동 (빔을 쏠 때 뒤로 밀려남)")]
     [SerializeField] private float recoilDistance = 0.6f;     // 빔 반대 방향으로 밀려나는 거리(유닛). 0이면 반동 없음
     [SerializeField] private float recoilKickTime = 0.12f;    // 밀려나는 데 걸리는 시간 (짧을수록 퍽! 하고 밀림)
@@ -257,6 +275,7 @@ public class IntestineBeamAttack : MonoBehaviour
         // 죽거나 잠들면 공격을 끊고 광선을 숨김
         StopAllCoroutines();
         attacking = false;
+        motionPlaying = false;
         RestoreRecoil();
         HideBeam();
     }
@@ -424,6 +443,115 @@ public class IntestineBeamAttack : MonoBehaviour
             yield return new WaitForSeconds(1f / attackFps);
         }
 
+        FinishAttack();
+    }
+
+    // ---------------- 모션만 재생 (공격 없음) ----------------
+    private bool motionPlaying;
+    public bool HasFanMotion => fanFrames != null && fanFrames.Length >= fanWindupCount + fanCycleCount + 1;
+    public bool HasBeamMotion => attackFrames != null && attackFrames.Length > 0;
+
+    // 모션 한 번에 걸리는 시간(초)
+    public float MotionDuration(bool fan)
+    {
+        if (fan)
+            return (fanFrames.Length + fanCycleCount * (motionFanVolleys - 1)) / Mathf.Max(0.01f, fanFps);
+        int windup = Mathf.Clamp(windupCount, 1, attackFrames.Length);
+        int ending = Mathf.Max(0, attackFrames.Length - windup - Mathf.Max(1, loopCount));
+        return (windup + ending) / Mathf.Max(0.01f, attackFps) + motionSprayTime;
+    }
+
+    // 빔 모션에서 준비 동작이 끝나고 분사 동작(입을 크게 벌림)이 시작되기까지 시간(초)
+    public float BeamWindupTime => HasBeamMotion ? Mathf.Clamp(windupCount, 1, attackFrames.Length) / Mathf.Max(0.01f, attackFps) : 0f;
+
+    // 빔(fan = false) 또는 부채꼴(fan = true) 공격의 그림만 재생. 빔/투사체/소리/피해 없음
+    // sprayTime: 빔 모션의 분사 동작 시간(초). 음수면 Motion Spray Time
+    public IEnumerator PlayMotion(bool fan, float sprayTime = -1f)
+    {
+        if (sprayTime < 0f) sprayTime = motionSprayTime;
+        if (attacking) yield break;   // 다른 동작 중이면 건너뜀
+        attacking = true;             // 그동안 대기 동작을 멈춤
+        motionPlaying = true;
+
+        if (fan && HasFanMotion)
+        {
+            float wait = 1f / Mathf.Max(0.01f, fanFps);
+            for (int i = 0; i < fanWindupCount; i++) { SetFanFrame(i); yield return new WaitForSeconds(wait); }
+            for (int v = 0; v < motionFanVolleys; v++)
+                for (int c = 0; c < fanCycleCount; c++) { SetFanFrame(fanWindupCount + c); yield return new WaitForSeconds(wait); }
+            for (int i = fanWindupCount + fanCycleCount; i < fanFrames.Length; i++) { SetFanFrame(i); yield return new WaitForSeconds(wait); }
+        }
+        else if (HasBeamMotion)
+        {
+            float fps = Mathf.Max(0.01f, attackFps);
+            int windup = Mathf.Clamp(windupCount, 1, attackFrames.Length);
+            int loop = Mathf.Max(1, loopCount);
+            for (int i = 0; i < windup; i++) { SetAttackFrame(i); yield return new WaitForSeconds(1f / fps); }
+            for (float t = 0f; t < sprayTime; t += Time.deltaTime) { SetAttackFrame(windup + (int)(t * fps) % loop); yield return null; }
+            for (int i = windup + loop; i < attackFrames.Length; i++) { SetAttackFrame(i); yield return new WaitForSeconds(1f / fps); }
+        }
+
+        EndMotion();
+    }
+
+    // 모션을 끝내고 대기 동작으로 (Director가 도중에 끊을 때도 부름)
+    public void EndMotion()
+    {
+        if (!motionPlaying) return;
+        motionPlaying = false;
+        attacking = false;
+        idleTime = 0f;
+        if (idleFrames != null && idleFrames.Length > 0) sr.sprite = idleFrames[0];
+    }
+
+    // ---------------- 어지러움 ----------------
+    public bool HasDizzy => dizzyFrames != null && dizzyFrames.Length > 0;
+
+    // 하던 공격(빔/부채꼴/후려치기)을 바로 끊고 광선을 숨김
+    public void Interrupt()
+    {
+        StopAllCoroutines();
+        RestoreRecoil();
+        HideBeam();
+        attacking = false;
+        motionPlaying = false;
+    }
+
+    // 어지러워했다가(반복 그림을 dizzyTime초 이상, 한 바퀴 단위로) 정신을 차림. Director가 yield return으로 기다림
+    public IEnumerator Dizzy(float dizzyTime)
+    {
+        Interrupt();
+        attacking = true;   // 그동안 대기 동작과 자동 공격을 멈춤
+        PlaySfx(dizzySfx, null, 1f);
+
+        if (HasDizzy)
+        {
+            float wait = 1f / Mathf.Max(0.01f, dizzyFps);
+            float t = 0f;
+            int i = 0;
+            // 바퀴 중간에 끊기면 정신 차리는 그림과 이어지지 않으므로, 시간이 지나도 한 바퀴는 끝까지
+            while (t < dizzyTime || i % dizzyFrames.Length != 0)
+            {
+                sr.sprite = dizzyFrames[i % dizzyFrames.Length];
+                i++;
+                t += wait;
+                yield return new WaitForSeconds(wait);
+            }
+        }
+
+        if (dizzyRecoverFrames != null && dizzyRecoverFrames.Length > 0)
+        {
+            PlaySfx(dizzyRecoverSfx, null, 1f);
+            float wait = 1f / Mathf.Max(0.01f, dizzyRecoverFps);
+            foreach (Sprite s in dizzyRecoverFrames)
+            {
+                sr.sprite = s;
+                yield return new WaitForSeconds(wait);
+            }
+        }
+
+        idleTime = 0f;   // 대기 동작은 처음 장부터 (정신 차린 마지막 장과 이어짐)
+        if (idleFrames != null && idleFrames.Length > 0) sr.sprite = idleFrames[0];
         FinishAttack();
     }
 
