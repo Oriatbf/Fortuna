@@ -65,6 +65,12 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private float introEmergeTime = 1.4f;
     [Tooltip("카메라가 비출 곳: 구멍 입구에서 방 안쪽으로 이만큼 앞(칸). 컷씬 내내 이 자리에 고정")]
     [SerializeField] private float introFocusDistance = 1.5f;
+    [Tooltip("포효할 때 천장이 흔들려 머리 주위로 떨어지는 잔해 수 (0이면 없음). 컷씬용이라 피해 없음")]
+    [SerializeField] private int introDebrisCount = 6;
+    [SerializeField] private float introDebrisTime = 1f;                        // 잔해가 다 떨어지는 데 걸리는 시간(초). 포효와 함께 시작
+    [SerializeField] private Vector2 introDebrisRange = new Vector2(2f, 6f);    // 머리에서 이 거리 사이(칸)에 떨어짐. 머리를 덮지 않게 최소 거리
+    [SerializeField] private float introDebrisWarn = 0.3f;                      // 예고 그림자 시간(초)
+    [SerializeField] private float introDebrisStay = 2f;                        // 남아 있는 시간(초). 컷씬이 끝나도 잠깐 장애물로 남음
     private bool introDone;
 
     [Header("타이밍 (초)")]
@@ -630,6 +636,7 @@ public class IntestineBossDirector : MonoBehaviour
             {
                 if (introCut != null)
                 {
+                    if (introDebrisCount > 0) StartCoroutine(IntroDebris());
                     yield return introCut.Roar(null);
                     introCut.Outro(this);
                 }
@@ -1134,26 +1141,45 @@ public class IntestineBossDirector : MonoBehaviour
     }
 
     // 방 안 아무 데나 (벽/다른 잔해와 겹치면 다시 고름. RoomController.TryDropDebris와 같은 방식)
-    // near를 주면 그 주위 radius 안에만, 피해 없이 (죽는 연출)
-    private void DropDebris(Vector3? near = null, float radius = 0f)
+    private void DropDebris()
     {
         Rect r = Room;
         float m = phase3DebrisSize * 0.6f;
-        r = Rect.MinMaxRect(r.xMin + m, r.yMin + m, r.xMax - m, r.yMax - m);
-        if (near.HasValue)
-        {
-            Vector2 c = Gut3D.G(near.Value);
-            r = Rect.MinMaxRect(Mathf.Max(r.xMin, c.x - radius), Mathf.Max(r.yMin, c.y - radius),
-                                Mathf.Min(r.xMax, c.x + radius), Mathf.Min(r.yMax, c.y + radius));
-        }
         int wallMask = LayerMask.GetMask("Wall");
         for (int i = 0; i < 6; i++)
         {
-            Vector3 ground = Gut3D.W(new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)), FloorY);
+            Vector3 ground = Gut3D.W(new Vector2(Random.Range(r.xMin + m, r.xMax - m), Random.Range(r.yMin + m, r.yMax - m)), FloorY);
             if (Physics.CheckSphere(ground + Vector3.up * 0.5f, phase3DebrisSize * 0.5f, wallMask)) continue;
-            if (near.HasValue) FallingDebris.Spawn(ground, phase3DebrisSize, deathDebrisWarn, deathDebrisStay, 0);
-            else FallingDebris.Spawn(ground, phase3DebrisSize, phase3DebrisWarn, phase3DebrisStay, phase3DebrisDamage);
+            FallingDebris.Spawn(ground, phase3DebrisSize, phase3DebrisWarn, phase3DebrisStay, phase3DebrisDamage);
             return;
+        }
+    }
+
+    // 연출용 잔해 (피해 없음): center에서 inner~outer 거리, 방 안 아무 데나. 방 밖/벽/다른 잔해와 겹치면 다시 고름
+    private void DropDebrisAround(Vector3 center, float inner, float outer, float warn, float stay)
+    {
+        Rect r = Room;
+        float m = phase3DebrisSize * 0.6f;
+        int wallMask = LayerMask.GetMask("Wall");
+        for (int i = 0; i < 10; i++)
+        {
+            Vector2 p = Gut3D.G(center) + Random.insideUnitCircle.normalized * Random.Range(inner, outer);
+            if (p.x < r.xMin + m || p.x > r.xMax - m || p.y < r.yMin + m || p.y > r.yMax - m) continue;
+            Vector3 ground = Gut3D.W(p, FloorY);
+            if (Physics.CheckSphere(ground + Vector3.up * 0.5f, phase3DebrisSize * 0.5f, wallMask)) continue;
+            FallingDebris.Spawn(ground, phase3DebrisSize, warn, stay, 0);
+            return;
+        }
+    }
+
+    // 등장 컷씬 포효: 천장이 흔들려 머리 주위로 잔해가 떨어짐
+    private IEnumerator IntroDebris()
+    {
+        Vector3 head = Gut3D.OnPlaneUnder(bossSr.bounds.center, FloorY);   // 화면에서 머리가 보이는 자리 바로 아래 바닥
+        for (int i = 0; i < introDebrisCount && !dying; i++)
+        {
+            DropDebrisAround(head, introDebrisRange.x, introDebrisRange.y, introDebrisWarn, introDebrisStay);
+            yield return new WaitForSeconds(introDebrisTime / introDebrisCount);
         }
     }
 
@@ -1227,7 +1253,7 @@ public class IntestineBossDirector : MonoBehaviour
             if (dropped < deathDebrisCount && t >= deathStruggleTime * dropped / deathDebrisCount)
             {
                 dropped++;
-                DropDebris(under, deathDebrisRadius);
+                DropDebrisAround(under, 0f, deathDebrisRadius, deathDebrisWarn, deathDebrisStay);
             }
             yield return null;
         }
