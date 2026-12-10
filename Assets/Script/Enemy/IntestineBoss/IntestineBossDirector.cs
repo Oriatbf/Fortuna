@@ -155,6 +155,8 @@ public class IntestineBossDirector : MonoBehaviour
     [Tooltip("마지막에 머리를 덮치는 큰 잔해 지름. 머리가 가려질 만큼 크게")]
     [SerializeField] private float deathFinalDebrisSize = 3.5f;
     [SerializeField] private float deathDebrisWarn = 0.5f;      // 잔해 예고 그림자 시간(초)
+    [Tooltip("큰 잔해에 맞은 뒤 눌리며 투명해져 사라지는 시간(초)")]
+    [SerializeField] private float deathFadeTime = 0.6f;
     [Tooltip("잔해가 남아 있는 시간(초). 잔해가 가라앉으면 연출이 끝나고 카메라가 플레이어에게 돌아감")]
     [SerializeField] private float deathDebrisStay = 1.5f;
     [Tooltip("죽을 때 보스를 확대하는 정도 (0.3 = 화면이 30% 좁아짐). 0이면 확대 없이 비추기만")]
@@ -200,7 +202,7 @@ public class IntestineBossDirector : MonoBehaviour
 
     // EnemyHealth가 이 시간 뒤 보스를 지움. 연출(잔해가 가라앉고 카메라가 돌아감)이 다 끝난 뒤 (지워지면 방 클리어가 남은 잔해를 치움)
     public float DeathDuration => (crushOnDeath && InPhase3
-        ? emergeTime + deathStruggleTime + deathDebrisWarn + deathDebrisStay + 0.6f
+        ? emergeTime + deathStruggleTime + deathDebrisWarn + deathFadeTime + deathDebrisStay + 0.6f
         : deathDuration) + deathZoomTime * 2f + 0.4f;
     public IReadOnlyList<BossHole> Holes => holes;
     public bool IsDying => dying;
@@ -1361,7 +1363,7 @@ public class IntestineBossDirector : MonoBehaviour
     }
 
     // 3페이즈 죽음: (머리가 숨어 있으면 구멍에서 나옴) 머리가 몸부림치며 반짝이는 동안 주위로 잔해가 쏟아짐
-    // → 큰 잔해가 머리 위로 떨어지고, 닿는 순간 머리가 사라짐 (잔해 밑에 깔린 것처럼) → 잔해가 가라앉을 때까지
+    // → 큰 잔해가 머리 위로 떨어지고, 맞은 머리가 번쩍이며 눌리고 투명해져 사라짐 → 잔해가 가라앉을 때까지
     private IEnumerator CrushDeath()
     {
         if (!boss.gameObject.activeInHierarchy)
@@ -1399,16 +1401,37 @@ public class IntestineBossDirector : MonoBehaviour
             yield return null;
         }
 
+        // 큰 잔해: 화면에서 머리와 같은 자리에 보이되, 머리 그림보다 카메라 쪽에 떨어지게 함.
+        // 머리는 2D 그림(깊이를 안 씀)이라 바닥(그림 뒤)에 떨어진 3D 바위는 거리 순서상 그림 밑에 그려지기 때문
+        Bounds hb = bossSr.bounds;
+        Vector3 hit = Gut3D.OnPlaneUnder(hb.center, hb.max.y + deathFinalDebrisSize * 0.5f);
         // ponytail: 0.1초 = FallingDebris의 낙하 시간(FallTime), 0.5초 = 가라앉는 시간(SinkTime). 바꾸면 같이 바꾸기
-        FallingDebris.Spawn(under, deathFinalDebrisSize, deathDebrisWarn, deathDebrisStay, 0).DrawAbove(bossSr);   // 머리를 덮도록 보스 위에 그림
+        FallingDebris.Spawn(hit, deathFinalDebrisSize, deathDebrisWarn, deathDebrisStay, 0).DrawAbove(bossSr);
         for (float t = 0f; t < deathDebrisWarn + 0.1f; t += Time.deltaTime)
         {
             boss.position = head + Gut3D.Dir3(Random.insideUnitCircle * deathShake);
             yield return null;
         }
-        boss.gameObject.SetActive(false);
+        boss.position = head;
+
+        // 맞음: 하얗게 번쩍 + 위아래로 납작하게 눌리며 투명해져 사라짐
         CameraFollowing.Shake(0.8f);
-        yield return new WaitForSeconds(deathDebrisStay + 0.5f);   // 잔해가 가라앉을 때까지
+        if (flash != null) flash.Flash();
+        Transform v = bossSr.transform;
+        Vector3 s0 = v.localScale;
+        Color c0 = bossSr.color;
+        for (float t = 0f; t < deathFadeTime; t += Time.deltaTime)
+        {
+            float k = t / deathFadeTime;
+            float e = 1f - (1f - k) * (1f - k) * (1f - k);   // 처음에 확 눌리고 천천히
+            v.localScale = new Vector3(s0.x * (1f + 0.25f * e), s0.y * (1f - 0.4f * e), s0.z);
+            bossSr.color = new Color(c0.r, c0.g, c0.b, c0.a * (1f - k));
+            yield return null;
+        }
+        boss.gameObject.SetActive(false);
+        v.localScale = s0;
+        bossSr.color = c0;
+        yield return new WaitForSeconds(Mathf.Max(0f, deathDebrisStay + 0.5f - deathFadeTime));   // 잔해가 가라앉을 때까지
     }
 
     // ---- 죽는 연출 카메라: 보스를 비추며 확대(클로즈업) ↔ 원래 크기로 ----
