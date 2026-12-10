@@ -567,7 +567,7 @@ public class RoomController : MonoBehaviour
     // 죽는 순간 바로 확인 (방 클리어 판정은 시체가 사라진 뒤라 2초 늦음). 보스는 자체 사망 연출이 있어서 제외
     private void OnEnemyDied(EnemyHealth dead)
     {
-        if (!isCombatRoom || dead.GetComponent<BossDeath>() != null) return;
+        if (!isCombatRoom || EndingComic.IsBoss(dead)) return;   // 심장/슬라임/창자 보스 모두 (창자 보스는 이게 카메라를 플레이어에게 돌려보내 사망 연출을 끊었음)
         foreach (GameObject enemy in enemies)
         {
             if (enemy == null || !enemy.activeInHierarchy) continue;
