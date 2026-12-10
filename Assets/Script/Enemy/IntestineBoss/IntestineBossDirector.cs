@@ -67,6 +67,12 @@ public class IntestineBossDirector : MonoBehaviour
     [SerializeField] private float introFocusDistance = 1.5f;
     [Tooltip("켜면 포효 소리에 맞춰 빔 발사 모션을 함 (그림만, 실제 빔 없음). 포효 소리가 날 때 분사 동작이 시작되고, 포효 시간(Roar Time) 동안 이어짐")]
     [SerializeField] private bool introRoarBeamMotion = true;
+    [Tooltip("포효할 때 천장이 흔들려 머리 주위로 떨어지는 잔해 수 (0이면 없음). 컷씬용이라 피해 없음")]
+    [SerializeField] private int introDebrisCount = 6;
+    [SerializeField] private float introDebrisTime = 1f;                        // 잔해가 다 떨어지는 데 걸리는 시간(초). 포효와 함께 시작
+    [SerializeField] private Vector2 introDebrisRange = new Vector2(2f, 6f);    // 머리에서 이 거리 사이(칸)에 떨어짐. 머리를 덮지 않게 최소 거리
+    [SerializeField] private float introDebrisWarn = 0.3f;                      // 예고 그림자 시간(초)
+    [SerializeField] private float introDebrisStay = 2f;                        // 남아 있는 시간(초). 컷씬이 끝나도 잠깐 장애물로 남음
     private bool introDone;
 
     [Header("타이밍 (초)")]
@@ -137,7 +143,23 @@ public class IntestineBossDirector : MonoBehaviour
     private readonly List<IntestineSludgeZone> lavaZones = new List<IntestineSludgeZone>();
 
     [Header("사망 연출")]
+    [Tooltip("잔해 연출을 안 할 때(끄거나 1, 2페이즈) 구멍으로 들어가는 시간(초)")]
     [SerializeField] private float deathDuration = 2.2f;
+    [Tooltip("켜면 3페이즈에서 죽을 때 머리가 몸부림치다가 천장 잔해에 깔려 사라짐 (머리가 숨어 있으면 구멍에서 나온 뒤). 끄거나 1, 2페이즈면 예전처럼 구멍으로 들어감")]
+    [SerializeField] private bool crushOnDeath = true;
+    [Tooltip("머리가 몸부림치며 반짝이는 시간(초). 이 동안 머리 주위로 작은 잔해가 떨어짐")]
+    [SerializeField] private float deathStruggleTime = 1.4f;
+    [SerializeField] private float deathShake = 0.15f;          // 몸부림 흔들림 폭(칸)
+    [SerializeField] private int deathDebrisCount = 5;          // 몸부림 동안 머리 주위에 떨어지는 작은 잔해 수
+    [SerializeField] private float deathDebrisRadius = 2.5f;    // 작은 잔해가 떨어지는 범위 (머리에서 칸)
+    [Tooltip("마지막에 머리를 덮치는 큰 잔해 지름. 머리가 가려질 만큼 크게")]
+    [SerializeField] private float deathFinalDebrisSize = 3.5f;
+    [SerializeField] private float deathDebrisWarn = 0.5f;      // 잔해 예고 그림자 시간(초)
+    [Tooltip("잔해가 남아 있는 시간(초). 잔해가 가라앉으면 연출이 끝나고 카메라가 플레이어에게 돌아감")]
+    [SerializeField] private float deathDebrisStay = 1.5f;
+    [Tooltip("죽을 때 보스를 확대하는 정도 (0.3 = 화면이 30% 좁아짐). 0이면 확대 없이 비추기만")]
+    [SerializeField, Range(0f, 0.8f)] private float deathCloseUp = 0.3f;
+    [SerializeField] private float deathZoomTime = 0.6f;        // 확대/원래대로 돌아가는 시간(초)
 
     [Header("연출 (흙 튀김 + 화면 떨림 + 흙가루. 비우면 자동으로 붙음)")]
     [SerializeField] private IntestineBossEffects effects;
@@ -176,7 +198,10 @@ public class IntestineBossDirector : MonoBehaviour
     [Header("꼬리 배치 규칙")]
     [SerializeField] private bool blockTailOnBossSide = true;
 
-    public float DeathDuration => deathDuration;
+    // EnemyHealth가 이 시간 뒤 보스를 지움. 연출(잔해가 가라앉고 카메라가 돌아감)이 다 끝난 뒤 (지워지면 방 클리어가 남은 잔해를 치움)
+    public float DeathDuration => (crushOnDeath && InPhase3
+        ? emergeTime + deathStruggleTime + deathDebrisWarn + deathDebrisStay + 0.6f
+        : deathDuration) + deathZoomTime * 2f + 0.4f;
     public IReadOnlyList<BossHole> Holes => holes;
     public bool IsDying => dying;
 
@@ -479,6 +504,8 @@ public class IntestineBossDirector : MonoBehaviour
     {
         if (bossCut != null) Destroy(bossCut.gameObject);
         if (tailCut != null) Destroy(tailCut.gameObject);
+        if (deathFocus) CameraFollowing.ReleaseFocus();   // 죽는 연출 도중 지워져도 카메라가 플레이어에게 돌아감
+        if (zoomK > 0f) SetDeathZoom(0f);
     }
 
     // ---------------- 보스 머리 콜라이더 ----------------
@@ -641,6 +668,7 @@ public class IntestineBossDirector : MonoBehaviour
                         roarMotion = StartCoroutine(IntroRoarMotion(Mathf.Max(0f, -lead), introCut.RoarTime));
                         if (lead > 0f) yield return new WaitForSeconds(lead);
                     }
+                    if (introDebrisCount > 0) StartCoroutine(IntroDebris(introCut.RoarDelay));
                     yield return introCut.Roar(null);
                     introCut.Outro(this);
                     // 마무리 동작이 끝날 때까지 기다림 (모션 도중에 첫 공격을 부르면 공격이 건너뛰어짐)
@@ -1245,6 +1273,35 @@ public class IntestineBossDirector : MonoBehaviour
         }
     }
 
+    // 연출용 잔해 (피해 없음): center에서 inner~outer 거리, 방 안 아무 데나. 방 밖/벽/다른 잔해와 겹치면 다시 고름
+    private void DropDebrisAround(Vector3 center, float inner, float outer, float warn, float stay)
+    {
+        Rect r = Room;
+        float m = phase3DebrisSize * 0.6f;
+        int wallMask = LayerMask.GetMask("Wall");
+        for (int i = 0; i < 10; i++)
+        {
+            Vector2 p = Gut3D.G(center) + Random.insideUnitCircle.normalized * Random.Range(inner, outer);
+            if (p.x < r.xMin + m || p.x > r.xMax - m || p.y < r.yMin + m || p.y > r.yMax - m) continue;
+            Vector3 ground = Gut3D.W(p, FloorY);
+            if (Physics.CheckSphere(ground + Vector3.up * 0.5f, phase3DebrisSize * 0.5f, wallMask)) continue;
+            FallingDebris.Spawn(ground, phase3DebrisSize, warn, stay, 0);
+            return;
+        }
+    }
+
+    // 등장 컷씬 포효: 포효 소리와 함께 천장이 흔들려 머리 주위로 잔해가 떨어짐
+    private IEnumerator IntroDebris(float delay)
+    {
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        Vector3 head = Gut3D.OnPlaneUnder(bossSr.bounds.center, FloorY);   // 화면에서 머리가 보이는 자리 바로 아래 바닥
+        for (int i = 0; i < introDebrisCount && !dying; i++)
+        {
+            DropDebrisAround(head, introDebrisRange.x, introDebrisRange.y, introDebrisWarn, introDebrisStay);
+            yield return new WaitForSeconds(introDebrisTime / introDebrisCount);
+        }
+    }
+
     public void BeginDeath()
     {
         if (dying && deathStarted) return;
@@ -1260,9 +1317,24 @@ public class IntestineBossDirector : MonoBehaviour
 
     private bool deathStarted;
 
+    // 죽음: 카메라가 보스를 비추며 확대 → 연출 (3페이즈: 잔해에 깔림 / 그 외: 구멍으로 들어감) → 다 끝나면 원래 크기로 플레이어에게
     private IEnumerator DeathRoutine()
     {
         if (bossAttack != null) bossAttack.enabled = false;
+        BossHole fh = curBossHole != null ? curBossHole : lastBossHole;
+        if (boss != null && boss.gameObject.activeInHierarchy && bossSr != null) CloseUpStart(Gut3D.OnPlaneUnder(bossSr.bounds.center, FloorY));
+        else if (fh != null) CloseUpStart(fh.transform.position);
+        if (crushOnDeath && InPhase3 && boss != null && bossSr != null && holes != null && holes.Length > 0)
+            yield return CrushDeath();
+        else
+            yield return RetractDeath();
+        CameraFollowing.ReleaseFocus();
+        deathFocus = false;
+        yield return ZoomTo(0f);
+    }
+
+    private IEnumerator RetractDeath()
+    {
         if (tail != null) tail.SetExposed(false);
 
         Play(retractSfx, retractClip);
@@ -1285,6 +1357,93 @@ public class IntestineBossDirector : MonoBehaviour
         }
         if (boss != null) boss.gameObject.SetActive(false);
         if (tail != null) tail.gameObject.SetActive(false);
+        yield return new WaitForSeconds(0.4f);   // 들어간 자리를 잠깐 보여 준 뒤 카메라가 돌아감
+    }
+
+    // 3페이즈 죽음: (머리가 숨어 있으면 구멍에서 나옴) 머리가 몸부림치며 반짝이는 동안 주위로 잔해가 쏟아짐
+    // → 큰 잔해가 머리 위로 떨어지고, 닿는 순간 머리가 사라짐 (잔해 밑에 깔린 것처럼) → 잔해가 가라앉을 때까지
+    private IEnumerator CrushDeath()
+    {
+        if (!boss.gameObject.activeInHierarchy)
+        {
+            BossHole bh = lastBossHole != null ? lastBossHole : PickHole(h => true, null);
+            lastBossHole = curBossHole = bh;
+            PrepareBody(boss, bh, bossYOffset);
+            bossSr.sortingOrder = bh.BodyOrder + bossOrderBoost;
+            bossSr.maskInteraction = bossCut != null ? SpriteMaskInteraction.VisibleOutsideMask : SpriteMaskInteraction.None;
+            foreach (Collider c in boss.GetComponentsInChildren<Collider>()) c.enabled = false;   // 숨어 있어서 사망 때 안 꺼진 콜라이더 (공이 튕기지 않게)
+            Play(emergeSfx, emergeClip);
+            if (effects != null) effects.Play(emergeTime, bodyScale, bh);
+            yield return Move(bh, null, 0f, 1f, emergeTime);
+        }
+
+        Vector3 head = boss.position;
+        Vector3 under = Gut3D.OnPlaneUnder(bossSr.bounds.center, FloorY);   // 화면에서 머리가 보이는 자리 바로 아래 바닥
+        CameraFollowing.FocusOn(under);
+        Play(retractSfx, retractClip);
+        if (effects != null && lastBossHole != null) effects.Play(deathStruggleTime, bodyScale * 1.2f, lastBossHole);
+        EnemyHitFlash flash = boss.GetComponentInChildren<EnemyHitFlash>(true);   // 3페이즈 머리의 EnemyHealth가 붙인 것
+
+        int dropped = 0;
+        float nextFlash = 0f;
+        for (float t = 0f; t < deathStruggleTime; t += Time.deltaTime)
+        {
+            boss.position = head + Gut3D.Dir3(Random.insideUnitCircle * deathShake);
+            CameraFollowing.Shake(phase3Rumble * Time.deltaTime);
+            if (flash != null && t >= nextFlash) { flash.Flash(); nextFlash = t + 0.18f; }
+            if (dropped < deathDebrisCount && t >= deathStruggleTime * dropped / deathDebrisCount)
+            {
+                dropped++;
+                DropDebrisAround(under, 0f, deathDebrisRadius, deathDebrisWarn, deathDebrisStay);
+            }
+            yield return null;
+        }
+
+        // ponytail: 0.1초 = FallingDebris의 낙하 시간(FallTime), 0.5초 = 가라앉는 시간(SinkTime). 바꾸면 같이 바꾸기
+        FallingDebris.Spawn(under, deathFinalDebrisSize, deathDebrisWarn, deathDebrisStay, 0).DrawAbove(bossSr);   // 머리를 덮도록 보스 위에 그림
+        for (float t = 0f; t < deathDebrisWarn + 0.1f; t += Time.deltaTime)
+        {
+            boss.position = head + Gut3D.Dir3(Random.insideUnitCircle * deathShake);
+            yield return null;
+        }
+        boss.gameObject.SetActive(false);
+        CameraFollowing.Shake(0.8f);
+        yield return new WaitForSeconds(deathDebrisStay + 0.5f);   // 잔해가 가라앉을 때까지
+    }
+
+    // ---- 죽는 연출 카메라: 보스를 비추며 확대(클로즈업) ↔ 원래 크기로 ----
+    private Camera deathCam;
+    private float deathCamBase;   // 원래 시야각 (직교 카메라면 Size)
+    private float zoomK;          // 0 = 원래, 1 = 다 확대
+    private bool deathFocus;
+
+    private void CloseUpStart(Vector3 at)
+    {
+        CameraFollowing.FocusOn(at);
+        deathFocus = true;
+        deathCam = Camera.main;
+        if (deathCam != null) deathCamBase = deathCam.orthographic ? deathCam.orthographicSize : deathCam.fieldOfView;
+        StartCoroutine(ZoomTo(1f));
+    }
+
+    private IEnumerator ZoomTo(float target)
+    {
+        float from = zoomK;
+        for (float t = 0f; t < deathZoomTime; t += Time.unscaledDeltaTime)
+        {
+            SetDeathZoom(Mathf.Lerp(from, target, Mathf.SmoothStep(0f, 1f, t / deathZoomTime)));
+            yield return null;
+        }
+        SetDeathZoom(target);
+    }
+
+    private void SetDeathZoom(float k)
+    {
+        zoomK = k;
+        if (deathCam == null) return;
+        float v = deathCamBase * (1f - deathCloseUp * k);
+        if (deathCam.orthographic) deathCam.orthographicSize = v;
+        else deathCam.fieldOfView = v;
     }
 
     // 구멍 안쪽(벽 쪽)으로 d만큼 (앞뒤 방향은 화면 보정)
