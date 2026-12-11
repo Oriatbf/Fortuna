@@ -100,6 +100,16 @@ public class T_DebugConsole : MonoBehaviour
     {
         var player = GameObject.FindWithTag("Player");
         if (player == null) { Notice("플레이어가 없음"); return; }
+        // 지렁이(창자) 보스가 1·2페이즈면 방을 넘기지 않고 꼬리 수정을 전부 깨서 3페이즈로
+        var gut = FindObjectsByType<IntestineBossDirector>(FindObjectsSortMode.None)
+            .FirstOrDefault(g => g.isActiveAndEnabled && !g.InPhase3 && !g.IsDying);
+        var gems = gut != null ? FindObjectsByType<TailGem>(FindObjectsSortMode.None) : null;
+        if (gems != null && gems.Length > 0)
+        {
+            foreach (var gem in gems) gem.GetComponent<EnemyHealth>()?.Kill();
+            Notice("보스 3페이즈");
+            return;
+        }
         var boss = FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None).FirstOrDefault(e => EndingComic.IsBoss(e) && !e.IsDead);
         if (boss != null) { boss.Kill(); Notice("보스 처치"); return; }
         var room = FindObjectsByType<RoomController>(FindObjectsSortMode.None)
